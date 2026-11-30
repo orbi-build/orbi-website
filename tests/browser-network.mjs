@@ -458,6 +458,11 @@ export const BADGE_PLACEHOLDER_SIZES = [
   // 10160 bytes, width/height and viewBox 0 0 200 56; the vendor snippet
   // displays it at width="107" height="30"). Do not add nofollow.
   { host: "www.easeclaw.com", width: 200, height: 56 },
+  // 2026-11-30 What's New Today badge, measured on the live URL:
+  // whatisnew.today/badge/orbi.svg?theme=light 172x40 (SVG, 1029 bytes,
+  // width/height and viewBox 0 0 172 40). Light theme preferred to match
+  // the rest of the strip. Do not add nofollow.
+  { host: "whatisnew.today", width: 172, height: 40 },
 ];
 const FALLBACK_PLACEHOLDER_SIZE = { width: 1, height: 1 };
 
