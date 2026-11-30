@@ -1159,6 +1159,14 @@ export function postFromSource(displayName, source) {
   if (fields.mirror !== undefined && fields.mirror === "") {
     throw new Error(`${label}: front matter needs a non-empty "mirror"`);
   }
+  // Issue #1541: `review: pending` marks a post the maintainer has not approved
+  // yet. The build accepts the line and renders the post exactly as without it
+  // (the promotion gate in CI reads it); removing it on beta is the approval.
+  // Any other value is a typo that would switch that gate off silently, so it
+  // fails the build naming the file.
+  if (fields.review !== undefined && fields.review !== "pending") {
+    throw new Error(`${label}: front matter "review" accepts only "pending", got "${fields.review}"`);
+  }
   validatePostBody(label, body);
   const parsedHtml = classifyInlineCode(wrapRenderedTables(marked.parse(body), lang));
   const { html, headings } = renderPostHeadings(parsedHtml, label);

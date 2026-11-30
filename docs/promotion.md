@@ -16,6 +16,16 @@ Rules that keep it that way:
   ancestry above. PRs into `beta` may still be squashed.
 - **What ships is beta's head at merge time.** Check beta.orbi.build before
   merging; anything merged into beta after that check ships too.
+- **No unapproved post ships (Issue #1541).** A blog post the maintainer has not
+  read yet carries `review: pending` in its front matter and renders like any
+  other post, so without a gate a promotion made for something else would ship
+  it. The `promotion-source` job diffs the promotion's changed
+  `content/blog` files (root and `zh/`) against `main` and fails, naming
+  each one, while any of them is still pending. Removing the line on beta is
+  the approval; the next promotion finds nothing pending and passes. Guides
+  (`content/guides`) are outside this gate. A step-level condition keeps the
+  check off every non-`main` base, and it only warns until the maintainer
+  makes `promotion-source` a required status check on the `Main` ruleset.
 
 ## The promotion
 
