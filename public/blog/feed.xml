@@ -230,7 +230,7 @@
       <description>OpenCode takes an Issue to an open PR and a review, then stops. The OpenCode alternatives below differ in who owns the merge and release after the PR.</description>
     </item>
     <item>
-      <title>Claude Code pricing: Pro, Max and API billing</title>
+      <title>Claude Code pricing: Pro, Max, Ultra, Team and API</title>
       <link>https://orbi.build/blog/claude-code-pricing/</link>
       <guid isPermaLink="true">https://orbi.build/blog/claude-code-pricing/</guid>
       <pubDate>Sun, 18 Oct 2026 00:00:00 GMT</pubDate>

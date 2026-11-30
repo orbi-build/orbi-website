@@ -1,5 +1,5 @@
 ---
-title: Claude Code pricing: Pro, Max and API billing
+title: Claude Code pricing: Pro, Max, Ultra, Team and API
 date: 2026-10-18
 updated: 2026-11-30
 summary: Compare Claude Code pricing for Pro, Max, Ultra and API access. Check limits, usage credits, API credit exclusions and which account pays before upgrading.
@@ -17,15 +17,15 @@ Prices and billing rules below were re-checked against Anthropic's official docu
 
 | Access | Base price | What it gives you | What to check before paying |
 |---|---|---|---|
-| Claude Pro | $20/month, or $200/year | Claude Code and Claude apps; more usage than Free, every five hours and every week | Both draw from shared five-hour and weekly limits |
+| Claude Pro | $20/month, or $200/year | Claude Code (not in Free) and the Claude apps, with more app usage than Free, every five hours and every week | Both draw from shared five-hour and weekly limits |
 | Claude Max | $100/month | 5x Pro usage every five hours and every week | Monthly billing only; still subject to five-hour and weekly limits |
 | Claude Ultra | $200/month | 10x Pro usage every week; no five-hour limit on verified accounts | Monthly billing only; weekly limit still applies, and unverified accounts get a temporary limit |
 | Claude Team | $20/seat/month annual ($25 monthly); premium seats $100 annual ($125 monthly) | Claude Code in every seat; standard seats get more usage than Pro, premium seats 5x a standard seat | 2 to 150 people; seat types can be mixed |
 | Claude Console / API | Usage-based | Claude Code billed at API rates | Model, tokens, caching and account spend controls affect cost |
 
-Anthropic renamed the Max 20x plan to Ultra; according to the [Ultra plan guide](https://support.claude.com/en/articles/17728952), existing Max 20x subscribers moved to Ultra automatically with no price change. Any older "Max 5x vs Max 20x" comparison now corresponds to Max versus Ultra, though Anthropic's current description of Ultra is 10x Pro's weekly usage with no five-hour limit for verified accounts. Both Max (documented in the [Max plan guide](https://support.claude.com/en/articles/11049741-what-is-the-max-plan)) and Ultra are billed monthly only. Anthropic's [pricing page](https://claude.com/pricing) includes Claude Code in all paid plans (Pro, Max, Ultra and Team), but not Free. The `/ultraplan` command that appears in older Claude Code guides has been [removed](https://code.claude.com/docs/en/commands) and has nothing to do with the Ultra plan.
+Anthropic renamed the Max 20x plan to Ultra; according to the [Ultra plan guide](https://support.claude.com/en/articles/17728952), existing Max 20x subscribers moved to Ultra automatically with no price change. Any older "Max 5x vs Max 20x" comparison now corresponds to Max versus Ultra. Do not carry the old 20x label forward: Anthropic now describes Ultra as 10x Pro's weekly usage with no five-hour limit for verified accounts, and does not explain why the old 20x label became 10x. Anthropic verifies Ultra accounts automatically from factors such as account and payment history; until your account is verified, a temporary limit applies. Both Max (documented in the [Max plan guide](https://support.claude.com/en/articles/11049741-what-is-the-max-plan)) and Ultra are billed monthly only. Anthropic's [pricing page](https://claude.com/pricing) includes Claude Code in all paid plans (Pro, Max, Ultra, Team and Enterprise), but not Free. The `/ultraplan` command that appears in older Claude Code guides has been [removed](https://code.claude.com/docs/en/commands) and has nothing to do with the Ultra plan.
 
-For groups of 2 to 150 people, the [Team plan](https://support.claude.com/en/articles/11845131) includes Claude Code with every seat: standard seats cost $20 per seat per month billed annually ($25 billed monthly), and premium seats with 5x the usage of standard seats cost $100 per seat per month billed annually ($125 billed monthly). Team plans also include monthly API credits of $20 per standard seat and $100 per premium seat, pooled and capped at $500/month, which cannot be used in Claude Code or the Claude apps; Enterprise has its own seat and usage terms.
+For groups of 2 to 150 people, the [Team plan](https://support.claude.com/en/articles/11845131) includes Claude Code with every seat: standard seats cost $20 per seat per month billed annually ($25 billed monthly), and premium seats with 5x the usage of standard seats cost $100 per seat per month billed annually ($125 billed monthly). Team plans also include monthly API credits of $20 per standard seat and $100 per premium seat each month, pooled and capped at $500/month. Those API credits cannot be used in Claude Code or the Claude apps; Enterprise has its own seat and usage terms.
 
 For an individual developer starting with Claude Code, Pro is the lowest paid subscription tier. Max or Ultra becomes a useful purchase when a lower tier repeatedly interrupts work you need to finish. The 5x and 10x labels describe allowance relative to Pro; they do not promise that every repository yields five or ten times as many completed tasks.
 
@@ -43,11 +43,11 @@ Anthropic documents [paid usage credits](https://support.claude.com/en/articles/
 
 ### Can the monthly API credits on Max or Ultra pay for Claude Code?
 
-No. Max includes $100/month, Ultra includes $200/month and Team includes $20 per standard seat and $100 per premium seat (pooled, capped at $500/month) in claimable API credits, but Anthropic explicitly excludes Claude Code and extra usage in the Claude apps from that benefit. Free, Pro and Enterprise plans are not eligible.
+No. Max includes $100/month, Ultra includes $200/month and Team includes $20 per standard seat and $100 per premium seat (pooled, capped at $500/month) in claimable API credits, but Anthropic explicitly excludes Claude Code and usage credits in the Claude apps from that benefit. The exclusion also covers Claude Code run with an API key from the Console organization linked to your plan: if the organization holds only these credits, Claude Code reports "Credit balance too low". Free, Pro and Enterprise plans are not eligible.
 
 To claim the credits, the subscriber (on Team, a Primary Owner or Owner) links a Claude Console organization in which they hold the Admin or Billing role. New subscribers become eligible after seven days. Credits arrive and expire each billing cycle, or monthly on annual plans, and do not roll over. They can fund eligible API applications and agents in that organization, subject to the [subscriber-credit rules](https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers).
 
-For a Max subscriber, the $100 subscription charge and the $100 API-credit benefit therefore have different purposes. Do not subtract the API credit from a projected Claude Code bill or treat it as another $100 of Claude Code overage.
+For a Max subscriber, the $100 subscription charge and the $100 API-credit benefit therefore have different purposes; the same applies to Ultra's $200 subscription charge and its $200 API-credit benefit. Do not subtract the API credit from a projected Claude Code bill or treat it as extra Claude Code overage.
 
 ## Check your account before a long run
 
@@ -64,7 +64,7 @@ for name in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN",
 PY
 ```
 
-This is a diagnostic, not proof of the final billing route: settings and credential helpers can also affect authentication. Anthropic specifically warns that an `ANTHROPIC_API_KEY` environment variable can make Claude Code use API billing instead of the subscription allowance. Its [subscription setup guide](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-or-max-plan) covers that case and account switching.
+This is a diagnostic, not proof of the final billing route: settings and credential helpers can also affect authentication. Anthropic specifically warns that an `ANTHROPIC_API_KEY` environment variable can make Claude Code use API billing instead of the subscription allowance. If the check prints `ANTHROPIC_API_KEY: set` and you want the job on your subscription, start it from a shell where the variable is unset (for example, run `unset ANTHROPIC_API_KEY` first). Anthropic's [subscription setup guide](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-or-max-plan) covers that case and account switching.
 
 A remote shell, cron job or CI runner may inherit different credentials from your interactive terminal. Check the actual job environment before starting unattended work. The [headless guide](/blog/run-claude-code-unattended/) shows how to preserve the run's result and detect denied tools; a successful exit code alone does not prove the requested change happened.
 

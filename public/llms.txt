@@ -385,11 +385,11 @@ feed of the English posts: https://orbi.build/blog/feed.xml
   https://orbi.build/blog/opencode-alternatives/
 - OpenCode 替代方案：PR 之后那条线归谁 (Chinese):
   https://orbi.build/zh/blog/opencode-alternatives/
-- Claude Code pricing: Pro, Max and API billing (English):
+- Claude Code pricing: Pro, Max, Ultra, Team and API (English):
   https://orbi.build/blog/claude-code-pricing/
 - Cursor vs Claude Code: workflow, plans and usage (English):
   https://orbi.build/blog/cursor-vs-claude-code/
-- Claude Code 价格：Pro、Max、Ultra 和 API 怎么付费 (Chinese):
+- Claude Code 价格：Pro、Max、Ultra、Team 和 API 怎么付费 (Chinese):
   https://orbi.build/zh/blog/claude-code-pricing/
 - Cursor 与 Claude Code 对比：工作流、套餐和用量 (Chinese):
   https://orbi.build/zh/blog/cursor-vs-claude-code/
