@@ -107,7 +107,10 @@ belongs to decides where you edit it.
   `lang`, `author`, `image`, all six required; optional `mirror`; optional
   `updated: YYYY-MM-DD` (the last revision, which cannot precede `date` and
   is shown beside the publish date, written as `dateModified` and used as the
-  sitemap `lastmod`); posts with a
+  sitemap `lastmod`); optional `review: pending` (the maintainer has not
+  approved the post yet: it renders like any other post, and a promotion to
+  `main` that would ship it fails — see [docs/promotion.md](docs/promotion.md);
+  no other `review` value is accepted); posts with a
   video provide all six `video_*` fields) plus a
   CommonMark body. Blog bodies
   may use only `<figure>`, `<figcaption>`, `<img>` (with a non-empty

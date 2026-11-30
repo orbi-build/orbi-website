@@ -26,6 +26,17 @@ jobs:
         uses: actions/checkout@v5
       - name: Check promotion source
         run: node scripts/check-promotion-source.mjs
+      # Issue #1541: a promotion merges all of beta into main, so a blog post
+      # the maintainer has not approved yet (`review: pending` in its front
+      # matter) would ship with a promotion made for something else. The
+      # condition lives on the step, not the job, so PRs into beta still run
+      # the check above; the checkout is shallow, so main is fetched here.
+      - name: 'Fail a promotion that would ship a post still marked review: pending'
+        if: github.base_ref == 'main'
+        run: |
+          set -euo pipefail
+          timeout 120s git fetch --depth=1 origin main:refs/remotes/origin/main
+          timeout 120s node scripts/check-pending-posts.mjs
 
   test:
     runs-on: ubuntu-latest
