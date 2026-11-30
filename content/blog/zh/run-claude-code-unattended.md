@@ -259,7 +259,7 @@ PR #523 的测试满足了原 Issue 的要求，只是原 Issue 没提单词断�
 
 这些都能围着 `claude -p` 自己搭。Orbi 自己这一套写在 [workflow 文档](https://github.com/orbi-build/orbi/blob/main/docs/workflow.mdx)里，有八百来行。
 
-也可以直接用 Orbi。它的 agent [Pi](https://github.com/earendil-works/pi) 和 runner 都是开源的，runner 可以[自托管](https://github.com/orbi-build/orbi)。Cloud 默认用 DeepSeek，额度含在套餐里；也可以自带 key。自带 key 时可选的服务商里有 Anthropic，走的是它的 OpenAI 兼容接口；Anthropic 把这个接口定位为测试用，而且不支持 prompt caching，token 花费会比能用缓存时高。Orbi 跑的是 Pi，用不到 Claude Code 的用量额度；不过截至 2026 年 10 月，Max 和 Team 订阅每月附带一笔 [API 额度](https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers)（Max 5x 100 美元、Max 20x 200 美元、Team 全队合计最多 500 美元）。领取额度、关联一个 Claude Console 组织之后，把这个组织的 key 接到 Orbi，花的就是这笔额度。[Orbi 与 Claude Code 对比](/zh/compare/claude-code/)里写了两者各自做到哪一步。
+也可以直接用 Orbi。它的 agent [Pi](https://github.com/earendil-works/pi) 和 runner 都是开源的，runner 可以[自托管](https://github.com/orbi-build/orbi)。Cloud 默认用 DeepSeek，额度含在套餐里；也可以自带 key。自带 key 时可选的服务商里有 Anthropic，走的是它的 OpenAI 兼容接口；Anthropic 把这个接口定位为测试用，而且不支持 prompt caching，token 花费会比能用缓存时高。Orbi 跑的是 Pi，用不到 Claude Code 的用量额度；不过截至 2026 年 11 月，Max、Ultra 和 Team 订阅每月附带一笔 [API 额度](https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers)（Max 100 美元、Ultra 200 美元、Team 全队合计最多 500 美元）。领取额度、关联一个 Claude Console 组织之后，把这个组织的 key 接到 Orbi，花的就是这笔额度。[Orbi 与 Claude Code 对比](/zh/compare/claude-code/)里写了两者各自做到哪一步。
 
 不想维护机器，可以[把仓库接入 Orbi Cloud](https://orbi.build/zh/cloud/?ref=blog-headless)。
 
