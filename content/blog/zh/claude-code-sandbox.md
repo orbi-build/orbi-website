@@ -238,7 +238,7 @@ then move on.
 
 GitHub App 的私钥只放在 Orbi 的控制面，仓库对应的那个 Linux 用户只拿得到一小时内就过期的 installation token。每个改动都由另一个会话独立评审，Orbi 的 runner 等 CI 通过后才合并。如果评审之后 base 分支往前走了、又能无冲突合进来，runner 会在新的 head 上重查 CI，不再重新评审。用了专用用户以后，哪些加固还值得做，见[《GitSpawn 绕开的是审批，我们的 agent 本来就不审批》](/zh/blog/gitspawn-unattended-agent/)。
 
-Orbi 也能用 Claude 模型：Orbi Cloud 可以填 Anthropic 的 API key，走的是 Anthropic 的 OpenAI 兼容接口（官方定位为测试用，不支持 prompt caching）。截至 2026 年 10 月，Max 和 Team 订阅每月附带一笔 [API 额度](https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers)（Max 5x 100 美元、Max 20x 200 美元、Team 全队合计最多 500 美元）。领取额度、关联一个 Claude Console 组织之后，用这个组织的 key，花的就是这笔额度。Orbi 和 Claude Code 各管到哪一步，见 [Orbi 与 Claude Code 对比](/zh/compare/claude-code/)。想交给 Orbi 跑，可以[把仓库接入 Orbi Cloud](https://orbi.build/zh/cloud/?ref=blog-sandbox)，也可以自托管[开源 runner](https://github.com/orbi-build/orbi)。
+Orbi 也能用 Claude 模型：Orbi Cloud 可以填 Anthropic 的 API key，走的是 Anthropic 的 OpenAI 兼容接口（官方定位为测试用，不支持 prompt caching）。截至 2026 年 11 月，Max、Ultra 和 Team 订阅每月附带一笔 [API 额度](https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers)（Max 100 美元、Ultra 200 美元、Team 全队合计最多 500 美元）。领取额度、关联一个 Claude Console 组织之后，用这个组织的 key，花的就是这笔额度。Orbi 和 Claude Code 各管到哪一步，见 [Orbi 与 Claude Code 对比](/zh/compare/claude-code/)。想交给 Orbi 跑，可以[把仓库接入 Orbi Cloud](https://orbi.build/zh/cloud/?ref=blog-sandbox)，也可以自托管[开源 runner](https://github.com/orbi-build/orbi)。
 
 ## 相关
 
