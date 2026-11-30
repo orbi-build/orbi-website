@@ -2012,6 +2012,24 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // What's New Today (orbi-growth #1000): free launch requires a followed
+  // homepage badge plus 3 upvotes, 1 comment and domain verification.
+  // Light-theme SVG is valid (172x40, 1029 bytes, checked 2026-11-30) and
+  // matches the rest of the strip; the shared footer ships that snippet once
+  // on each language's home page, with no nofollow.
+  it("carries the What's New Today badge in the footer, on en and zh", () => {
+    const badgeHref = "https://whatisnew.today/p/orbi?ref=badge";
+    const badge = `<a href="${badgeHref}"><img src="https://whatisnew.today/badge/orbi.svg?theme=light" alt="Orbi on What’s New Today" width="172" height="40"></a>`;
+    for (const output of ["index.html", "zh/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      const occurrences = footer.split(badge).length - 1;
+      expect(occurrences, `${output}: the What's New Today badge must ship exactly once in the footer`)
+        .toBe(1);
+      expect(footerAnchorTag(footer, badgeHref), `${output}: the badge must stay a crawlable backlink`)
+        .not.toContain("nofollow");
+    }
+  });
+
   it("carries the 11 compare deep dives, in the right language tree", () => {
     for (const page of content()) {
       const footer = footerRegion(shipped.get(page.output));

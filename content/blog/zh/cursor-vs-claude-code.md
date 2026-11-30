@@ -38,7 +38,7 @@ Claude Code 还能在 Cursor 这个受支持的 VS Code 分支中运行。此时
 | Cursor Premium | 每月 30 美元 | Claude 是第三方模型，从第一次请求起单独扣预付余额 |
 | Cursor Super / Ultra | 每月 100 / 200 美元 | 内含 Cursor 模型池更大，第三方模型仍单独付费 |
 | Claude Pro | 每月 20 美元，或每年 200 美元 | 用订阅认证时，Claude Code 消耗共享的订阅额度 |
-| Claude Max 5x / 20x | 每月 100 / 200 美元 | 订阅额度提高，仍有用量限制 |
+| Claude Max / Ultra | 每月 100 / 200 美元 | 订阅额度提高，仍有用量限制 |
 
 这是公开的税前套餐价格，不是每个任务的成本排名。Cursor 的[当前价格页](https://cursor.com/pricing)与[模型计费文档](https://cursor.com/docs/models-and-pricing)区分新套餐与 legacy 旧套餐：已有的 Pro、Pro+ 等账号保留不同的月度用量池与按量规则。套表之前，先看自己账号显示的套餐。
 
