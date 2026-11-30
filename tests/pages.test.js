@@ -1974,6 +1974,44 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // StunList (orbi-growth #1841) goes live after a followed, server-rendered
+  // homepage badge is found. Official snippet is /badge.svg (220x56 viewBox,
+  // 723 bytes, checked 2026-11-30). The shared strip ships that snippet once
+  // on each language's home page, with rel="noopener" only (no nofollow).
+  it("carries the StunList badge in the footer, on en and zh", () => {
+    const badgeHref = "https://stunlist.com";
+    const badge = `<a href="${badgeHref}" target="_blank" rel="noopener">`
+      + '<img src="https://stunlist.com/badge.svg" alt="Featured on StunList" width="220" height="56"></a>';
+    for (const output of ["index.html", "zh/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      const occurrences = footer.split(badge).length - 1;
+      expect(occurrences, `${output}: the StunList badge must ship exactly once in the footer`)
+        .toBe(1);
+      expect(footerAnchorTag(footer, badgeHref), `${output}: the badge must stay a crawlable backlink`)
+        .not.toContain("nofollow");
+    }
+  });
+
+  // EaseClaw (orbi-growth #1842) unlocks the free submit form only after a
+  // followed, visible homepage badge is found. Official SVG is 200x56
+  // (10160 bytes, checked 2026-11-30) displayed at width="107" height="30".
+  // The shared strip ships that snippet once on each language's home page,
+  // with rel="noopener" and target="_blank" to match the other badges (no
+  // nofollow).
+  it("carries the EaseClaw badge in the footer, on en and zh", () => {
+    const badgeHref = "https://www.easeclaw.com/";
+    const badge = `<a href="${badgeHref}" target="_blank" rel="noopener" title="Featured on EaseClaw">`
+      + '<img src="https://www.easeclaw.com/badge/easeclaw-badge-dark-91f12978.svg" alt="Featured on EaseClaw" width="107" height="30" loading="lazy" style="display:block" /></a>';
+    for (const output of ["index.html", "zh/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      const occurrences = footer.split(badge).length - 1;
+      expect(occurrences, `${output}: the EaseClaw badge must ship exactly once in the footer`)
+        .toBe(1);
+      expect(footerAnchorTag(footer, badgeHref), `${output}: the badge must stay a crawlable backlink`)
+        .not.toContain("nofollow");
+    }
+  });
+
   it("carries the 11 compare deep dives, in the right language tree", () => {
     for (const page of content()) {
       const footer = footerRegion(shipped.get(page.output));

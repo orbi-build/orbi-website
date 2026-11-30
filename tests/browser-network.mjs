@@ -447,6 +447,17 @@ export const BADGE_PLACEHOLDER_SIZES = [
   // server-rendered homepage. Do not add nofollow.
   { host: "cdn.jsdelivr.net", width: 300, height: 80 },
   { host: "aitechviral.com", width: 192, height: 54 },
+  // 2026-11-30 StunList featured badge, measured on the live URL:
+  // stunlist.com/badge.svg 220x56 (SVG, 723 bytes, width/height and viewBox
+  // 0 0 220 56; the vendor snippet declares the same 220x56 box). The
+  // listing goes live after this followed homepage badge is found. Do not
+  // add nofollow.
+  { host: "stunlist.com", width: 220, height: 56 },
+  // 2026-11-30 EaseClaw featured badge, measured on the live URL:
+  // www.easeclaw.com/badge/easeclaw-badge-dark-91f12978.svg 200x56 (SVG,
+  // 10160 bytes, width/height and viewBox 0 0 200 56; the vendor snippet
+  // displays it at width="107" height="30"). Do not add nofollow.
+  { host: "www.easeclaw.com", width: 200, height: 56 },
 ];
 const FALLBACK_PLACEHOLDER_SIZE = { width: 1, height: 1 };
 
