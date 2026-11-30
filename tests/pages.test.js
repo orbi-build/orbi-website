@@ -4429,6 +4429,21 @@ describe("homepage evidence screenshots lazy-load (Issue #586)", () => {
   });
 });
 
+// What's New Today domain verification (orbi-growth #1000): the token must
+// be in the static homepage <head> so a crawler can see it without running JS.
+describe("homepage ships the What's New Today domain verification meta", () => {
+  const tag = '<meta name="whatisnew-verify" content="93e2766fef3939fac1df5cc2bf69ecef">';
+  for (const output of ["index.html", "zh/index.html"]) {
+    it(`${output} carries the verify meta in the static head`, () => {
+      const html = shipped.get(output);
+      const head = html.slice(html.indexOf("<head"), html.indexOf("</head>") + 7);
+      expect(head, `${output}: verify meta must be in <head>`).toContain(tag);
+      expect(html.slice(html.indexOf("<body")), `${output}: verify meta belongs in the head, not the body`)
+        .not.toContain("whatisnew-verify");
+    });
+  }
+});
+
 // Issue #890: a first-time visitor — and an AI answer engine quoting the page —
 // must be able to read what Orbi is in the homepage body, not only in the
 // <head> metadata. Both homes carry the definition under the H1. Issue #977
