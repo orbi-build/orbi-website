@@ -29,7 +29,7 @@ Anthropic 把 Max 20x 套餐改名为 Ultra；按 [Ultra 套餐说明](https://s
 
 个人开发者刚开始用 Claude Code，Pro 是最低的付费订阅档。当低一档的额度反复打断必须完成的工作时，再考虑 Max 或 Ultra。5x 和 10x 描述的是相对 Pro 的额度，不保证每个仓库都能多完成五倍或十倍任务。
 
-## 订阅额度、usage credits 和 API 账单是三条路径
+## 订阅额度、usage credits 和 API 账单
 
 | 当前用法 | 用量记在哪里 | 去哪里查 |
 |---|---|---|
@@ -93,4 +93,4 @@ API 用户去 Console 对账；订阅用户检查剩余额度，以及是否开�
 
 ## 相关
 
-日常交互式编程工具的选择，可以继续看 [Cursor 与 Claude Code 对比](/zh/blog/cursor-vs-claude-code/)。如果需求是让 Issue 无人值守交付，[Orbi 与 Claude Code 的边界](/zh/compare/claude-code/)说明了各自负责到哪里，[Orbi Cloud](/zh/cloud/?ref=blog-cc-pricing)提供托管的 runner。
+选日常交互式编程工具，可以继续看 [Cursor 与 Claude Code 对比](/zh/blog/cursor-vs-claude-code/)。如果需求是让 Issue 无人值守交付，[Orbi 与 Claude Code 的边界](/zh/compare/claude-code/)说明了各自负责到哪里，[Orbi Cloud](/zh/cloud/?ref=blog-cc-pricing)提供托管的 runner。
