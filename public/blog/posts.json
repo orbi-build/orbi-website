@@ -258,7 +258,7 @@
   {
     "slug": "claude-code-pricing",
     "title": "Claude Code pricing: Pro, Max and API billing",
-    "summary": "Compare Claude Code pricing for Pro, Max and API access. Check shared limits, extra usage, API credit exclusions and which account pays before you upgrade.",
+    "summary": "Compare Claude Code pricing for Pro, Max, Ultra and API access. Check limits, usage credits, API credit exclusions and which account pays before upgrading.",
     "zhSlug": "claude-code-pricing",
     "zhTitle": "Claude Code 价格：Pro、Max 和 API 怎么付费",
     "related": []

@@ -38,7 +38,7 @@ That gives an existing Cursor user a useful option: evaluate Claude Code without
 | Cursor Premium | $30/month | Claude is a third-party model, charged against prepaid credit from the first request |
 | Cursor Super / Ultra | $100 / $200 per month | Larger included Cursor-model pool; third-party usage remains separate |
 | Claude Pro | $20/month or $200/year | Claude Code draws from the shared subscription allowance when authenticated that way |
-| Claude Max 5x / 20x | $100 / $200 per month | Larger subscription allowance, still subject to usage limits |
+| Claude Max / Ultra | $100 / $200 per month | Larger subscription allowance, still subject to usage limits |
 
 These are the published prices before tax, not a cost-per-task comparison. Cursor's [current pricing page](https://cursor.com/pricing) and [models and pricing documentation](https://cursor.com/docs/models-and-pricing) distinguish its current plans from legacy Pro, Pro+ and other accounts that keep different monthly pools and on-demand rules. Check the plan shown on your own account before applying this table.
 
