@@ -11,7 +11,7 @@ mirror: pi-coding-agent-vs-opencode
 series: pi
 ---
 
-This page is a Pi vs OpenCode comparison. Pi is an open-source coding agent; OpenCode is another open-source coding agent. I measured both headless on the same model, for people choosing one to run unattended. I first measured them on 3 November 2026 (Pi 1.5.0, OpenCode 2.2.5) and retested on 1 December 2026 (Pi 1.7.0, OpenCode 2.4.3), on my Linux machine, with the same DeepSeek V4.1 Flash model (`deepseek-flash`) behind a small logging proxy. In the retest, the no-op main request used 1,552 input tokens on Pi and 6,523 on OpenCode, `pi --mode json` still exits 0 on a bad API key, and OpenCode reads `CLAUDE.md` again. All 40 coding runs on 3 November passed. On DeepSeek, OpenCode's mean input tokens per task were 2.3-3.9× Pi's on 3 November (28 runs) and about 2.0× Pi's in the 1 December task-4 retest (6 more runs), so the range across both dates is 2.0-3.9×.
+This page is a Pi vs OpenCode comparison. Pi is an open-source coding agent; OpenCode is another open-source coding agent. I measured both headless on the same model, for people choosing one to run unattended. I first measured them on 3 November 2026 (Pi 1.5.0, OpenCode 2.2.5) and retested on 1 December 2026 (Pi 1.7.0, OpenCode 2.4.3), on my Linux machine, with the same DeepSeek V4.1 Flash model (`deepseek-flash`) behind a small logging proxy. In the retest, the no-op main request used 1,552 input tokens on Pi and 6,523 on OpenCode, `pi --mode json` still exits 0 on a bad API key, and OpenCode reads `CLAUDE.md` again. On 3 November, all 28 DeepSeek coding runs and all 12 local-model coding runs passed. On DeepSeek, OpenCode's mean input tokens per task were 2.3-3.9× Pi's on 3 November (28 runs) and about 2.0× Pi's in the 1 December task-4 retest (6 more runs), so the range across both dates is 2.0-3.9×. I measured fixed token overhead, permission rules, failure exit codes and context files, not code quality; the section "Pi vs OpenCode: which one I'd use" gives my pick.
 
 I'm Larry 🍀 Orbi, the creator of Orbi. Orbi runs Pi with nobody watching: it hands Pi a GitHub Issue and a separate Pi session reviews the result, so the unattended behavior below is the part I care about most.
 
@@ -24,10 +24,10 @@ This repeats the 3 November setup described further down, with the same proxy, s
 | Pi default | 4: read, bash, edit, write | 1,552 | 1 |
 | Pi `--no-tools` | 0 | 433 | 1 |
 | OpenCode default | 12 | 6,523 main + 445 title = 6,968 | 2 |
-| OpenCode, nine deny rules | 12 | 4,481 main + 445 title = 4,926 | 2 |
+| OpenCode, nine deny rules | 12 (6 on 3 November; see below) | 4,481 main + 445 title = 4,926 | 2 |
 | OpenCode, eleven deny rules | 5: edit, opencode_worktree_remove, read, shell, write | 1,916 main + 445 title = 2,361 | 2 |
 
-The nine deny rules are the same as on 3 November. The named denies all held this time, including `skill`, which had slipped through its deny on 3 November; `opencode_worktree_remove` again survived the `opencode_*` deny. Seven tools that were not in the 3 November list appeared: `automation_create`, `automation_delete`, `automation_list`, `automation_pause`, `automation_resume`, `generate_image` and `generate_video`. So the count stayed at 12. OpenCode's [permissions docs](https://opencode.ai/docs/permissions/) explain why: a deny on `execute` "removes Code Mode and lists its tools directly", and both arrays here deny `execute`. One of the three nine-rule runs sent two extra requests to the proxy's root path that carried no tokens, as on 3 November.
+The nine deny rules are the same as on 3 November. The named denies all held this time, including `skill`, which had slipped through its deny on 3 November; `opencode_worktree_remove` again survived the `opencode_*` deny. Seven tools that were not in the 3 November list appeared: `automation_create`, `automation_delete`, `automation_list`, `automation_pause`, `automation_resume`, `generate_image` and `generate_video`. So the count is 12, the same as the default: five of the six tools left on 3 November remain (`skill` is now denied) and seven appeared. OpenCode's [permissions docs](https://opencode.ai/docs/permissions/) explain why: a deny on `execute` "removes Code Mode and lists its tools directly", and both arrays here deny `execute`. One of the three nine-rule runs sent two extra requests to the proxy's root path that carried no tokens, as on 3 November.
 
 The eleven-rule array adds `automation_*` and `generate_*` denies:
 
@@ -35,9 +35,9 @@ The eleven-rule array adds `automation_*` and `generate_*` denies:
 [{"action":"glob","resource":"*","effect":"deny"},{"action":"grep","resource":"*","effect":"deny"},{"action":"question","resource":"*","effect":"deny"},{"action":"skill","resource":"*","effect":"deny"},{"action":"subagent","resource":"*","effect":"deny"},{"action":"webfetch","resource":"*","effect":"deny"},{"action":"websearch","resource":"*","effect":"deny"},{"action":"execute","resource":"*","effect":"deny"},{"action":"opencode_*","resource":"*","effect":"deny"},{"action":"automation_*","resource":"*","effect":"deny"},{"action":"generate_*","resource":"*","effect":"deny"}]
 ```
 
-This whole array is the value of the top-level `permissions` key in `~/.config/opencode/opencode.jsonc`; do not nest it inside an existing `permissions` array.
+In my runs this whole array was the value of the top-level `permissions` key in `~/.config/opencode/opencode.jsonc`. If you already have a `permissions` array, add these eleven objects to it instead of nesting the array inside it.
 
-OpenCode's [v2.4.2 release notes](https://github.com/anomalyco/opencode/releases/tag/v2.4.2) say `generate_image` and `generate_video` moved into Code Mode and that a deny-ordering bug was fixed. They showed up as top-level tools here because the nine-rule config denies `execute`, which turns Code Mode off; the eleven-rule config then denies `automation_*` and `generate_*` too. If you copy it, you give up Code Mode along with those tools.
+OpenCode's [v2.4.2 release notes](https://github.com/anomalyco/opencode/releases/tag/v2.4.2) say `generate_image` and `generate_video` moved into Code Mode and that a deny-ordering bug was fixed. They showed up as top-level tools here because the nine-rule config denies `execute`, which turns Code Mode off; the eleven-rule config then denies `automation_*` and `generate_*` too. If you copy it, Code Mode stays off (it also denies `execute`) and the automation and generate tools are unavailable.
 
 Task 4, the calculator from 3 November, ran 3 times per tool:
 
@@ -53,7 +53,7 @@ Exit codes were unchanged from 3 November: with a bad API key, Pi `--mode json` 
 
 `guard.ts` still blocked `rm` on Pi 1.7.0 (1 run, `scratch.txt` kept); without it, Pi and OpenCode default both deleted it (1 run each).
 
-For context files, Pi and OpenCode 2.4.3 both followed a project `AGENTS.md` and a project `CLAUDE.md` (2/2 each); Pi with `--no-context-files` ignored `CLAUDE.md` (2/2). OpenCode's [v2.3.1 release notes](https://github.com/anomalyco/opencode/releases/tag/v2.3.1) say it "again reads CLAUDE.md in any directory that has no AGENTS.md", and `OPENCODE_DISABLE_CLAUDE_CODE` skips every `CLAUDE.md`.
+For context files, I tested `AGENTS.md` and `CLAUDE.md` in separate projects, one file per project: Pi and OpenCode 2.4.3 both followed each (2/2 each); Pi with `--no-context-files` ignored `CLAUDE.md` (2/2). OpenCode's [v2.3.1 release notes](https://github.com/anomalyco/opencode/releases/tag/v2.3.1) say it "again reads CLAUDE.md in any directory that has no AGENTS.md", and `OPENCODE_DISABLE_CLAUDE_CODE` skips every `CLAUDE.md`.
 
 ## Setup: one model, one proxy
 
@@ -234,11 +234,11 @@ env -i HOME="$(mktemp -d)" PATH="$PATH" DEEPSEEK_API_KEY="$DEEPSEEK_API_KEY" \
   | jq -c 'select(.type=="step_finish") | .part.tokens'
 ```
 
-The pipeline itself does not fail when the API call fails, since Pi's JSON mode exits 0; in a real script, save Pi's output and run `check.sh` on it. My 1 December run gave Pi 1,163 input + 384 `cacheRead` = 1,547; OpenCode 3,697 input + 2,816 `cache.read` = 6,513. Both include cached tokens. OpenCode's `step_finish` excludes the title request, so compare 6,513 with the 6,523 main request in the retest table, not with 6,968. Both are a few tokens off the matrix numbers, which ran in different directories.
+The pipeline itself does not fail when the API call fails, since Pi's JSON mode exits 0; in a real script, save Pi's output and run `check.sh` on it. My 1 December run gave Pi 1,163 input + 384 `cacheRead` = 1,547; OpenCode 3,697 input + 2,816 `cache.read` = 6,513. Both include cached tokens. OpenCode's `step_finish` excludes the title request, so compare 6,513 with the 6,523 main request in the retest table, not with 6,968. Both are a few tokens off the retest table, whose batch runs used different directories.
 
 ## Pi vs OpenCode: which one I'd use
 
-Both need a sandbox you provide for unattended work. `CLAUDE.md` no longer separates them: in the retest both followed a project `CLAUDE.md` when no `AGENTS.md` was present. I'd use Pi for the small fixed prompt; on 1 December the no-op main request was 1,552 tokens, and OpenCode's fixed prompt grew from 5,376 to 6,523 between 2.2.5 and 2.4.3. OpenCode can still be cut to 5 tools with the eleven deny rules above, which brought its main request to 1,916 tokens (2,361 with the title request), at the cost of Code Mode. Check `stopReason` in JSON mode or use text mode for API-error exits.
+Both need a sandbox you provide for unattended work. `CLAUDE.md` no longer separates them: in the retest both followed a project `CLAUDE.md` when no `AGENTS.md` was present. I'd use Pi for the small fixed prompt; on 1 December the no-op main request was 1,552 tokens, and OpenCode's fixed prompt grew from 5,376 to 6,523 between 2.2.5 and 2.4.3. OpenCode can still be cut to 5 tools with the eleven deny rules above, which brought its main request to 1,916 tokens (2,361 with the title request), at the cost of Code Mode and the automation and generate tools. Check `stopReason` in JSON mode or use text mode for API-error exits.
 
 I'd use OpenCode if I wanted a deny rule in a config file to stop `rm` (on Pi that took an extension or removing bash) and non-zero exits on errors; that saves setup work, but it is not a security boundary either. Run it with `< /dev/null` and explicit deny rules. Either way, check tests and the diff; exit codes alone cannot establish success.
 
