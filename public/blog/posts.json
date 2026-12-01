@@ -185,10 +185,10 @@
   },
   {
     "slug": "pi-coding-agent-vs-opencode",
-    "title": "Pi coding agent vs OpenCode: same model, headless",
-    "summary": "All 40 coding runs passed; on DeepSeek, OpenCode used 2.3-3.9× Pi's mean input tokens. With a bad API key, Pi --mode json exited 0 and OpenCode exited 1.",
+    "title": "Pi vs OpenCode: the Pi coding agent tested headless",
+    "summary": "Pi vs OpenCode retested (Pi 1.7.0, OpenCode 2.4.3) on one model: no-op main request 1,552 vs 6,523 tokens; Pi's JSON mode still exits 0 on a bad API key.",
     "zhSlug": "pi-coding-agent-vs-opencode",
-    "zhTitle": "Pi coding agent vs OpenCode：同一模型，无人值守实测",
+    "zhTitle": "Pi vs OpenCode：同一模型下实测 Pi coding agent",
     "related": []
   },
   {
