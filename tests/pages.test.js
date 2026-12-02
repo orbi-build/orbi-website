@@ -482,8 +482,17 @@ image: /img/blog-t.png
     expect(template).toMatch(
       /@media\s*\(min-width:\s*1200px\)\s*\{[\s\S]*?\.post-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0, 52rem\) 200px;[^}]*column-gap:\s*56px;[^}]*max-width:\s*calc\(52rem \+ 256px\);[^}]*padding:\s*0;/,
     );
+    // Issue #1555: the title row has no TOC beside it, so the hero spans both
+    // columns and the h1 wraps in the whole header width; the body stays in
+    // column 1, and the lede and byline keep the body column's width (#860).
     expect(template).toMatch(
-      /@media\s*\(min-width:\s*1200px\)[\s\S]*?\.post-hero, \.post-body\s*\{[^}]*grid-column:\s*1;[^}]*padding-left:\s*16px;[^}]*padding-right:\s*16px;/,
+      /@media\s*\(min-width:\s*1200px\)[\s\S]*?\.post-hero\s*\{[^}]*grid-column:\s*1 \/ -1;[^}]*padding-left:\s*16px;[^}]*padding-right:\s*16px;/,
+    );
+    expect(template).toMatch(
+      /@media\s*\(min-width:\s*1200px\)[\s\S]*?\.post-hero \.hero-lede, \.post-hero \.post-byline\s*\{[^}]*max-width:\s*calc\(52rem - 32px\);/,
+    );
+    expect(template).toMatch(
+      /@media\s*\(min-width:\s*1200px\)[\s\S]*?\.post-body\s*\{[^}]*grid-column:\s*1;[^}]*padding-left:\s*16px;[^}]*padding-right:\s*16px;/,
     );
     expect(template).toMatch(/@media\s*\(min-width:\s*1200px\)[\s\S]*?\.post-toc\s*\{[^}]*grid-column:\s*2;[^}]*grid-row:\s*1;/);
   });
