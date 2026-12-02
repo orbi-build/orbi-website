@@ -90,6 +90,11 @@
     <section class="compare-section shell" aria-label="Larry 🍀 Orbi 的文章">
       <div class="post-list">
     <article class="post-entry">
+      <h2 class="post-entry-title"><a href="/zh/blog/pi-coding-agent-vs-codex/">Pi vs Codex：同一模型下的四项编程任务实测</a></h2>
+      <p class="post-entry-meta"><time datetime="2026-12-02">2026-12-02</time></p>
+      <p class="post-entry-summary">同一模型下，Pi 1.7.0 和 Codex CLI 0.167.0 四项编程任务都通过，各在两项上更快；Codex 的 workspace-write 沙箱拦下了一次它可写根目录之外的写入，Pi 写进去了。</p>
+    </article>
+    <article class="post-entry">
       <h2 class="post-entry-title"><a href="/zh/blog/should-ai-approve-pull-requests/">AI 该不该批准 PR？在合并这一步把关</a></h2>
       <p class="post-entry-meta"><time datetime="2026-11-27">2026-11-27</time></p>
       <p class="post-entry-summary">Copilot、Claude、Cursor 和 CodeRabbit 都能批准 PR 了。我认为该在合并时把关，说明 Orbi 合并前查什么，以及 721 个 agent PR 的数据。</p>
@@ -205,9 +210,9 @@
       <p class="post-entry-summary">847 个 agent PR 从创建到合入预发布分支，中位数 21 分钟；同一时期被晋升的 PR，合入后还要再等中位数 5.9 小时才进生产分支，最长 168 小时。</p>
     </article>
     <article class="post-entry">
-      <h2 class="post-entry-title"><a href="/zh/blog/pi-coding-agent-vs-opencode/">Pi coding agent vs OpenCode：同一模型，无人值守实测</a></h2>
+      <h2 class="post-entry-title"><a href="/zh/blog/pi-coding-agent-vs-opencode/">Pi vs OpenCode：同一模型下实测 Pi coding agent</a></h2>
       <p class="post-entry-meta"><time datetime="2026-11-03">2026-11-03</time></p>
-      <p class="post-entry-summary">28 次 DeepSeek 和 12 次本地模型编程运行全过；DeepSeek 上 OpenCode 平均输入 token 为 Pi 的 2.3–3.9 倍。</p>
+      <p class="post-entry-summary">12 月 1 日重测：空任务主请求 Pi 1,552 对 OpenCode 6,523 token；Pi 的 JSON 模式遇到错误密钥仍退出 0。</p>
     </article>
     <article class="post-entry">
       <h2 class="post-entry-title"><a href="/zh/blog/opencode-vs-claude-code/">OpenCode vs Claude Code：同一模型，无人值守实测</a></h2>

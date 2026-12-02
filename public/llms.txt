@@ -257,6 +257,10 @@ Shipping notes from the root domain: what each delivery run hit, what fixed
 it, and the numbers behind both, traced to the issues they came from. RSS
 feed of the English posts: https://orbi.build/blog/feed.xml
 
+- Pi vs Codex on the same model: 4 coding tasks (English):
+  https://orbi.build/blog/pi-coding-agent-vs-codex/
+- Pi vs Codex：同一模型下的四项编程任务实测 (Chinese):
+  https://orbi.build/zh/blog/pi-coding-agent-vs-codex/
 - Should AI approve pull requests? Gate the merge (English):
   https://orbi.build/blog/should-ai-approve-pull-requests/
 - AI 该不该批准 PR？在合并这一步把关 (Chinese):
@@ -349,9 +353,9 @@ feed of the English posts: https://orbi.build/blog/feed.xml
   https://orbi.build/blog/ai-code-review-bottleneck/
 - AI 代码评审是瓶颈吗？我们的 PR 卡在合并之后 (Chinese):
   https://orbi.build/zh/blog/ai-code-review-bottleneck/
-- Pi coding agent vs OpenCode: same model, headless (English):
+- Pi vs OpenCode: the Pi coding agent tested headless (English):
   https://orbi.build/blog/pi-coding-agent-vs-opencode/
-- Pi coding agent vs OpenCode：同一模型，无人值守实测 (Chinese):
+- Pi vs OpenCode：同一模型下实测 Pi coding agent (Chinese):
   https://orbi.build/zh/blog/pi-coding-agent-vs-opencode/
 - OpenCode vs Claude Code: same model, headless (English):
   https://orbi.build/blog/opencode-vs-claude-code/

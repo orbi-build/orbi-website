@@ -3648,6 +3648,30 @@ describe("blog failure path (Issue #212)", () => {
   });
 });
 
+// Issue #1541: `review: pending` marks a post the maintainer has not approved
+// yet. The build accepts the line and renders the post unchanged (the CI gate
+// on a promotion to main reads it); any other value is a typo that would
+// silently switch that gate off, so it fails the build naming the file.
+describe("blog review state (Issue #1541)", () => {
+  const front = (fields) =>
+    `---\n${Object.entries(fields).map(([k, v]) => `${k}: ${v}`).join("\n")}\n---\n\nBody paragraph.\n`;
+  const full = { title: "T", date: "2026-11-30", summary: "s", lang: "en", author: "Orbi", image: "/img/blog-t.png" };
+
+  it("accepts review: pending and renders the post exactly as without it", () => {
+    const plain = postFromSource("t.md", front(full));
+    const pending = postFromSource("t.md", front({ ...full, review: "pending" }));
+    expect(pending.html).toBe(plain.html);
+    expect(pending).not.toHaveProperty("review");
+  });
+
+  it("rejects any other review value, naming the file", () => {
+    expect(() => postFromSource("t.md", front({ ...full, review: "approved" })))
+      .toThrow(/content\/blog\/t\.md[\s\S]*"review"/);
+    expect(() => postFromSource("t.md", front({ ...full, review: "" })))
+      .toThrow(/content\/blog\/t\.md[\s\S]*"review"/);
+  });
+});
+
 // Issue #1226: a post may pin the day it was last updated. The page shows it
 // next to the publish date, the Article JSON-LD carries it as dateModified and
 // the sitemap entry carries it as lastmod. A post without `updated` keeps the
