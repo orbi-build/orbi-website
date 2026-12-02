@@ -2,7 +2,7 @@
   {
     "slug": "pi-coding-agent-vs-codex",
     "title": "Pi vs Codex on the same model: 4 coding tasks",
-    "summary": "Four coding tasks gave Pi and Codex the same test results on one model, with mixed runtimes. Write and context-file probes differed across our CLI setups.",
+    "summary": "Same model, four coding tasks: Pi and Codex both passed, neither consistently faster. Codex's sandbox refused a write outside its roots; Pi wrote the file.",
     "zhSlug": "pi-coding-agent-vs-codex",
     "zhTitle": "Pi vs Codex：同一模型下的四项编程任务实测",
     "related": []

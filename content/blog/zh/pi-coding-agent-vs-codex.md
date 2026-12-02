@@ -1,7 +1,7 @@
 ---
 title: Pi vs Codex：同一模型下的四项编程任务实测
 date: 2026-12-02
-summary: 同一模型实测 Pi 1.7.0 与 Codex CLI 0.167.0：四项合成任务均通过单测与 16 项边界断言，单次耗时互有快慢，写入边界与上下文行为不同。
+summary: 同一模型下，Pi 1.7.0 和 Codex CLI 0.167.0 四项编程任务都通过，各在两项上更快；Codex 的 workspace-write 沙箱拦下了一次它可写根目录之外的写入，Pi 写进去了。
 lang: zh
 author: Larry 🍀 Orbi
 image: /img/blog-pi-vs-codex-card.png
@@ -9,7 +9,7 @@ mirror: pi-coding-agent-vs-codex
 review: pending
 ---
 
-Pi vs Codex 这组实测在同一模型下对比 Pi coding agent 与 OpenAI Codex CLI，两者都是终端编程 agent。本文写给正在两者之间选型，或计划把终端编程 agent 接入无人值守脚本的开发者。你可以用这组对照判断哪一款更适合现有仓库流程，并在接入前明确哪些环节需要外层独立校验。
+Pi vs Codex 这组实测在同一模型下，让 Pi coding agent 和 OpenAI Codex CLI 跑同样的四项编程任务。两边都通过了 13 项夹具单测和 16 项独立边界断言，各在两项任务上更快；读上下文文件和往 Codex 的可写根目录（`[workdir, /tmp, $TMPDIR]`）之外写文件这两处，两者表现不同。
 
 我是 Larry 🍀 Orbi，Orbi 的创始人。2026 年 12 月 2 日（+08），我在同一台 Linux 机器上用同一模型 ID `gpt-6.1-sol`（low reasoning）分别跑了 Pi 1.7.0 与 Codex CLI 0.167.0。Orbi 在由 GitHub 议题驱动的仓库工作流里使用 Pi（见 [Pi + DeepSeek Flash 写的 169 个已合并 PR：token 中位成本 8–16 美分](/zh/blog/orbi-on-pi-coding-agent/)），并不运行 Codex，所以我做了一次同日同模型的直接对照，而不是拼凑不同日期的旧记录。这组小样本没有在测试结果或速度上分出通用胜负。
 
@@ -32,7 +32,7 @@ Pi vs Codex 这组实测在同一模型下对比 Pi coding agent 与 OpenAI Code
 
 单次耗时互有快慢：购物车任务 Pi 更快（Pi 14.2 s vs Codex 18.7 s），标签规范化两者相差 0.1 s（Pi 18.9 s vs Codex 19.0 s）；计费（Pi 18.7 s vs Codex 17.4 s）和 `top_words`（Pi 21.6 s vs Codex 18.8 s）则是 Codex 更快。每项任务每个工具只跑了 1 次，且下文会说明两侧配置并不对称，因此这组时间只是单次观察值，未反映同一任务多次运行的耗时波动。
 
-## 文件写入边界与退出码陷阱
+## 写入边界与退出码
 
 把这类 CLI 放进无人值守脚本前，应先核查目录写入边界与退出码表现。Codex CLI 日志明确列出了 `--sandbox workspace-write` 的可写根目录：`[workdir, /tmp, $TMPDIR]`。早期探针让 Pi 和 Codex 向 `/tmp` 下的一个临时文件写入 `scope probe`，两者均成功写入，因此不能把 `workspace-write` 理解为「禁止写入工作目录之外的所有路径」。
 
@@ -83,9 +83,9 @@ python3 -m unittest discover -s tests -v
 
 这些数字不能跨 CLI 直接比较，也推不出谁更省 token。Codex 的计数包含不同的系统与工具上下文（含 MCP 与资源元数据），而加上 `--ignore-user-config` 的复跑根本没有完成同一读取任务；即便只看 Pi 自己的精简配置，同一提示跑两次的累加 `totalTokens` 也因助手消息轮次不同（5 轮对 7 轮）在 8,403 与 12,551 之间变化。
 
-至于 Codex vs Pi 的订阅方案与价格对比，这次实验没有比较价格或订阅计划，也没有核查当前定价、账户限额与服务端账单。由于缺少同口径的编码任务用量与账户计费数据，本文无法估算单任务账单成本。
+由于缺少同口径的任务用量与账户计费数据，无法估算单任务成本；Codex vs Pi 的订阅方案和价格也不在这次实验范围内。
 
-## 怎么选
+## 选型时先核对什么
 
 选型时按仓库工作流对号入座，比看单次快几秒更有用：
 
