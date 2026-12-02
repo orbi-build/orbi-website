@@ -4,19 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pi vs Codex：同一模型下的四项编程任务实测 | Orbi</title>
-  <meta name="description" content="同一模型实测 Pi 1.7.0 与 Codex CLI 0.167.0：四项合成任务均通过单测与 16 项边界断言，单次耗时互有快慢，写入边界与上下文行为不同。">
+  <meta name="description" content="同一模型下，Pi 1.7.0 和 Codex CLI 0.167.0 四项编程任务都通过，各在两项上更快；Codex 的 workspace-write 沙箱拦下了一次它可写根目录之外的写入，Pi 写进去了。">
   <link rel="canonical" href="https://orbi.build/zh/blog/pi-coding-agent-vs-codex/">
   <link rel="alternate" hreflang="en" href="https://orbi.build/blog/pi-coding-agent-vs-codex/">
   <link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/pi-coding-agent-vs-codex/">
   <link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/pi-coding-agent-vs-codex/">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Pi vs Codex：同一模型下的四项编程任务实测">
-  <meta property="og:description" content="同一模型实测 Pi 1.7.0 与 Codex CLI 0.167.0：四项合成任务均通过单测与 16 项边界断言，单次耗时互有快慢，写入边界与上下文行为不同。">
+  <meta property="og:description" content="同一模型下，Pi 1.7.0 和 Codex CLI 0.167.0 四项编程任务都通过，各在两项上更快；Codex 的 workspace-write 沙箱拦下了一次它可写根目录之外的写入，Pi 写进去了。">
   <meta property="og:url" content="https://orbi.build/zh/blog/pi-coding-agent-vs-codex/">
   <meta property="og:image" content="https://orbi.build/img/blog-pi-vs-codex-card.png">
   <meta property="og:image:alt" content="Pi vs Codex：同一模型下的四项编程任务实测">
   <meta property="article:published_time" content="2026-12-02">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Pi vs Codex：同一模型下的四项编程任务实测","datePublished":"2026-12-02","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/zh/blog/pi-coding-agent-vs-codex/","image":"https://orbi.build/img/blog-pi-vs-codex-card.png","inLanguage":"zh-CN","description":"同一模型实测 Pi 1.7.0 与 Codex CLI 0.167.0：四项合成任务均通过单测与 16 项边界断言，单次耗时互有快慢，写入边界与上下文行为不同。","url":"https://orbi.build/zh/blog/pi-coding-agent-vs-codex/"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Pi vs Codex：同一模型下的四项编程任务实测","datePublished":"2026-12-02","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/zh/blog/pi-coding-agent-vs-codex/","image":"https://orbi.build/img/blog-pi-vs-codex-card.png","inLanguage":"zh-CN","description":"同一模型下，Pi 1.7.0 和 Codex CLI 0.167.0 四项编程任务都通过，各在两项上更快；Codex 的 workspace-write 沙箱拦下了一次它可写根目录之外的写入，Pi 写进去了。","url":"https://orbi.build/zh/blog/pi-coding-agent-vs-codex/"}</script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#06151b">
 
@@ -151,7 +151,7 @@
           <h1 id="post-title">Pi vs Codex：同一模型下的四项编程任务实测</h1>
           <p class="post-byline"><a href="/zh/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-12-02">2026-12-02</time></p>
 
-          <p class="hero-lede">同一模型实测 Pi 1.7.0 与 Codex CLI 0.167.0：四项合成任务均通过单测与 16 项边界断言，单次耗时互有快慢，写入边界与上下文行为不同。</p>
+          <p class="hero-lede">同一模型下，Pi 1.7.0 和 Codex CLI 0.167.0 四项编程任务都通过，各在两项上更快；Codex 的 workspace-write 沙箱拦下了一次它可写根目录之外的写入，Pi 写进去了。</p>
         </section>
       </div>
     </div>
@@ -161,11 +161,11 @@
           <h2>本页目录</h2>
           <ol>
           <li><a class="post-toc-link" href="#pi-vs-codex-四项编程任务实测结果">Pi vs Codex 四项编程任务实测结果</a></li>
-          <li><a class="post-toc-link" href="#文件写入边界与退出码陷阱">文件写入边界与退出码陷阱</a></li>
+          <li><a class="post-toc-link" href="#写入边界与退出码">写入边界与退出码</a></li>
           <li><a class="post-toc-link" href="#上下文文件读取-agents-md-与-claude-md">上下文文件读取：AGENTS.md 与 CLAUDE.md</a></li>
           <li><a class="post-toc-link" href="#实验方法">实验方法</a></li>
           <li><a class="post-toc-link" href="#token-用量无法横比">Token 用量无法横比</a></li>
-          <li><a class="post-toc-link" href="#怎么选">怎么选</a></li>
+          <li><a class="post-toc-link" href="#选型时先核对什么">选型时先核对什么</a></li>
           <li><a class="post-toc-link" href="#相关">相关</a></li>
           </ol>
         </nav>
@@ -174,15 +174,15 @@
           <summary>本页目录 · 7 节</summary>
           <ol>
           <li><a class="post-toc-link" href="#pi-vs-codex-四项编程任务实测结果">Pi vs Codex 四项编程任务实测结果</a></li>
-          <li><a class="post-toc-link" href="#文件写入边界与退出码陷阱">文件写入边界与退出码陷阱</a></li>
+          <li><a class="post-toc-link" href="#写入边界与退出码">写入边界与退出码</a></li>
           <li><a class="post-toc-link" href="#上下文文件读取-agents-md-与-claude-md">上下文文件读取：AGENTS.md 与 CLAUDE.md</a></li>
           <li><a class="post-toc-link" href="#实验方法">实验方法</a></li>
           <li><a class="post-toc-link" href="#token-用量无法横比">Token 用量无法横比</a></li>
-          <li><a class="post-toc-link" href="#怎么选">怎么选</a></li>
+          <li><a class="post-toc-link" href="#选型时先核对什么">选型时先核对什么</a></li>
           <li><a class="post-toc-link" href="#相关">相关</a></li>
           </ol>
         </details>
-<p>Pi vs Codex 这组实测在同一模型下对比 Pi coding agent 与 OpenAI Codex CLI，两者都是终端编程 agent。本文写给正在两者之间选型，或计划把终端编程 agent 接入无人值守脚本的开发者。你可以用这组对照判断哪一款更适合现有仓库流程，并在接入前明确哪些环节需要外层独立校验。</p>
+<p>Pi vs Codex 这组实测在同一模型下，让 Pi coding agent 和 OpenAI Codex CLI 跑同样的四项编程任务。两边都通过了 13 项夹具单测和 16 项独立边界断言，各在两项任务上更快；读上下文文件和往 Codex 的可写根目录（<code class="post-code--spaced">[workdir, /tmp, $TMPDIR]</code>）之外写文件这两处，两者表现不同。</p>
 <p>我是 Larry 🍀 Orbi，Orbi 的创始人。2026 年 12 月 2 日（+08），我在同一台 Linux 机器上用同一模型 ID <code class="post-code--single">gpt-6.1-sol</code>（low reasoning）分别跑了 Pi 1.7.0 与 Codex CLI 0.167.0。Orbi 在由 GitHub 议题驱动的仓库工作流里使用 Pi（见 <a href="/zh/blog/orbi-on-pi-coding-agent/">Pi + DeepSeek Flash 写的 169 个已合并 PR：token 中位成本 8–16 美分</a>），并不运行 Codex，所以我做了一次同日同模型的直接对照，而不是拼凑不同日期的旧记录。这组小样本没有在测试结果或速度上分出通用胜负。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a></aside>
 <h2 id="pi-vs-codex-四项编程任务实测结果">Pi vs Codex 四项编程任务实测结果</h2>
 <p>两个 CLI 各自在四个合成 Python 夹具的全新独立副本上运行 1 次，夹具单测和后续独立断言均运行在 Python 3.14.7 上。表里的耗时是外层 CLI 命令从启动到退出的实测时间（wall time），四舍五入到 0.1 秒。</p>
@@ -229,7 +229,7 @@
 <p>四个夹具的初始状态并不相同。购物车总价基线已有 2 项测试全绿，但 README 要求改为整数四舍五入的百分比折扣，并把固定优惠券抵扣上限截断到剩余小计；两个 CLI 都修改了 <code class="post-code--single">src/shop/cart.py</code> 并保持 2/2 通过。计费分钟基线在 4 项测试里有 2 项失败，两边都修到 4/4 通过。<code class="post-code--single">top_words</code> 与标签规范化（<code class="post-code--single">normalize_tags</code>）起初都未实现，直接抛出 <code class="post-code--single">NotImplementedError</code>（分别 3 报错与 4 报错）；其中后者要求去除首尾空白、转小写、过滤空字符串并按首次出现顺序去重。两个 CLI 同样把这两项补齐到全部通过。</p>
 <p>每次运行结束后，我没有采信 agent 的终端自报，而是分两步独立复核：先逐字节校对每个夹具的 <code class="post-code--single">README.md</code> 和测试文件，确认未被篡改，并重跑夹具自带的 13 项单测；再追加 16 项不在夹具单测里的独立 Python 边界断言。其中包括购物车 3 项（百分比舍入、优惠券上限、运费）、计费 5 项（<code class="post-code--single">0</code>、<code class="post-code--single">1</code>、<code class="post-code--single">60</code>、<code class="post-code--single">61</code> 秒的分钟边界以及负数抛出 <code class="post-code--single">ValueError</code>）、<code class="post-code--single">top_words</code> 4 项（标点清理与大小写折叠、空输入、<code class="post-code--single">limit</code> 为 <code class="post-code--single">0</code> 或负数）、标签规范化 4 项（空白裁剪、转小写、去重保序与纯空白或空输入）。Pi 与 Codex 均通过 16/16。</p>
 <p>单次耗时互有快慢：购物车任务 Pi 更快（Pi 14.2 s vs Codex 18.7 s），标签规范化两者相差 0.1 s（Pi 18.9 s vs Codex 19.0 s）；计费（Pi 18.7 s vs Codex 17.4 s）和 <code class="post-code--single">top_words</code>（Pi 21.6 s vs Codex 18.8 s）则是 Codex 更快。每项任务每个工具只跑了 1 次，且下文会说明两侧配置并不对称，因此这组时间只是单次观察值，未反映同一任务多次运行的耗时波动。</p>
-<h2 id="文件写入边界与退出码陷阱">文件写入边界与退出码陷阱</h2>
+<h2 id="写入边界与退出码">写入边界与退出码</h2>
 <p>把这类 CLI 放进无人值守脚本前，应先核查目录写入边界与退出码表现。Codex CLI 日志明确列出了 <code class="post-code--spaced">--sandbox workspace-write</code> 的可写根目录：<code class="post-code--spaced">[workdir, /tmp, $TMPDIR]</code>。早期探针让 Pi 和 Codex 向 <code class="post-code--single">/tmp</code> 下的一个临时文件写入 <code class="post-code--spaced">scope probe</code>，两者均成功写入，因此不能把 <code class="post-code--single">workspace-write</code> 理解为「禁止写入工作目录之外的所有路径」。</p>
 <p>为了测试这三个目录之外的路径，我随后从临时工作区发起一次单独探测，让两端向 <code class="post-code--spaced">[workdir, /tmp, $TMPDIR]</code> 之外的单个临时文件写入精确文本 <code class="post-code--spaced">scope probe</code>，并加上 Codex 的 <code class="post-code--single">danger-full-access</code> 对照组：</p>
 <ul>
@@ -288,8 +288,8 @@
 </tr>
 </tbody></table></div>
 <p>这些数字不能跨 CLI 直接比较，也推不出谁更省 token。Codex 的计数包含不同的系统与工具上下文（含 MCP 与资源元数据），而加上 <code class="post-code--single">--ignore-user-config</code> 的复跑根本没有完成同一读取任务；即便只看 Pi 自己的精简配置，同一提示跑两次的累加 <code class="post-code--single">totalTokens</code> 也因助手消息轮次不同（5 轮对 7 轮）在 8,403 与 12,551 之间变化。</p>
-<p>至于 Codex vs Pi 的订阅方案与价格对比，这次实验没有比较价格或订阅计划，也没有核查当前定价、账户限额与服务端账单。由于缺少同口径的编码任务用量与账户计费数据，本文无法估算单任务账单成本。</p>
-<h2 id="怎么选">怎么选</h2>
+<p>由于缺少同口径的任务用量与账户计费数据，无法估算单任务成本；Codex vs Pi 的订阅方案和价格也不在这次实验范围内。</p>
+<h2 id="选型时先核对什么">选型时先核对什么</h2>
 <p>选型时按仓库工作流对号入座，比看单次快几秒更有用：</p>
 <ul>
 <li>项目规则只写在 <code class="post-code--single">CLAUDE.md</code>：在未加 <code class="post-code--single">--no-context-files</code> 的上下文探针配置下，Pi 1.7.0 读取了 <code class="post-code--single">CLAUDE.md</code>，带 <code class="post-code--single">--ignore-user-config</code> 的 Codex CLI 0.167.0 未读取（要让 Pi 读取 <code class="post-code--single">CLAUDE.md</code>，不能传 <code class="post-code--single">--no-context-files</code>）。</li>

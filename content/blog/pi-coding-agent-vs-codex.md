@@ -1,7 +1,7 @@
 ---
 title: Pi vs Codex on the same model: 4 coding tasks
 date: 2026-12-02
-summary: On the same model, Pi and Codex both passed all four coding tasks and neither was consistently faster. Codex's workspace-write sandbox refused a write outside its writable roots; Pi wrote the file.
+summary: Same model, four coding tasks: Pi and Codex both passed, neither consistently faster. Codex's sandbox refused a write outside its roots; Pi wrote the file.
 lang: en
 author: Larry 🍀 Orbi
 image: /img/blog-pi-vs-codex-card.png

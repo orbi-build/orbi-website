@@ -10,7 +10,7 @@
       <link>https://orbi.build/blog/pi-coding-agent-vs-codex/</link>
       <guid isPermaLink="true">https://orbi.build/blog/pi-coding-agent-vs-codex/</guid>
       <pubDate>Wed, 02 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Four coding tasks gave Pi and Codex the same test results on one model, with mixed runtimes. Write and context-file probes differed across our CLI setups.</description>
+      <description>Same model, four coding tasks: Pi and Codex both passed, neither consistently faster. Codex's sandbox refused a write outside its roots; Pi wrote the file.</description>
     </item>
     <item>
       <title>Should AI approve pull requests? Gate the merge</title>
