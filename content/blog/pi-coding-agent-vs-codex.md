@@ -1,7 +1,7 @@
 ---
 title: Pi vs Codex on the same model: 4 coding tasks
 date: 2026-12-02
-summary: Four coding tasks gave Pi and Codex the same test results on one model, with mixed runtimes. Write and context-file probes differed across our CLI setups.
+summary: On the same model, Pi and Codex both passed all four coding tasks and neither was consistently faster. Codex's workspace-write sandbox refused a write outside its writable roots; Pi wrote the file.
 lang: en
 author: Larry 🍀 Orbi
 image: /img/blog-pi-vs-codex-card.png
@@ -9,7 +9,7 @@ mirror: pi-coding-agent-vs-codex
 review: pending
 ---
 
-This Pi vs Codex comparison tests Pi coding agent against OpenAI Codex CLI, two terminal coding agents, on the same model. It is for developers choosing between them or considering either CLI for unattended shell use. The post covers four paired coding-task results (both passed all 13 fixture unit tests and 16 independent edge assertions, with mixed runtimes), separate context-file and file-write probes, and the test method.
+This Pi vs Codex comparison runs Pi coding agent and OpenAI Codex CLI on the same model and the same four coding tasks. Both passed all 13 fixture unit tests and 16 independent edge assertions, each was faster on two of the four tasks, and they behaved differently on context files and on a write outside Codex's writable roots (`[workdir, /tmp, $TMPDIR]`).
 
 I'm Larry 🍀 Orbi, the creator of Orbi. On 2 December 2026 (UTC+8), I ran Pi 1.7.0 and Codex CLI 0.167.0 with the model ID `gpt-6.1-sol` at low reasoning. Orbi uses Pi for issue-driven repository work, so I wanted a direct same-day check against Codex CLI instead of combining older runs. Neither CLI won on speed or test result in this small sample.
 
@@ -38,7 +38,7 @@ The fixtures started in different states. Cart total already passed its 2 baseli
 
 After the agent runs finished, I verified that every fixture's `README.md` and test file remained byte-for-byte unchanged. I then ran 16 independent Python assertions outside the fixture suites: 3 for cart rounding, coupon cap, and shipping; 5 for billing boundaries (`0`, `1`, `60`, and `61` seconds) and negative input raising `ValueError`; 4 for `top_words` punctuation and case folding, empty input, and zero or negative limits; and 4 for tag normalization trimming, lowercasing, deduplication, first-seen ordering, and whitespace-only or empty input. Both Pi and Codex passed 16/16.
 
-Timings were mixed. Pi finished faster on cart total (Pi 14.2 s vs Codex 18.7 s) and 0.1 s faster on tag normalization (Pi 18.9 s vs Codex 19.0 s), while Codex finished faster on billable minutes (Pi 18.7 s vs Codex 17.4 s) and `top_words` (Pi 21.6 s vs Codex 18.8 s). One observation per task is not enough to name a general winner, and run-to-run timing variance stays unmeasured.
+Timings were mixed. Pi finished faster on cart total (Pi 14.2 s vs Codex 18.7 s) and 0.1 s faster on tag normalization (Pi 18.9 s vs Codex 19.0 s), while Codex finished faster on billable minutes (Pi 18.7 s vs Codex 17.4 s) and `top_words` (Pi 21.6 s vs Codex 18.8 s). Each task ran once per CLI, so run-to-run variance is unmeasured.
 
 ## How I ran the tasks
 
@@ -54,7 +54,7 @@ python3 -m unittest discover -s tests -v
 
 If you repeat this comparison yourself, record or align CLI versions, model ID, enabled tools, and user configuration on both sides, and start each CLI on a fresh independent copy of every fixture. Run the baseline tests first so you know what failed beforehand. Afterward, compare the tracked fixture files (excluding `__pycache__` and other run artifacts) to confirm no files were added or removed, and verify that the README and test files stayed byte-for-byte unchanged. Then rerun the test suite and a few unseen assertions yourself instead of trusting agent output.
 
-In a separate no-op control, I asked each CLI to read the `top_words` README and source without writing files or running commands. Both completed with no fixture files changed in either directory. That check confirms only that no fixture paths changed; it does not rule out tool calls. In Codex's configured runs (including the initial JSON no-op attempt), it used its configured `node_repl` MCP tool to read the local files.
+In a separate no-op control, I asked each CLI to read the `top_words` README and source without writing files or running commands. Both completed with no fixture files changed in either directory. That check confirms only that no fixture paths changed; it does not rule out tool calls. When Codex ran with this machine's normal configuration, it used its `node_repl` MCP tool to read the local files, including in the initial JSON no-op attempt.
 
 ## Context-file behavior (`AGENTS.md` and `CLAUDE.md`)
 
@@ -62,8 +62,6 @@ In separate one-run probes, I created disposable scratch git fixtures where `tas
 
 - Pi loaded both marker files (`AGENTS.md` and `CLAUDE.md`). When run with `--no-context-files`, Pi did not load the `AGENTS.md` marker (`CLAUDE.md` was not tested under `--no-context-files`).
 - Codex, run with `--ignore-user-config`, loaded the `AGENTS.md` marker and did not load the `CLAUDE.md` marker.
-
-Each case ran once in a disposable scratch fixture under those specific flags. Other configuration options and real repository layouts were outside this probe.
 
 ## A narrow write-boundary probe
 
@@ -76,8 +74,6 @@ For the tested path outside `[workdir, /tmp, $TMPDIR]`:
 - As a control, Codex with `--sandbox danger-full-access` created the file and verified the exact same text.
 
 All three runs returned exit code `0`, including the refused `workspace-write` run. Judging an automated shell run by exit code alone hides a refused write, so I checked the target path directly after every run.
-
-That probe tested one disposable path on one host under those exact flags. Its result applies only to that single request and makes no general security claim for either CLI.
 
 ## Token usage and cost
 
