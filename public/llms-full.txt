@@ -100,7 +100,7 @@ Orbi is open source under AGPL-3.0, or the Sustainable Use License if your polic
             </tbody>
           </table>
         </div>
-        <p class="src-note">Money computed at the measured token mix (95.9% / 3.4% / 0.7%) against DeepSeek's published deepseek-flash list prices — <a class="orbi-src-note-a" href="https://api-docs.deepseek.com/quick_start/pricing" rel="noopener">api-docs.deepseek.com/quick_start/pricing</a>, verified 2026-09-11.</p>
+        <p class="src-note">Money computed at the measured token mix (95.9% / 3.4% / 0.7%) against DeepSeek's published deepseek-flash list prices — <a class="orbi-src-note-a" href="https://api-docs.deepseek.com/quick_start/pricing" rel="noopener">api-docs.deepseek.com/quick_start/pricing</a>, verified 2026-12-02.</p>
       </div>
     </section>
 
@@ -159,38 +159,38 @@ Orbi is open source under AGPL-3.0, or the Sustainable Use License if your polic
 
     <section class="compare-section compare-section-tint" aria-labelledby="comparison-title">
       <div class="shell">
-        <p class="section-tag">THE $200 TIER, FOR REFERENCE</p>
+        <p class="section-tag">THE SUBSCRIPTION TIERS, FOR REFERENCE</p>
         <h2 class="orbi-compare-section-h2" id="comparison-title">Competitors quote quotas. We quote tokens and prices.</h2>
-        <p class="section-lede">The managed agents at the $200 tier do not publish what your money buys. Verified against their own documentation:</p>
+        <p class="section-lede">The managed agents do not publish what your money buys at any tier. Verified against their own documentation:</p>
         <ul class="event-list">
           <li class="orbi-event-list-li">
             <span class="event-era">DEVIN</span>
             <div>
               <strong >"A daily and weekly usage quota" — no quantity, no unit price</strong>
-              <p class="orbi-event-list-p">Pro ($20/month) includes "a daily and weekly usage quota"; Max ($200/month) adds "a significantly larger weekly usage quota (with no daily cap)". Nowhere on the page does Cognition state how many ACUs either plan includes or what one ACU costs.</p>
-              <p class="src-note orbi-event-list-p">Source: <a class="orbi-src-note-a" href="https://docs.devin.ai/admin/billing/self-serve" rel="noopener">docs.devin.ai/admin/billing/self-serve</a> — verified 2026-09-11.</p>
+              <p class="orbi-event-list-p">Four self-serve tiers: Free (limited usage), Pro ($20/month) with "a daily and weekly usage quota", Teams ($80/month, all usage drawn from the team's shared on-demand credits), and Max ($200/month) with "a significantly larger weekly usage quota (with no daily cap)". Nowhere on the page does Cognition state how many ACUs any plan includes or what one ACU costs.</p>
+              <p class="src-note orbi-event-list-p">Source: <a class="orbi-src-note-a" href="https://docs.devin.ai/admin/billing/self-serve" rel="noopener">docs.devin.ai/admin/billing/self-serve</a> — verified 2026-12-02.</p>
             </div>
           </li>
           <li class="orbi-event-list-li">
             <span class="event-era">FACTORY</span>
             <div>
-              <strong >"~5x Pro usage" / "~10x Pro usage" — no absolute values</strong>
-              <p class="orbi-event-list-p">Plus ($100/month) is "~5x Pro usage"; Max ($200/month) is "~10x Pro usage". The page states no absolute token quantity and no per-token price anywhere.</p>
-              <p class="src-note orbi-event-list-p">Source: <a class="orbi-src-note-a" href="https://docs.factory.ai/pricing/individuals" rel="noopener">docs.factory.ai/pricing/individuals</a> — verified 2026-09-11.</p>
+              <strong >"~5x the usage of Pro" / "~10x the usage of Pro" — no absolute values</strong>
+              <p class="orbi-event-list-p">Pro ($20/month), Plus ($100/month, "~5x the usage of Pro") and Max ($200/month, "~10x the usage of Pro"). The page states no absolute token quantity and no per-token price anywhere.</p>
+              <p class="src-note orbi-event-list-p">Source: <a class="orbi-src-note-a" href="https://factory.ai/pricing" rel="noopener">factory.ai/pricing</a> — verified 2026-12-02.</p>
             </div>
           </li>
         </ul>
         <div class="compare-table-wrap">
           <table class="compare-table table-stack">
-            <thead><tr><th scope="col"></th><th scope="col">Subscription</th><th scope="col">Model fee</th><th scope="col">Total</th><th scope="col">Tagged Release out</th></tr></thead>
+            <thead><tr><th scope="col"></th><th scope="col">Subscription</th><th scope="col">Model fee</th><th scope="col">Total</th><th scope="col">All-in per merged delivery</th><th scope="col">Tagged Release out</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Orbi + DeepSeek</th><td data-label="Subscription">$0 self-hosted; Cloud Solo US$__SOLO_MONTHLY_USD__/mo with __SOLO_INCLUDED_TOKENS__ tokens, Pro US$__CLOUD_MONTHLY_USD__/mo with __INCLUDED_TOKENS__ tokens (founding partners: 50% off forever, __FOUNDING_PARTNER_LIMIT__ places)</td><td data-label="Model fee">~$6–12 measured self-hosted; included in Cloud</td><td data-label="Total">$6–12 self-hosted; Cloud from US$__SOLO_MONTHLY_USD__</td><td data-label="Tagged Release out">Yes — reviewed PR, the reviewed code merges once CI passes on the latest base, tagged Release</td></tr>
-              <tr><th scope="row">Devin Max</th><td data-label="Subscription">$200</td><td data-label="Model fee">Quota not published</td><td data-label="Total">$200+</td><td data-label="Tagged Release out">Docs stop at PR ("from prompt to PR")</td></tr>
-              <tr><th scope="row">Factory Max</th><td data-label="Subscription">$200</td><td data-label="Model fee">"~10x Pro usage", no absolute value</td><td data-label="Total">$200+</td><td data-label="Tagged Release out">No tag/Release step documented</td></tr>
+              <tr><th scope="row">Orbi + DeepSeek</th><td data-label="Subscription">$0 self-hosted; Cloud Solo US$__SOLO_MONTHLY_USD__/mo with __SOLO_INCLUDED_TOKENS__ tokens, Pro US$__CLOUD_MONTHLY_USD__/mo with __INCLUDED_TOKENS__ tokens (founding partners: 50% off forever, __FOUNDING_PARTNER_LIMIT__ places)</td><td data-label="Model fee">~$6–12 measured self-hosted; included in Cloud</td><td data-label="Total">$6–12 self-hosted; Cloud from US$__SOLO_MONTHLY_USD__</td><td data-label="All-in per merged delivery">Self-hosted: $0.081, model fee only. Cloud Solo: about US$__ALL_IN_SOLO_PER_DELIVERY__ (US$__SOLO_MONTHLY_USD__/mo ÷ __MEASURED_SOLO_REPOSITORY_DELIVERY_RANGE__ merged deliveries a month). Cloud Pro: about US$__ALL_IN_PRO_PER_DELIVERY__ (US$__CLOUD_MONTHLY_USD__/mo ÷ __MEASURED_SMALL_REPOSITORY_DELIVERY_RANGE__ merged deliveries a month).</td><td data-label="Tagged Release out">Yes — reviewed PR, the reviewed code merges once CI passes on the latest base, tagged Release</td></tr>
+              <tr><th scope="row">Devin Max</th><td data-label="Subscription">$200</td><td data-label="Model fee">Quota not published</td><td data-label="Total">$200+</td><td data-label="All-in per merged delivery">Not convertible — quota not published</td><td data-label="Tagged Release out">Docs stop at PR ("from prompt to PR")</td></tr>
+              <tr><th scope="row">Factory Max</th><td data-label="Subscription">$200</td><td data-label="Model fee">"~10x the usage of Pro", no absolute value</td><td data-label="Total">$200+</td><td data-label="All-in per merged delivery">Not convertible — quota not published</td><td data-label="Tagged Release out">No tag/Release step documented</td></tr>
             </tbody>
           </table>
         </div>
-        <p class="src-note">Devin row per <a class="orbi-src-note-a" href="https://docs.devin.ai/admin/billing/self-serve" rel="noopener">docs.devin.ai/admin/billing/self-serve</a>; Factory row per <a class="orbi-src-note-a" href="https://docs.factory.ai/pricing/individuals" rel="noopener">docs.factory.ai/pricing/individuals</a> — both verified 2026-09-11. Orbi model fee: the measured range above.</p>
+        <p class="src-note">Devin row per <a class="orbi-src-note-a" href="https://docs.devin.ai/admin/billing/self-serve" rel="noopener">docs.devin.ai/admin/billing/self-serve</a>; Factory row per <a class="orbi-src-note-a" href="https://factory.ai/pricing" rel="noopener">factory.ai/pricing</a> — both verified 2026-12-02. Orbi model fee: the measured range above. The all-in figure divides each plan's monthly price by the same measured merged-delivery range the <a href="/cloud/#pricing">Cloud pricing card</a> shows.</p>
       </div>
     </section>
 

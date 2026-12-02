@@ -1,6 +1,6 @@
 import { visitSignals } from "./bot-detection.js";
 import pricing from "./pricing.json";
-import { foundingDiscountNote, paidPriceReplacements } from "./pricing-tokens.js";
+import { allInPerDelivery, foundingDiscountNote, paidPriceReplacements } from "./pricing-tokens.js";
 
 // Single source of truth for the Cloud monthly price and the included token
 // quota (Issues #102, #138). The shipped HTML carries monthlyUsdToken and
@@ -37,6 +37,16 @@ const MEASURED_SOLO_REPOSITORY_DELIVERY_RANGE = pricing.measuredSoloRepositoryDe
 const MEASURED_LARGE_CODEBASE_DELIVERIES = String(pricing.measuredLargeCodebaseDeliveries);
 const MEASURED_SOLO_LARGE_CODEBASE_DELIVERIES = String(pricing.measuredSoloLargeCodebaseDeliveries);
 const MEASURED_SNAPSHOT_DELIVERIES = String(pricing.measuredSnapshotDeliveries);
+// Issue #1552: the cost table's all-in price per merged delivery, divided from
+// the same two delivery ranges the Cloud pricing cards print.
+const ALL_IN_SOLO_PER_DELIVERY = allInPerDelivery(
+  pricing.soloMonthlyUsd,
+  pricing.measuredSoloRepositoryDeliveryRange,
+);
+const ALL_IN_PRO_PER_DELIVERY = allInPerDelivery(
+  pricing.cloudMonthlyUsd,
+  pricing.measuredSmallRepositoryDeliveryRange,
+);
 
 const HOST_ALIASES = {
   "www.orbi.build": "orbi.build",
@@ -916,6 +926,8 @@ async function assetResponse(asset, cloudLoginConfigured, founding = { logins: [
       MEASURED_SMALL_REPOSITORY_DELIVERY_RANGE,
     )
     .replaceAll(pricing.measuredSoloRepositoryDeliveryRangeToken, MEASURED_SOLO_REPOSITORY_DELIVERY_RANGE)
+    .replaceAll(pricing.allInSoloPerDeliveryToken, ALL_IN_SOLO_PER_DELIVERY)
+    .replaceAll(pricing.allInProPerDeliveryToken, ALL_IN_PRO_PER_DELIVERY)
     .replaceAll(pricing.measuredLargeCodebaseDeliveriesToken, MEASURED_LARGE_CODEBASE_DELIVERIES)
     .replaceAll(pricing.measuredSoloLargeCodebaseDeliveriesToken, MEASURED_SOLO_LARGE_CODEBASE_DELIVERIES)
     .replaceAll(pricing.measuredSnapshotDeliveriesToken, MEASURED_SNAPSHOT_DELIVERIES)

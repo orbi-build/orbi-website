@@ -38,6 +38,22 @@ export function foundingDiscountNote(pricing, { zh = false, remaining = pricing.
   return foundingPlacesRemain(remaining) ? FOUNDING_DISCOUNT_NOTE[zh ? "zh" : "en"] : "";
 }
 
+// Issue #1552: the all-in price per merged delivery is a plan's monthly price
+// divided by the measured merged-delivery range the Cloud pricing card prints
+// (pricing.measured*RepositoryDeliveryRange). Both pages quote the same two
+// numbers: the range is read from its token on the cost page's own text, and
+// this function recomputes the quotient from that same value, so a range edited
+// in pricing.json moves /cost/ and /cloud/ together and neither can carry a
+// hand-typed second copy. A range without two numbers fails loudly here rather
+// than shipping "NaN" to a visitor.
+export function allInPerDelivery(monthlyUsd, range) {
+  const numbers = String(range).match(/\d+/g);
+  if (!numbers || numbers.length < 2) throw new Error(`all-in price: "${range}" is not a delivery range`);
+  const [low, high] = numbers.map(Number);
+  const perDelivery = (count) => (Number(monthlyUsd) / count).toFixed(2);
+  return `${perDelivery(high)}–${perDelivery(low)}`;
+}
+
 export function paidPriceReplacements(pricing, remaining = pricing.foundingPartnerRemaining) {
   const founding = foundingPlacesRemain(remaining);
   // Issue #1310: an amount that is not a whole number of dollars ships with
