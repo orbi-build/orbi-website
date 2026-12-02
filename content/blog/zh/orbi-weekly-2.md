@@ -54,6 +54,8 @@ Orbi 创始人
 
 ## 相关
 
+- 上一期：[Orbi 周报 #1：k8e 的 etcd 测试先被打回，以及 9 月最后一周的新东西](/zh/blog/orbi-weekly-1/)
+- 下一期：[Orbi 周报 #3：Telegram 通知与终端 Follow 模式](/zh/blog/orbi-weekly-3/)
 - [Orbi 周报合集](/zh/guides/newsletter/)
 - [Orbi 和其他编程 agent 的对比](/zh/compare/)
 - [Orbi Cloud](/zh/cloud/?ref=blog-nl02)

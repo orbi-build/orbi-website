@@ -54,6 +54,7 @@ Have a ticket you'd hand over, or stuck somewhere? Just reply to this email.
 
 ## Related
 
+- Next issue: [Orbi weekly #2: connect a repo, see suggestions](/blog/orbi-weekly-2/)
 - [Orbi weekly, every issue](/guides/newsletter/)
 - [How Orbi compares with other coding agents](/compare/)
 - [Orbi Cloud](/cloud/?ref=blog-nl01)
