@@ -270,7 +270,7 @@
 <p><a href="https://github.com/orbi-build/orbi">Orbi</a> 采用 AGPL-3.0 许可，自部署软件免费，模型 key 自备。<a href="/zh/cloud/?ref=blog-best-agent">Orbi Cloud</a> 是付费托管版，套餐以那一页为准。</p>
 <p>想把 Issue 交出去，一直推进到评审和合并，可以选它。</p>
 <h2 id="哪些-ai-编程-agent-能免费在自己的仓库上试用">哪些 AI 编程 agent 能免费在自己的仓库上试用？</h2>
-<p>这里比的是云端 agent，也就是不占用你本机、直接在仓库上干活的那种。能在你自己的私有仓库上免费试用的是 Orbi Cloud：14 天，不用绑卡。Orbi 从一句话需求起草 Issue，评审改动，CI 和必需的批准都通过后合并。自部署的 Orbi 免费，模型密钥自备。OpenCode 的 agent 本身免费，但跑在你自己的 GitHub Actions 里，用你自己的模型密钥。另外四家的云端 agent 都要从付费套餐起步，我核对的页面上都没写个人套餐能免费试用。GitHub 的 30 天 Enterprise 试用包含 Copilot，但没写是否包括云端 agent；grok.com 的定价页没加载出来。Cursor 的网址现在会跳转到它的新名字 Grok Build，表里的套餐名是现在的叫法。以下按各家官方定价页和文档整理，核对日期是 2026 年 12 月 3 日：</p>
+<p>这里比的是云端 agent，也就是不占用你本机、直接在仓库上干活的那种。能在你自己的私有仓库上免费试用的是 Orbi Cloud：14 天，不用绑卡。Orbi 从一句话需求起草 Issue，评审改动，CI 通过就合并；想自己批准合并，在 GitHub 分支保护里要求评审，Orbi 会等你批准。<a href="/zh/cloud/?ref=blog-best-agent">免费试用 Orbi Cloud →</a>自部署的 Orbi 免费，模型密钥自备。OpenCode 的 agent 本身免费，但跑在你自己的 GitHub Actions 里，用你自己的模型密钥。另外四家的云端 agent 都要从付费套餐起步，我核对的页面上都没写个人套餐能免费试用。GitHub 的 30 天 Enterprise 试用包含 Copilot，但没写是否包括云端 agent；grok.com 的定价页没加载出来。Cursor 的网址现在会跳转到它的新名字 Grok Build，表里的套餐名是现在的叫法。以下按各家官方定价页和文档整理，核对日期是 2026 年 12 月 3 日：</p>
 <p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
 <thead>
 <tr>
@@ -325,6 +325,7 @@
 </tr>
 </tbody></table></div>
 <p>Claude Code、Codex 和 Cursor 的云端任务都从套餐共用的用量上限里扣，试用那周任务多的话可能碰到上限。Copilot <a href="https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-cloud-agent">基于 Actions 的会话</a>最长跑 59 分钟。没有试用的，买一个月最低套餐是跑完下面这一周的最低成本；任务多的话仍可能碰到用量上限。</p>
+<p><a href="/zh/cloud/?ref=blog-best-agent">开始 14 天 Orbi Cloud 免费试用，不用绑卡 →</a></p>
 <h2 id="在自己的仓库上试用两个-agent-一周后比较">在自己的仓库上试用两个 agent，一周后比较</h2>
 <ol>
 <li><p>先准备 6–10 张真实小 Issue 的内容，写清各自的完成条件。等交给 agent 时再创建 Issue，脚本从创建时开始计时。</p>
