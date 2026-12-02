@@ -264,18 +264,25 @@
 <p>Self-hosted <a href="https://github.com/orbi-build/orbi">Orbi</a> costs nothing under AGPL-3.0 and uses your own model key. <a href="/cloud/?ref=blog-best-agent">Orbi Cloud</a> is the paid hosted version, with plans listed on that page.</p>
 <p>Pick it when you want Issues carried through review and merge.</p>
 <h2 id="which-ai-coding-agents-offer-a-free-trial-on-your-own-repo">Which AI coding agents offer a free trial on your own repo?</h2>
-<p>This compares cloud agents, the ones that work on your repo without your machine. Of the six, only Orbi Cloud states a free trial of its cloud agent on your own private repository; self-hosted Orbi is free with your own model key. OpenCode&#39;s agent is free but runs in your own GitHub Actions on your model key. The other four start their cloud agent at a paid plan, and none of the pages I checked states a free trial on an individual plan. GitHub&#39;s 30-day Enterprise trial includes Copilot but doesn&#39;t say whether that covers the cloud agent, and the grok.com pricing page didn&#39;t load for me. Cursor&#39;s URLs now redirect to Grok Build, its new name; the plan names below are the current ones. I checked each vendor&#39;s official pricing and docs on 3 December 2026:</p>
+<p>This compares cloud agents, the ones that work on your repo without your machine. Orbi Cloud is the one with a free trial on your own private repository: 14 days, no card. Orbi drafts the Issue from a one-line request, reviews the change, and merges it once your CI and any required approval pass. Self-hosted Orbi is free with your own model key. OpenCode&#39;s agent is free but runs in your own GitHub Actions on your model key. The other four start their cloud agent at a paid plan, and none of the pages I checked states a free trial on an individual plan. GitHub&#39;s 30-day Enterprise trial includes Copilot but doesn&#39;t say whether that covers the cloud agent, and the grok.com pricing page didn&#39;t load for me. Cursor&#39;s URLs now redirect to Grok Build, its new name; the plan names below are the current ones. I checked each vendor&#39;s official pricing and docs on 3 December 2026:</p>
 <p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
 <thead>
 <tr>
 <th scope="col">Agent</th>
-<th scope="col">Cloud agent on the free plan?</th>
+<th scope="col">Try the cloud agent free on an individual plan?</th>
 <th scope="col">Cheapest plan with it</th>
 <th scope="col">Free trial stated?</th>
 <th scope="col">To connect a private repo</th>
 </tr>
 </thead>
 <tbody><tr>
+<th scope="row"><strong>Orbi</strong></th>
+<td><strong>Yes: 14-day free trial, then Solo or Pro</strong></td>
+<td><a href="/cloud/?ref=blog-best-agent">Solo, $29/month</a></td>
+<td><a href="https://cloud-docs.orbi.build/limits-and-quotas">14 days, no card, 60M model tokens a month, one repository</a></td>
+<td>Install the Orbi GitHub App on the repository you pick, then describe the change in a sentence; Orbi drafts the Issue and starts</td>
+</tr>
+<tr>
 <th scope="row">Claude Code</th>
 <td>No</td>
 <td><a href="https://claude.com/pricing">Pro, $20/month</a></td>
@@ -309,13 +316,6 @@
 <td>No hosted plan; you pay your model provider, or use the optional <a href="https://opencode.ai/docs/console/go/">OpenCode Go</a> model plan at $10/month</td>
 <td>Not applicable</td>
 <td>The <a href="https://opencode.ai/v1/docs/github/"><code class="post-code--single">opencode-agent</code> App, a workflow and your provider&#39;s API key</a> as an Actions secret</td>
-</tr>
-<tr>
-<th scope="row">Orbi</th>
-<td>No free plan; the trial includes it</td>
-<td><a href="/cloud/?ref=blog-best-agent">Solo, $29/month</a></td>
-<td><a href="https://cloud-docs.orbi.build/limits-and-quotas">14 days, no card, 60M model tokens a month, one repository</a></td>
-<td>The Orbi GitHub App on the repository you pick</td>
 </tr>
 </tbody></table></div>
 <p>Claude Code, Codex and Cursor bill cloud work against the plan&#39;s shared usage limits, so a busy trial week can reach a cap. Copilot&#39;s <a href="https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-cloud-agent">Actions-based sessions</a> stop after 59 minutes. Where no trial is offered, one month of the cheapest plan is the lowest cost for the week below; a busy week can still hit its usage limit.</p>
