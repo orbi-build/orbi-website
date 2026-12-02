@@ -88,10 +88,15 @@ const PATH_REDIRECTS = new Map([
   ["/autonomous-coding-agent", "/guides/autonomous-coding-agent/"],
   ["/self-hosted-coding-agent", "/guides/self-hosted-coding-agent/"],
   ["/codex-github-issues", "/guides/codex-github-issues/"],
+  // Issue #1553: /self-hosted is the keyword short URL competitors use
+  // (tembo.io/self-hosted), so a visitor typing it reaches the same guide the
+  // slug alias above already points at instead of a 404.
+  ["/self-hosted", "/guides/self-hosted-coding-agent/"],
   ["/zh/issue-to-release", "/zh/guides/issue-to-release/"],
   ["/zh/autonomous-coding-agent", "/zh/guides/autonomous-coding-agent/"],
   ["/zh/self-hosted-coding-agent", "/zh/guides/self-hosted-coding-agent/"],
   ["/zh/codex-github-issues", "/zh/guides/codex-github-issues/"],
+  ["/zh/self-hosted", "/zh/guides/self-hosted-coding-agent/"],
   // Issue #964: the author page moved with the author name. The old slug lives
   // here and nowhere else, so every external link to it still reaches the page.
   ["/about/lawrence-liu", "/about/larry-orbi/"],
