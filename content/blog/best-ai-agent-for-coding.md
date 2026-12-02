@@ -72,7 +72,7 @@ Pick it when you want Issues carried through review and merge.
 
 ## Which AI coding agents offer a free trial on your own repo?
 
-This compares cloud agents, the ones that work on your repo without your machine. Orbi Cloud is the one with a free trial on your own private repository: 14 days, no card. Orbi drafts the Issue from a one-line request, reviews the change, and merges it once your CI and any required approval pass. Self-hosted Orbi is free with your own model key. OpenCode's agent is free but runs in your own GitHub Actions on your model key. The other four start their cloud agent at a paid plan, and none of the pages I checked states a free trial on an individual plan. GitHub's 30-day Enterprise trial includes Copilot but doesn't say whether that covers the cloud agent, and the grok.com pricing page didn't load for me. Cursor's URLs now redirect to Grok Build, its new name; the plan names below are the current ones. I checked each vendor's official pricing and docs on 3 December 2026:
+This compares cloud agents, the ones that work on your repo without your machine. Orbi Cloud is the one with a free trial on your own private repository: 14 days, no card. Orbi drafts the Issue from a one-line request, reviews the change, and merges it once your CI passes. Want to approve merges yourself? Require a review in GitHub branch protection and Orbi waits for it. [Try Orbi Cloud free →](/cloud/?ref=blog-best-agent) Self-hosted Orbi is free with your own model key. OpenCode's agent is free but runs in your own GitHub Actions on your model key. The other four start their cloud agent at a paid plan, and none of the pages I checked states a free trial on an individual plan. GitHub's 30-day Enterprise trial includes Copilot but doesn't say whether that covers the cloud agent, and the grok.com pricing page didn't load for me. Cursor's URLs now redirect to Grok Build, its new name; the plan names below are the current ones. I checked each vendor's official pricing and docs on 3 December 2026:
 
 | Agent | Try the cloud agent free on an individual plan? | Cheapest plan with it | Free trial stated? | To connect a private repo |
 |---|---|---|---|---|
@@ -84,6 +84,8 @@ This compares cloud agents, the ones that work on your repo without your machine
 | OpenCode | The agent is [free and open source](https://opencode.ai/docs/) | No hosted plan; you pay your model provider, or use the optional [OpenCode Go](https://opencode.ai/docs/console/go/) model plan at $10/month | Not applicable | The [`opencode-agent` App, a workflow and your provider's API key](https://opencode.ai/v1/docs/github/) as an Actions secret |
 
 Claude Code, Codex and Cursor bill cloud work against the plan's shared usage limits, so a busy trial week can reach a cap. Copilot's [Actions-based sessions](https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-cloud-agent) stop after 59 minutes. Where no trial is offered, one month of the cheapest plan is the lowest cost for the week below; a busy week can still hit its usage limit.
+
+[Start your 14-day Orbi Cloud trial, no card needed →](/cloud/?ref=blog-best-agent)
 
 ## Try two agents on your own repo for a week
 

@@ -84,7 +84,7 @@ Copilot 也能在 IDE 和 CLI 中运行，这里只讲它的云端 agent，GitHu
 
 ## 哪些 AI 编程 agent 能免费在自己的仓库上试用？
 
-这里比的是云端 agent，也就是不占用你本机、直接在仓库上干活的那种。能在你自己的私有仓库上免费试用的是 Orbi Cloud：14 天，不用绑卡。Orbi 从一句话需求起草 Issue，评审改动，CI 和必需的批准都通过后合并。自部署的 Orbi 免费，模型密钥自备。OpenCode 的 agent 本身免费，但跑在你自己的 GitHub Actions 里，用你自己的模型密钥。另外四家的云端 agent 都要从付费套餐起步，我核对的页面上都没写个人套餐能免费试用。GitHub 的 30 天 Enterprise 试用包含 Copilot，但没写是否包括云端 agent；grok.com 的定价页没加载出来。Cursor 的网址现在会跳转到它的新名字 Grok Build，表里的套餐名是现在的叫法。以下按各家官方定价页和文档整理，核对日期是 2026 年 12 月 3 日：
+这里比的是云端 agent，也就是不占用你本机、直接在仓库上干活的那种。能在你自己的私有仓库上免费试用的是 Orbi Cloud：14 天，不用绑卡。Orbi 从一句话需求起草 Issue，评审改动，CI 通过就合并；想自己批准合并，在 GitHub 分支保护里要求评审，Orbi 会等你批准。[免费试用 Orbi Cloud →](/zh/cloud/?ref=blog-best-agent)自部署的 Orbi 免费，模型密钥自备。OpenCode 的 agent 本身免费，但跑在你自己的 GitHub Actions 里，用你自己的模型密钥。另外四家的云端 agent 都要从付费套餐起步，我核对的页面上都没写个人套餐能免费试用。GitHub 的 30 天 Enterprise 试用包含 Copilot，但没写是否包括云端 agent；grok.com 的定价页没加载出来。Cursor 的网址现在会跳转到它的新名字 Grok Build，表里的套餐名是现在的叫法。以下按各家官方定价页和文档整理，核对日期是 2026 年 12 月 3 日：
 
 | Agent | 个人套餐能免费试用云端 agent 吗 | 含云端 agent 的最低套餐 | 写明的免费试用 | 接私有仓库要做什么 |
 |---|---|---|---|---|
@@ -96,6 +96,8 @@ Copilot 也能在 IDE 和 CLI 中运行，这里只讲它的云端 agent，GitHu
 | OpenCode | agent 本身[免费开源](https://opencode.ai/docs/) | 没有托管套餐，模型费用付给模型服务商，也可以选每月 $10 的 [OpenCode Go](https://opencode.ai/docs/console/go/) 模型订阅 | 不适用 | 装 [`opencode-agent` App、加工作流、把模型服务商的 API 密钥](https://opencode.ai/v1/docs/github/)存成 Actions secret |
 
 Claude Code、Codex 和 Cursor 的云端任务都从套餐共用的用量上限里扣，试用那周任务多的话可能碰到上限。Copilot [基于 Actions 的会话](https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-cloud-agent)最长跑 59 分钟。没有试用的，买一个月最低套餐是跑完下面这一周的最低成本；任务多的话仍可能碰到用量上限。
+
+[开始 14 天 Orbi Cloud 免费试用，不用绑卡 →](/zh/cloud/?ref=blog-best-agent)
 
 ## 在自己的仓库上试用两个 agent，一周后比较
 
