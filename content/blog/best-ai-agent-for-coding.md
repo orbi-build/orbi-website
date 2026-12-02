@@ -87,7 +87,7 @@ Cursor's URLs now redirect to Grok Build, its new name; the plan names above are
 
 ## Try two agents on your own repo for a week
 
-The docs won't tell you which is the best AI coding agent for your repo. A week of real issues will.
+To find the best AI coding agent for your repo, run a week of real issues through two of them.
 
 1. Pick 6–10 small, real issues with a clear definition of done. Create each issue when you hand it over: the script's clock starts at issue creation.
 
