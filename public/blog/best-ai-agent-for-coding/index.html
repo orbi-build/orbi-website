@@ -264,7 +264,7 @@
 <p>Self-hosted <a href="https://github.com/orbi-build/orbi">Orbi</a> costs nothing under AGPL-3.0 and uses your own model key. <a href="/cloud/?ref=blog-best-agent">Orbi Cloud</a> is the paid hosted version, with plans listed on that page.</p>
 <p>Pick it when you want Issues carried through review and merge.</p>
 <h2 id="which-ai-coding-agents-offer-a-free-trial-on-your-own-repo">Which AI coding agents offer a free trial on your own repo?</h2>
-<p>Of the six, only Orbi Cloud states a free trial of its cloud agent on your own private repository. OpenCode&#39;s agent is free but runs in your own GitHub Actions on your model key. The other four start their cloud agent at a paid plan, and none of the pages I checked states a free trial on an individual plan. GitHub&#39;s 30-day Enterprise trial includes Copilot but doesn&#39;t say whether that covers the cloud agent, and Cursor&#39;s pricing page didn&#39;t load for me. I checked each vendor&#39;s official pricing and docs on 3 December 2026:</p>
+<p>This compares cloud agents, the ones that work on your repo without your machine. Of the six, only Orbi Cloud states a free trial of its cloud agent on your own private repository; self-hosted Orbi is free with your own model key. OpenCode&#39;s agent is free but runs in your own GitHub Actions on your model key. The other four start their cloud agent at a paid plan, and none of the pages I checked states a free trial on an individual plan. GitHub&#39;s 30-day Enterprise trial includes Copilot but doesn&#39;t say whether that covers the cloud agent, and the grok.com pricing page didn&#39;t load for me. Cursor&#39;s URLs now redirect to Grok Build, its new name; the plan names below are the current ones. I checked each vendor&#39;s official pricing and docs on 3 December 2026:</p>
 <p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
 <thead>
 <tr>
@@ -283,15 +283,15 @@
 <td>The <a href="https://code.claude.com/docs/en/claude-code-on-the-web.md">Claude GitHub App</a> on the repo, or <code class="post-code--single">/web-setup</code> with your local <code class="post-code--single">gh</code> token</td>
 </tr>
 <tr>
-<th scope="row">Cursor</th>
+<th scope="row">Cursor (now Grok Build)</th>
 <td>No: <a href="https://docs.grok.com/build/agents-window/cloud-agent.md">&quot;Free and Plus don&#39;t include them&quot;</a></td>
 <td><a href="https://docs.grok.com/build/agents-window/help/account-and-billing/pricing.md">Premium, $30/month</a></td>
-<td>Not in the docs; the pricing page didn&#39;t load for me</td>
+<td>Not in the docs; the grok.com pricing page didn&#39;t load for me</td>
 <td>An account admin connects the <a href="https://docs.grok.com/build/agents-window/integrations/github.md">Cursor GitHub App</a>; you need read-write access</td>
 </tr>
 <tr>
 <th scope="row">Codex</th>
-<td>No: Free and Go list only the desktop app</td>
+<td>No: Free and Go (ChatGPT&#39;s $8 plan) list only the desktop app</td>
 <td><a href="https://learn.chatgpt.com/docs/pricing.md">Plus, $20/month</a></td>
 <td>Not on the pricing page</td>
 <td>Pick the repositories and <a href="https://learn.chatgpt.com/docs/environments/cloud-environments.md">connect GitHub</a> when prompted</td>
@@ -306,7 +306,7 @@
 <tr>
 <th scope="row">OpenCode</th>
 <td>The agent is <a href="https://opencode.ai/docs/">free and open source</a></td>
-<td>No hosted plan; you pay your model provider</td>
+<td>No hosted plan; you pay your model provider, or use the optional <a href="https://opencode.ai/docs/console/go/">OpenCode Go</a> model plan at $10/month</td>
 <td>Not applicable</td>
 <td>The <a href="https://opencode.ai/v1/docs/github/"><code class="post-code--single">opencode-agent</code> App, a workflow and your provider&#39;s API key</a> as an Actions secret</td>
 </tr>
@@ -314,11 +314,11 @@
 <th scope="row">Orbi</th>
 <td>No free plan; the trial includes it</td>
 <td><a href="/cloud/?ref=blog-best-agent">Solo, $29/month</a></td>
-<td>14 days, no card, 60M model tokens a month, one repository</td>
-<td>The Orbi GitHub App on the repositories you pick</td>
+<td><a href="https://cloud-docs.orbi.build/limits-and-quotas">14 days, no card, 60M model tokens a month, one repository</a></td>
+<td>The Orbi GitHub App on the repository you pick</td>
 </tr>
 </tbody></table></div>
-<p>Cursor&#39;s URLs now redirect to Grok Build, its new name; the plan names above are the current ones. Claude Code, Codex and Cursor bill cloud work against the plan&#39;s shared usage limits, so a busy trial week can reach a cap. Copilot&#39;s Actions-based sessions stop after 59 minutes. Where no trial is offered, one month of the cheapest plan is the lowest cost for the week below; a busy week can still hit its usage limit.</p>
+<p>Claude Code, Codex and Cursor bill cloud work against the plan&#39;s shared usage limits, so a busy trial week can reach a cap. Copilot&#39;s <a href="https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-cloud-agent">Actions-based sessions</a> stop after 59 minutes. Where no trial is offered, one month of the cheapest plan is the lowest cost for the week below; a busy week can still hit its usage limit.</p>
 <h2 id="try-two-agents-on-your-own-repo-for-a-week">Try two agents on your own repo for a week</h2>
 <p>To find the best AI coding agent for your repo, run a week of real issues through two of them.</p>
 <ol>
