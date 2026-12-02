@@ -270,7 +270,7 @@
 <p><a href="https://github.com/orbi-build/orbi">Orbi</a> 采用 AGPL-3.0 许可，自部署软件免费，模型 key 自备。<a href="/zh/cloud/?ref=blog-best-agent">Orbi Cloud</a> 是付费托管版，套餐以那一页为准。</p>
 <p>想把 Issue 交出去，一直推进到评审和合并，可以选它。</p>
 <h2 id="哪些-ai-编程-agent-能免费在自己的仓库上试用">哪些 AI 编程 agent 能免费在自己的仓库上试用？</h2>
-<p>六种工具里，只有 Orbi Cloud 写明可以免费试用云端 agent，而且是在你自己的私有仓库上。OpenCode 的 agent 本身免费，但跑在你自己的 GitHub Actions 里，用你自己的模型密钥。另外四家的云端 agent 都要从付费套餐起步，定价页上也没写试用。以下按各家官方定价页和文档整理，核对日期是 2026 年 12 月 3 日：</p>
+<p>六种工具里，只有 Orbi Cloud 写明可以免费试用云端 agent，而且是在你自己的私有仓库上。OpenCode 的 agent 本身免费，但跑在你自己的 GitHub Actions 里，用你自己的模型密钥。另外四家的云端 agent 都要从付费套餐起步，我核对的页面上都没写个人套餐能免费试用。GitHub 的 30 天 Enterprise 试用包含 Copilot，但没写是否包括云端 agent；Cursor 的定价页没加载出来。以下按各家官方定价页和文档整理，核对日期是 2026 年 12 月 3 日：</p>
 <p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
 <thead>
 <tr>
@@ -285,14 +285,14 @@
 <th scope="row">Claude Code</th>
 <td>没有</td>
 <td><a href="https://claude.com/pricing">Pro，每月 $20</a></td>
-<td>定价页没写</td>
+<td>只有走销售流程的 Enterprise 写了试用，Pro 和 Max 没有</td>
 <td>在仓库上装 <a href="https://code.claude.com/docs/en/claude-code-on-the-web.md">Claude GitHub App</a>，或用 <code class="post-code--single">/web-setup</code> 交出本机的 <code class="post-code--single">gh</code> 令牌</td>
 </tr>
 <tr>
 <th scope="row">Cursor</th>
 <td>没有，文档原话是 <a href="https://docs.grok.com/build/agents-window/cloud-agent.md">&quot;Free and Plus don&#39;t include them&quot;</a></td>
 <td><a href="https://docs.grok.com/build/agents-window/help/account-and-billing/pricing.md">Premium，每月 $30</a></td>
-<td>文档没写；定价页我没打开</td>
+<td>文档没写；定价页没加载出来</td>
 <td>由账号管理员连接 <a href="https://docs.grok.com/build/agents-window/integrations/github.md">Cursor GitHub App</a>，你要有仓库读写权限</td>
 </tr>
 <tr>
@@ -306,7 +306,7 @@
 <th scope="row">GitHub Copilot</th>
 <td>没有</td>
 <td><a href="https://github.com/features/copilot/plans">Pro，每月 $10</a></td>
-<td>GitHub 的 <a href="https://github.com/pricing">30 天 Enterprise 试用</a>列了 Copilot，没写是否包含云端 agent</td>
+<td>套餐页没写；GitHub 的 <a href="https://github.com/pricing">30 天 Enterprise 试用</a>包含 Copilot，没写是否包括云端 agent</td>
 <td>仓库<a href="https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-cloud-agent">在 GitHub 上，且你有写权限</a></td>
 </tr>
 <tr>
@@ -324,7 +324,7 @@
 <td>把 Orbi GitHub App 装到你选的仓库上</td>
 </tr>
 </tbody></table></div>
-<p>Cursor 的网址现在会跳转到它的新名字 Grok Build，表里的套餐名是现在的叫法。Claude Code、Codex 和 Cursor 的云端任务都从套餐共用的用量上限里扣，试用那周任务多的话可能碰到上限。Copilot 基于 Actions 的会话最长跑 59 分钟。没有试用的，买一个月最低套餐就够跑完下面这一周。</p>
+<p>Cursor 的网址现在会跳转到它的新名字 Grok Build，表里的套餐名是现在的叫法。Claude Code、Codex 和 Cursor 的云端任务都从套餐共用的用量上限里扣，试用那周任务多的话可能碰到上限。Copilot 基于 Actions 的会话最长跑 59 分钟。没有试用的，买一个月最低套餐是跑完下面这一周的最低成本；任务多的话仍可能碰到用量上限。</p>
 <h2 id="在自己的仓库上试用两个-agent-一周后比较">在自己的仓库上试用两个 agent，一周后比较</h2>
 <ol>
 <li><p>先准备 6–10 张真实小 Issue 的内容，写清各自的完成条件。等交给 agent 时再创建 Issue，脚本从创建时开始计时。</p>
