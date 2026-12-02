@@ -171,16 +171,25 @@
 <h2 id="安装这个-action">安装这个 action</h2>
 <p>两条路都要求你是仓库管理员。</p>
 <p><strong>快速安装。</strong> 在要接的仓库里运行 <code class="post-code--single">claude</code>，然后执行 <code class="post-code--single">/install-github-app</code>。它会带你安装 Claude GitHub App、选择要加的 workflow，并存下一个凭据：Claude Console 的 API key，或者用 <code class="post-code--spaced">claude setup-token</code> 生成的 OAuth token（花的是 Claude 订阅）。装完它推一个带 workflow 文件的分支，并在 GitHub 上打开一个待创建的 pull request；你创建并合并这个 PR，workflow 才生效。快速安装只支持 remote 在 github.com 上的仓库。（<a href="https://code.claude.com/docs/en/github-actions">快速安装</a>，核对日期：2026-12-02。）</p>
-<p><strong>手动安装。</strong> 先在仓库上装 <a href="https://github.com/apps/claude">Claude GitHub App</a>，把 <code class="post-code--single">ANTHROPIC_API_KEY</code> 或 <code class="post-code--single">CLAUDE_CODE_OAUTH_TOKEN</code> 加成 Actions secret，再把 <a href="https://github.com/anthropics/claude-code-action/blob/main/examples/claude.yml">examples/claude.yml</a> 复制进 <code class="post-code--single">.github/workflows/</code>。这个文件本身就是能跑的 workflow：按提交状态，它在 Issue 或 PR 评论里回应 @claude，用 <code class="post-code--single">anthropic_api_key</code> 认证。用订阅 token 的话，这一步的 <code class="post-code--single">with:</code> 换成 <code class="post-code--single">claude_code_oauth_token</code>，读的是 <code class="post-code--single">CLAUDE_CODE_OAUTH_TOKEN</code> 这个 secret。（<a href="https://code.claude.com/docs/en/github-actions">手动安装</a>，核对日期：2026-12-02。）</p>
+<p><strong>手动安装。</strong> 先在仓库上装 <a href="https://github.com/apps/claude">Claude GitHub App</a>，把 <code class="post-code--single">ANTHROPIC_API_KEY</code> 或 <code class="post-code--single">CLAUDE_CODE_OAUTH_TOKEN</code> 加成 Actions secret，再把 <a href="https://github.com/anthropics/claude-code-action/blob/main/examples/claude.yml">examples/claude.yml</a> 复制进 <code class="post-code--single">.github/workflows/</code>。这个文件本身就是能跑的 workflow，不是示意：照原样用的话，它在 Issue 或 PR 评论里回应 @claude，用 <code class="post-code--single">anthropic_api_key</code> 认证。用订阅 token 的话，这一步的 <code class="post-code--single">with:</code> 换成 <code class="post-code--single">claude_code_oauth_token</code>，读的是 <code class="post-code--single">CLAUDE_CODE_OAUTH_TOKEN</code> 这个 secret。（<a href="https://code.claude.com/docs/en/github-actions">手动安装</a>，核对日期：2026-12-02。）</p>
+<p>这个文件，去掉注释和可选输入之后是这样：</p>
 <div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="已复制">复制</button><pre><code class="language-yaml" data-copy-source>name: Claude Code
 on:
   issue_comment:
     types: [created]
   pull_request_review_comment:
     types: [created]
+  issues:
+    types: [opened, assigned]
+  pull_request_review:
+    types: [submitted]
 jobs:
   claude:
-    if: contains(github.event.comment.body, &#39;@claude&#39;)
+    if: |
+      (github.event_name == &#39;issue_comment&#39; &amp;&amp; contains(github.event.comment.body, &#39;@claude&#39;)) ||
+      (github.event_name == &#39;pull_request_review_comment&#39; &amp;&amp; contains(github.event.comment.body, &#39;@claude&#39;)) ||
+      (github.event_name == &#39;pull_request_review&#39; &amp;&amp; contains(github.event.review.body, &#39;@claude&#39;)) ||
+      (github.event_name == &#39;issues&#39; &amp;&amp; (contains(github.event.issue.body, &#39;@claude&#39;) || contains(github.event.issue.title, &#39;@claude&#39;)))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -189,12 +198,17 @@ jobs:
       id-token: write
       actions: read
     steps:
-      - uses: actions/checkout@v6
+      - name: Checkout repository
+        uses: actions/checkout@v6
         with:
           fetch-depth: 1
-      - uses: anthropics/claude-code-action@v1
+      - name: Run Claude Code
+        id: claude
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
 </code></pre></div>
-<p>凭据写在 action 这一步的 <code class="post-code--single">with:</code> 里：API key 用 <code class="post-code--single">anthropic_api_key</code>，订阅 token 用 <code class="post-code--single">claude_code_oauth_token</code>。<a href="https://github.com/anthropics/claude-code-action/blob/main/examples/claude.yml">examples/claude.yml</a> 里两行都按 GitHub 要求的写法给全了。</p>
+<p>凭据写在 action 这一步的 <code class="post-code--single">with:</code> 里：API key 用 <code class="post-code--single">anthropic_api_key</code>，订阅 token 用 <code class="post-code--single">claude_code_oauth_token</code>。<a href="https://github.com/anthropics/claude-code-action/blob/main/examples/claude.yml">examples/claude.yml</a> 里带的是 <code class="post-code--single">anthropic_api_key</code> 那一行；用订阅就把那一行换成 <code class="post-code--spaced">claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}</code>。两个都没有的 workflow，<a href="https://github.com/anthropics/claude-code-action/blob/main/base-action/src/validate-env.ts">在 Claude 启动前就失败</a>，核对日期：2026-12-02。</p>
 <h2 id="什么会触发一次运行">什么会触发一次运行</h2>
 <p>它按 workflow 判断模式，不看某个开关。</p>
 <ul>
@@ -257,7 +271,8 @@ claude --plugin-dir ~/orbi-plugin-src/integrations/claude-plugin
 <li><a href="https://code.claude.com/docs/en/github-actions">Claude Code — GitHub Actions</a>：安装、两种模式、触发检查、workflow 与 App 权限、最佳实践。核对日期：2026-12-02。</li>
 <li><a href="https://code.claude.com/docs/en/code-review">Claude Code — Code Review</a>：评审发什么，以及它本身不批准也不阻止 PR。核对日期：2026-12-02。</li>
 <li><a href="https://github.com/anthropics/claude-code-action">anthropics/claude-code-action</a>：action 仓库，MIT 许可。核对日期：2026-12-02。</li>
-<li><a href="https://github.com/anthropics/claude-code-action/blob/main/examples/claude.yml">examples/claude.yml</a>：上面照抄的可用 @claude workflow。核对日期：2026-12-02。</li>
+<li><a href="https://github.com/anthropics/claude-code-action/blob/main/examples/claude.yml">examples/claude.yml</a>：上面照抄的可用 workflow，去掉了注释和可选输入。核对日期：2026-12-02。</li>
+<li><a href="https://github.com/anthropics/claude-code-action/blob/main/base-action/src/validate-env.ts">base-action/src/validate-env.ts</a>：没有 <code class="post-code--single">anthropic_api_key</code> 或 <code class="post-code--single">claude_code_oauth_token</code> 时失败的那道凭据检查。核对日期：2026-12-02。</li>
 <li><a href="https://github.com/anthropics/claude-code-action/blob/main/docs/capabilities-and-limitations.md">Capabilities and limitations</a>：Claude 不能做什么，以及它怎么准备 pull request。核对日期：2026-12-02。</li>
 <li><a href="https://github.com/anthropics/claude-code-action/blob/main/docs/setup.md">Setup guide</a>：只含 action 用到的那三项权限的自建 GitHub App。核对日期：2026-12-02。</li>
 <li><a href="https://docs.orbi.build/workflow">Orbi workflow</a>：认领、开 PR、独立评审、合并与发版任务。核对日期：2026-12-02。</li>

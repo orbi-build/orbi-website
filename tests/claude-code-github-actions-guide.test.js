@@ -40,6 +40,7 @@ const FACT_SECTIONS = {
   zh: ["Claude Code GitHub Actions 是什么", "安装这个 action", "什么会触发一次运行", "需要哪些权限", "它停在哪一步"],
 };
 const SOURCES_HEADING = { en: "Sources and verification dates", zh: "来源与核对日期" };
+const INSTALL_HEADING = { en: "Install the action", zh: "安装这个 action" };
 
 const shipped = (output) => readFile(join(PUBLIC, output), "utf8");
 const source = (page) => readFile(join(GUIDES_DIR, page.source), "utf8");
@@ -130,6 +131,21 @@ describe("Claude Code GitHub Actions guide (Issue #1554)", () => {
         expect(found.body, page.output + ": " + heading + " cites an official source").toMatch(OFFICIAL_HREF);
         expect(found.body, page.output + ": " + heading + " states the check date").toMatch(VERIFIED[page.lang]);
       }
+    }
+  });
+
+  it("ships a workflow a reader can paste, credential input included", async () => {
+    // The action refuses to start without a credential input, so the block
+    // printed as the file's contents has to carry it. See the action's own
+    // base-action/src/validate-env.ts.
+    for (const page of PAGES) {
+      const html = await shipped(page.output);
+      const install = section(html, INSTALL_HEADING[page.lang]);
+      expect(install, page.output + ": install section").toBeTruthy();
+      expect(install.body, page.output + ": the workflow is a YAML code block").toContain('class="language-yaml"');
+      expect(install.body, page.output + ": the workflow passes the API-key secret to the action").toContain("anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}");
+      expect(install.body, page.output + ": the workflow answers @claude on the events the guide lists").toContain("types: [submitted]");
+      expect(install.body, page.output + ": the workflow answers @claude on new issues").toContain("types: [opened, assigned]");
     }
   });
 

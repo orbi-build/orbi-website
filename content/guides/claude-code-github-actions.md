@@ -23,6 +23,8 @@ Both paths need admin access to the repository.
 
 **Manual setup.** Install the [Claude GitHub App](https://github.com/apps/claude) on the repository, add `ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN` as an Actions secret, then copy [examples/claude.yml](https://github.com/anthropics/claude-code-action/blob/main/examples/claude.yml) into `.github/workflows/`. The file is a working workflow, not a sketch: as committed it answers `@claude` in an issue or pull request comment, authenticating with `anthropic_api_key`. With a subscription token, the step's `with:` input becomes `claude_code_oauth_token`, read from the `CLAUDE_CODE_OAUTH_TOKEN` secret instead. ([Manual setup](https://code.claude.com/docs/en/github-actions), verified 2026-12-02.)
 
+That file, with its comments and optional inputs left out:
+
 ```yaml
 name: Claude Code
 on:
@@ -30,9 +32,17 @@ on:
     types: [created]
   pull_request_review_comment:
     types: [created]
+  issues:
+    types: [opened, assigned]
+  pull_request_review:
+    types: [submitted]
 jobs:
   claude:
-    if: contains(github.event.comment.body, '@claude')
+    if: |
+      (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@claude')) ||
+      (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '@claude')) ||
+      (github.event_name == 'pull_request_review' && contains(github.event.review.body, '@claude')) ||
+      (github.event_name == 'issues' && (contains(github.event.issue.body, '@claude') || contains(github.event.issue.title, '@claude')))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -41,13 +51,18 @@ jobs:
       id-token: write
       actions: read
     steps:
-      - uses: actions/checkout@v6
+      - name: Checkout repository
+        uses: actions/checkout@v6
         with:
           fetch-depth: 1
-      - uses: anthropics/claude-code-action@v1
+      - name: Run Claude Code
+        id: claude
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
 ```
 
-The action step's `with:` block is where the credential goes: `anthropic_api_key` for the API-key secret, `claude_code_oauth_token` for the subscription token. [examples/claude.yml](https://github.com/anthropics/claude-code-action/blob/main/examples/claude.yml) carries both lines exactly as GitHub expects them.
+The credential goes in the action step's `with:` block: `anthropic_api_key` for the API-key secret, `claude_code_oauth_token` for the subscription token. [examples/claude.yml](https://github.com/anthropics/claude-code-action/blob/main/examples/claude.yml) carries the `anthropic_api_key` line; for a subscription, replace that line with `claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}`. A workflow with neither [stops before Claude starts](https://github.com/anthropics/claude-code-action/blob/main/base-action/src/validate-env.ts), verified 2026-12-02.
 
 ## What triggers a run
 
@@ -111,7 +126,8 @@ Self-host the runner with [orbi-build/orbi](https://github.com/orbi-build/orbi),
 - [Claude Code — GitHub Actions](https://code.claude.com/docs/en/github-actions) — setup, modes, trigger checks, workflow and app permissions, best practices. Verified 2026-12-02.
 - [Claude Code — Code Review](https://code.claude.com/docs/en/code-review) — what a review posts, and that it does not approve or block by itself. Verified 2026-12-02.
 - [anthropics/claude-code-action](https://github.com/anthropics/claude-code-action) — the action's repository, MIT license. Verified 2026-12-02.
-- [examples/claude.yml](https://github.com/anthropics/claude-code-action/blob/main/examples/claude.yml) — the working mention workflow copied above. Verified 2026-12-02.
+- [examples/claude.yml](https://github.com/anthropics/claude-code-action/blob/main/examples/claude.yml) — the working workflow copied above, with its comments and optional inputs left out. Verified 2026-12-02.
+- [base-action/src/validate-env.ts](https://github.com/anthropics/claude-code-action/blob/main/base-action/src/validate-env.ts) — the credential check a workflow without `anthropic_api_key` or `claude_code_oauth_token` fails. Verified 2026-12-02.
 - [Capabilities and limitations](https://github.com/anthropics/claude-code-action/blob/main/docs/capabilities-and-limitations.md) — what Claude cannot do, and how it prepares a pull request. Verified 2026-12-02.
 - [Setup guide](https://github.com/anthropics/claude-code-action/blob/main/docs/setup.md) — the custom GitHub App with the three permissions the action uses. Verified 2026-12-02.
 - [Orbi workflow](https://docs.orbi.build/workflow) — claim, pull request, independent review, merge and release task. Verified 2026-12-02.
