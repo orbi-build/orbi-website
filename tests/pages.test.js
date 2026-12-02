@@ -212,6 +212,7 @@ const GUIDE_SLUGS = [
   "self-hosted-coding-agent",
   "codex-github-issues",
   "pi-coding-agent",
+  "claude-code-github-actions",
 ];
 const MOVED_GUIDE_SLUGS = [
   "issue-to-release",
@@ -261,7 +262,7 @@ describe("SoftwareApplication structured data (Issue #683)", () => {
 });
 
 describe("guide collection, breadcrumbs and related content (Issue #625)", () => {
-  it("publishes both guide indexes with all seven built guide targets and SEO-length metadata", () => {
+  it("publishes both guide indexes with all eight built guide targets and SEO-length metadata", () => {
     for (const prefix of ["", "zh/"]) {
       const output = `${prefix}guides/index.html`;
       const html = shipped.get(output);
@@ -273,8 +274,8 @@ describe("guide collection, breadcrumbs and related content (Issue #625)", () =>
       const guideMain = mainRegion(html);
       expect(guideMain, output).not.toMatch(/\\n/);
       expect(guideMain, output).not.toContain('class="source-list"');
-      expect((guideMain.match(/<article class="guide-index-entry">/g) ?? []).length, output).toBe(7);
-      expect((guideMain.match(/<a class="guide-index-link"[^>]*><h2 class="guide-index-title">/g) ?? []).length, output).toBe(7);
+      expect((guideMain.match(/<article class="guide-index-entry">/g) ?? []).length, output).toBe(8);
+      expect((guideMain.match(/<a class="guide-index-link"[^>]*><h2 class="guide-index-title">/g) ?? []).length, output).toBe(8);
       expect(guideMain, output).toContain('<p class="guide-index-summary">');
       expect(guideMain, output).not.toMatch(/<article[^>]*>\s*<h2>/);
       expect(html, `${output}: guide hero uses the shared content container`).toContain('class="compare-hero shell guide-index-container"');
@@ -317,13 +318,13 @@ describe("guide collection, breadcrumbs and related content (Issue #625)", () =>
     expect(shippedLlms).not.toMatch(new RegExp(`https://orbi\\.build/(?:zh/)?(?:${MOVED_GUIDE_SLUGS.join("|")})/`));
   });
 
-  it("renders one canonical BreadcrumbList and the configured related links on all 38 articles", () => {
+  it("renders one canonical BreadcrumbList and the configured related links on all 40 articles", () => {
     const articleOutputs = [];
     for (const prefix of ["", "zh/"]) {
       articleOutputs.push(...GUIDE_SLUGS.map((slug) => `${prefix}guides/${slug}/index.html`));
       articleOutputs.push(...COMPARISON_SLUGS.map((slug) => `${prefix}compare/${slug}/index.html`));
     }
-    expect(articleOutputs).toHaveLength(38);
+    expect(articleOutputs).toHaveLength(40);
     for (const output of articleOutputs) {
       const html = shipped.get(output);
       const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
