@@ -349,8 +349,15 @@ function fill(template, slots) {
   for (const [name, value] of Object.entries(slots)) {
     out = out.replaceAll(`{{${name}}}`, value);
   }
-  if (out.includes("{{")) {
-    const leftover = out.match(/\{\{[A-Z_]+\}\}/g)?.join(", ");
+  // Every `{{NAME}}` left here is an unfilled slot, with one exception: a
+  // guide documenting a GitHub Actions workflow writes
+  // `${{ secrets.ANTHROPIC_API_KEY }}`, a GitHub expression rather than a slot,
+  // and that has to survive the build and reach the reader's clipboard.
+  const leftover = out
+    .replace(/\$\{\{[^{}]*\}\}/g, "")
+    .match(/\{\{[^{}]*\}\}/g)
+    ?.join(", ");
+  if (leftover) {
     throw new Error(`fragment has unfilled slots: ${leftover}`);
   }
   return out;
