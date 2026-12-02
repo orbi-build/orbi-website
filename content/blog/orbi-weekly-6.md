@@ -63,6 +63,8 @@ Founder of Orbi
 
 ## Related
 
+- Previous issue: [Orbi weekly #5: Orbi splits a big request for you](/blog/orbi-weekly-5/)
+- Next issue: [Orbi weekly #7: 14-day trial, hand-back, Prioritize](/blog/orbi-weekly-7/)
 - [Orbi weekly, every issue](/guides/newsletter/)
 - [How Orbi compares with other coding agents](/compare/)
 - [Orbi Cloud](/cloud/?ref=blog-nl06)
