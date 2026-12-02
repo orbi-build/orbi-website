@@ -2564,7 +2564,7 @@ describe("Self-hosted landing pages (Issue #556)", () => {
     }
   });
 
-  it("uses the shared FAQ disclosures with JSON-LD matching all seven questions and answers", () => {
+  it("uses the shared FAQ disclosures with JSON-LD matching all eight questions and answers", () => {
     for (const { output } of landingPages) {
       const html = shipped.get(output);
       const section = comparisonFaqSection(html);
@@ -2573,9 +2573,9 @@ describe("Self-hosted landing pages (Issue #556)", () => {
       expect(section, `${output}: no provenance list`).not.toContain('class="source-list"');
       expect(section, `${output}: first answer open`).toContain('<details class="faq-item" open>');
       const items = comparisonFaqItems(html);
-      expect(items, `${output}: FAQ count`).toHaveLength(7);
+      expect(items, `${output}: FAQ count`).toHaveLength(8);
       expect([...section.matchAll(/<summary><span>(\d+)<\/span>/g)].map((match) => match[1]))
-        .toEqual(["01", "02", "03", "04", "05", "06", "07"]);
+        .toEqual(["01", "02", "03", "04", "05", "06", "07", "08"]);
       const faq = jsonLdGraph(html).find((node) => node["@type"] === "FAQPage");
       expect(faq, `${output}: FAQPage JSON-LD`).toBeTruthy();
       expect(faq.mainEntity.map((entity) => ({ question: entity.name, answer: entity.acceptedAnswer.text })),
@@ -2633,7 +2633,7 @@ describe("Claude Code self-hosted environments FAQ (Issue #988)", () => {
       const faq = jsonLdGraph(html).find((node) => node["@type"] === "FAQPage");
       expect(faq, `${output}: FAQPage JSON-LD`).toBeTruthy();
       expect(faq.mainEntity, `${output}: mainEntity count`).toHaveLength(items.length);
-      expect(items.length, `${output}: visible FAQ count`).toBe(7);
+      expect(items.length, `${output}: visible FAQ count`).toBe(8);
       const index = items.findIndex((item) => item.question === expected.question);
       expect(index, `${output}: new visible question`).toBeGreaterThan(-1);
       const entity = faq.mainEntity[index];
@@ -2641,6 +2641,127 @@ describe("Claude Code self-hosted environments FAQ (Issue #988)", () => {
       expect(entity.acceptedAnswer?.text, `${output}: schema answer`).toBe(items[index].answer);
       expect(faq.mainEntity.map((item) => item.name), `${output}: schema order`)
         .toEqual(items.map((item) => item.question));
+    }
+  });
+});
+
+// Issue #1560: the self-hosted guide ranked for "how do i set up an ai agent to
+// fix bugs in my repository?" without ever answering it in one place — the
+// steps were scattered across the self-host section and the Cloud/self-host
+// table. Item 08 answers it in a few sentences, in both languages, after 07,
+// and links to the self-host steps. Nothing else on the page moves.
+describe("How to set up an AI agent to fix bugs FAQ (Issue #1560)", () => {
+  // The seven entries that were already on the page, frozen: this Issue adds an
+  // eighth and rewrites none of them.
+  const earlier = {
+    "guides/self-hosted-coding-agent/index.html": [
+        ["Where does my data live?",
+          "Configuration, task working directories and logs live on the machine running Orbi. Credential storage depends on the connection: API keys can use the installation’s .orbi/env; Pi account logins use ~/.pi/agent/auth.json by default. GitHub holds Issues, labels, PRs and releases. A hosted model also receives the code context sent for a task."],
+        ["Can I use a local model?",
+          "Yes, if Pi supports the model’s connection protocol. The Orbi provider guide includes a local Qwen template."],
+        ["Is this Claude Code's self-hosted environments?",
+          "No. Anthropic’s Claude Code self-hosted environments run Claude Code cloud sessions on your infrastructure while Anthropic hosts the control plane. Orbi uses Pi to deliver GitHub Issues through implementation, independent review and merge, subject to repository checks and required approvals."],
+        ["How do I pause new tasks?",
+          "On Linux, systemctl --user disable --now orbi@1.timer pauses future starts for the default instance; an already running task continues. Use your actual timer names, and pause every enabled instance. macOS uses launchd instead of systemctl. See Operations for the Linux timer and running-service checks."],
+        ["What does one Issue get?",
+          "A feature or fix Issue leads to a PR with implementation evidence and independent review. Orbi merges the reviewed code once CI passes on the latest base and any required approvals are in. Request a release in a separate Issue: add ai-ready and ai-release, and state the target version. Orbi follows the repository’s release rules and creates a tag and GitHub Release after related tasks and release checks are complete. See Issue to release for the workflow."],
+        ["How does it compare with Devin?",
+          "See Orbi vs Devin for a comparison of setup, pricing and delivery workflow."],
+        ["What do Pi and Orbi each do?",
+          "Pi runs the coding and review sessions. Orbi selects Issues, starts those sessions separately, follows task progress and handles merge and release decisions. Read How Orbi is built on the Pi coding agent for the division of work."],
+    ],
+    "zh/guides/self-hosted-coding-agent/index.html": [
+        ["数据存在哪里？",
+          "配置、任务工作目录和日志保存在运行 Orbi 的机器上。凭据位置取决于连接方式：API key 可以放在安装目录的 .orbi/env；Pi 账户登录默认使用 ~/.pi/agent/auth.json。Issue、标签、PR 和 Release 等交付记录保存在 GitHub。使用托管模型时，任务所需的代码上下文也会发送给模型服务。"],
+        ["能用本地模型吗？",
+          "能，前提是 Pi 支持该模型端点的连接协议。Orbi 提供方指南包含本地 Qwen 模板。"],
+        ["这是 Claude Code 的自托管环境吗？",
+          "不是。Anthropic 的 Claude Code 自托管环境把 Claude Code 云端会话放到你的基础设施执行，控制面仍由 Anthropic 托管。Orbi 使用 Pi 处理 GitHub Issue，从实现、独立评审推进到合并；合并仍须通过仓库检查和必要审批。"],
+        ["怎么暂停新任务？",
+          "Linux 默认实例可用 systemctl --user disable --now orbi@1.timer 暂停后续启动，已经运行的任务会继续。请按实际 timer 名称操作，有多个启用的实例就逐个暂停。macOS 使用 launchd，不适用 systemctl。Linux 的 timer 和运行中服务检查见运维文档。"],
+        ["一张 Issue 会交付什么？",
+          "功能或缺陷 Issue 会产出 PR、实现证据和独立评审。CI 在最新基线上通过、必要审批也齐了之后，Orbi 合并审过的代码。发版另开 Issue：加上 ai-ready 和 ai-release，写清目标版本。Orbi 按仓库发版规则执行，相关任务与发版检查完成后创建 tag 和 GitHub Release。完整流程见从 Issue 到发版。"],
+        ["和 Devin 怎么比？",
+          "Orbi 与 Devin 对比分别比较了上手、费用和交付流程。"],
+        ["Pi 和 Orbi 各负责什么？",
+          "Pi 执行编码和评审会话。Orbi 选择 Issue，分别启动这些会话，跟进任务进度，再处理合并与发版。两者的分工见 Orbi 如何基于 Pi coding agent 构建。"],
+    ],
+  };
+
+  const added = {
+    "guides/self-hosted-coding-agent/index.html": {
+      question: "How do I set up an AI agent to fix bugs in my repository?",
+      answer: "Write the bug as a GitHub Issue: what happens, how to reproduce it, and what you expect instead. With Orbi Cloud, sign in with GitHub, install the Orbi App on the repositories you pick, then add the ai-ready label to that Issue. The trial lasts 14 days and needs no card. To self-host, install Orbi, connect a Pi-supported model and the repository, then label the Issue the same way; the four steps are in Self-host an open source AI coding agent. Either way, Orbi opens a pull request, a separate review session checks it, and Orbi merges it once your CI passes. If branch protection requires an approving review, Orbi waits for yours.",
+      linkText: "Self-host an open source AI coding agent",
+      title: "Open source AI coding agent: Issue to release | Orbi",
+      description: "Orbi is an open source AI coding agent for GitHub. Use Orbi Cloud without local setup or self-host it. Compare setup, maintenance, costs and usage limits.",
+      h1: "An open source AI coding agent, from Issue to release",
+    },
+    "zh/guides/self-hosted-coding-agent/index.html": {
+      question: "怎么让 AI agent 修我仓库里的 bug？",
+      answer: "先把 bug 写成一张 GitHub Issue：现在出了什么问题、怎么复现、期望是什么。用 Orbi Cloud 的话，用 GitHub 登录，把 Orbi App 装到你选的仓库上，再给这张 Issue 打上 ai-ready 标签；试用 14 天，不用绑卡。自托管的话，装好 Orbi，接上 Pi 支持的模型和这个仓库，同样给 Issue 打标签，四个步骤见自托管开源 AI 编程 agent 一节。两种方式都一样：Orbi 开一个 PR，由另一个评审会话检查，你的 CI 通过后合并；分支保护要求人工批准时，Orbi 会等你批准。",
+      linkText: "自托管开源 AI 编程 agent",
+      title: "开源 AI 编程 agent：从 Issue 到发版 | Orbi",
+      description: "Orbi 是面向 GitHub 的开源 AI 编程 agent。用 Orbi Cloud 省去安装和运维，也可自行部署；了解两种方式的上手、维护、费用与额度。",
+      h1: "开源 AI 编程 agent，从 Issue 做到发版",
+    },
+  };
+
+  it("adds the question as item 08, collapsed, right after 07", () => {
+    for (const [output, expected] of Object.entries(added)) {
+      const html = shipped.get(output);
+      const section = comparisonFaqSection(html);
+      const items = comparisonFaqItems(html);
+      expect(items, `${output}: FAQ count`).toHaveLength(8);
+      expect([...section.matchAll(/<summary><span>(\d+)<\/span>/g)].map((match) => match[1]))
+        .toEqual(["01", "02", "03", "04", "05", "06", "07", "08"]);
+      expect(items[7].question, `${output}: item 08 question`).toBe(expected.question);
+      expect(items[7].answer, `${output}: item 08 answer`).toBe(expected.answer);
+      const open = [...section.matchAll(/<details class="faq-item"( open)?>/g)].map(([, flag]) => flag === " open");
+      expect(open, `${output}: only item 01 ships open`).toEqual([true, false, false, false, false, false, false, false]);
+    }
+  });
+
+  it("links the answer to the self-host steps, and that anchor lands on them", () => {
+    for (const [output, expected] of Object.entries(added)) {
+      const html = shipped.get(output);
+      expect(comparisonFaqSection(html), `${output}: in-page link`)
+        .toContain(`<a href="#self-host">${expected.linkText}</a>`);
+      expect(html, `${output}: #self-host target`).toContain('id="self-host"');
+      expect(region(html, 'id="self-host"', 'id="faq"'), `${output}: anchor reaches the install steps`)
+        .toContain("raw.githubusercontent.com/orbi-build/orbi/main/install.sh");
+    }
+  });
+
+  it("leaves the earlier seven questions, answers and their order as they were", () => {
+    for (const [output, frozen] of Object.entries(earlier)) {
+      const items = comparisonFaqItems(shipped.get(output));
+      expect(items.slice(0, 7).map((item) => [item.question, item.answer]), `${output}: items 01–07`)
+        .toEqual(frozen);
+    }
+  });
+
+  it("keeps FAQPage mainEntity +1 with the new question and its visible answer", () => {
+    for (const [output, expected] of Object.entries(added)) {
+      const html = shipped.get(output);
+      const items = comparisonFaqItems(html);
+      const faq = jsonLdGraph(html).find((node) => node["@type"] === "FAQPage");
+      expect(faq, `${output}: FAQPage JSON-LD`).toBeTruthy();
+      expect(faq.mainEntity, `${output}: mainEntity count`).toHaveLength(items.length);
+      expect(faq.mainEntity[7].name, `${output}: schema question`).toBe(expected.question);
+      expect(faq.mainEntity[7].acceptedAnswer?.text, `${output}: schema answer`).toBe(expected.answer);
+      expect(faq.mainEntity.map((item) => item.name), `${output}: schema order`)
+        .toEqual(items.map((item) => item.question));
+    }
+  });
+
+  it("keeps the title, description and h1 as they were", () => {
+    for (const [output, expected] of Object.entries(added)) {
+      const html = shipped.get(output);
+      expect(html.match(/<title>([^<]*)<\/title>/)?.[1], `${output}: title`).toBe(expected.title);
+      expect(html.match(/<meta name="description" content="([^"]*)"/)?.[1], `${output}: description`).toBe(expected.description);
+      expect([...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)].map(([, h1]) => stripTags(h1)), `${output}: h1`)
+        .toEqual([expected.h1]);
     }
   });
 });
