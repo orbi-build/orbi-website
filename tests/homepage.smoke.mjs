@@ -4,7 +4,7 @@ import { mkdir, readFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
 import { pathToFileURL } from "node:url";
 import { placeholderSvg } from "./browser-network.mjs";
-import { foundingDiscountNote, paidPriceReplacements } from "../src/pricing-tokens.js";
+import { allInPerDelivery, foundingDiscountNote, paidPriceReplacements } from "../src/pricing-tokens.js";
 
 const port = 4173;
 const baseURL = `http://127.0.0.1:${port}`;
@@ -227,6 +227,15 @@ function startServer() {
               .replaceAll(
                 pricing.measuredSoloRepositoryDeliveryRangeToken,
                 String(pricing.measuredSoloRepositoryDeliveryRange),
+              )
+              // Issue #1552: the all-in column, divided from that same range.
+              .replaceAll(
+                pricing.allInSoloPerDeliveryToken,
+                allInPerDelivery(pricing.soloMonthlyUsd, pricing.measuredSoloRepositoryDeliveryRange),
+              )
+              .replaceAll(
+                pricing.allInProPerDeliveryToken,
+                allInPerDelivery(pricing.cloudMonthlyUsd, pricing.measuredSmallRepositoryDeliveryRange),
               )
               .replaceAll(
                 pricing.measuredLargeCodebaseDeliveriesToken,
@@ -1670,26 +1679,43 @@ const costValues = [
   // DeepSeek list prices and the money math
   "$0.003", "$0.15", "$0.60", "$0.058", "$0.115", "$0.46", "$0.92", "~$5.77", "~$11.55", "$6–12",
 ];
+// Issue #1552: the comparison table's all-in column divides each plan's
+// monthly price by the same measured merged-delivery range the Cloud pricing
+// card prints — computed here from those two pricing.json values, never typed.
+const allInSolo = `US$${allInPerDelivery(pricing.soloMonthlyUsd, pricing.measuredSoloRepositoryDeliveryRange)}`;
+const allInPro = `US$${allInPerDelivery(pricing.cloudMonthlyUsd, pricing.measuredSmallRepositoryDeliveryRange)}`;
 const costPages = {
   "/cost/": {
     zh: "/zh/cost/",
     values: costValues,
     hrefs: [
       "https://docs.devin.ai/admin/billing/self-serve",
-      "https://docs.factory.ai/pricing/individuals",
+      "https://factory.ai/pricing",
       "https://api-docs.deepseek.com/quick_start/pricing",
     ],
-    verified: "verified 2026-09-11",
+    // Issue #1552: Factory moved its prices to the marketing page; the old
+    // docs URL no longer states them.
+    retiredHrefs: ["https://docs.factory.ai/pricing/individuals"],
+    allInHeader: "All-in per merged delivery",
+    allIn: [allInSolo, allInPro],
+    notConvertible: "Not convertible",
+    verified: "verified 2026-12-02",
+    retiredDates: ["2026-09-11"],
   },
   "/zh/cost/": {
     zh: "/cost/",
     values: costValues,
     hrefs: [
       "https://docs.devin.ai/admin/billing/self-serve",
-      "https://docs.factory.ai/pricing/individuals",
+      "https://factory.ai/pricing",
       "https://api-docs.deepseek.com/quick_start/pricing",
     ],
-    verified: "核实于 2026-09-11",
+    retiredHrefs: ["https://docs.factory.ai/pricing/individuals"],
+    allInHeader: "每次合并交付的全包价",
+    allIn: [allInSolo, allInPro],
+    notConvertible: "无法换算",
+    verified: "核实于 2026-12-02",
+    retiredDates: ["2026-09-11"],
   },
 };
 
@@ -1744,6 +1770,45 @@ async function assertCostPage(browser, path, size, screenshot) {
   // The verification date belongs to the source notes specifically, not
   // just anywhere on the page.
   if (!text.includes(claim.verified)) throw new Error(`${path}: sources carry no ${JSON.stringify(claim.verified)} date`);
+  // Issue #1552: the retired verification date and Factory source must not
+  // survive anywhere in the page's text or links.
+  for (const date of claim.retiredDates) {
+    if (text.includes(date)) throw new Error(`${path}: the page still carries the retired date ${date}`);
+  }
+  for (const href of claim.retiredHrefs) {
+    if ((await page.locator(`a[href="${href}"]`).count()) > 0) {
+      throw new Error(`${path}: the page still links the retired source ${href}`);
+    }
+  }
+  // Issue #1552: Devin's four self-serve tiers all carry their price.
+  const devin = (await page.locator("ul.event-list > li", { hasText: "DEVIN" }).first().innerText()).replace(/\s+/g, " ");
+  for (const needle of ["Free", "$20", "$80", "$200"]) {
+    if (!devin.includes(needle)) throw new Error(`${path}: the Devin tier list is missing ${JSON.stringify(needle)}`);
+  }
+  // Issue #1552: the new all-in column quotes the Solo/Pro ranges computed
+  // from the pricing cards' delivery counts, and says plainly that a
+  // competitor's unpublished quota cannot be converted.
+  const comparison = page.locator("table.compare-table", { hasText: claim.allInHeader });
+  if ((await comparison.count()) !== 1) {
+    throw new Error(`${path}: no comparison table carries the ${JSON.stringify(claim.allInHeader)} column`);
+  }
+  const headers = await comparison.locator("thead th").evaluateAll((nodes) =>
+    nodes.map((node) => node.textContent.replace(/\s+/g, " ").trim())
+  );
+  const allInColumn = headers.indexOf(claim.allInHeader);
+  if (allInColumn < 0) throw new Error(`${path}: header ${JSON.stringify(claim.allInHeader)} not in ${JSON.stringify(headers)}`);
+  const columnCells = await comparison.locator("tbody tr").evaluateAll((rows, column) =>
+    rows.map((row) => (row.children[column]?.textContent ?? "").replace(/\s+/g, " ").trim()), allInColumn
+  );
+  const orbiAllIn = columnCells[0] ?? "";
+  for (const quote of claim.allIn) {
+    if (!orbiAllIn.includes(quote)) throw new Error(`${path}: the Orbi all-in cell is missing ${JSON.stringify(quote)}: ${JSON.stringify(orbiAllIn)}`);
+  }
+  for (const cell of columnCells.slice(1)) {
+    if (!cell.includes(claim.notConvertible)) {
+      throw new Error(`${path}: a competitor all-in cell does not say ${JSON.stringify(claim.notConvertible)}: ${JSON.stringify(cell)}`);
+    }
+  }
   // Issue #165: the primary-nav price item now points at /cloud/#pricing, so
   // /cost/ is no longer a current nav entry. The footer language switch leads
   // to the counterpart cost page (Issue #711).
