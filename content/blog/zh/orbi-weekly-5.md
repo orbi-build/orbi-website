@@ -48,6 +48,8 @@ Orbi 创始人
 
 ## 相关
 
+- 上一期：[Orbi 周报 #4：需求没写清，Orbi 先替您拆好、补全](/zh/blog/orbi-weekly-4/)
+- 下一期：[Orbi 周报 #6：写一句话，Orbi 直接开工](/zh/blog/orbi-weekly-6/)
 - [Orbi 周报合集](/zh/guides/newsletter/)
 - [Orbi 和其他编程 agent 的对比](/zh/compare/)
 - [Orbi Cloud](/zh/cloud/?ref=blog-nl05)

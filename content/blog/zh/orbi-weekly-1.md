@@ -58,6 +58,7 @@ DeepSeek 模板之前把 deepseek-flash 的上下文限在 131072，Orbi 自己�
 
 ## 相关
 
+- 下一期：[Orbi 周报 #2：连上仓库，Orbi 先给您几条建议](/zh/blog/orbi-weekly-2/)
 - [Orbi 周报合集](/zh/guides/newsletter/)
 - [Orbi 和其他编程 agent 的对比](/zh/compare/)
 - [Orbi Cloud](/zh/cloud/?ref=blog-nl01)

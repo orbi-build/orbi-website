@@ -69,6 +69,8 @@ Founder of Orbi
 
 ## Related
 
+- Previous issue: [Orbi weekly #6: write one sentence, Orbi starts](/blog/orbi-weekly-6/)
+- Next issue: [Orbi weekly #8: attach screenshots to requests](/blog/orbi-weekly-8/)
 - [Orbi weekly, every issue](/guides/newsletter/)
 - [How Orbi compares with other coding agents](/compare/)
 - [Orbi Cloud](/cloud/?ref=blog-nl07)
