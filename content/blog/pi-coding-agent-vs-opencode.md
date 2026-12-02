@@ -2,7 +2,6 @@
 title: Pi vs OpenCode: the Pi coding agent tested headless
 date: 2026-11-03
 updated: 2026-12-01
-review: pending
 summary: Pi vs OpenCode retested (Pi 1.7.0, OpenCode 2.4.3) on one model: no-op main request 1,552 vs 6,523 tokens; Pi's JSON mode still exits 0 on a bad API key.
 lang: en
 author: Larry 🍀 Orbi
