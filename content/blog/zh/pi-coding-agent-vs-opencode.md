@@ -2,7 +2,6 @@
 title: Pi vs OpenCode：同一模型下实测 Pi coding agent
 date: 2026-11-03
 updated: 2026-12-01
-review: pending
 summary: 12 月 1 日重测：空任务主请求 Pi 1,552 对 OpenCode 6,523 token；Pi 的 JSON 模式遇到错误密钥仍退出 0。
 lang: zh
 author: Larry 🍀 Orbi
