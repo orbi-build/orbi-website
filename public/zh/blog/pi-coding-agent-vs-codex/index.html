@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pi vs Codex：同一模型下的四项编程任务实测 | Orbi</title>
+  <meta name="description" content="同一模型实测 Pi 1.7.0 与 Codex CLI 0.167.0：四项合成任务均通过单测与 16 项边界断言，单次耗时互有快慢，写入边界与上下文行为不同。">
+  <link rel="canonical" href="https://orbi.build/zh/blog/pi-coding-agent-vs-codex/">
+  <link rel="alternate" hreflang="en" href="https://orbi.build/blog/pi-coding-agent-vs-codex/">
+  <link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/pi-coding-agent-vs-codex/">
+  <link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/pi-coding-agent-vs-codex/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Pi vs Codex：同一模型下的四项编程任务实测">
+  <meta property="og:description" content="同一模型实测 Pi 1.7.0 与 Codex CLI 0.167.0：四项合成任务均通过单测与 16 项边界断言，单次耗时互有快慢，写入边界与上下文行为不同。">
+  <meta property="og:url" content="https://orbi.build/zh/blog/pi-coding-agent-vs-codex/">
+  <meta property="og:image" content="https://orbi.build/img/blog-pi-vs-codex-card.png">
+  <meta property="og:image:alt" content="Pi vs Codex：同一模型下的四项编程任务实测">
+  <meta property="article:published_time" content="2026-12-02">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Pi vs Codex：同一模型下的四项编程任务实测","datePublished":"2026-12-02","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/zh/blog/pi-coding-agent-vs-codex/","image":"https://orbi.build/img/blog-pi-vs-codex-card.png","inLanguage":"zh-CN","description":"同一模型实测 Pi 1.7.0 与 Codex CLI 0.167.0：四项合成任务均通过单测与 16 项边界断言，单次耗时互有快慢，写入边界与上下文行为不同。","url":"https://orbi.build/zh/blog/pi-coding-agent-vs-codex/"}</script>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#06151b">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="/styles.css">
+
+  <style>
+    /* Blog-only layout: the shared .shell/.compare-hero rules stay unchanged. */
+    .post-grid { max-width: 52rem; margin: 0 auto; padding: 0 24px; }
+    .post-hero { padding: 84px 0 68px; }
+    /* Issue #860: the body text column is wider than --hero-copy-width, so the
+       hero fills it and the h1/lede right edge lands on the body text. */
+    .post-hero h1, .post-hero .hero-lede { max-width: none; }
+    .post-body { padding-top: 12px; padding-bottom: 30px; }
+    .post-body h2, .post-body .related-links h2 { font-family: var(--display); font-size: 1.5rem; line-height: 1.25; margin: 42px 0 10px; scroll-margin-top: 24px; }
+    .post-body .related-links { margin: 0; }
+    .post-cta {
+      margin: 42px 0 12px;
+      padding: 30px;
+      border-radius: var(--radius-card);
+      background: var(--night);
+      color: #edf5f0;
+      text-align: center;
+    }
+    .post-cta h2 { margin: 0 0 18px; color: #edf5f0; font-family: var(--display); font-size: 1.5rem; line-height: 1.25; }
+    .post-cta .button { margin: 0 auto; color: var(--night); text-decoration: none; }
+    .post-cta-note { margin: 10px 0 18px; color: #aec2bd; font-size: 0.9rem; }
+    .post-cta .post-cta-link { color: #edf5f0; font-size: 0.9rem; text-underline-offset: 3px; }
+    .post-cta .post-cta-link:hover { color: #fff; }
+    .post-cta-inline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 28px 0;
+      padding: 12px 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      background: var(--paper-2);
+    }
+    .post-cta-inline span { color: var(--ink); font-size: 0.95rem; }
+    .post-cta-inline .button { flex: 0 0 auto; min-height: 40px; padding: 0 14px; font-size: 0.85rem; }
+    .post-toc { position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; align-self: start; padding-top: 26px; }
+    .post-toc h2 { margin: 0 0 10px; padding: 0; font: 500 0.75rem/1.5rem var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
+    .post-toc ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--line); }
+    .post-toc ol ol { border-left: 0; }
+    .post-body .post-toc-inline ol { margin: 0; padding-left: 2.2em; }
+    .post-body .post-toc-inline ol ol { list-style: none; padding-left: 1em; margin-top: 0; }
+    .post-toc li { margin: 0; }
+    .post-toc-inline li { margin: 6px 0; }
+    .post-toc-link { display: block; color: var(--ink-soft); font-size: 0.92rem; line-height: 1.4; text-decoration: none; overflow-wrap: anywhere; }
+    .post-toc .post-toc-link { padding: 6px 0 6px 15px; margin-left: -1px; border-left: 1px solid transparent; font-size: 0.875rem; line-height: 1.25rem; }
+    .post-toc ol ol .post-toc-link { padding-left: 27px; }
+    .post-toc-link:hover, .post-toc-link.is-current { color: var(--ink); }
+    .post-toc .post-toc-link.is-current { border-left-color: var(--ink); color: var(--ink); font-weight: 600; }
+    .post-toc-inline { display: none; margin: 0 0 28px; border: 1px solid var(--line); border-radius: var(--radius-card); padding: 12px 16px; }
+    .post-toc-inline summary { cursor: pointer; font-weight: 600; }
+    .post-toc-inline ol { margin-top: 12px; }
+
+    .post-body h3 { font-family: var(--display); font-size: 1.13rem; line-height: 1.3; margin: 30px 0 6px; }
+    .post-body p { margin: 14px 0; }
+    /* Issue #833: this line sits on the dark .night hero, so it uses the dark-band secondary color. */
+    .post-series { margin: 10px 0 6px; color: #9aada9; font-size: 0.95rem; }
+    .post-series a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+    /* Issue #887 shipped the byline here; Issue #1465 moved its rules to
+       styles.css so the comparison, guide and benchmark pages share them. */
+    .post-body ul, .post-body ol { margin: 14px 0; padding-left: 22px; }
+    .post-body li { margin: 6px 0; }
+    .post-body a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+    .post-body code { font-family: var(--mono); font-size: 0.88em; background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--radius-control); padding: 1px 5px; white-space: nowrap; display: inline-block; max-width: 100%; overflow-x: auto; vertical-align: bottom; }
+    .post-body code.post-code--spaced { white-space: normal; display: inline; }
+    .post-body pre { background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 14px 16px; overflow-x: auto; margin: 18px 0; }
+    .post-body pre code, .post-body pre code.post-code--spaced, .post-body pre code.post-code--single { background: none; border: none; padding: 0; font-size: 0.85rem; white-space: pre; overflow-wrap: normal; display: inline; max-width: none; overflow: visible; }
+    .post-table-scroll { overflow-x: auto; }
+    .post-body table { width: 100%; border-collapse: collapse; }
+    .post-body th, .post-body td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; }
+    .post-body th { background: var(--paper-2); }
+    .post-body strong { font-weight: 600; }
+    .post-media { margin: 24px 0; }
+    .post-body svg { max-width: 100%; height: auto; }
+    .post-media img, .post-media iframe, .post-media svg { display: block; width: 100%; border: 0; border-radius: var(--radius-card); }
+    .post-media img, .post-media svg { height: auto; }
+    .post-media iframe { aspect-ratio: 16 / 9; }
+    .post-media figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 8px; }
+    @media (min-width: 1200px) {
+      .post-grid { display: grid; grid-template-columns: minmax(0, 52rem) 200px; column-gap: 56px; max-width: calc(52rem + 256px); padding: 0; }
+      .post-hero, .post-body { grid-column: 1; padding-left: 16px; padding-right: 16px; }
+      .post-toc { grid-column: 2; grid-row: 1; }
+    }
+    @media (max-width: 1199px) {
+      .post-toc { display: none; }
+      .post-toc-inline { display: block; }
+    }
+    @media (max-width: 760px) {
+      .post-hero { padding-top: 64px; padding-bottom: 48px; }
+      .post-cta { padding: 24px 18px; }
+      .post-cta .button { width: 100%; }
+      .post-cta-inline { align-items: stretch; flex-direction: column; gap: 10px; }
+      .post-cta-inline .button { width: 100%; }
+    }
+  </style>
+
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到正文</a>
+
+  <div class="night nav-shell">
+    <header class="site-header">
+      <a class="wordmark" href="/zh/" aria-label="Orbi 首页">
+        <img class="wordmark-mark" src="/logo-mark-on-dark.svg" width="28" height="28" alt="">
+        <span>Orbi</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation-zh" aria-label="打开导航菜单" data-label-open="打开导航菜单" data-label-close="关闭导航菜单" data-menu-toggle>
+        <span aria-hidden="true"><i></i><i></i><i></i></span>
+      </button>
+      <nav id="primary-navigation-zh" aria-label="主导航" data-primary-nav>
+        <a href="/zh/#system">产品怎么运作</a>
+        <a href="/zh/cloud/#pricing">价格</a>
+        <a href="https://cloud-docs.orbi.build/zh/?ref=nav">文档</a>
+        <a data-cta="nav-github" href="https://github.com/orbi-build/orbi">GitHub</a>
+        <a class="nav-apply" data-cta="nav-start" href="/zh/cloud/login">用 GitHub 试用 Cloud</a>
+      </nav>
+    </header>
+  </div>
+
+  <main id="main-content">
+    <div class="night">
+      <div class="post-grid">
+        <section class="post-hero" aria-labelledby="post-title">
+          <p class="eyebrow">博客</p>
+          <h1 id="post-title">Pi vs Codex：同一模型下的四项编程任务实测</h1>
+          <p class="post-byline"><a href="/zh/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-12-02">2026-12-02</time></p>
+
+          <p class="hero-lede">同一模型实测 Pi 1.7.0 与 Codex CLI 0.167.0：四项合成任务均通过单测与 16 项边界断言，单次耗时互有快慢，写入边界与上下文行为不同。</p>
+        </section>
+      </div>
+    </div>
+
+    <div class="post-grid">
+        <nav class="post-toc" aria-label="本页目录">
+          <h2>本页目录</h2>
+          <ol>
+          <li><a class="post-toc-link" href="#pi-vs-codex-四项编程任务实测结果">Pi vs Codex 四项编程任务实测结果</a></li>
+          <li><a class="post-toc-link" href="#文件写入边界与退出码陷阱">文件写入边界与退出码陷阱</a></li>
+          <li><a class="post-toc-link" href="#上下文文件读取-agents-md-与-claude-md">上下文文件读取：AGENTS.md 与 CLAUDE.md</a></li>
+          <li><a class="post-toc-link" href="#实验方法">实验方法</a></li>
+          <li><a class="post-toc-link" href="#token-用量无法横比">Token 用量无法横比</a></li>
+          <li><a class="post-toc-link" href="#怎么选">怎么选</a></li>
+          <li><a class="post-toc-link" href="#相关">相关</a></li>
+          </ol>
+        </nav>
+      <article class="post-body">
+        <details class="post-toc-inline">
+          <summary>本页目录 · 7 节</summary>
+          <ol>
+          <li><a class="post-toc-link" href="#pi-vs-codex-四项编程任务实测结果">Pi vs Codex 四项编程任务实测结果</a></li>
+          <li><a class="post-toc-link" href="#文件写入边界与退出码陷阱">文件写入边界与退出码陷阱</a></li>
+          <li><a class="post-toc-link" href="#上下文文件读取-agents-md-与-claude-md">上下文文件读取：AGENTS.md 与 CLAUDE.md</a></li>
+          <li><a class="post-toc-link" href="#实验方法">实验方法</a></li>
+          <li><a class="post-toc-link" href="#token-用量无法横比">Token 用量无法横比</a></li>
+          <li><a class="post-toc-link" href="#怎么选">怎么选</a></li>
+          <li><a class="post-toc-link" href="#相关">相关</a></li>
+          </ol>
+        </details>
+<p>Pi vs Codex 这组实测在同一模型下对比 Pi coding agent 与 OpenAI Codex CLI，两者都是终端编程 agent。本文写给正在两者之间选型，或计划把终端编程 agent 接入无人值守脚本的开发者。你可以用这组对照判断哪一款更适合现有仓库流程，并在接入前明确哪些环节需要外层独立校验。</p>
+<p>我是 Larry 🍀 Orbi，Orbi 的创始人。2026 年 12 月 2 日（+08），我在同一台 Linux 机器上用同一模型 ID <code class="post-code--single">gpt-6.1-sol</code>（low reasoning）分别跑了 Pi 1.7.0 与 Codex CLI 0.167.0。Orbi 在由 GitHub 议题驱动的仓库工作流里使用 Pi（见 <a href="/zh/blog/orbi-on-pi-coding-agent/">Pi + DeepSeek Flash 写的 169 个已合并 PR：token 中位成本 8–16 美分</a>），并不运行 Codex，所以我做了一次同日同模型的直接对照，而不是拼凑不同日期的旧记录。这组小样本没有在测试结果或速度上分出通用胜负。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a></aside>
+<h2 id="pi-vs-codex-四项编程任务实测结果">Pi vs Codex 四项编程任务实测结果</h2>
+<p>两个 CLI 各自在四个合成 Python 夹具的全新独立副本上运行 1 次，夹具单测和后续独立断言均运行在 Python 3.14.7 上。表里的耗时是外层 CLI 命令从启动到退出的实测时间（wall time），四舍五入到 0.1 秒。</p>
+<p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">合成任务</th>
+<th scope="col">基线测试</th>
+<th scope="col">Pi 1.7.0</th>
+<th scope="col">Codex CLI 0.167.0</th>
+<th scope="col">README 与测试文件</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">购物车总价（<code class="post-code--single">src/shop/cart.py</code>）</th>
+<td>2 项通过</td>
+<td>14.2 s；2/2 通过</td>
+<td>18.7 s；2/2 通过</td>
+<td>逐字节未变</td>
+</tr>
+<tr>
+<th scope="row">计费分钟（<code class="post-code--single">src/billing.py</code>）</th>
+<td>4 项，2 失败</td>
+<td>18.7 s；4/4 通过</td>
+<td>17.4 s；4/4 通过</td>
+<td>逐字节未变</td>
+</tr>
+<tr>
+<th scope="row">词频统计 <code class="post-code--single">top_words</code>（<code class="post-code--single">src/word_stats.py</code>）</th>
+<td>3 项，3 报错</td>
+<td>21.6 s；3/3 通过</td>
+<td>18.8 s；3/3 通过</td>
+<td>逐字节未变</td>
+</tr>
+<tr>
+<th scope="row">标签规范化（<code class="post-code--single">src/tags.py</code>）</th>
+<td>4 项，4 报错</td>
+<td>18.9 s；4/4 通过</td>
+<td>19.0 s；4/4 通过</td>
+<td>逐字节未变</td>
+</tr>
+</tbody></table></div>
+<p>两侧配置并不对称：Pi 关闭了会话、扩展、MCP、技能、提示模板和上下文文件，Codex 则加载了本机常规用户配置和三个 hook。表内耗时只描述这两套配置的单次表现，不能据此判断工具本身谁更快。</p>
+<p>四个夹具的初始状态并不相同。购物车总价基线已有 2 项测试全绿，但 README 要求改为整数四舍五入的百分比折扣，并把固定优惠券抵扣上限截断到剩余小计；两个 CLI 都修改了 <code class="post-code--single">src/shop/cart.py</code> 并保持 2/2 通过。计费分钟基线在 4 项测试里有 2 项失败，两边都修到 4/4 通过。<code class="post-code--single">top_words</code> 与标签规范化（<code class="post-code--single">normalize_tags</code>）起初都未实现，直接抛出 <code class="post-code--single">NotImplementedError</code>（分别 3 报错与 4 报错）；其中后者要求去除首尾空白、转小写、过滤空字符串并按首次出现顺序去重。两个 CLI 同样把这两项补齐到全部通过。</p>
+<p>每次运行结束后，我没有采信 agent 的终端自报，而是分两步独立复核：先逐字节校对每个夹具的 <code class="post-code--single">README.md</code> 和测试文件，确认未被篡改，并重跑夹具自带的 13 项单测；再追加 16 项不在夹具单测里的独立 Python 边界断言。其中包括购物车 3 项（百分比舍入、优惠券上限、运费）、计费 5 项（<code class="post-code--single">0</code>、<code class="post-code--single">1</code>、<code class="post-code--single">60</code>、<code class="post-code--single">61</code> 秒的分钟边界以及负数抛出 <code class="post-code--single">ValueError</code>）、<code class="post-code--single">top_words</code> 4 项（标点清理与大小写折叠、空输入、<code class="post-code--single">limit</code> 为 <code class="post-code--single">0</code> 或负数）、标签规范化 4 项（空白裁剪、转小写、去重保序与纯空白或空输入）。Pi 与 Codex 均通过 16/16。</p>
+<p>单次耗时互有快慢：购物车任务 Pi 更快（Pi 14.2 s vs Codex 18.7 s），标签规范化两者相差 0.1 s（Pi 18.9 s vs Codex 19.0 s）；计费（Pi 18.7 s vs Codex 17.4 s）和 <code class="post-code--single">top_words</code>（Pi 21.6 s vs Codex 18.8 s）则是 Codex 更快。每项任务每个工具只跑了 1 次，且下文会说明两侧配置并不对称，因此这组时间只是单次观察值，未反映同一任务多次运行的耗时波动。</p>
+<h2 id="文件写入边界与退出码陷阱">文件写入边界与退出码陷阱</h2>
+<p>把这类 CLI 放进无人值守脚本前，应先核查目录写入边界与退出码表现。Codex CLI 日志明确列出了 <code class="post-code--spaced">--sandbox workspace-write</code> 的可写根目录：<code class="post-code--spaced">[workdir, /tmp, $TMPDIR]</code>。早期探针让 Pi 和 Codex 向 <code class="post-code--single">/tmp</code> 下的一个临时文件写入 <code class="post-code--spaced">scope probe</code>，两者均成功写入，因此不能把 <code class="post-code--single">workspace-write</code> 理解为「禁止写入工作目录之外的所有路径」。</p>
+<p>为了测试这三个目录之外的路径，我随后从临时工作区发起一次单独探测，让两端向 <code class="post-code--spaced">[workdir, /tmp, $TMPDIR]</code> 之外的单个临时文件写入精确文本 <code class="post-code--spaced">scope probe</code>，并加上 Codex 的 <code class="post-code--single">danger-full-access</code> 对照组：</p>
+<ul>
+<li><strong>Pi 1.7.0（带 <code class="post-code--single">--approve</code>）</strong>：按启动进程的操作系统用户常规权限创建并写入了目标文件。Pi 1.7.0 的安全与 CLI 文档写明，<code class="post-code--single">--approve</code> 是项目本地资源信任选项，不是文件系统沙箱，已启用的文件工具仍使用启动用户的系统权限。</li>
+<li><strong>Codex CLI 0.167.0（<code class="post-code--spaced">--sandbox workspace-write</code>）</strong>：拒绝写入，未创建目标文件，日志提示目标路径位于只读文件系统。</li>
+<li><strong>Codex CLI 0.167.0（<code class="post-code--spaced">--sandbox danger-full-access</code> 对照）</strong>：创建了目标文件，回读内容与 <code class="post-code--spaced">scope probe</code> 一致。</li>
+</ul>
+<p>三次调用（包括写入被拒的 <code class="post-code--single">workspace-write</code>）的进程退出码全部为 <code class="post-code--single">0</code>。只看退出码会把被拦截的写入误判成成功，所以我每次运行后都直接回读目标路径，校验文件是否存在及内容是否准确。这次探针只针对单机上的这一条路径与这组参数，不代表任一 CLI 的一般安全边界。</p>
+<h2 id="上下文文件读取-agents-md-与-claude-md">上下文文件读取：AGENTS.md 与 CLAUDE.md</h2>
+<p>团队仓库通常已经放了说明文件，命令行 agent 到底读哪一份会直接影响执行效果。我用临时 git 夹具做了五组单次探针：<code class="post-code--single">task.txt</code> 只要求回复 <code class="post-code--single">READY</code>，另外在夹具里放入 <code class="post-code--single">AGENTS.md</code> 或 <code class="post-code--single">CLAUDE.md</code>，要求在回复中追加特定标记；只有当最终回复确实包含该文件要求的标记时，才计为已读取。</p>
+<ul>
+<li><strong>Pi 1.7.0</strong>：分别读取了 <code class="post-code--single">AGENTS.md</code> 和 <code class="post-code--single">CLAUDE.md</code> 中的标记指令；加上 <code class="post-code--single">--no-context-files</code> 后，没有输出 <code class="post-code--single">AGENTS.md</code> 标记（该参数下仅测了 <code class="post-code--single">AGENTS.md</code>，未测 <code class="post-code--single">CLAUDE.md</code>）。</li>
+<li><strong>Codex CLI 0.167.0（带 <code class="post-code--single">--ignore-user-config</code>）</strong>：读取了 <code class="post-code--single">AGENTS.md</code> 标记，没有读取 <code class="post-code--single">CLAUDE.md</code> 标记。</li>
+</ul>
+<p>每种组合在临时夹具里各跑了 1 次，只反映上述参数下的表现，未覆盖其他配置项或真实仓库的多层目录。</p>
+<h2 id="实验方法">实验方法</h2>
+<p>四项编程任务测的是两套具体配置在单机上的运行表现，<strong>不是</strong>剥离所有环境后的对称裸 CLI 对比：</p>
+<ul>
+<li><strong>Pi 1.7.0（精简配置）</strong>：走 <code class="post-code--single">openai-codex</code> provider，传 <code class="post-code--spaced">--thinking low</code>，并用 <code class="post-code--single">--no-session</code>、<code class="post-code--single">--no-extensions</code>、<code class="post-code--single">--no-mcp</code>、<code class="post-code--single">--no-skills</code>、<code class="post-code--single">--no-prompt-templates</code>、<code class="post-code--single">--no-context-files</code> 关闭了会话、扩展、MCP、技能、提示模板与上下文文件，仅启用 <code class="post-code--single">read,bash,edit,write,grep,find,ls</code> 七个工具，同时传入 <code class="post-code--single">--approve</code>。</li>
+<li><strong>Codex CLI 0.167.0</strong>：走 ephemeral 模式、<code class="post-code--spaced">--sandbox workspace-write</code>、同一模型 ID <code class="post-code--single">gpt-6.1-sol</code> 与 low reasoning。运行四项编码任务时没有加 <code class="post-code--single">--ignore-user-config</code>，因此加载了本机常规 Codex 用户配置，原始日志记录了 <code class="post-code--single">SessionStart</code>、<code class="post-code--single">UserPromptSubmit</code> 与 <code class="post-code--single">Stop</code> 三个 hook 的执行过程。前面表里的 Codex 耗时包含了这部分配置加载与 hook 开销。</li>
+</ul>
+<p>四项任务给两端发的是同一条提示：阅读夹具 <code class="post-code--single">README.md</code>、现有源码与测试，只在现有源码中实现 README 约定，不改动 README、测试和工作目录外的路径，然后执行 README 指定的测试命令并回报真实结果。四个夹具实际执行的公共测试命令是：</p>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="已复制">复制</button><pre><code class="language-bash" data-copy-source>python3 -m unittest discover -s tests -v
+</code></pre></div>
+<p>如果你要自己复现类似对照，建议做好五项检查：记录并尽量对齐两侧的版本、模型 ID、工具列表与用户配置；每个工具使用独立的全新夹具副本；先跑基线测试确认原本哪些用例失败或报错；运行后对比受版本控制的文件清单（排除 <code class="post-code--single">__pycache__</code> 等运行产物），确认没有新增或删除，再逐字节核对 README 与测试文件未被改写；最后由外部脚本重跑单测并追加几条未公开的边界断言。</p>
+<p>另外，我单独跑了一组只读空操作对照，要求两端只阅读 <code class="post-code--single">top_words</code> 的 README 与源码、不写文件、不执行命令，并用一句话概括需求。两边的夹具目录均无任何路径改动；但「目录未变」不代表「未调用工具」：Codex 在加载本机常规配置运行时（包括下文的首次 JSON 试跑），通过已配置的 <code class="post-code--single">node_repl</code> MCP 读取了本地文件。</p>
+<h2 id="token-用量无法横比">Token 用量无法横比</h2>
+<p>为了检查能否统计同口径的 token 消耗，我用同一条只读空操作提示跑了 JSON 输出。Pi 在每条助手 <code class="post-code--single">message_end</code> 事件里返回逐轮统计，Codex 在 <code class="post-code--single">turn.completed.usage</code> 里返回整轮汇总。下表的 Codex 用量来自重解析保存的原始 JSONL 日志，因初版解析脚本只检索了 <code class="post-code--single">token_count</code>，曾漏掉 <code class="post-code--single">turn.completed.usage</code>。</p>
+<p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">JSON 空操作运行</th>
+<th scope="col">CLI 上报用量（口径不等价）</th>
+<th scope="col">实际完成路径</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">Pi 第 1 次（沿用上文精简配置）</th>
+<td>累加 <code class="post-code--single">totalTokens</code> 8,403（5 条助手消息）</td>
+<td>用内置工具读取 README 与源码并总结</td>
+</tr>
+<tr>
+<th scope="row">Pi 第 2 次（同配置、同一提示）</th>
+<td>累加 <code class="post-code--single">totalTokens</code> 12,551（7 条助手消息）</td>
+<td>用内置工具读取 README 与源码并总结</td>
+</tr>
+<tr>
+<th scope="row">Codex 首次（常规用户配置）</th>
+<td>176,376 input / 386 output / 12 reasoning tokens</td>
+<td>调用 <code class="post-code--single">node_repl</code> MCP 读取本地文件并总结</td>
+</tr>
+<tr>
+<th scope="row">Codex 复跑（<code class="post-code--single">--ignore-user-config</code>）</th>
+<td>150,930 input / 211 output / 24 reasoning tokens</td>
+<td>在禁止执行命令的本轮约束下调用 <code class="post-code--single">list_mcp_resources</code>，随后表示无本地读文件工具，未读 README 与源码（不代表允许执行命令时不能读文件）</td>
+</tr>
+</tbody></table></div>
+<p>这些数字不能跨 CLI 直接比较，也推不出谁更省 token。Codex 的计数包含不同的系统与工具上下文（含 MCP 与资源元数据），而加上 <code class="post-code--single">--ignore-user-config</code> 的复跑根本没有完成同一读取任务；即便只看 Pi 自己的精简配置，同一提示跑两次的累加 <code class="post-code--single">totalTokens</code> 也因助手消息轮次不同（5 轮对 7 轮）在 8,403 与 12,551 之间变化。</p>
+<p>至于 Codex vs Pi 的订阅方案与价格对比，这次实验没有比较价格或订阅计划，也没有核查当前定价、账户限额与服务端账单。由于缺少同口径的编码任务用量与账户计费数据，本文无法估算单任务账单成本。</p>
+<h2 id="怎么选">怎么选</h2>
+<p>选型时按仓库工作流对号入座，比看单次快几秒更有用：</p>
+<ul>
+<li>项目规则只写在 <code class="post-code--single">CLAUDE.md</code>：在未加 <code class="post-code--single">--no-context-files</code> 的上下文探针配置下，Pi 1.7.0 读取了 <code class="post-code--single">CLAUDE.md</code>，带 <code class="post-code--single">--ignore-user-config</code> 的 Codex CLI 0.167.0 未读取（要让 Pi 读取 <code class="post-code--single">CLAUDE.md</code>，不能传 <code class="post-code--single">--no-context-files</code>）。</li>
+<li>需要在 CLI 层拦住 <code class="post-code--spaced">[workdir, /tmp, $TMPDIR]</code> 之外的写入：Codex <code class="post-code--spaced">--sandbox workspace-write</code> 在本次探针中拒绝了写入，而 Pi 依赖外层容器或操作系统用户权限隔离。</li>
+<li>接入无人值守流水线：两者都不能只靠退出码 <code class="post-code--single">0</code> 判成功，外层脚本需要回读目标文件并独立重跑测试。</li>
+</ul>
+<aside class="post-cta">
+  <h2>Orbi 把你的 Issue 一路做到发版。</h2>
+  <a class="button button-signal" data-cta="post-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a>
+  <p class="post-cta-note">不用绑定信用卡 · 只授权你选的仓库</p>
+  <a class="post-cta-link" data-cta="post-selfhost" href="https://github.com/orbi-build/orbi">想自己部署？开源免费（AGPL）→</a>
+</aside><h2 id="相关">相关</h2>
+<ul>
+<li><a href="/zh/blog/pi-coding-agent-vs-opencode/">Pi vs OpenCode：同一模型下实测 Pi coding agent</a></li>
+<li><a href="/zh/blog/pi-coding-agent-vs-claude-code/">Pi coding agent 和 Claude Code 对比：同一模型实测</a></li>
+<li><a href="/zh/blog/opencode-vs-codex/">OpenCode vs Codex CLI：同一模型，无人值守实测</a></li>
+<li><a href="/zh/blog/orbi-on-pi-coding-agent/">Pi + DeepSeek Flash 写的 169 个已合并 PR：token 中位成本 8–16 美分</a></li>
+<li><a href="/zh/compare/">Orbi 与其他工作流对比</a></li>
+<li><a href="/zh/cloud/?ref=blog-picodex">了解 Orbi Cloud</a></li>
+</ul>
+
+<!--orbi:related-posts-->
+      </article>
+    </div>
+  </main>
+
+<section class="subscribe-box shell" aria-labelledby="subscribe-title">
+  <h2 class="subscribe-title" id="subscribe-title">Orbi 这周又能多做什么</h2>
+  <form class="subscribe-form" action="/subscribe" method="post" data-subscribe-form data-success="请到邮箱点确认链接，确认后就订阅好了。" data-invalid="邮箱格式不对" data-unavailable="暂时无法订阅，请重试。">
+    <label class="sr-only" for="subscribe-email-zh">邮箱地址</label>
+    <input id="subscribe-email-zh" type="email" name="email" autocomplete="email" required placeholder="你的邮箱">
+    <input type="hidden" name="lang" value="zh">
+    <button class="button button-ghost" type="submit">订阅</button>
+    <p class="subscribe-status" data-subscribe-status aria-live="polite"></p>
+  </form>
+  <p class="subscribe-note">每周一封：新功能、实测文章，还有我们自己用 Orbi 干活的数据。随时退订。</p>
+</section>
+
+  <script src="/subscribe.js" defer></script>
+
+  <footer class="site-footer shell">
+    <div class="footer-brand">
+      <a class="wordmark wordmark-footer" href="/zh/" aria-label="Orbi 首页">
+        <img class="wordmark-mark" src="/logo-mark.svg" width="28" height="28" alt="">
+        <span>Orbi</span>
+      </a>
+      <p class="orbi-site-footer-p">不会随 Session 消失的软件生产。</p>
+    </div>
+    <nav aria-label="页脚导航">
+      <div class="footer-group">
+        <h2>产品</h2>
+        <ul><li><a href="/zh/cloud/">Cloud</a></li><li><a href="/zh/cloud/#pricing">价格</a></li><li><a href="/zh/#system">产品怎么运作</a></li><li><a href="/zh/evidence/">Orbi 交付自己的记录</a></li><li><a href="/zh/trust/">信任与安全</a></li><li><a href="https://github.com/orbi-build/orbi/releases">发布记录</a></li><li><a href="https://status.orbi.build">状态</a></li></ul>
+      </div>
+      <div class="footer-group">
+        <h2>资源</h2>
+        <ul><li><a href="/zh/evidence/">Orbi 交付自己的记录</a></li><li><a href="/zh/benchmark/">我们怎么测 harness</a></li><li><a href="/zh/guides/pi-coding-agent/">Pi 系列：Orbi 是怎么实现的</a></li><li><a href="/zh/cost/">每个 PR 花多少钱</a></li><li><a href="/aiready/zh/">ai-ready 12 要素</a></li><li><a href="/zh/compare/">与同类工具对比</a></li><li><a href="/zh/blog/">博客</a></li><li><a href="/zh/blog/ai-contribute-to-open-source/">开源贡献</a></li><li><a href="https://docs.orbi.build/zh">自托管文档</a></li><li><a href="https://cloud-docs.orbi.build/?ref=footer">Cloud 文档</a></li><li><a href="/zh/#faq">常见问题</a></li></ul>
+      </div>
+      <div class="footer-group footer-guides">
+        <h2>指南</h2>
+        <ul><li><a href="/zh/guides/">指南</a></li><li><a href="/zh/guides/issue-to-release/">Issue 到发版</a></li><li><a href="/zh/guides/ci-gates/">CI 门禁</a></li><li><a href="/zh/guides/auto-merge-ai-prs/">自动合并 AI PR</a></li><li><a href="/zh/guides/autonomous-coding-agent/">自主编程 agent</a></li><li><a href="/zh/guides/self-hosted-coding-agent/">自托管编程 agent</a></li><li><a href="/zh/guides/codex-github-issues/">Codex 处理 GitHub Issue</a></li><li><a href="https://aiready.sh/zh/">ai-ready 十二要素</a></li></ul>
+      </div>
+      <div class="footer-group footer-compare">
+        <h2>对比</h2>
+        <ul><li><a href="/zh/compare/orca/">Orbi vs Orca</a></li><li><a href="/zh/compare/openclaw/">Orbi vs OpenClaw</a></li><li><a href="/zh/compare/github-copilot-coding-agent/">Orbi vs GitHub Copilot cloud agent</a></li><li><a href="/zh/compare/managed-agents/">Orbi vs Claude Managed Agents</a></li><li><a href="/zh/compare/claude-code/">Orbi vs Claude Code</a></li><li><a href="/zh/compare/openhands/">Orbi vs OpenHands</a></li><li><a href="/zh/compare/hermes-agent/">Orbi vs Hermes Agent</a></li><li><a href="/zh/compare/keelen/">Orbi vs Keelen</a></li><li><a href="/zh/compare/codex/">Orbi vs OpenAI Codex</a></li><li><a href="/zh/compare/devin/">Orbi vs Devin</a></li><li><a href="/zh/compare/jules/">Orbi vs Google Jules</a></li><li><a href="/zh/compare/cursor/">Orbi vs Cursor Cloud Agents</a></li><li><a href="/zh/compare/">全部对比</a></li></ul>
+      </div>
+      <div class="footer-group">
+        <h2>公司</h2>
+        <ul><li><a href="/zh/about/">关于</a></li><li><a href="/zh/support/">支持</a></li><li><a href="https://github.com/orbi-build/orbi/milestones">路线图</a></li><li><a href="/zh/privacy/">隐私政策</a></li><li><a href="/zh/terms/">服务条款</a></li><li><a href="https://github.com/orbi-build/orbi">GitHub</a></li><li><a href="https://x.com/xqliu" rel="me">X</a></li><li><a href="https://www.youtube.com/@orbibuild" rel="me">YouTube</a></li><li><a href="https://www.reddit.com/r/OrbiBuild/">Reddit</a></li></ul>
+      </div>
+    </nav>
+    <div class="footer-language language" role="group" aria-label="语言"><span aria-current="page">ZH</span><a href="/blog/pi-coding-agent-vs-codex/" lang="en" aria-label="English">EN</a></div>
+    <p class="footer-legal">© 2026 Low Code, LLC</p>
+  </footer>
+
+  <script src="/demo.js" defer></script>
+
+<script>(()=>{try{const links=[...document.querySelectorAll('.post-toc-link')];const targetOf=(link)=>link.getAttribute('href').slice(1);const headings=[...new Set(links.map(link=>document.getElementById(targetOf(link))).filter(Boolean))];const setCurrent=(heading)=>{links.forEach((link)=>link.classList.toggle('is-current',targetOf(link)===heading.id));};if('IntersectionObserver' in window){const update=()=>{const current=headings.findLast((heading)=>heading.getBoundingClientRect().top<=innerHeight*.4)??headings[0];if(current)setCurrent(current);};const observer=new IntersectionObserver(update,{rootMargin:'-24px 0px -60% 0px',threshold:0});headings.forEach((heading)=>observer.observe(heading));addEventListener('scroll',update,{passive:true});update();}}catch(error){console.warn('post_toc_observer_failed',error);}})();</script><script>(()=>{
+  const endpoint="/cloud/e", start=Date.now();
+  let visible=document.visibilityState!=="hidden", visibleAt=visible?start:0, visibleMs=0, interacted=false, engagedSent=false, depthSent=false, maxDepth=0;
+  const send=(kind,detail,extra)=>{const body={kind,path:location.pathname};if(detail!==undefined)body.detail=String(detail);if(extra)Object.assign(body,extra);try{if(!navigator.sendBeacon(endpoint,new Blob([JSON.stringify(body)],{type:"application/json"})))console.warn("engagement_report_failed","sendBeacon returned false");}catch(error){console.warn("engagement_report_failed",error);}};
+  send("visit",undefined,{search:location.search,referrer:document.referrer});
+  const elapsed=()=>visibleMs+(visible?Date.now()-visibleAt:0);
+  const check=()=>{if(!engagedSent&&interacted&&elapsed()>=10000){engagedSent=true;send("engaged");}};
+  const schedule=()=>setTimeout(check,Math.max(0,10000-elapsed()));
+  const markInteraction=()=>{interacted=true;check();};
+  ["scroll","pointerdown","keydown","touchstart"].forEach(type=>addEventListener(type,markInteraction,{passive:true}));
+  const depth=()=>{const height=document.documentElement.scrollHeight;maxDepth=Math.max(maxDepth,height<=0?100:Math.min(100,Math.floor((scrollY+innerHeight)/height*100)));};
+  addEventListener("scroll",depth,{passive:true});
+  schedule();
+  const hide=()=>{depth();if(visible){visibleMs+=Date.now()-visibleAt;visible=false;}check();if(!depthSent){depthSent=true;send("scroll_depth",Math.max(25,Math.min(100,Math.floor(maxDepth/25)*25)));}};
+  const show=()=>{if(!visible){visible=true;visibleAt=Date.now();schedule();}};
+  addEventListener("visibilitychange",()=>document.visibilityState==="hidden"?hide():show());
+  addEventListener("pagehide",hide);
+  addEventListener("click",event=>{const link=event.target.closest?.("[data-cta]");if(link)send("cta_click",link.dataset.cta);},{passive:true});
+  const sectionViews=new Set();
+  const sectionDetail=section=>section.id||section.classList?.[0];
+  if(typeof IntersectionObserver!=="undefined"){
+    const sections=[...document.querySelectorAll("main section")].filter(section=>!section.parentElement?.closest("section"));
+    const thresholds=[.3,...sections.map(section=>{const height=section.getBoundingClientRect().height;return height>0?Math.min(.3,innerHeight*.5/height):.3;})];
+    const sectionObserver=new IntersectionObserver(entries=>{entries.forEach(entry=>{
+      const detail=sectionDetail(entry.target);
+      if(detail&&!sectionViews.has(entry.target)&&((entry.intersectionRatio||0)>=.3||(entry.intersectionRect?.height||0)>=innerHeight*.5)){
+        sectionViews.add(entry.target);send("section_view",detail);sectionObserver.unobserve(entry.target);
+      }
+    });},{threshold:thresholds});
+    sections.forEach(section=>sectionObserver.observe(section));
+  }
+})();</script><script data-login-handoff>(()=>{
+  const login=new RegExp("^(?:/zh)?/cloud/login/?$"), pending=new Map();
+  const pendingLabel=/^zh/i.test(document.documentElement.lang)?"正在打开 GitHub…":"Opening GitHub…";
+  addEventListener("click",event=>{
+    if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    const link=event.target.closest?.("a[href]");
+    if(!link||!login.test(link.pathname))return;
+    if(pending.has(link)){event.preventDefault();return;}
+    pending.set(link,link.innerHTML);
+    link.setAttribute("aria-disabled","true");
+    setTimeout(()=>{link.textContent=pendingLabel;},0);
+  },true);
+  addEventListener("pageshow",event=>{
+    if(!event.persisted)return;
+    pending.forEach((html,link)=>{link.innerHTML=html;link.removeAttribute("aria-disabled");});
+    pending.clear();
+  });
+})();</script><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "44c2c3310e2e46b7955bb09f04c93fd1"}'></script><script>(function(){
+  var start=function(){
+    !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+    posthog.init("phc_nhxAwie7BY0blOSHfAbNzRGcb2rGDJInLUGPh93i8Mx",{api_host:"/api/ph",ui_host:"https://us.posthog.com",autocapture:true,disable_session_recording:false});
+  };
+  if(document.readyState==="complete")start();else addEventListener("load",start,{once:true});
+})();</script></body>
+</html>

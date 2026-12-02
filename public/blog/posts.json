@@ -1,5 +1,13 @@
 [
   {
+    "slug": "pi-coding-agent-vs-codex",
+    "title": "Pi vs Codex on the same model: 4 coding tasks",
+    "summary": "Four coding tasks gave Pi and Codex the same test results on one model, with mixed runtimes. Write and context-file probes differed across our CLI setups.",
+    "zhSlug": "pi-coding-agent-vs-codex",
+    "zhTitle": "Pi vs Codex：同一模型下的四项编程任务实测",
+    "related": []
+  },
+  {
     "slug": "should-ai-approve-pull-requests",
     "title": "Should AI approve pull requests? Gate the merge",
     "summary": "Copilot, Claude, Cursor and CodeRabbit can now approve PRs. I think the check belongs at merge time, and I show what Orbi checks across 721 agent PRs.",
