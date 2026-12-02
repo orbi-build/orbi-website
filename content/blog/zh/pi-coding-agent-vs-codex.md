@@ -6,7 +6,6 @@ lang: zh
 author: Larry 🍀 Orbi
 image: /img/blog-pi-vs-codex-card.png
 mirror: pi-coding-agent-vs-codex
-review: pending
 ---
 
 Pi vs Codex 这组实测在同一模型下，让 Pi coding agent 和 OpenAI Codex CLI 跑同样的四项编程任务。两边都通过了 13 项夹具单测和 16 项独立边界断言，各在两项任务上更快；读上下文文件和往 Codex 的可写根目录（`[workdir, /tmp, $TMPDIR]`）之外写文件这两处，两者表现不同。

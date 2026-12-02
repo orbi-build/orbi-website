@@ -6,7 +6,6 @@ lang: en
 author: Larry 🍀 Orbi
 image: /img/blog-pi-vs-codex-card.png
 mirror: pi-coding-agent-vs-codex
-review: pending
 ---
 
 This Pi vs Codex comparison runs Pi coding agent and OpenAI Codex CLI on the same model and the same four coding tasks. Both passed all 13 fixture unit tests and 16 independent edge assertions, each was faster on two of the four tasks, and they behaved differently on context files and on a write outside Codex's writable roots (`[workdir, /tmp, $TMPDIR]`).
