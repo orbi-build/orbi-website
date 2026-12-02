@@ -71,6 +71,12 @@ describe("Worker request helpers", () => {
       ["/zh/autonomous-coding-agent/", "/zh/guides/autonomous-coding-agent/"],
       ["/zh/self-hosted-coding-agent/", "/zh/guides/self-hosted-coding-agent/"],
       ["/zh/codex-github-issues/", "/zh/guides/codex-github-issues/"],
+      // Issue #1553: the keyword short URL (/self-hosted, tembo.io/self-hosted
+      // style) reaches the same guide the slug alias already points at.
+      ["/self-hosted", "/guides/self-hosted-coding-agent/"],
+      ["/self-hosted/", "/guides/self-hosted-coding-agent/"],
+      ["/zh/self-hosted", "/zh/guides/self-hosted-coding-agent/"],
+      ["/zh/self-hosted/", "/zh/guides/self-hosted-coding-agent/"],
     ]) {
       const response = await handleFetch(new Request(`https://beta.orbi.build${oldPath}?ref=x`), { ASSETS: assets });
       expect(response.status).toBe(301);
