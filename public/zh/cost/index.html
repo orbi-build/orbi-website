@@ -175,7 +175,7 @@
             </tbody>
           </table>
         </div>
-        <p class="src-note">金额按实测 token 构成（95.9% / 3.4% / 0.7%）对照 DeepSeek 公布的 deepseek-flash 官方牌价计算——<a class="orbi-src-note-a" href="https://api-docs.deepseek.com/quick_start/pricing" rel="noopener">api-docs.deepseek.com/quick_start/pricing</a>，核实于 2026-09-11。</p>
+        <p class="src-note">金额按实测 token 构成（95.9% / 3.4% / 0.7%）对照 DeepSeek 公布的 deepseek-flash 官方牌价计算——<a class="orbi-src-note-a" href="https://api-docs.deepseek.com/quick_start/pricing" rel="noopener">api-docs.deepseek.com/quick_start/pricing</a>，核实于 2026-12-02。</p>
       </div>
     </section>
 
@@ -234,38 +234,38 @@
 
     <section class="compare-section compare-section-tint" aria-labelledby="comparison-title">
       <div class="shell">
-        <p class="section-tag">$200 档，供对照</p>
+        <p class="section-tag">订阅档位，供对照</p>
         <h2 class="orbi-compare-section-h2" id="comparison-title">竞品报的是额度，我们报的是 token 和价格</h2>
-        <p class="section-lede">$200 档的托管 Agent 不公布你的钱买到了什么。以下说法对照他们的官方文档核实：</p>
+        <p class="section-lede">托管 Agent 不公布任何一档的钱买到了什么。以下说法对照他们的官方文档核实：</p>
         <ul class="event-list">
           <li class="orbi-event-list-li">
             <span class="event-era">DEVIN</span>
             <div>
               <strong >"A daily and weekly usage quota"——没有数量，没有单价</strong>
-              <p class="orbi-event-list-p">Pro（$20/月）只写 "a daily and weekly usage quota"；Max（$200/月）写 "a significantly larger weekly usage quota (with no daily cap)"。整页看下来，Cognition 没有写出任一档包含多少 ACU、一个 ACU 值多少钱。</p>
-              <p class="src-note orbi-event-list-p">来源：<a class="orbi-src-note-a" href="https://docs.devin.ai/admin/billing/self-serve" rel="noopener">docs.devin.ai/admin/billing/self-serve</a>，核实于 2026-09-11。</p>
+              <p class="orbi-event-list-p">四档自助计划：Free（有限用量）、Pro（$20/月）写 "a daily and weekly usage quota"、Teams（$80/月，额度进团队共享的 on-demand credits 池）、Max（$200/月）写 "a significantly larger weekly usage quota (with no daily cap)"。整页看下来，Cognition 没有写出任一档包含多少 ACU、一个 ACU 值多少钱。</p>
+              <p class="src-note orbi-event-list-p">来源：<a class="orbi-src-note-a" href="https://docs.devin.ai/admin/billing/self-serve" rel="noopener">docs.devin.ai/admin/billing/self-serve</a>，核实于 2026-12-02。</p>
             </div>
           </li>
           <li class="orbi-event-list-li">
             <span class="event-era">FACTORY</span>
             <div>
-              <strong >"~5x Pro usage" / "~10x Pro usage"——没有任何绝对值</strong>
-              <p class="orbi-event-list-p">Plus（$100/月）只写 "~5x Pro usage"；Max（$200/月）只写 "~10x Pro usage"。页面上找不到任何绝对 token 量，也没有单个 token 的价格。</p>
-              <p class="src-note orbi-event-list-p">来源：<a class="orbi-src-note-a" href="https://docs.factory.ai/pricing/individuals" rel="noopener">docs.factory.ai/pricing/individuals</a>，核实于 2026-09-11。</p>
+              <strong >"~5x the usage of Pro" / "~10x the usage of Pro"——没有任何绝对值</strong>
+              <p class="orbi-event-list-p">Pro（$20/月）、Plus（$100/月，写 "~5x the usage of Pro"）、Max（$200/月，写 "~10x the usage of Pro"）。页面上找不到任何绝对 token 量，也没有单个 token 的价格。</p>
+              <p class="src-note orbi-event-list-p">来源：<a class="orbi-src-note-a" href="https://factory.ai/pricing" rel="noopener">factory.ai/pricing</a>，核实于 2026-12-02。</p>
             </div>
           </li>
         </ul>
         <div class="compare-table-wrap">
           <table class="compare-table table-stack">
-            <thead><tr><th scope="col"></th><th scope="col">订阅</th><th scope="col">模型费</th><th scope="col">总计</th><th scope="col">产出打 Tag 的 Release</th></tr></thead>
+            <thead><tr><th scope="col"></th><th scope="col">订阅</th><th scope="col">模型费</th><th scope="col">总计</th><th scope="col">每次合并交付的全包价</th><th scope="col">产出打 Tag 的 Release</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Orbi + DeepSeek</th><td data-label="订阅">自托管 $0；Cloud Solo 每月 US$__SOLO_MONTHLY_USD__，含 __SOLO_INCLUDED_TOKENS__ token；Pro 每月 US$__CLOUD_MONTHLY_USD__，含 __INCLUDED_TOKENS__ token（创始会员永久 5 折，限 __FOUNDING_PARTNER_LIMIT__ 位）</td><td data-label="模型费">实测约 $6–12（自托管）；Cloud 已含</td><td data-label="总计">自托管 $6–12；Cloud US$__SOLO_MONTHLY_USD__ 起</td><td data-label="产出打 Tag 的 Release">是——审过的 PR、审过的代码要在最新基线上 CI 通过才合并、打 Tag 发 Release</td></tr>
-              <tr><th scope="row">Devin Max</th><td data-label="订阅">$200</td><td data-label="模型费">额度未公布</td><td data-label="总计">$200+</td><td data-label="产出打 Tag 的 Release">文档止于 PR（"from prompt to PR"）</td></tr>
-              <tr><th scope="row">Factory Max</th><td data-label="订阅">$200</td><td data-label="模型费">"~10x Pro usage"，没有绝对值</td><td data-label="总计">$200+</td><td data-label="产出打 Tag 的 Release">无打 Tag/Release 流程记载</td></tr>
+              <tr><th scope="row">Orbi + DeepSeek</th><td data-label="订阅">自托管 $0；Cloud Solo 每月 US$__SOLO_MONTHLY_USD__，含 __SOLO_INCLUDED_TOKENS__ token；Pro 每月 US$__CLOUD_MONTHLY_USD__，含 __INCLUDED_TOKENS__ token（创始会员永久 5 折，限 __FOUNDING_PARTNER_LIMIT__ 位）</td><td data-label="模型费">实测约 $6–12（自托管）；Cloud 已含</td><td data-label="总计">自托管 $6–12；Cloud US$__SOLO_MONTHLY_USD__ 起</td><td data-label="每次合并交付的全包价">自部署：仅模型费 $0.081。Cloud Solo：约 US$__ALL_IN_SOLO_PER_DELIVERY__（US$__SOLO_MONTHLY_USD__/月 ÷ 每月 __MEASURED_SOLO_REPOSITORY_DELIVERY_RANGE__ 次合并交付）。Cloud Pro：约 US$__ALL_IN_PRO_PER_DELIVERY__（US$__CLOUD_MONTHLY_USD__/月 ÷ 每月 __MEASURED_SMALL_REPOSITORY_DELIVERY_RANGE__ 次合并交付）。</td><td data-label="产出打 Tag 的 Release">是——审过的 PR、审过的代码要在最新基线上 CI 通过才合并、打 Tag 发 Release</td></tr>
+              <tr><th scope="row">Devin Max</th><td data-label="订阅">$200</td><td data-label="模型费">额度未公布</td><td data-label="总计">$200+</td><td data-label="每次合并交付的全包价">无法换算——额度不公开</td><td data-label="产出打 Tag 的 Release">文档止于 PR（"from prompt to PR"）</td></tr>
+              <tr><th scope="row">Factory Max</th><td data-label="订阅">$200</td><td data-label="模型费">"~10x the usage of Pro"，没有绝对值</td><td data-label="总计">$200+</td><td data-label="每次合并交付的全包价">无法换算——额度不公开</td><td data-label="产出打 Tag 的 Release">无打 Tag/Release 流程记载</td></tr>
             </tbody>
           </table>
         </div>
-        <p class="src-note">Devin 行依据 <a class="orbi-src-note-a" href="https://docs.devin.ai/admin/billing/self-serve" rel="noopener">docs.devin.ai/admin/billing/self-serve</a>；Factory 行依据 <a class="orbi-src-note-a" href="https://docs.factory.ai/pricing/individuals" rel="noopener">docs.factory.ai/pricing/individuals</a>——均核实于 2026-09-11。Orbi 的模型费即上文的实测区间。</p>
+        <p class="src-note">Devin 行依据 <a class="orbi-src-note-a" href="https://docs.devin.ai/admin/billing/self-serve" rel="noopener">docs.devin.ai/admin/billing/self-serve</a>；Factory 行依据 <a class="orbi-src-note-a" href="https://factory.ai/pricing" rel="noopener">factory.ai/pricing</a>——均核实于 2026-12-02。Orbi 的模型费即上文的实测区间。全包价用各档月费除以 <a href="/zh/cloud/#pricing">Cloud 定价卡</a> 上同一份实测的每月合并交付数。</p>
       </div>
     </section>
 

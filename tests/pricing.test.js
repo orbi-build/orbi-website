@@ -4,7 +4,7 @@ import { extname } from "node:path";
 import { fileURLToPath } from "node:url";
 import pricing from "../src/pricing.json";
 import { handleFetch } from "../src/worker.js";
-import { foundingDiscountNote, paidPriceReplacements } from "../src/pricing-tokens.js";
+import { allInPerDelivery, foundingDiscountNote, paidPriceReplacements } from "../src/pricing-tokens.js";
 
 const PUBLIC_DIR = fileURLToPath(new URL("../public/", import.meta.url));
 const SITE_DIR = fileURLToPath(new URL("../site/", import.meta.url));
@@ -551,6 +551,35 @@ describe("Cloud delivery range stays consistent (Issue #277)", () => {
       expect(served).not.toContain(MEASURED_LARGE_CODEBASE_DELIVERIES_TOKEN);
       expect(served).toContain(FOUNDING_PROMO_CODE);
     }
+  });
+
+  // Issue #1552: the cost table's all-in price per merged delivery divides the
+  // plan's monthly price by the very range the Cloud pricing card prints — one
+  // input for both pages. The tokens carry the result, the page names the
+  // divisor, so a range edited in pricing.json moves /cost/ with /cloud/.
+  it("derives the cost table's all-in price from the pricing cards' delivery range (Issue #1552)", async () => {
+    const solo = allInPerDelivery(pricing.soloMonthlyUsd, MEASURED_SOLO_REPOSITORY_DELIVERY_RANGE);
+    const pro = allInPerDelivery(pricing.cloudMonthlyUsd, MEASURED_SMALL_REPOSITORY_DELIVERY_RANGE);
+    // The Issue's own arithmetic, pinned: US$29 ÷ 210–80 and US$79 ÷ 630–240.
+    expect(solo).toBe("0.14–0.36");
+    expect(pro).toBe("0.13–0.33");
+    for (const costPage of COST_PAGES) {
+      const raw = await readFile(`${PUBLIC_DIR}${costPage}`, "utf8");
+      expect(raw, costPage).toContain(pricing.allInSoloPerDeliveryToken);
+      expect(raw, costPage).toContain(pricing.allInProPerDeliveryToken);
+      expect(raw, costPage).toContain(MEASURED_SOLO_REPOSITORY_DELIVERY_RANGE_TOKEN);
+      expect(raw, costPage).toContain(MEASURED_SMALL_REPOSITORY_DELIVERY_RANGE_TOKEN);
+      const served = await (await serve(raw, `/${costPage.replace("index.html", "")}`)).text();
+      expect(served, costPage).toContain(`US$${solo}`);
+      expect(served, costPage).toContain(`US$${pro}`);
+      expect(served, costPage).not.toContain(pricing.allInSoloPerDeliveryToken);
+      expect(served, costPage).not.toContain(pricing.allInProPerDeliveryToken);
+    }
+  });
+
+  it("recomputes the all-in price when the delivery range moves (Issue #1552)", () => {
+    // Same monthly price, a narrower range: the quote follows its input.
+    expect(allInPerDelivery(pricing.soloMonthlyUsd, "120–240")).toBe("0.12–0.24");
   });
 
   it("sums the token mix to 100% on every cost page that states it", async () => {
