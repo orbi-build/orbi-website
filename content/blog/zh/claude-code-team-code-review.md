@@ -109,9 +109,9 @@ Only report findings this diff introduces or exposes. Each finding needs file:li
 a reproducible trigger, actual vs expected, and a minimal fix. No speculative findings.
 Blocker = data error, security hole, main path down, irreversible damage.
 Major = a functional error in a reasonable scenario, or a broken key contract.
-Fix the Blocker and Major findings this diff introduces or exposes, yourself, in this session;
-rerun the related tests,
-push, then re-check the diff before you return a verdict.
+Fix the Blocker and Major findings this diff introduces or exposes yourself,
+in this session; rerun the related tests, push, then re-check the diff before
+you return a verdict.
 Deleting, skipping or weakening an unrelated test to make checks pass is a Blocker.
 A failure that also happens on the base is pre-existing: report it, but do not fix it
 here unless the Issue's acceptance criteria say so.
