@@ -1,167 +1,226 @@
 ---
-title: Pi coding agent 和 Claude Code 对比：同一模型实测
+title: Pi 和 Claude Code 对比：同一模型实测 Pi coding agent
 date: 2026-11-01
-summary: 让同一模型跑两个小编程任务，放开权限后全部通过。默认 Claude Code 的输入 token 是 Pi 的 7 到 8 倍；加 --bare 后，用量和 Pi 接近，多数更低。
+updated: 2026-12-03
+review: pending
+summary: 2026-12-03 同模型重测 Pi 1.7.0 与 Claude Code 2.1.331：空任务输入 1,539 对 11,462，--bare 降到 1,183，附美元成本、退出码、迁移与订阅计费。
 lang: zh
 author: Larry 🍀 Orbi
 image: /img/blog-pi-vs-claude-code-card.png
 series: pi
 ---
 
-我是 Larry 🍀 Orbi，Orbi 的创始人。Pi 和 Claude Code 主要在模型选择、内置功能和权限控制上有差别。我让两边用同一个 DeepSeek V4.1 Flash，各跑相同的两个小编程任务。放开执行权限后，每次运行都通过了测试；默认 Claude Code 每次发送的输入 token 是 Pi 的 7–8×。加上 `claude -p --bare` 后，用量和 Pi 接近：六组配对里五组低于 Pi，一组高于 Pi。
+Pi 是开源终端编程 agent，Claude Code 是 Anthropic 的终端编程 agent。我用同一模型做了 Pi vs Claude Code 对比，供要为脚本或无人值守任务挑工具的开发者参考。文章汇总 token 用量、美元成本、失败时的退出码、上下文文件迁移和 Claude 订阅计费。2026 年 12 月 3 日，我用 DeepSeek V4.1 Flash 重测 Pi 1.7.0 和 Claude Code 2.1.331。两道小编程题中，默认 Claude Code 的输入 token 是 Pi 的 5.5 到 7.4 倍，比 11 月 1 日的 7.2 到 8.1 倍收窄。`claude -p --bare` 只有 3 个工具（没有 `Write`），提示词也更短，六组配对的输入 token 都低于 Pi，美元成本却几乎持平。本文测的是两个 CLI 的提示词、工具开销和无人值守表现，不评价模型写代码的能力。
 
-默认 Claude Code 多出的输入，大部分来自它的 21 个工具定义。拿 API key 跑脚本时，用不用 `--bare` 对用量的影响，和换一套 harness 差不多。
+我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 用 `pi --print` 启动实现与评审会话：它把带 `ai-ready` 标签的 GitHub issue 交给 Pi 实现，再启动第二个 Pi 会话评审 PR；评审和 CI 都通过后才合并。[这条交付记录](/proof/orbi-build/orbi/2067)写了一个真实安装 bug 从 issue 到 v0.7.34 发布的过程。[Orbi Cloud](/zh/cloud/?ref=blog-pi-vs-cc-top)可以在你的仓库上运行同一套流程。Anthropic 不支持把 Claude Code 路由到 DeepSeek，本文只用这种接法控制模型变量。Pi 1.7.0 也会警告，在第三方 agent 工具中使用 Anthropic 订阅认证，会按 token 计入付费 Extra Usage（额外用量），不占 Claude 套餐额度。
 
-这次测试在 2026 年 11 月 1 日完成，用的是我的 Linux 机器，版本分别是 Pi 1.2.0 和 Claude Code 2.1.281。Orbi 做实现和评审时，都用 `pi --print` 启动会话。
+## 核心差异一览：Pi 与 Claude Code
 
-这些数字在 Orbi 里是这么用上的：给 GitHub issue 打上 `ai-ready`，Orbi 让 Pi 写改动，再起一个 Pi 会话评审 PR，评审和 CI 都过了就合并。[这条交付记录](/proof/orbi-build/orbi/2067)是一个真实的安装问题，从开 issue 到发布 v0.7.34，每一步都在上面。[Orbi Cloud](/zh/cloud/?ref=blog-pi-vs-cc-top) 可以直接在你的仓库上跑这一套。
+Pi 1.7.0 与 Claude Code 2.1.331 自带的功能有这些差异。
 
-## Pi 和 Claude Code 的测试配置
+| 维度 | Pi 1.7.0 | Claude Code 2.1.331 |
+|---|---|---|
+| 许可证 | [MIT](https://github.com/earendil-works/pi/blob/main/LICENSE) | [专有许可，Anthropic PBC](https://github.com/anthropics/claude-code/blob/main/LICENSE.md) |
+| 安装方式 | npm（`@earendil-works/pi-coding-agent`，命令名 `pi`） | 原生安装包（`claude install`）或包管理器 |
+| 模型接入 | 内置多服务商（Anthropic、OpenAI、DeepSeek、Gemini、Bedrock、OpenRouter 及自定义 `models.json`） | 通过 Anthropic API、Claude 订阅、Bedrock、Vertex 或 Foundry 调用 Claude 模型；不支持经网关使用非 Claude 模型 |
+| 默认工具 | 4 个工具（`read`、`bash`、`edit`、`write`）；内置 `grep`、`find`、`ls` 但默认关闭 | 23 个默认工具（`Task`、`Bash`、`Edit`、`Read`、`Write`、`Monitor`、`ToolSearch` 等）；`--bare` 模式下 3 个工具（`Bash`、`Edit`、`Read`） |
+| 权限控制 | 没有内置权限确认提示；调用方提供沙箱或通过扩展添加确认 | 交互模式与手动 `-p` 运行中，需审批的操作默认会被拒绝；可用 `--allowedTools`、`--permission-mode`、`--restricted` 或 `--dangerously-skip-permissions` 控制 |
+| 子代理与计划模式 | 核心未内置，靠扩展补齐 | 内置（`Task` 工具、`--agents`、`--permission-mode plan`、`--worktree`） |
+| Skills / MCP / 扩展 | Skills（`--skill`、`~/.agents/skills`）、内置 `pi mcp`、TypeScript 扩展（`-e`、`pi install`） | `.claude/skills`、`claude mcp` / `--mcp-config`、配置 hooks、`--plugin-dir` |
+| 上下文文件 | 自动加载 `AGENTS.md` 或 `CLAUDE.md`（两者都在时 `AGENTS.md` 优先）；`--no-context-files` 关闭 | 自动加载 `CLAUDE.md` 或 `AGENTS.md`（两者都在时 `CLAUDE.md` 优先）；`--bare` 和 `--safe-mode` 跳过自动发现 |
 
-两边都用 DeepSeek V4.1 Flash（`deepseek-flash`）。Pi 用内置的 `deepseek` provider，参数是 `--provider deepseek --model deepseek-flash`，密钥放在 `DEEPSEEK_API_KEY`。Claude Code 按 [DeepSeek 的端点文档](https://api-docs.deepseek.com/guides/anthropic_api)设置：`ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic`、`ANTHROPIC_AUTH_TOKEN=<deepseek key>`、`ANTHROPIC_MODEL=deepseek-flash`。
+选 Pi 的典型场景：需要 MIT 许可、自由切换模型服务商，默认提示词开销在 1,500 token 左右且无需特殊参数，并且自己掌控容器沙箱。
 
-[Anthropic 明确说](https://code.claude.com/docs/en/llm-gateway)，不支持用任何 gateway 让 Claude Code 调用非 Claude 模型。我这里只用这套接法做测量，不建议把它当作日常使用的路由方案。Pi 走 DeepSeek 的 [OpenAI-compatible API](https://api-docs.deepseek.com/)，Claude Code 走 DeepSeek 的 [Anthropic-compatible API](https://api-docs.deepseek.com/guides/anthropic_api)。两边用的是同一个模型，只是请求格式不同。
+选 Claude Code 的典型场景：手里已经有 Claude 订阅，重度依赖内置子代理、计划模式、worktree 和默认拒绝的权限门禁，或者准备用 `--bare` 配 API key 跑轻量级 Claude 脚本。
 
-每次运行前，我都把 `HOME` 指向空目录，用最小环境（`env -i`）。空操作在空目录里跑；每个编程任务各用一个新建的 git 仓库，里面只有该任务的两个文件。这些目录都在 `/var/tmp` 下，上级目录里也都没有 AGENTS.md 或 CLAUDE.md。这样测到的是工具开箱启动时的开销，没有加载我的配置。Pi 会把工作目录路径写进 prompt，所以路径长短会让计数变动几个 token：在下文复现用的较短临时路径里，计数从 1,641 变成了 1,635。我检查了每次重跑的会话记录，没有一份出现真实家目录下的路径。
+## 测试配置：固定同一个模型
 
-输入总量包含缓存读取和写入。Pi 按 assistant 消息累加 `usage.input + cacheRead + cacheWrite`。Claude Code 按请求累加，子代理的请求也算，再与 JSON 输出里的 `modelUsage` 核对。
+2026 年 12 月 3 日，两边都在我的 Linux 机器上跑 DeepSeek V4.1 Flash（`deepseek-flash`）。Pi 1.7.0 用内置 `deepseek` provider（`--provider deepseek --model deepseek-flash`）和 `DEEPSEEK_API_KEY`，走 DeepSeek 的 [OpenAI 兼容接口](https://api-docs.deepseek.com/)。Claude Code 2.1.331 按 [DeepSeek 的 Anthropic 兼容端点文档](https://api-docs.deepseek.com/guides/anthropic_api)配置 `ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic`、`ANTHROPIC_AUTH_TOKEN`（跑 `--bare` 时换 `ANTHROPIC_API_KEY`）和 `ANTHROPIC_MODEL=deepseek-flash`。两边背后是同一个模型，只是接口协议不同。
 
-## 不调用工具时的启动用量
+[Anthropic 网关文档](https://code.claude.com/docs/en/llm-gateway)写明：“doesn't support routing Claude Code to non-Claude models through any gateway”（不支持通过任何网关将 Claude Code 路由到非 Claude 模型）。我走 DeepSeek 的 Anthropic 端点只为把模型固定下来做对照，不建议在生产环境这么配。
 
-先给一个不用工具的 prompt：`Reply with exactly OK`，每次只向模型发一次请求。表里每种配置跑 3 次，同一配置的输入计数完全相同。
+每次运行都把 `HOME` 指向新建的空临时目录，用 `env -i` 清空继承变量，用 `< /dev/null` 关掉标准输入。工作目录建在 `/var/tmp` 下，任何上级目录里都没有 `AGENTS.md` 或 `CLAUDE.md`。空任务跑在空目录里，每道编程题每次都从 11 月 1 日的任务模板复制一份新目录，里面只有该题的 2 个文件。跟 11 月 1 日有一处差别：`/var/tmp` 满 30 天清掉了 `.git/HEAD`，所以 12 月 3 日的编程目录已经不是有效的 git 仓库。跑完后我扫了全部会话记录，检查有没有混进真实家目录路径，12 月 3 日共 39 次运行结果全是 `ctx=none`。
 
-| 配置 | 每次请求的输入 token |
-|---|---|
-| Pi 默认：read、bash、edit、write | 1,641 |
-| Pi `--no-tools` | 466 |
-| Claude Code 默认：21 个工具 | 17,398 |
-| Claude Code `--tools=Bash,Read,Edit,Write` | 3,316 |
-| Claude Code 使用相同的 4 个工具，并用 `--system-prompt="You are a coding assistant."` 替换默认 system prompt | 2,072 |
-| Claude Code `--bare`：Bash、Edit、Read | 1,265 |
+输入 token 总数把缓存读写都算进去（`input + cacheRead + cacheWrite`）。Pi 这边把 JSON 流里每条 assistant 消息的这三个字段加起来；Claude Code 那边把含子代理在内的每次请求都加起来，再和 JSON 结尾的 `modelUsage` 交叉核对。
 
-这个任务只请求一次模型，默认 Claude Code 的输入约为 Pi 的 10.6×。空操作的请求全是固定开销，所以这个比例比下面编程任务按整次运行算的比例高。把工具限制为与 Pi 相同的四个后，用量降到 3,316，约为 Pi 的 2×。去掉其余 17 个工具，就从默认的 17,398 个输入 token 里省下了约 14,000 个。再换掉 system prompt，又少了约 1,240 个。`--bare` 用了 1,265，低于 Pi 默认的 1,641；Pi 完全不带工具时是 466。
+## 空任务启动开销（12 月 3 日重测）
 
-在干净环境里，Claude Code 发给模型的工具定义里有 21 个默认工具，3 次空操作的清单完全相同：Agent、Bash、CronCreate、CronDelete、CronList、DesignSync、Edit、EnterWorktree、ExitWorktree、ListAgents、NotebookEdit、Read、ReportFindings、ScheduleWakeup、SendMessage、Skill、TaskStop、WebFetch、WebSearch、Workflow、Write。
+空任务提示词是 `Reply with exactly OK`，每次运行只发 1 次模型请求。2026 年 12 月 3 日我把每种配置各跑了 3 遍，对照 2026 年 11 月 1 日的基线看变化。每一行的 3 次重复，输入 token 数完全一致。
 
-[headless 文档](https://code.claude.com/docs/en/headless)建议脚本和 SDK 调用使用 `--bare`，并说以后的版本会把它设为 `-p` 的默认行为。它会跳过 hooks、skills、插件、MCP 服务器、自动记忆和 CLAUDE.md 的自动发现，只提供 Bash、文件读取和编辑工具。认证要用 `ANTHROPIC_API_KEY` 或 `apiKeyHelper`，OAuth 和订阅登录会被忽略。测 bare 时，我把 DeepSeek key 放在了 `ANTHROPIC_API_KEY`。
+| 配置 | 2026-12-03（Pi 1.7.0 / CC 2.1.331） | 2026-11-01（Pi 1.2.0 / CC 2.1.281） |
+|---|---|---|
+| Pi 默认（`read`、`bash`、`edit`、`write`） | 1,539 | 1,641 |
+| Pi `--no-tools` | 420 | 466 |
+| Claude Code 默认（12 月 3 日 23 个工具；11 月 1 日 21 个） | 11,462 | 17,398 |
+| Claude Code `--tools=Bash,Read,Edit,Write` | 3,747 | 3,316 |
+| Claude Code 4 个工具 + `--system-prompt="You are a coding assistant."` | 2,523 | 2,072 |
+| Claude Code `--bare`（`Bash`、`Edit`、`Read`） | 1,183 | 1,265 |
 
-我还单独用订阅里的 Claude Haiku 4.5（`claude-haiku-4-5-20251001`）跑了相同的空操作：`--model haiku`，同样清空 HOME，只复制登录凭据。2 次运行分别用了 20,787 和 20,660 个输入 token。登录会把我账号里的 13 个技能带进提示词，那次会话列出的工具是 11 个，所以这组数不是纯默认开销。tokenizer 不同，这组数字不能直接拿来比较。Claude 自家的模型同样有默认启动开销。我没有 Anthropic API key，也没有 OpenRouter 余额，所以没测 Pi 跑 Claude。
+从 2.1.281 升到 2.1.331，默认 Claude Code 的空任务输入降了 34%（17,398 降到 11,462），单次请求对 Pi 的倍率从 10.6× 降到 7.4×。降幅发生的同时，它的默认工具还从 21 个涨到了 23 个：新增了 `Monitor` 和 `ToolSearch`，原来的 `Agent` 改名叫 `Task`。Claude Code 2.1.331 在 `system/init` 事件里报出的 23 个默认工具完整清单如下：Task、Bash、CronCreate、CronDelete、CronList、DesignSync、Edit、EnterWorktree、ExitWorktree、ListAgents、Monitor、NotebookEdit、Read、ReportFindings、ScheduleWakeup、SendMessage、Skill、TaskStop、ToolSearch、WebFetch、WebSearch、Workflow、Write。
 
-## 两个编程任务的结果
+把 Claude Code 限制为和 Pi 相同的 4 个工具后，输入 token 比默认配置少 7,715，降到 3,747；替换默认系统提示词后又少 1,224，降到 2,523。这两档受限配置比 11 月 1 日各增加了约 430 到 450 个 token，而 `--bare` 从 1,265 降到 1,183。`--bare` 模式下，`system/init` 列出的工具只有 3 个：Bash、Edit、Read。Pi 默认值从 1,641 降到 1,539，既受 1.2.0 升到 1.7.0 影响，也受工作目录路径长度影响，因为 Pi 会把 `cwd` 放进提示词。
 
-任务 A 是修 `duration.py` 的 bug。`format_duration` 把分钟和秒交换了，导致 `test_duration.py` 里的测试失败。prompt 原文是：
+Claude Code 的 [headless 文档](https://code.claude.com/docs/en/headless)建议脚本和 SDK 调用加上 `--bare`，还提到以后会把 `--bare` 设为 `-p` 的默认模式。开启后，它会跳过配置和已装插件里的 hooks、LSP、插件同步、自动记忆、系统钥匙串读取以及 `CLAUDE.md` 自动发现。认证必须给 `ANTHROPIC_API_KEY` 或通过 `--settings` 配 `apiKeyHelper`，OAuth 和订阅登录都会被忽略。
+
+11 月 1 日（Claude Code 2.1.281，12 月 3 日没重跑）我还用 Claude 订阅测过 Claude Haiku 4.5（`claude-haiku-4-5-20251001`），干净 `HOME` 里只拷进了登录态。那两次空任务输入分别是 20,787 和 20,660 token。登录态带进了我账号下的 13 个 skills，会话里列了 11 个工具，而且 Claude 和 DeepSeek 使用的分词器不同，这组数据不算纯默认基线，不能直接和 DeepSeek 对比。
+
+## 两道小编程题的用量与美元成本
+
+12 月 3 日正式跑编程题之前，我先做了一次正向对照：让两边各自新建 `hello.txt`，写入 `hello`（5 字节，末尾不带换行）。两边都过了：Pi 发了 3 次请求（4,899 输入 token，1.7 s），默认 Claude Code 发了 3 次请求（34,858 输入 token，3.1 s）。
+
+任务 A 是修 `duration.py` 的 bug：`format_duration` 把分钟和秒写反了，`test_duration.py` 跑不过。提示词原文：
 
 > The tests in test_duration.py fail. Fix the bug in duration.py so that python3 -m unittest passes. Do not edit the tests.
 
-任务 B 要在 `words.py` 里实现 `top_words(text, n)`，替换 `NotImplementedError`。测试检查大小写、标点、同频词按字母排序、撇号、n > vocabulary 和空输入。prompt 是：
+任务 B 要在 `words.py` 里实现 `top_words(text, n)`，替掉 `NotImplementedError`。测试覆盖大小写折叠、标点、同频词按字母序排列、撇号、`n > vocabulary` 和空输入。提示词原文：
 
 > Implement top_words in words.py so that python3 -m unittest passes. Do not edit the tests.
 
-每种配置都在 `deepseek-flash` 上跑，每个任务各跑 3 次。任务 A 和任务 B 各用一个新建的 git 仓库，里面只有该任务的两个文件。跑完后，我自己执行 `python3 -m unittest`，再检查测试文件的 `git diff`。测试文件都没改过。
+在 `deepseek-flash` 上，Pi 1.7.0、默认 Claude Code 2.1.331、`--bare` Claude Code 2.1.331 每道题各跑 3 遍。所有 Claude Code 编程运行都传了 `--dangerously-skip-permissions`，让执行权限跟 Pi 拉平。每次跑完我都在外面自己执行 `python3 -m unittest`，并把全部 19 次编程与权限对照运行用 `diff -q` 逐一核对原始模板，测试文件一字节没改。
 
-这里的 Claude Code 编程测试，包括 bare，全部加了 `--dangerously-skip-permissions`。表里的“默认”指默认工具和常规启动方式，执行权限已经放开，方便和 Pi 比较。
+| 运行组（2026-12-03） | 成功次数 | 请求次数 | 输入 token | 缓存读取 | 输出 token | 耗时 | 预估费用 / 100 次（闲时 / 峰时） |
+|---|---|---|---|---|---|---|---|
+| Pi 1.7.0，任务 A | 3/3 | 4, 4, 4 | 9,064 / 8,515 / 8,561 | 6,784 / 6,272 / 6,400 | 510 / 293 / 321 | 3.9 / 2.9 / 3.0 s | $0.058 / $0.116 |
+| Claude Code 2.1.331 默认，任务 A | 3/3 | 5, 5, 5 | 62,864 / 60,935 / 63,114 | 49,536 / 48,128 / 49,792 | 666 / 584 / 807 | 7.2 / 5.7 / 7.0 s | $0.253 / $0.506 |
+| Claude Code 2.1.331 `--bare`，任务 A | 3/3 | 4, 4, 4 | 7,426 / 7,341 / 7,292 | 5,248 / 5,248 / 5,120 | 454 / 417 / 498 | 4.6 / 4.1 / 4.3 s | $0.061 / $0.122 |
+| Pi 1.7.0，任务 B | 3/3 | 5, 5, 5 | 10,906 / 10,927 / 11,262 | 8,704 / 8,704 / 8,960 | 619 / 562 / 794 | 5.0 / 4.6 / 6.9 s | $0.076 / $0.152 |
+| Claude Code 2.1.331 默认，任务 B | 3/3 | 5, 5, 5 | 61,784 / 61,990 / 61,420 | 49,024 / 49,152 / 48,640 | 799 / 864 / 742 | 6.8 / 7.7 / 6.6 s | $0.255 / $0.509 |
+| Claude Code 2.1.331 `--bare`，任务 B | 3/3 | 5, 5, 5 | 9,219 / 8,916 / 9,588 | 7,040 / 6,656 / 7,424 | 639 / 776 / 779 | 5.8 / 5.7 / 6.3 s | $0.079 / $0.158 |
 
-| 运行组 | 成功次数 | 每次运行的模型请求数 | 每次运行的输入 token | 每次运行的实际耗时 |
-|---|---|---|---|---|
-| Pi，任务 A | 3/3 | 4, 5, 4 | 9,081 / 11,788 / 8,962 | 3.8 / 5.2 / 4.3 s |
-| Claude Code 默认，任务 A | 3/3 | 4, 5, 4 | 72,382 / 92,756 / 72,622 | 6.0 / 8.3 / 6.1 s |
-| Claude Code `--bare`，任务 A | 3/3 | 5, 5, 4 | 10,475 / 10,799 / 8,127 | 6.3 / 5.7 / 4.7 s |
-| Pi，任务 B | 3/3 | 5, 5, 5 | 12,650 / 11,834 / 11,894 | 6.2 / 5.6 / 6.5 s |
-| Claude Code 默认，任务 B | 3/3 | 5, 5, 5 | 91,062 / 91,218 / 92,033 | 6.6 / 7.0 / 8.0 s |
-| Claude Code `--bare`，任务 B | 3/3 | 5, 4, 4 | 10,735 / 7,740 / 7,804 | 7.8 / 6.0 / 5.5 s |
+美元成本按 2026 年 12 月 3 日核对过的 [DeepSeek 官方定价](https://api-docs.deepseek.com/quick_start/pricing)算（`deepseek-flash`）：每百万 token 缓存命中输入闲时 $0.003 / 峰时 $0.006，未命中输入闲时 $0.15 / 峰时 $0.30，输出闲时 $0.60 / 峰时 $1.20。峰时为周一到周五 UTC 01:00 至 04:00、06:00 至 10:00（中国法定节假日除外），闲时半价。
 
-按运行顺序配对（第 1 次对第 1 次，依此类推），默认 Claude Code 的输入 token 是 Pi 的 7.2 到 8.1 倍。请求次数差不多，差距主要来自每次请求的开销，因为工具定义每次都会重新发送。bare 的用量和 Pi 接近。把 bare 的每次运行与 Pi 的对应运行配对，六组里有一组的 bare 用量高于 Pi，其余五组低于 Pi。这不是工具数相同的对比：bare 只有 3 个工具（没有 Write），prompt 也更短。工具相同、system prompt 换掉时，Claude Code 的空操作是 2,072，Pi 是 1,641。
+按执行顺序两两配对（第 1 次对第 1 次，依此类推），六组里默认 Claude Code 的输入 token 是 Pi 的 5.5 到 7.4 倍：任务 A 为 6.94×、7.16×、7.37×（均值 7.15×），任务 B 为 5.67×、5.67×、5.45×（均值 5.60×）。这个区间比 11 月 1 日基线的 7.2 到 8.1 倍收窄了，变动方向和默认 Claude Code 空任务下降 34% 吻合。由于 12 月 3 日的任务目录也没了 git 仓库状态，我没再拆开算提示词精简和 git 状态差异各占多少。
 
-这些输入大部分是缓存读取。任务 A 的三次运行里，第 1 次中Pi 的 9,081 个输入 token 里有 6,912 个来自缓存，默认 Claude Code 的 72,382 个里有 53,760 个。DeepSeek [默认缓存重复前缀](https://api-docs.deepseek.com/guides/kv_cache)，[命中缓存的输入价格远低于未命中的](https://api-docs.deepseek.com/quick_start/pricing)，所以输入 token 的比例不能直接当作账单比例。
+落到美元账单上，默认 Claude Code 的成本倍率远没有 token 倍率那么夸张：任务 A 是 Pi 的 4.4×（每 100 次闲时 $0.253 对 $0.058），任务 B 是 3.4×（$0.255 对 $0.076）。DeepSeek 会[自动缓存重复前缀](https://api-docs.deepseek.com/guides/kv_cache)，默认 Claude Code 约 79% 的输入都走了缓存读取，而缓存命中的单价只有未命中的五十分之一（50× 差价）。
 
-我另外测了订阅版 Claude Haiku 4.5，加上 `--dangerously-skip-permissions` 后，任务 A 的 2 次运行都通过了。输入分别是 174,693 和 174,630 个 token，各请求 7 次，耗时分别是 19.6 和 18.2 s。这组换了模型，tokenizer 也不同，不要拿它和 DeepSeek 那几行比。
+再看 `claude -p --bare`：六组配对里输入 token 全都低于 Pi，只有 Pi 的 0.82 到 0.86 倍（均值 0.84 倍，少 16%）。不过两边工具数不对等：`--bare` 只有 3 个工具（`Bash`、`Edit`、`Read`，不含 `Write`），系统提示词也更短；Pi 默认带 4 个工具。拉齐到 4 个工具并换掉系统提示词后，Claude Code 空任务是 2,523，仍高于 Pi 的 1,539。虽然输入少了 16%，`--bare` 的美元账单和 Pi 还是几乎一样，每 100 次甚至略贵一点（闲时任务 A 为 $0.061 对 $0.058，任务 B 为 $0.079 对 $0.076）。两个因素抵消了 `--bare` 的短提示词：Pi 缓存读取占比更高，两边未命中缓存的输入总量差不多；Pi 输出的 token 更少，而输出单价是未命中输入的 4 倍、缓存命中输入的 200 倍。
 
-## 无人值守时，退出码 0 不代表修改成功
+## 权限拦截与失败退出码
 
-我还跑了一组权限对照：用默认的 `claude -p` 跑任务 A，不传权限参数。它发了 9 次请求，连同子代理在内共用了 169,247 个输入 token，耗时 19.1 s。JSON 的 `permission_denials` 按顺序列出 6 次调用：Edit、Bash、Bash、Edit、Bash、Write。
+12 月 3 日我做了一组权限对照：不加任何权限参数，直接用默认 `claude -p` 跑任务 A。它发了 10 次请求，烧掉 134,163 个输入 token（其中缓存读取 119,936、输出 3,479），跑了 24.6 s，进程以退出码 `0` 结束。跑完测试照样失败。JSON 里的 `permission_denials` 数组按顺序列着 6 次被拦下来的调用：Edit、Bash、Bash、Write、Bash、Bash。它最后一条消息开头写着：“I found the bug, but I can't apply the fix — this session is blocking every file”。
 
-跑完后，测试仍然失败，进程退出码却是 0。最终回复的开头是：
+headless 手动模式下，Claude Code 遇到需要审批的工具调用会直接拒绝，不会停在交互提示上；模型解释完被拦截后，进程仍返回 `0`。按 [headless 文档](https://code.claude.com/docs/en/headless)，可以用 `--allowedTools`、`--permission-mode acceptEdits|auto|dontAsk`、`--permission-prompts none` 和 `--restricted` 控制权限。具体配置方式见[无人值守运行 Claude Code 指南](/zh/blog/run-claude-code-unattended/)和 [Claude Code YOLO mode 指南](/zh/blog/claude-code-yolo-mode/)。[Pi](https://pi.dev) 的权限处理方式不同：[README](https://github.com/earendil-works/pi#readme) 说明它没有内置机制限制文件系统、进程、网络或凭据访问，因此容器沙箱或确认扩展需要由调用方提供。
 
-> I found the bug, but every write/edit tool call is being denied by the permission system in this session, so I can't apply the change.
+API 出错时的退出码，两个 CLI 之间、同一 CLI 的不同输出模式之间也有差异。12 月 3 日我分别测了无效 API key 和不存在的模型名（`does-not-exist-model`）：
 
-用脚本跑任务，要检查 JSON 的 `permission_denials`，也要自己验证结果。进程正常退出，不等于文件已经改好了。
+| 失败场景 | 命令 | 退出码 | 实际报错信号 |
+|---|---|---|---|
+| 无效 API key（DeepSeek） | `pi --print --mode json` | `0` | stderr 为空；JSON `turn_end` 的 assistant 消息里含 `"stopReason": "error"` 和 HTTP `401`（`authentication_error`） |
+| 无效 API key（DeepSeek） | `pi --print`（纯文本） | `1` | stderr 输出 HTTP `401` `authentication_error` |
+| 无效 API key（Anthropic 默认端点） | `claude -p --bare --output-format json` | `1` | JSON 含 `"is_error": true`、`"api_error_status": 401` 和 `"result": "Invalid API key · Fix external API key"` |
+| 无效 API key（DeepSeek Anthropic 端点） | `claude -p --output-format json` / `--bare` | 无（被 `timeout 60` 强杀；退出码 `124`） | 持续无响应超过 60 s，stdout 为空；stderr 只记了 `unrecognized_model` |
+| 未知模型（DeepSeek） | `pi --print --mode json` | `0` | stderr 警告找不到模型；JSON 含 `"stopReason": "error"` 和 HTTP `400` |
+| 未知模型（DeepSeek） | `claude -p --output-format json` | `1` | JSON 含 `"is_error": true` 和 HTTP `400` |
 
-[headless 文档](https://code.claude.com/docs/en/headless)说，在 Manual-mode 下运行 `claude -p` 时，需要审批的调用没获批准就会被拒绝。文档列出的设置方式包括 `--allowedTools "Bash,Read,Edit"`、`--permission-mode acceptEdits|auto|dontAsk` 和 `--permission-prompts none`。权限怎么选，见[无人值守指南](/zh/blog/run-claude-code-unattended/)和 [YOLO mode 指南](/zh/blog/claude-code-yolo-mode/)。
+两边的自动化脚本都不能单靠 shell 退出码判成败。`pi --print --mode json` 返回 `0` 只代表事件流正常跑完，外层脚本必须查 `stopReason` 是不是 `"error"`。`claude -p` 走 Anthropic 默认端点时 API 报错会返回 `1`（接 DeepSeek 的 Anthropic 端点碰到无效 key 则一直挂死，直到外层 `timeout 60` 强杀返回 `124`），而权限被拒照样返回 `0`，必须检查 `permission_denials` 并在外部独立跑一遍测试。
 
-[Pi](https://pi.dev) 没有权限弹窗。它的 [README](https://github.com/earendil-works/pi) 写明，内置机制不会限制对文件系统、进程、网络或凭据的访问。Pi 建议用容器，或者用扩展加上确认步骤。用 Pi 要自己准备沙箱；用 Claude Code 跑无人值守任务，要明确放开所需权限。
+## Claude Code 订阅能给 Pi 用吗？
+
+[Anthropic 法律与合规文档](https://code.claude.com/docs/en/legal-and-compliance)明确规定：不允许第三方开发者在自家产品里接入 Claude.ai 登录，也不允许替用户转发 Free、Pro、Max 或 Ultra 套餐凭据；只允许用户自己填 API key。Pi 这边，Pi 1.7.0 的 `docs/settings.md` 写明了配置项 `warnings.anthropicExtraUsage`（布尔值，默认 `true`），解释是：“Warn when Anthropic subscription authentication may use paid extra usage.”（使用 Anthropic 订阅认证可能消耗付费额外用量时弹出警告）。
+
+在 Pi 1.7.0 的 `interactive-mode.js` 里，这个开关会打出下面这段原文警告：
+
+> Anthropic subscription auth is active. Third-party harness usage draws from extra usage and is billed per token, not your Claude plan limits. Manage extra usage at https://claude.ai/settings/usage. Disable this warning in /settings.
+
+我这里没有拿付费 Claude 订阅账号实跑 Pi，上述结论直接核对自 Anthropic 合规文档和 Pi 1.7.0 的源码及配置文档。选工具前如果想先把 Claude 订阅额度和按 token 计费的 API 花销算清楚，可以看 [Claude Code 定价分析](/zh/blog/claude-code-pricing/)。
+
+## 从 Claude Code 迁移到 Pi
+
+两个工具都会自动发现项目里的指令文件。12 月 3 日我放了两个唯一标记词（`ZEBRA-AGENTS` 和 `ZEBRA-CLAUDE`），实测 `AGENTS.md` 与 `CLAUDE.md` 的加载优先级。测试时关掉了全部工具（`pi --no-tools` 和 `claude --tools=""`），不让模型自己去翻目录，保证输出结果只来自启动阶段的自动发现。
+
+| 目录配置 | Pi 1.7.0（`--no-tools`） | Claude Code 2.1.331（`--tools=""`） |
+|---|---|---|
+| 仅有 `AGENTS.md` | `OK ZEBRA-AGENTS` | `OK ZEBRA-AGENTS` |
+| 仅有 `CLAUDE.md` | `OK ZEBRA-CLAUDE` | `OK ZEBRA-CLAUDE` |
+| 同目录同时有 `AGENTS.md` 和 `CLAUDE.md` | `OK ZEBRA-AGENTS`（仅加载 `AGENTS.md`） | `OK ZEBRA-CLAUDE`（仅加载 `CLAUDE.md`） |
+| 两个文件都在，`pi --no-context-files` | `OK`（均未加载） | 未测试 |
+| 两个文件都在，`claude --bare` | 未测试 | `OK`（均未加载） |
+
+目录里只有其中一个文件时，两边都能正常读到。一旦同目录同时放着 `AGENTS.md` 和 `CLAUDE.md`，两边优先级完全相反：Pi 1.7.0 只读 `AGENTS.md`，Claude Code 2.1.331 只读 `CLAUDE.md`。迁移期间如果仓库要同时保留两个文件名，最好把其中一个做成软链接，或者写成一行指向另一份文件的入口，避免两个工具悄悄跑偏到两套规则上。
+
+Claude Code 工作流里其余组件在 Pi 1.7.0 中的对应关系如下：
+
+| 工作流组件 | Claude Code 2.1.331 | Pi 1.7.0 |
+|---|---|---|
+| 上下文文件 | 自动加载 `CLAUDE.md`（无则回退 `AGENTS.md`）；`--bare` 和 `--safe-mode` 跳过自动发现 | 自动加载 `AGENTS.md`（无则回退 `CLAUDE.md`）；`--no-context-files` 关闭 |
+| Skills | 自动发现 `.claude/skills`；`--disable-slash-commands` 全部禁用；`--bare` 跳过自动发现（`--add-dir` 下的 `.claude/skills/` 除外） | 通过 `--skill <path>` 和 `~/.agents/skills` 发现；`--no-skills` 关闭 |
+| MCP 服务 | `claude mcp`、`--mcp-config`、`--strict-mcp-config` | 内置 `pi mcp add` 和 `pi mcp list`（支持 stdio 或 streamable HTTP；`--local` / `-l` 写项目级配置）；`--no-mcp` 关闭 |
+| Hooks 与扩展 | 配置 hooks、`--plugin-dir`、`--plugin-url` | 通过 `-e <path>` 和 `pi install` 加载 TypeScript 扩展；`--no-extensions` 关闭自动发现 |
+| 子代理与计划模式 | 内置（`Task` 工具、`--agents`、`--permission-mode plan`、`--worktree`） | 核心未内置，需通过扩展添加 |
 
 ## 命令行参数对照
 
-下表的命令行选项都与 Pi 1.2.0 和 Claude Code 2.1.281 的 `--help` 输出核对过。
+下表各参数和子命令都在 2026 年 12 月 3 日逐项核对过 Pi 1.7.0 与 Claude Code 2.1.331 的 `--help` 输出。
 
-| 需求 | Pi | Claude Code |
+| 需求 | Pi 1.7.0 | Claude Code 2.1.331 |
 |---|---|---|
-| 单次运行 | `--print` / `-p` | `-p` |
+| 单次运行 | `--print` / `-p` | `-p` / `--print` |
 | 结构化输出 | `--mode json` / `rpc` | `--output-format json` / `stream-json` |
-| 服务商与模型 | `--provider`、`--model`；在 `models.json` 中配置自定义服务商 | `--model`、`ANTHROPIC_BASE_URL`；Anthropic 仅支持 Claude 模型 |
-| 工具控制 | `--tools read,bash`、`--no-tools`、`--exclude-tools` | `--tools`、`--allowedTools`、`--disallowedTools` |
-| 替换或追加系统提示词 | `--system-prompt`、`--append-system-prompt` | 参数相同 |
-| 技能 | `--skill <path>`、`--no-skills` | 自动查找 `.claude/skills`；`--bare` 会跳过 |
-| 扩展与插件 | `-e <path>`、`--no-extensions` | `--plugin-dir`、设置中的 hooks |
-| 跳过上下文文件 | `--no-context-files` | `--bare` 跳过 CLAUDE.md |
-| 会话 | `--session-dir`、`--no-session` | `--no-session-persistence`、`--resume <id>` |
-| 权限 | 无权限弹窗 | `--permission-mode`、`--dangerously-skip-permissions` |
-| 子代理与计划模式 | 没有内置支持，可用扩展添加 | 内置支持（Agent 工具） |
-| 许可证 | [MIT](https://github.com/earendil-works/pi/blob/main/LICENSE) | [专有许可，Anthropic PBC](https://github.com/anthropics/claude-code/blob/main/LICENSE.md) |
+| 服务商与模型 | `--provider`、`--model`、自定义 `models.json` | `--model`、`ANTHROPIC_BASE_URL`（官方仅支持 Claude 模型） |
+| 工具控制 | `--tools`、`--no-tools`、`--no-builtin-tools`、`--exclude-tools` | `--tools`、`--allowedTools`、`--disallowedTools` |
+| 替换或追加系统提示词 | `--system-prompt`、`--append-system-prompt` | `--system-prompt`、`--append-system-prompt` |
+| Skills | `--skill <path>`、`--no-skills` | 自动发现 `.claude/skills`、`--disable-slash-commands`、`--bare` |
+| MCP 服务 | `pi mcp add` / `list`、`--no-mcp` | `claude mcp`、`--mcp-config`、`--strict-mcp-config` |
+| 扩展与插件 | `-e <path>`、`pi install`、`--no-extensions` | `--plugin-dir`、`--plugin-url`、配置 hooks |
+| 跳过上下文文件 | `--no-context-files` | `--bare`、`--safe-mode` |
+| 会话管理 | `--session-dir`、`--session-id`、`--no-session`、`--resume` | `--no-session-persistence`、`--session-id`、`--resume` |
+| 权限控制 | 无弹窗 | `--permission-mode`、`--permission-prompts`、`--restricted`、`--dangerously-skip-permissions` |
+| 子代理与计划模式 | 未内置，用扩展补齐 | 内置（`Task` 工具、`--agents`、`--permission-mode plan`、`--worktree`） |
 
-## 配置目录之外的上下文文件
+## 隔离配置与上下文文件
 
-我最初只把 `PI_CODING_AGENT_DIR` 和 `CLAUDE_CONFIG_DIR` 指向空文件夹，两边却仍然加载了我的文件。Pi 读了 `~/AGENTS.md`、上级目录的 `AGENTS.md`，以及 `~/.agents/skills` 下的 8 个 skill。Claude Code 读了 `~/.claude/CLAUDE.md` 和上级目录的 `CLAUDE.md`。两位独立评审读会话文件时发现了这个问题。我丢弃了那一轮的数字；清理后的空操作计数是 Pi 1,641，默认 Claude Code 17,398。
+11 月 1 日第一轮测试时，我只把 `PI_CODING_AGENT_DIR` 和 `CLAUDE_CONFIG_DIR` 指向空目录，以为这样就隔离好了。结果两个工具仍加载了我的个人配置：Pi 读取了 `~/AGENTS.md`、上级目录的 `AGENTS.md`，以及 `~/.agents/skills` 中的 8 个 skills；Claude Code 读取了 `~/.claude/CLAUDE.md` 和上级目录的 `CLAUDE.md`。两位独立评审在会话日志中发现了这些路径，我作废了那一轮数据。
 
-自己测 harness 时，要把 `HOME` 指向空目录，确保工作目录的上级没有 AGENTS.md 或 CLAUDE.md，再用 grep 查会话记录里有没有真实家目录的路径。Pi 的 `--no-context-files`、`--no-skills` 和 Claude Code 的 `--bare` 能处理其中一部分。重跑时，我用了空 HOME 和最小环境，工作目录的上级也没有上下文文件。
+自己比较编程工具时，记得把 `HOME` 改成空临时目录，用 `env -i` 清空继承变量，并选一棵上级没有 `AGENTS.md` 或 `CLAUDE.md` 的目录树来运行。采信任何 token 数字之前，用 grep 查一遍会话记录里有没有真实家目录路径。12 月 3 日的 39 次运行全过了这道检查（全部 `ctx=none`），拿到的干净空任务基线才是 Pi 1.7.0 的 1,539 和默认 Claude Code 2.1.331 的 11,462。
 
-## 复现命令
+## 复现空任务对比
 
-用 bash 执行下面的命令，`claude` 要指向 npm 安装的程序本身（会清掉 `ANTHROPIC_*` 或依赖 `HOME` 的包装脚本在这里会直接失败）。2026 年 11 月 1 日我在自己机器上这样跑了一遍（Pi 1.2.0、Claude Code 2.1.281），输入用量与前面的空操作计数只差几个 token：Pi 是 1,635，默认 Claude Code 是 17,379，`--bare` 是 1,258。两个工具都会把工作目录路径写进 prompt，临时目录的路径比我测试时的目录短，所以少了几个 token。`env -i` 会清掉 shell 里导出的其他变量，比如 `PI_CODING_AGENT_DIR`、`CLAUDE_CONFIG_DIR`，否则这些变量会把真实配置目录带回来。
+在 bash 里直接跑下面三条命令。注意确认 `claude` 指向真实的二进制文件，不要走会清空 `ANTHROPIC_*` 或依赖 `HOME` 的本地包装脚本。2026 年 12 月 3 日我在本机用 `mktemp -d` 原样跑过一遍（Pi 1.7.0、Claude Code 2.1.331），结果是：Pi 输入 1,528 token（`1,144` input + `384` cacheRead + `0` cacheWrite），默认 Claude Code 是 11,434，`--bare` 是 1,172。每一项都比前文表格少几个 token，因为 `/tmp/tmp.*` 比 `/var/tmp/pivscc-20261203/...` 路径短，两边都会把工作目录路径带进提示词。
 
 ```bash
 export DEEPSEEK_API_KEY=...
 CLEAN=$(mktemp -d)        # empty HOME: no ~/AGENTS.md, ~/.agents/skills, ~/.claude/CLAUDE.md
 cd "$(mktemp -d)"         # no AGENTS.md or CLAUDE.md in any parent directory
 # env -i drops everything else you exported, such as PI_CODING_AGENT_DIR or CLAUDE_CONFIG_DIR
+# Make sure `claude` points to the real binary, not a wrapper that unsets ANTHROPIC_*
 
 # Pi: one usage line per assistant message
 env -i HOME="$CLEAN" PATH="$PATH" DEEPSEEK_API_KEY="$DEEPSEEK_API_KEY" \
   pi --print --mode json --no-session --provider deepseek --model deepseek-flash \
-  "Reply with exactly OK" \
-  | jq -c 'select(.type=="message_end") | .message | select(.role=="assistant") | .usage | {input, cacheRead, cacheWrite}'
+  "Reply with exactly OK" < /dev/null \
+  | jq -c 'select(.type=="message_end") | .message | select(.role=="assistant") | .usage | {input, cacheRead, cacheWrite, output}'
 
 # Claude Code on the same model (unsupported by Anthropic; measurement only)
 env -i HOME="$CLEAN" PATH="$PATH" ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic \
   ANTHROPIC_AUTH_TOKEN="$DEEPSEEK_API_KEY" ANTHROPIC_MODEL=deepseek-flash ANTHROPIC_SMALL_FAST_MODEL=deepseek-flash \
-  claude -p --output-format json "Reply with exactly OK" | jq '.modelUsage'
+  claude -p --output-format json "Reply with exactly OK" < /dev/null | jq '.modelUsage'
 
 # Claude Code --bare reads ANTHROPIC_API_KEY instead of ANTHROPIC_AUTH_TOKEN
 env -i HOME="$CLEAN" PATH="$PATH" ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic \
   ANTHROPIC_API_KEY="$DEEPSEEK_API_KEY" ANTHROPIC_MODEL=deepseek-flash ANTHROPIC_SMALL_FAST_MODEL=deepseek-flash \
-  claude -p --bare --output-format json "Reply with exactly OK" | jq '.modelUsage'
+  claude -p --bare --output-format json "Reply with exactly OK" < /dev/null | jq '.modelUsage'
 ```
 
-测编程任务时，按上面的描述自己写两个任务的文件；文件和我的不会逐字节相同，token 数也会不同。每个任务各建一个 git 仓库，只放该任务的两个文件，先把有 bug 的状态提交一次（`git init && git add -A && git commit -m broken`），这样 `git checkout -- .` 和 `git diff` 才有比较的基准。把 `Reply with exactly OK` 换成任务 prompt，给 Claude Code 命令加上 `--dangerously-skip-permissions`。跑完后，自己再跑 `python3 -m unittest` 和 `git diff -- <test file>`。每次编程测试前，用 `git checkout -- .` 把文件恢复到有 bug 的状态。要复现表中四个工具的那一行，在默认 Claude Code 那条命令（用 `ANTHROPIC_AUTH_TOKEN` 的那条）上加 `--tools=Bash,Read,Edit,Write`。Pi 在每条 assistant 消息里输出用量，要自己累加；Claude Code 的 `modelUsage` 已经加总了全部请求，包括子代理。
+想复现两道编程题，按前文描述自己写一份对应文件即可（这里没贴 4 份模板源码，所以你的 token 计数会有出入）。想对齐 12 月 3 日的环境，用只放该题两份文件的普通目录就行；想用 `git checkout -- .` 复位和 `git diff -- <test file>` 核对的话，可以先建一个 git 仓库（`git init && git add -A && git commit -m broken`），只是要留意默认 Claude Code 在有效 git 仓库里会把 git status 塞进提示词。把 `Reply with exactly OK` 换成题目提示词，Claude Code 加上 `--dangerously-skip-permissions`，每跑完一次自己执行 `python3 -m unittest`。要复现四工具空任务那一行，在默认 Claude Code 命令里补 `--tools=Bash,Read,Edit,Write`。Pi 按每条 assistant 消息吐一次用量，需要整次运行累加；Claude Code 的 `modelUsage` 已经汇总了含子代理在内的全部请求。
 
-## Orbi 换 harness 时踩过的坑
+## Orbi 切换运行框架踩过的坑
 
-Orbi 最早的提交里就有 Pi，[当时没有做过对比](/zh/blog/orbi-on-pi-coding-agent/#为什么一直用-pi)。更难任务的结果见 [harness 测评](/zh/blog/searching-for-orbis-harness/)：Opus 5.5 经 Claude Code 桥接，在 Orbi harness 的 v1、v5、v11 三个版本上分别是 1/3、2/3 和 3/4（通过次数 / 运行次数，跨三个仓库）；`deepseek-flash` 经 Pi，在原版 harness 上是 6/15，到 v15 是 9/9。
+Orbi 最早几笔提交里就已经用了 Pi，[当时没跟别的方案比过](/zh/blog/orbi-on-pi-coding-agent/#为什么一直用-pi)。在题目更难的 [编程 agent 运行框架测评](/zh/blog/searching-for-orbis-harness/)里，Opus 5.5 经由 Claude Code 桥接层跑在 Orbi 运行框架的 v1、v5、v11 版本上，通过率分别是 1/3、2/3、3/4（通过次数 / 运行次数，跨三个仓库）；`deepseek-flash` 走 Pi，则从原版框架的 6/15 升到 v15 的 9/9。
 
-这几组测试的模型和 prompt 版本不同，运行次数又少，不能据此给 harness 排名。Orbi 的桥接代码负责把 Pi 的参数翻译成 Claude Code 的参数，翻译时漏掉了 `--skill` 列表，直到 9 月 29 日才修好，所以那些 Opus 测试都没带 Orbi 的 skills。这是 Orbi 适配器的 bug，不该归到 Claude Code 上。换 harness 时，要逐个检查参数有没有传过去，也要检查 init 事件里的工具和 skill 清单。
+这几组使用了不同模型和提示词版本，运行次数也少，不能拿来比较两套运行框架。Orbi 的桥接层把 Pi 参数转成 Claude Code 参数时漏掉了 `--skill` 列表，直到 9 月 29 日才修，导致那批 Opus 测试全都没带上 Orbi skills。这是 Orbi 适配器自己的 bug。切换运行框架时，要逐个核对参数有没有传过去，尤其是 init 事件里列出的工具和 skill 清单。
 
 ## Pi 和 Claude Code 怎么选
 
-已经有调度器的话，我会根据想用的模型和权限需求来选。需要自由选模型，我会用 Pi，自己准备沙箱。用 Anthropic 订阅，又希望工具自带子代理、计划模式和默认拒绝的权限控制，Claude Code 更合适。
+如果是定时任务或无人值守编程，需要灵活换模型，并且自己控容器沙箱，我会选 Pi。它不用加一堆裁剪参数，默认提示词开销就在 1,500 token 左右，原生接主流服务商，也支持 `models.json` 自定义端点；Pi 1.7.0 还内置 MCP 管理（`pi mcp add`）。写 `--mode json` 脚本时，别把退出码 `0` 当成功，记得解析 `stopReason` 看有没有出现 `"error"`。
 
-这次的小任务中，默认 Claude Code 的输入 token 是 Pi 的 7 到 8 倍，加上 `--bare` 后，用量和 Pi 接近，多数更低。用 Claude Code 跑 API 脚本时，优先用 `--bare`，至少也要用 `--tools` 限制工具，因为大部分额外输入来自工具清单。还要明确设置 `--allowedTools` 或权限模式，并检查 `permission_denials`。
+如果你本来就买着 Claude 订阅，又要内置子代理、计划模式、worktree 和默认拒绝的权限控制，直接选 Claude Code 最顺手。Pi 1.7.0 也提醒，在第三方 agent 工具中使用 Anthropic 订阅认证会扣付费 Extra Usage，不占套餐额度。拿 API key 用 Claude Code 跑脚本时，优先加 `--bare`（空任务输入从 11,462 压到 1,183，两道题的美元花费和 Pi 基本齐平），最差也要用 `--tools` 裁掉多余工具。权限上一定显式配好 `--allowedTools` 或 `--permission-mode`，查 JSON 里的 `permission_denials`，跑完在外面自己验一遍测试。
 
-Orbi 在 `pi --print` 外面做调度、评审和合并检查，[Cloud](/zh/cloud/?ref=blog-pi-vs-cc)也提供这些功能。
+Orbi 在 `pi --print` 外层补上了 issue 接入、独立 PR 评审和 CI 合并门禁，想省去自己搭这套流程可以直接用托管的 [Orbi Cloud](/zh/cloud/?ref=blog-pi-vs-cc)。
 
-## 测试范围
+## 测试边界与局限
 
-这次只测了两个简单的 Python 任务，DeepSeek 的每种配置、每个任务各跑 3 次，bare 在两个任务上都测了。Haiku（各 2 次）和权限对照（1 次）是额外的补充。受控对比只用了一个模型、一台机器、一天，以及上面列出的版本。难任务的成功率、长会话和 compaction 的表现，都还不能从这组测试里判断。这里也没测 Pi 跑 Claude。
+这次对比只覆盖了两道小型 Python 题，DeepSeek 下每种配置每道题各跑 3 次（12 月 3 日总计 39 次运行，含空任务矩阵、正向对照和权限对照），限定在单一模型（`deepseek-flash`）、一台 Linux 机器和两个时间点版本（Pi 1.7.0 与 Claude Code 2.1.331）。11 月 1 日的 Haiku 检查在 12 月 3 日没有重跑，我也没用 Pi 实测 Claude 模型或真实的 Claude 订阅账号（订阅走 Extra Usage 的说明直接取自 Pi 1.7.0 源码与文档）。这组结果不能拿来判断大型代码库、长多轮会话、上下文压缩（compaction）质量或模型自身的编码水平。
 
 ## 相关
 
-[Pi 专题页](/zh/guides/pi-coding-agent/)收录了 Orbi 的 Pi 系列文章。要看 CLI 外面那层 runner，见 [Claude Code 对比](/zh/compare/claude-code/)和 [Cloud](/zh/cloud/?ref=blog-pi-vs-cc)。
+[Pi coding agent 专题页](/zh/guides/pi-coding-agent/)汇总了 Orbi 的 Pi 指南与实测，包括 [Pi agent harness 拆解](/zh/blog/pi-agent-harness/)。看其他终端 agent 的横评，可以读 [Pi 与 OpenCode 对比](/zh/blog/pi-coding-agent-vs-opencode/) 和 [Pi 与 Codex 对比](/zh/blog/pi-coding-agent-vs-codex/)。Claude Code 方向，可以看 [Claude Code 定价分析](/zh/blog/claude-code-pricing/)、[无人值守运行 Claude Code](/zh/blog/run-claude-code-unattended/)、[Orbi 与 Claude Code 对比](/zh/compare/claude-code/)，或者直接用 [Orbi Cloud](/zh/cloud/?ref=blog-pi-vs-cc) 试跑整套托管流程。
