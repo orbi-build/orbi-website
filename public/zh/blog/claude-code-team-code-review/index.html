@@ -174,6 +174,7 @@
           <li><a class="post-toc-link" href="#1-963-个已合并-pr-的审查轮次">1,963 个已合并 PR 的审查轮次</a></li>
           <li><a class="post-toc-link" href="#同一个失败重复出现时停下">同一个失败重复出现时停下</a></li>
           <li><a class="post-toc-link" href="#pr-4166-基础分支变红时的一次四轮交付">PR #4166：基础分支变红时的一次四轮交付</a></li>
+          <li><a class="post-toc-link" href="#orbi-比原文走得更远的地方">Orbi 比原文走得更远的地方</a></li>
           <li><a class="post-toc-link" href="#claude-code-团队领先-orbi-的地方">Claude Code 团队领先 Orbi 的地方</a></li>
           <li><a class="post-toc-link" href="#让你自己的-agent-审查方收敛">让你自己的 agent 审查方收敛</a></li>
           <li><a class="post-toc-link" href="#相关">相关</a></li>
@@ -181,7 +182,7 @@
         </nav>
       <article class="post-body">
         <details class="post-toc-inline">
-          <summary>本页目录 · 9 节</summary>
+          <summary>本页目录 · 10 节</summary>
           <ol>
           <li><a class="post-toc-link" href="#claude-code-团队改了什么">Claude Code 团队改了什么</a></li>
           <li><a class="post-toc-link" href="#五条经验-orbi-分别怎么做">五条经验，Orbi 分别怎么做</a></li>
@@ -189,6 +190,7 @@
           <li><a class="post-toc-link" href="#1-963-个已合并-pr-的审查轮次">1,963 个已合并 PR 的审查轮次</a></li>
           <li><a class="post-toc-link" href="#同一个失败重复出现时停下">同一个失败重复出现时停下</a></li>
           <li><a class="post-toc-link" href="#pr-4166-基础分支变红时的一次四轮交付">PR #4166：基础分支变红时的一次四轮交付</a></li>
+          <li><a class="post-toc-link" href="#orbi-比原文走得更远的地方">Orbi 比原文走得更远的地方</a></li>
           <li><a class="post-toc-link" href="#claude-code-团队领先-orbi-的地方">Claude Code 团队领先 Orbi 的地方</a></li>
           <li><a class="post-toc-link" href="#让你自己的-agent-审查方收敛">让你自己的 agent 审查方收敛</a></li>
           <li><a class="post-toc-link" href="#相关">相关</a></li>
@@ -238,7 +240,7 @@
 <p>行号对应 <code class="post-code--single">origin/main</code> 的 <code class="post-code--single">01b6ed57</code> 提交。设计上差别最大的是第四行。</p>
 <h2 id="orbi-的-一轮-指什么">Orbi 的「一轮」指什么</h2>
 <p>Claude Code 那边的一轮是一个来回：审查方提意见，写代码的 agent 推一个提交，审查方再读一遍。Orbi 的审查方可以直接改代码。发现 Blocker 或 Major 级问题时，它在 PR 分支上改掉，重跑相关测试，推上去，再按票面验收项把改动核一遍，然后才给结论（<code class="post-code--single">prompts/prompt_review.md</code> 第 264–316 行）。如果它推了修改，引擎会等新 head 上的 CI，通过就合并，不另开一轮。只有三种情况会开下一轮：结论是 <code class="post-code--single">findings</code>（还有没修掉的 Blocker 或 Major）；<code class="post-code--single">blocked_on_human_decision</code> 的问题得到回答、重新排队；合并门禁上 CI 失败。合并门禁是合并前的最后一道检查：看 CI 结果、PR 是否落后基础分支、head 有没有变。PR 只是落后于基础分支时，由合并门禁负责同步，不算一轮。</p>
-<p>所以 Orbi 的一轮是在一个会话里「审、修、再核」，一个会话里改了几处，回执不会记录。Orbi 的轮数和 Claude Code 的轮数不是同一个单位。下面比的是同一个问题的两种设计，不是说 Orbi 的审查方找得更多、收敛得更快。</p>
+<p>所以 Orbi 的一轮是在一个会话里「审、修、再核」，一个会话里改了几处，回执不会记录。Orbi 的轮数和 Claude Code 的轮数不是同一个单位，下面的数字描述的是 Orbi 的循环，不是两边的比分。</p>
 <h2 id="1-963-个已合并-pr-的审查轮次">1,963 个已合并 PR 的审查轮次</h2>
 <p>Orbi Cloud 每合并一个 PR 就记一条交付回执：PR、合并提交和审查轮数。2026 年 12 月 3 日查询：9 月 16 日到 12 月 2 日（UTC）共有 2,080 个已合并 PR，其中 117 个没有记录轮次，剩下 1,963 个。假如这 117 个全都用了不止一轮，2,080 个里一轮通过的比例会是 87.8%；按有轮次记录的 1,963 个算是 93.1%。</p>
 <p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
@@ -306,7 +308,16 @@
 <p>数据里最长的是四轮。其中一个是私有仓 <code class="post-code--single">orbi-cloud</code> 的 PR #4166（改状态页，2026 年 12 月 2 日合并），这个例子里既有我们这里最管用的一条规则，也有上一节说的自动选项。</p>
 <p>第 1 轮审查没有意见，但 CI 失败了。第 2 轮，审查方查出失败来自两个跟这个 PR 无关的测试：一个把一次性权益的到期时间写死成 2026 年 12 月 1 日，所以 12 月 2 日开始就过不了；另一个断言了一份失败原因码清单，而 Orbi 引擎刚在自己的主分支上往里加了新码，这个仓库的 CI 拉的正是引擎主分支。两个测试在基础提交上也一样失败。因为它们让这个 PR 的检查一直红着，审查方把它们报成两条 Major 意见并注明是原本就有的问题，拒绝在这个 PR 里改，因为为了让这个 PR 的检查变绿去改无关代码属于越界。它给的修法是先把基础分支清干净：另开一张票，或者由维护者跑修基线的命令。</p>
 <p>下一次审查会话开始前，审查方读到前两轮都卡在同一个失败上，就不再重试，返回了 <code class="post-code--single">blocked_on_human_decision</code>，附一道带推荐答案的选择题：在这张票里一并修掉这两个测试，因为两处都是机械的小改动，而且基础分支对其他所有 PR 也是红的。Orbi 自己采用了这个答案。这次停下不算审查轮次：Orbi 记的是一条「重新排队」评论，所以轮数还是两轮。Orbi 随后把这一条作为新的验收项追加到票面，写明两个测试文件和必须退出码为 0 的命令，再发评论说明选了什么、可以回复别的选项，但不等回复。验收项写进票面之后，改这两个测试就在范围之内了。第 3 轮的审查方自己改掉了两个测试，结论是零个问题，但 CI 仍然是红的。第 4 轮会话的提交把掉下去的分支覆盖率补回 97.5% 以上，删掉一个没用的引入，CI 通过，PR 带着七个提交合并。自动选项不算人工恢复，所以轮次接着往下数，没有清零。</p>
-<p>第 2 轮那次拒绝依据的规则，是 2026 年 10 月 28 日加进提示词的。Orbi 的审查提示词规定：只为了让本次交付的检查通过，就删除、跳过或放宽一个无关的现有测试，或者改无关的代码、CI 配置，一律算 Blocker（<code class="post-code--single">prompts/prompt_review.md</code> 第 213–220 行）。在基础提交上本来就失败的测试保持原样，除非票面另有要求。这就是 Orbi 版本的 Pre-existing 标记：PR 不为旧问题背锅，但也不许把旧问题藏起来。要扩大范围，得在票面上写一条验收项，任何看这张票的人都看得到，也都能推翻。</p>
+<p>第 2 轮那次拒绝依据的规则，是 2026 年 10 月 28 日加进提示词的。Orbi 的审查提示词规定：只为了让本次交付的检查通过，就删除、跳过或放宽一个无关的现有测试，或者改无关的代码、CI 配置，一律算 Blocker（<code class="post-code--single">prompts/prompt_review.md</code> 第 213–220 行）。在基础提交上本来就失败的测试保持原样，除非票面另有要求。这就是 Orbi 版本的 Pre-existing 标记：PR 不为旧问题背锅，但也不许把旧问题藏起来。要扩大范围，得在票面上写一条验收项，任何看这张票的人都看得到，维护者也能推翻。</p>
+<h2 id="orbi-比原文走得更远的地方">Orbi 比原文走得更远的地方</h2>
+<ul>
+<li>审查方能修的都自己修。原文里，agent 在夜里修掉意见，PR 再过一轮审查。Orbi 的审查方在给结论之前就把 Blocker 和 Major 修掉，修不了或越界不该修的才会占一轮。两个公开仓的 28 次打回里，20 次是审查方已经没有 Blocker 和 Major 可报、CI 却失败了，另外 8 次是它没修掉的意见。</li>
+<li>小毛病不占轮次。结论只要零个 Blocker、零个 Major 就判通过，Minor 级意见列出来，PR 照样合并。意见必须来自这次改动，每条都要有 <code class="post-code--single">file:line</code> 和能复现的触发条件，不许报猜测性的问题（<code class="post-code--single">prompts/prompt_review.md</code> 第 226–228、330–331 行）。原文从另一面说了同一件事：一条小意见，人一秒就能关掉，agent 作者却会为它多交一个提交、多走一轮审查。</li>
+<li>看到重复就停，而且决定写在票面上。原文那个 PR 来回 50 多轮后是人手动停的，他们的改法是三轮后让作者重新评估。Orbi 的审查方只要连续两轮看到同一个失败就停下，返回一道选项都是验收项的问题；采用哪个选项，就把哪条追加到票面，维护者看得到，也能换一个回答。</li>
+<li>用省事的办法让检查变绿算 Blocker。为了让检查通过去删除、跳过或放宽无关测试，在 Orbi 的审查提示词里是最高级别的问题。原文没有写类似的规则。</li>
+<li>Orbi 自己的交付不用人点批准。原文的目标是大多数 PR 最多一个人参与，作者也算在内，低风险的改动也可以由自动审查放行。Orbi 自己的交付在我的仓库里合并不用人点批准，靠 CI、审查结论和 Orbi 最后检查过的那个提交；写票的人仍在环里，下一节那两种例外也仍然会停下来等人。</li>
+<li>审查方的规则是公开的。审查提示词、轮次上限和合并门禁都在 Orbi 的公开仓库里，每一轮都在票下面留一条评论。</li>
+</ul>
 <h2 id="claude-code-团队领先-orbi-的地方">Claude Code 团队领先 Orbi 的地方</h2>
 <p>原文里有几层，Orbi 现在还没有：</p>
 <ul>
