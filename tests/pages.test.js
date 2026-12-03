@@ -1964,6 +1964,29 @@ describe("one unified footer on every content page", () => {
   });
 
 
+  // Maker Launches (Issue #1532) lists Orbi at /launch/orbi and keeps the free
+  // listing live only while this badge stays on the server-rendered home page.
+  // Official SVG measured on the live URL 2026-12-03: 200 image/svg+xml, 1164
+  // bytes, width/height and viewBox 0 0 250 54, aria-label "Listed on Maker
+  // Launches". The vendor snippet carries rel="nofollow noopener noreferrer"
+  // and opens the listing in a new tab, like the Nexora Launch badge on the
+  // same platform.
+  it("carries the Maker Launches badge in the footer, on en and zh (Issue #1532)", () => {
+    const badgeHref = "https://makerlaunches.com/launch/orbi";
+    const badge = `<a href="${badgeHref}" rel="nofollow noopener noreferrer" target="_blank">`
+      + '<img src="https://makerlaunches.com/badge/orbi.svg?kind=listed&amp;shape=standard&amp;mode=light&amp;size=m" alt="Listed on Maker Launches" width="250" height="54" loading="lazy" /></a>';
+    for (const output of ["index.html", "zh/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      const occurrences = footer.split(badge).length - 1;
+      expect(occurrences, `${output}: the Maker Launches badge must ship exactly once in the footer`)
+        .toBe(1);
+      const anchor = footerAnchorTag(footer, badgeHref);
+      expect(anchor, `${output}: the Maker Launches badge anchor must be found by its href`)
+        .toContain('target="_blank"');
+      expect(anchor, `${output}: the listing must open in a new tab`).toContain("noopener");
+    }
+  });
+
   // ToolSeekr (free submit) requires a followed, server-rendered homepage
   // badge at https://toolseekr.com/tool/orbi before the listing can go live.
   // The official snippet is the jsDelivr SVG (300x80 viewBox, 4462 bytes,

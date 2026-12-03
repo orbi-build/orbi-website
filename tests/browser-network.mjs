@@ -437,6 +437,12 @@ export const BADGE_PLACEHOLDER_SIZES = [
   // 250x54 (SVG, 1131 bytes, width/height and viewBox 0 0 250 54; the vendor
   // receipt declares the same 250x54 box).
   { host: "nexoralaunch.com", width: 250, height: 54 },
+  // 2026-12-03 Maker Launches listed badge (Issue #1532), measured on the live
+  // URL: /badge/orbi.svg?kind=listed&shape=standard&mode=light&size=m
+  // 250x54 (SVG, 1164 bytes, width/height and viewBox 0 0 250 54,
+  // aria-label "Listed on Maker Launches"; the vendor snippet declares the
+  // same 250x54 box). The same platform's dark variant answers 200 too.
+  { host: "makerlaunches.com", width: 250, height: 54 },
   { host: "mylaunchstash.com", width: 234, height: 54 },
   { host: "launchclash.com", width: 197, height: 54 },
   // 2026-11-28 ToolSeekr featured badge, measured on the live URL:
