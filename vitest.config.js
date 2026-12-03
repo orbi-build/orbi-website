@@ -26,6 +26,7 @@ const BROWSER_SUITES = [
   "tests/about-layout.test.js",
   "tests/code-copy.browser.test.js",
   "tests/credits-calculator.browser.test.js",
+  "tests/blog-post-title.test.js",
   "tests/blog-step-images.test.js",
   "tests/blog-table-overflow.test.js",
   "tests/cloud-layout.test.js",

@@ -48,6 +48,8 @@ Founder, Orbi
 
 ## Related
 
+- Previous issue: [Orbi weekly #4: vague tickets come back with a plan](/blog/orbi-weekly-4/)
+- Next issue: [Orbi weekly #6: write one sentence, Orbi starts](/blog/orbi-weekly-6/)
 - [Orbi weekly, every issue](/guides/newsletter/)
 - [How Orbi compares with other coding agents](/compare/)
 - [Orbi Cloud](/cloud/?ref=blog-nl05)

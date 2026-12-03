@@ -58,6 +58,8 @@ GIFs recorded in our test environment and my own test repository, sped up.
 
 ## Related
 
+- Previous issue: [Orbi weekly #2: connect a repo, see suggestions](/blog/orbi-weekly-2/)
+- Next issue: [Orbi weekly #4: vague tickets come back with a plan](/blog/orbi-weekly-4/)
 - [Orbi weekly, every issue](/guides/newsletter/)
 - [How Orbi compares with other coding agents](/compare/)
 - [Orbi Cloud](/cloud/?ref=blog-nl03)

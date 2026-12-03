@@ -54,6 +54,8 @@ Creator of Orbi
 
 ## Related
 
+- Previous issue: [Orbi weekly #1: k8e's etcd tests, sent back first](/blog/orbi-weekly-1/)
+- Next issue: [Orbi weekly #3: Telegram alerts and Follow mode](/blog/orbi-weekly-3/)
 - [Orbi weekly, every issue](/guides/newsletter/)
 - [How Orbi compares with other coding agents](/compare/)
 - [Orbi Cloud](/cloud/?ref=blog-nl02)

@@ -1152,6 +1152,18 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/docker-image-third-try/"/>
   </url>
   <url>
+    <loc>https://orbi.build/guides/claude-code-github-actions/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/guides/claude-code-github-actions/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/guides/claude-code-github-actions/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/guides/claude-code-github-actions/"/>
+  </url>
+  <url>
+    <loc>https://orbi.build/zh/guides/claude-code-github-actions/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/guides/claude-code-github-actions/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/guides/claude-code-github-actions/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/guides/claude-code-github-actions/"/>
+  </url>
+  <url>
     <loc>https://orbi.build/guides/newsletter/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/guides/newsletter/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/guides/newsletter/"/>

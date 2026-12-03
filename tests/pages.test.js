@@ -212,6 +212,7 @@ const GUIDE_SLUGS = [
   "self-hosted-coding-agent",
   "codex-github-issues",
   "pi-coding-agent",
+  "claude-code-github-actions",
 ];
 const MOVED_GUIDE_SLUGS = [
   "issue-to-release",
@@ -261,7 +262,7 @@ describe("SoftwareApplication structured data (Issue #683)", () => {
 });
 
 describe("guide collection, breadcrumbs and related content (Issue #625)", () => {
-  it("publishes both guide indexes with all seven built guide targets and SEO-length metadata", () => {
+  it("publishes both guide indexes with all eight built guide targets and SEO-length metadata", () => {
     for (const prefix of ["", "zh/"]) {
       const output = `${prefix}guides/index.html`;
       const html = shipped.get(output);
@@ -273,8 +274,8 @@ describe("guide collection, breadcrumbs and related content (Issue #625)", () =>
       const guideMain = mainRegion(html);
       expect(guideMain, output).not.toMatch(/\\n/);
       expect(guideMain, output).not.toContain('class="source-list"');
-      expect((guideMain.match(/<article class="guide-index-entry">/g) ?? []).length, output).toBe(7);
-      expect((guideMain.match(/<a class="guide-index-link"[^>]*><h2 class="guide-index-title">/g) ?? []).length, output).toBe(7);
+      expect((guideMain.match(/<article class="guide-index-entry">/g) ?? []).length, output).toBe(8);
+      expect((guideMain.match(/<a class="guide-index-link"[^>]*><h2 class="guide-index-title">/g) ?? []).length, output).toBe(8);
       expect(guideMain, output).toContain('<p class="guide-index-summary">');
       expect(guideMain, output).not.toMatch(/<article[^>]*>\s*<h2>/);
       expect(html, `${output}: guide hero uses the shared content container`).toContain('class="compare-hero shell guide-index-container"');
@@ -317,13 +318,13 @@ describe("guide collection, breadcrumbs and related content (Issue #625)", () =>
     expect(shippedLlms).not.toMatch(new RegExp(`https://orbi\\.build/(?:zh/)?(?:${MOVED_GUIDE_SLUGS.join("|")})/`));
   });
 
-  it("renders one canonical BreadcrumbList and the configured related links on all 38 articles", () => {
+  it("renders one canonical BreadcrumbList and the configured related links on all 40 articles", () => {
     const articleOutputs = [];
     for (const prefix of ["", "zh/"]) {
       articleOutputs.push(...GUIDE_SLUGS.map((slug) => `${prefix}guides/${slug}/index.html`));
       articleOutputs.push(...COMPARISON_SLUGS.map((slug) => `${prefix}compare/${slug}/index.html`));
     }
-    expect(articleOutputs).toHaveLength(38);
+    expect(articleOutputs).toHaveLength(40);
     for (const output of articleOutputs) {
       const html = shipped.get(output);
       const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
@@ -482,8 +483,17 @@ image: /img/blog-t.png
     expect(template).toMatch(
       /@media\s*\(min-width:\s*1200px\)\s*\{[\s\S]*?\.post-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0, 52rem\) 200px;[^}]*column-gap:\s*56px;[^}]*max-width:\s*calc\(52rem \+ 256px\);[^}]*padding:\s*0;/,
     );
+    // Issue #1555: the title row has no TOC beside it, so the hero spans both
+    // columns and the h1 wraps in the whole header width; the body stays in
+    // column 1, and the lede and byline keep the body column's width (#860).
     expect(template).toMatch(
-      /@media\s*\(min-width:\s*1200px\)[\s\S]*?\.post-hero, \.post-body\s*\{[^}]*grid-column:\s*1;[^}]*padding-left:\s*16px;[^}]*padding-right:\s*16px;/,
+      /@media\s*\(min-width:\s*1200px\)[\s\S]*?\.post-hero\s*\{[^}]*grid-column:\s*1 \/ -1;[^}]*padding-left:\s*16px;[^}]*padding-right:\s*16px;/,
+    );
+    expect(template).toMatch(
+      /@media\s*\(min-width:\s*1200px\)[\s\S]*?\.post-hero \.hero-lede, \.post-hero \.post-byline\s*\{[^}]*max-width:\s*calc\(52rem - 32px\);/,
+    );
+    expect(template).toMatch(
+      /@media\s*\(min-width:\s*1200px\)[\s\S]*?\.post-body\s*\{[^}]*grid-column:\s*1;[^}]*padding-left:\s*16px;[^}]*padding-right:\s*16px;/,
     );
     expect(template).toMatch(/@media\s*\(min-width:\s*1200px\)[\s\S]*?\.post-toc\s*\{[^}]*grid-column:\s*2;[^}]*grid-row:\s*1;/);
   });
@@ -1652,6 +1662,31 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1570: Awesome Tools verifies the free listing by fetching the
+  // server-rendered page and looking for its own snippet — dofollow, site root,
+  // link text unchanged. The badge row renders on the two language homes only
+  // (Issue #1466), so both homes must carry it and no inner page may.
+  it("carries the Awesome Tools backlink in the footer badge row, on en and zh (Issue #1570)", () => {
+    const anchor = '<a href="https://awesome.tools">Awesome Tools</a>';
+    for (const output of ["index.html", "zh/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      const occurrences = footer.split(anchor).length - 1;
+      expect(occurrences, `${output}: the Awesome Tools backlink must ship exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, "https://awesome.tools");
+      // The opening tag carries no rel at all: that is what makes it dofollow,
+      // and it keeps the anchor identical to the vendor's snippet.
+      expect(tag, `${output}: the Awesome Tools backlink must be dofollow`).toBe(anchor.slice(0, anchor.indexOf(">") + 1));
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(track, `${output}: the backlink belongs in the badge track`).toContain(anchor);
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no badge-row backlink`)
+        .not.toContain('href="https://awesome.tools"');
+    }
+  });
+
   // Issue #1466: the directory badge row stays on the two language homes, so the
   // remaining pages pay no backlink to any directory. The assertion derives the
   // row's links from the shipped home footers — never a hand-kept page list — and
@@ -1954,6 +1989,29 @@ describe("one unified footer on every content page", () => {
   });
 
 
+  // Maker Launches (Issue #1532) lists Orbi at /launch/orbi and keeps the free
+  // listing live only while this badge stays on the server-rendered home page.
+  // Official SVG measured on the live URL 2026-12-03: 200 image/svg+xml, 1164
+  // bytes, width/height and viewBox 0 0 250 54, aria-label "Listed on Maker
+  // Launches". The vendor snippet carries rel="nofollow noopener noreferrer"
+  // and opens the listing in a new tab, like the Nexora Launch badge on the
+  // same platform.
+  it("carries the Maker Launches badge in the footer, on en and zh (Issue #1532)", () => {
+    const badgeHref = "https://makerlaunches.com/launch/orbi";
+    const badge = `<a href="${badgeHref}" rel="nofollow noopener noreferrer" target="_blank">`
+      + '<img src="https://makerlaunches.com/badge/orbi.svg?kind=listed&amp;shape=standard&amp;mode=light&amp;size=m" alt="Listed on Maker Launches" width="250" height="54" loading="lazy" /></a>';
+    for (const output of ["index.html", "zh/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      const occurrences = footer.split(badge).length - 1;
+      expect(occurrences, `${output}: the Maker Launches badge must ship exactly once in the footer`)
+        .toBe(1);
+      const anchor = footerAnchorTag(footer, badgeHref);
+      expect(anchor, `${output}: the Maker Launches badge anchor must be found by its href`)
+        .toContain('target="_blank"');
+      expect(anchor, `${output}: the listing must open in a new tab`).toContain("noopener");
+    }
+  });
+
   // ToolSeekr (free submit) requires a followed, server-rendered homepage
   // badge at https://toolseekr.com/tool/orbi before the listing can go live.
   // The official snippet is the jsDelivr SVG (300x80 viewBox, 4462 bytes,
@@ -2025,6 +2083,30 @@ describe("one unified footer on every content page", () => {
       const occurrences = footer.split(badge).length - 1;
       expect(occurrences, `${output}: the What's New Today badge must ship exactly once in the footer`)
         .toBe(1);
+      expect(footerAnchorTag(footer, badgeHref), `${output}: the badge must stay a crawlable backlink`)
+        .not.toContain("nofollow");
+    }
+  });
+
+  // SaaSRow (Issue #1498) keeps the free listing live only while the
+  // server-rendered home page carries its official badge: the site's
+  // 2026-11-25 email says the entry is hidden after 2026-12-09 otherwise.
+  // The official snippet was re-checked on the live endpoints 2026-12-03:
+  // /for.svg?site=orbi.build answers 200 image/svg+xml (1446 bytes, 200x44
+  // dark badge) and /for?site=orbi.build answers 302 to the listing. The
+  // shared strip ships that snippet verbatim once on each language's home
+  // page; the vendor snippet names no rel, so the backlink stays crawlable.
+  it("carries the SaaSRow badge in the footer, on en and zh (Issue #1498)", () => {
+    const badgeHref = "https://saasrow.pwa.pit.world/for?site=orbi.build";
+    const badge = `<a href="${badgeHref}">`
+      + '<img src="https://saasrow.pwa.pit.world/for.svg?site=orbi.build" alt="Orbi on SaaSRow" width="200" height="44" loading="lazy"></a>';
+    for (const output of ["index.html", "zh/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      const occurrences = footer.split(badge).length - 1;
+      expect(occurrences, `${output}: the SaaSRow badge must ship exactly once in the footer`)
+        .toBe(1);
+      expect(footerAnchorTag(footer, badgeHref), `${output}: the badge anchor must be found by its href`)
+        .toContain("saasrow.pwa.pit.world/for?site=orbi.build");
       expect(footerAnchorTag(footer, badgeHref), `${output}: the badge must stay a crawlable backlink`)
         .not.toContain("nofollow");
     }
@@ -2550,11 +2632,11 @@ describe("Self-hosted landing pages (Issue #556)", () => {
         expect(html, `${output}: ${path} link`).toContain(`href="${prefix}${path}`);
       }
       const refTagged = (html.match(/href="[^"]*\?ref=seo-self-hosted-coding-agent"/g) ?? []).length;
-      expect(refTagged, `${output}: ref-tagged CTA count`).toBe(4);
+      expect(refTagged, `${output}: ref-tagged CTA count`).toBe(5);
     }
   });
 
-  it("uses the shared FAQ disclosures with JSON-LD matching all seven questions and answers", () => {
+  it("uses the shared FAQ disclosures with JSON-LD matching all eight questions and answers", () => {
     for (const { output } of landingPages) {
       const html = shipped.get(output);
       const section = comparisonFaqSection(html);
@@ -2563,9 +2645,9 @@ describe("Self-hosted landing pages (Issue #556)", () => {
       expect(section, `${output}: no provenance list`).not.toContain('class="source-list"');
       expect(section, `${output}: first answer open`).toContain('<details class="faq-item" open>');
       const items = comparisonFaqItems(html);
-      expect(items, `${output}: FAQ count`).toHaveLength(7);
+      expect(items, `${output}: FAQ count`).toHaveLength(8);
       expect([...section.matchAll(/<summary><span>(\d+)<\/span>/g)].map((match) => match[1]))
-        .toEqual(["01", "02", "03", "04", "05", "06", "07"]);
+        .toEqual(["01", "02", "03", "04", "05", "06", "07", "08"]);
       const faq = jsonLdGraph(html).find((node) => node["@type"] === "FAQPage");
       expect(faq, `${output}: FAQPage JSON-LD`).toBeTruthy();
       expect(faq.mainEntity.map((entity) => ({ question: entity.name, answer: entity.acceptedAnswer.text })),
@@ -2623,7 +2705,7 @@ describe("Claude Code self-hosted environments FAQ (Issue #988)", () => {
       const faq = jsonLdGraph(html).find((node) => node["@type"] === "FAQPage");
       expect(faq, `${output}: FAQPage JSON-LD`).toBeTruthy();
       expect(faq.mainEntity, `${output}: mainEntity count`).toHaveLength(items.length);
-      expect(items.length, `${output}: visible FAQ count`).toBe(7);
+      expect(items.length, `${output}: visible FAQ count`).toBe(8);
       const index = items.findIndex((item) => item.question === expected.question);
       expect(index, `${output}: new visible question`).toBeGreaterThan(-1);
       const entity = faq.mainEntity[index];
@@ -2631,6 +2713,127 @@ describe("Claude Code self-hosted environments FAQ (Issue #988)", () => {
       expect(entity.acceptedAnswer?.text, `${output}: schema answer`).toBe(items[index].answer);
       expect(faq.mainEntity.map((item) => item.name), `${output}: schema order`)
         .toEqual(items.map((item) => item.question));
+    }
+  });
+});
+
+// Issue #1560: the self-hosted guide ranked for "how do i set up an ai agent to
+// fix bugs in my repository?" without ever answering it in one place — the
+// steps were scattered across the self-host section and the Cloud/self-host
+// table. Item 08 answers it in a few sentences, in both languages, after 07,
+// and links to the self-host steps. Nothing else on the page moves.
+describe("How to set up an AI agent to fix bugs FAQ (Issue #1560)", () => {
+  // The seven entries that were already on the page, frozen: this Issue adds an
+  // eighth and rewrites none of them.
+  const earlier = {
+    "guides/self-hosted-coding-agent/index.html": [
+        ["Where does my data live?",
+          "Configuration, task working directories and logs live on the machine running Orbi. Credential storage depends on the connection: API keys can use the installation’s .orbi/env; Pi account logins use ~/.pi/agent/auth.json by default. GitHub holds Issues, labels, PRs and releases. A hosted model also receives the code context sent for a task."],
+        ["Can I use a local model?",
+          "Yes, if Pi supports the model’s connection protocol. The Orbi provider guide includes a local Qwen template."],
+        ["Is this Claude Code's self-hosted environments?",
+          "No. Anthropic’s Claude Code self-hosted environments run Claude Code cloud sessions on your infrastructure while Anthropic hosts the control plane. Orbi uses Pi to deliver GitHub Issues through implementation, independent review and merge, subject to repository checks and required approvals."],
+        ["How do I pause new tasks?",
+          "On Linux, systemctl --user disable --now orbi@1.timer pauses future starts for the default instance; an already running task continues. Use your actual timer names, and pause every enabled instance. macOS uses launchd instead of systemctl. See Operations for the Linux timer and running-service checks."],
+        ["What does one Issue get?",
+          "A feature or fix Issue leads to a PR with implementation evidence and independent review. Orbi merges the reviewed code once CI passes on the latest base and any required approvals are in. Request a release in a separate Issue: add ai-ready and ai-release, and state the target version. Orbi follows the repository’s release rules and creates a tag and GitHub Release after related tasks and release checks are complete. See Issue to release for the workflow."],
+        ["How does it compare with Devin?",
+          "See Orbi vs Devin for a comparison of setup, pricing and delivery workflow."],
+        ["What do Pi and Orbi each do?",
+          "Pi runs the coding and review sessions. Orbi selects Issues, starts those sessions separately, follows task progress and handles merge and release decisions. Read How Orbi is built on the Pi coding agent for the division of work."],
+    ],
+    "zh/guides/self-hosted-coding-agent/index.html": [
+        ["数据存在哪里？",
+          "配置、任务工作目录和日志保存在运行 Orbi 的机器上。凭据位置取决于连接方式：API key 可以放在安装目录的 .orbi/env；Pi 账户登录默认使用 ~/.pi/agent/auth.json。Issue、标签、PR 和 Release 等交付记录保存在 GitHub。使用托管模型时，任务所需的代码上下文也会发送给模型服务。"],
+        ["能用本地模型吗？",
+          "能，前提是 Pi 支持该模型端点的连接协议。Orbi 提供方指南包含本地 Qwen 模板。"],
+        ["这是 Claude Code 的自托管环境吗？",
+          "不是。Anthropic 的 Claude Code 自托管环境把 Claude Code 云端会话放到你的基础设施执行，控制面仍由 Anthropic 托管。Orbi 使用 Pi 处理 GitHub Issue，从实现、独立评审推进到合并；合并仍须通过仓库检查和必要审批。"],
+        ["怎么暂停新任务？",
+          "Linux 默认实例可用 systemctl --user disable --now orbi@1.timer 暂停后续启动，已经运行的任务会继续。请按实际 timer 名称操作，有多个启用的实例就逐个暂停。macOS 使用 launchd，不适用 systemctl。Linux 的 timer 和运行中服务检查见运维文档。"],
+        ["一张 Issue 会交付什么？",
+          "功能或缺陷 Issue 会产出 PR、实现证据和独立评审。CI 在最新基线上通过、必要审批也齐了之后，Orbi 合并审过的代码。发版另开 Issue：加上 ai-ready 和 ai-release，写清目标版本。Orbi 按仓库发版规则执行，相关任务与发版检查完成后创建 tag 和 GitHub Release。完整流程见从 Issue 到发版。"],
+        ["和 Devin 怎么比？",
+          "Orbi 与 Devin 对比分别比较了上手、费用和交付流程。"],
+        ["Pi 和 Orbi 各负责什么？",
+          "Pi 执行编码和评审会话。Orbi 选择 Issue，分别启动这些会话，跟进任务进度，再处理合并与发版。两者的分工见 Orbi 如何基于 Pi coding agent 构建。"],
+    ],
+  };
+
+  const added = {
+    "guides/self-hosted-coding-agent/index.html": {
+      question: "How do I set up an AI agent to fix bugs in my repository?",
+      answer: "You don’t have to write the Issue yourself. With Orbi Cloud, sign in with GitHub (14-day trial, no card), install the Orbi App on the repository you pick, then click Write a request on the status page and describe the bug in a sentence or two: what happens and what you expect. You can attach screenshots, HTML or text files such as logs. Orbi reads your code, drafts the Issue, and starts on it once the draft is ready; it stops to ask you only when something is unclear. Self-hosted Orbi drafts too: after the four steps in Self-host an open source AI coding agent, run orbi draft --repo OWNER/REPO \"the bug in a sentence\", adding --attach for a screenshot or log. It reads the code, asks only what it can’t settle, shows the draft, and creates the Issue with ai-ready when you press Enter. Either way, Orbi opens a pull request, a separate review session checks it, and Orbi merges it once your CI passes. Want to approve each merge yourself? Require a review in GitHub branch protection and Orbi waits for it.",
+      linkText: "Self-host an open source AI coding agent",
+      title: "Open source AI coding agent: Issue to release | Orbi",
+      description: "Orbi is an open source AI coding agent for GitHub. Use Orbi Cloud without local setup or self-host it. Compare setup, maintenance, costs and usage limits.",
+      h1: "An open source AI coding agent, from Issue to release",
+    },
+    "zh/guides/self-hosted-coding-agent/index.html": {
+      question: "怎么让 AI agent 修我仓库里的 bug？",
+      answer: "Issue 不用自己写。用 Orbi Cloud 的话，用 GitHub 登录（试用 14 天，不用绑卡），把 Orbi App 装到你选的仓库上，在状态页点「写需求」，用一两句话说清 bug：现在出了什么问题、期望是什么，也可以附上截图、HTML 或日志之类的文本文件。Orbi 读你的代码起草 Issue，草稿写好就直接开工；只有哪里没说清，才会停下来问你。自托管的 Orbi 也能起草：按自托管开源 AI 编程 agent一节的四步装好后，运行 orbi draft --repo OWNER/REPO \"一句话说清 bug\"，截图或日志用 --attach 带上。它读代码、只问它定不下来的地方，给出草稿，你按回车就建好带 ai-ready 的 Issue。两种方式都一样：Orbi 开一个 PR，由另一个评审会话检查，你的 CI 通过后合并；想自己批准每次合并，在 GitHub 分支保护里要求评审，Orbi 会等你批准。",
+      linkText: "自托管开源 AI 编程 agent",
+      title: "开源 AI 编程 agent：从 Issue 到发版 | Orbi",
+      description: "Orbi 是面向 GitHub 的开源 AI 编程 agent。用 Orbi Cloud 省去安装和运维，也可自行部署；了解两种方式的上手、维护、费用与额度。",
+      h1: "开源 AI 编程 agent，从 Issue 做到发版",
+    },
+  };
+
+  it("adds the question as item 08, collapsed, right after 07", () => {
+    for (const [output, expected] of Object.entries(added)) {
+      const html = shipped.get(output);
+      const section = comparisonFaqSection(html);
+      const items = comparisonFaqItems(html);
+      expect(items, `${output}: FAQ count`).toHaveLength(8);
+      expect([...section.matchAll(/<summary><span>(\d+)<\/span>/g)].map((match) => match[1]))
+        .toEqual(["01", "02", "03", "04", "05", "06", "07", "08"]);
+      expect(items[7].question, `${output}: item 08 question`).toBe(expected.question);
+      expect(items[7].answer, `${output}: item 08 answer`).toBe(expected.answer);
+      const open = [...section.matchAll(/<details class="faq-item"( open)?>/g)].map(([, flag]) => flag === " open");
+      expect(open, `${output}: only item 01 ships open`).toEqual([true, false, false, false, false, false, false, false]);
+    }
+  });
+
+  it("links the answer to the self-host steps, and that anchor lands on them", () => {
+    for (const [output, expected] of Object.entries(added)) {
+      const html = shipped.get(output);
+      expect(comparisonFaqSection(html), `${output}: in-page link`)
+        .toContain(`<a href="#self-host">${expected.linkText}</a>`);
+      expect(html, `${output}: #self-host target`).toContain('id="self-host"');
+      expect(region(html, 'id="self-host"', 'id="faq"'), `${output}: anchor reaches the install steps`)
+        .toContain("raw.githubusercontent.com/orbi-build/orbi/main/install.sh");
+    }
+  });
+
+  it("leaves the earlier seven questions, answers and their order as they were", () => {
+    for (const [output, frozen] of Object.entries(earlier)) {
+      const items = comparisonFaqItems(shipped.get(output));
+      expect(items.slice(0, 7).map((item) => [item.question, item.answer]), `${output}: items 01–07`)
+        .toEqual(frozen);
+    }
+  });
+
+  it("keeps FAQPage mainEntity +1 with the new question and its visible answer", () => {
+    for (const [output, expected] of Object.entries(added)) {
+      const html = shipped.get(output);
+      const items = comparisonFaqItems(html);
+      const faq = jsonLdGraph(html).find((node) => node["@type"] === "FAQPage");
+      expect(faq, `${output}: FAQPage JSON-LD`).toBeTruthy();
+      expect(faq.mainEntity, `${output}: mainEntity count`).toHaveLength(items.length);
+      expect(faq.mainEntity[7].name, `${output}: schema question`).toBe(expected.question);
+      expect(faq.mainEntity[7].acceptedAnswer?.text, `${output}: schema answer`).toBe(expected.answer);
+      expect(faq.mainEntity.map((item) => item.name), `${output}: schema order`)
+        .toEqual(items.map((item) => item.question));
+    }
+  });
+
+  it("keeps the title, description and h1 as they were", () => {
+    for (const [output, expected] of Object.entries(added)) {
+      const html = shipped.get(output);
+      expect(html.match(/<title>([^<]*)<\/title>/)?.[1], `${output}: title`).toBe(expected.title);
+      expect(html.match(/<meta name="description" content="([^"]*)"/)?.[1], `${output}: description`).toBe(expected.description);
+      expect([...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)].map(([, h1]) => stripTags(h1)), `${output}: h1`)
+        .toEqual([expected.h1]);
     }
   });
 });

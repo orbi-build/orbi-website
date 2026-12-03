@@ -54,6 +54,8 @@
   "measuredSmallRepositoryDeliveryRangeToken": "__MEASURED_SMALL_REPOSITORY_DELIVERY_RANGE__",
   "measuredSoloRepositoryDeliveryRange": "80–210",
   "measuredSoloRepositoryDeliveryRangeToken": "__MEASURED_SOLO_REPOSITORY_DELIVERY_RANGE__",
+  "allInSoloPerDeliveryToken": "__ALL_IN_SOLO_PER_DELIVERY__",
+  "allInProPerDeliveryToken": "__ALL_IN_PRO_PER_DELIVERY__",
   "measuredLargeCodebaseDeliveries": 96,
   "measuredSoloLargeCodebaseDeliveries": 32,
   "measuredSoloLargeCodebaseDeliveriesToken": "__MEASURED_SOLO_LARGE_CODEBASE_DELIVERIES__",

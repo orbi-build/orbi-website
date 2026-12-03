@@ -104,7 +104,15 @@
     .post-media figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 8px; }
     @media (min-width: 1200px) {
       .post-grid { display: grid; grid-template-columns: minmax(0, 52rem) 200px; column-gap: 56px; max-width: calc(52rem + 256px); padding: 0; }
-      .post-hero, .post-body { grid-column: 1; padding-left: 16px; padding-right: 16px; }
+      /* Issue #1555: nothing sits beside the title row, so the hero spans both
+         columns and the h1 wraps in the whole header width instead of stopping
+         at the body column (52rem) with the 200px TOC column empty beside it. */
+      .post-hero { grid-column: 1 / -1; padding-left: 16px; padding-right: 16px; }
+      /* #860 stays: the lede and the byline are as wide as the body text, not
+         as the wider title row, so their right edge still lands on the body's
+         (52rem column minus its 2x16px padding). */
+      .post-hero .hero-lede, .post-hero .post-byline { max-width: calc(52rem - 32px); }
+      .post-body { grid-column: 1; padding-left: 16px; padding-right: 16px; }
       .post-toc { grid-column: 2; grid-row: 1; }
     }
     @media (max-width: 1199px) {
@@ -226,6 +234,8 @@
   <a class="post-cta-link" data-cta="post-selfhost" href="https://github.com/orbi-build/orbi">Prefer to self-host? It's open source (AGPL) →</a>
 </aside><h2 id="related">Related</h2>
 <ul>
+<li>Previous issue: <a href="/blog/orbi-weekly-6/">Orbi weekly #6: write one sentence, Orbi starts</a></li>
+<li>Next issue: <a href="/blog/orbi-weekly-8/">Orbi weekly #8: attach screenshots to requests</a></li>
 <li><a href="/guides/newsletter/">Orbi weekly, every issue</a></li>
 <li><a href="/compare/">How Orbi compares with other coding agents</a></li>
 <li><a href="/cloud/?ref=blog-nl07">Orbi Cloud</a></li>

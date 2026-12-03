@@ -82,6 +82,12 @@ https://orbi.build/guides/ (English) · https://orbi.build/zh/guides/ (Chinese).
 - Orbi 怎么搭在 Pi coding agent 上 (Chinese):
   https://orbi.build/zh/guides/pi-coding-agent/
   Orbi 把打了标签的 GitHub issue 变成合并的 PR 和 release，其中的代码改动由 Pi coding agent 来写。这一页讲 Pi 外面那个 runner 是怎么运转的。
+- Claude Code GitHub Actions, all the way to a release (English):
+  https://orbi.build/guides/claude-code-github-actions/
+  What Claude Code GitHub Actions does on issues and pull requests, where it stops, and how an ai-ready Issue reaches Orbi for the merge and the release.
+- Claude Code GitHub Actions：从 @claude 评论到发版 (Chinese):
+  https://orbi.build/zh/guides/claude-code-github-actions/
+  讲清 Claude Code GitHub Actions 在 Issue 和 PR 上能做什么、停在哪一步，以及一张 ai-ready 票怎么交给 Orbi，走到合并和发版。
 
 ## Managed Cloud
 

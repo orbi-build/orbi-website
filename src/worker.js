@@ -1,6 +1,6 @@
 import { visitSignals } from "./bot-detection.js";
 import pricing from "./pricing.json";
-import { foundingDiscountNote, paidPriceReplacements } from "./pricing-tokens.js";
+import { allInPerDelivery, foundingDiscountNote, paidPriceReplacements } from "./pricing-tokens.js";
 
 // Single source of truth for the Cloud monthly price and the included token
 // quota (Issues #102, #138). The shipped HTML carries monthlyUsdToken and
@@ -37,6 +37,16 @@ const MEASURED_SOLO_REPOSITORY_DELIVERY_RANGE = pricing.measuredSoloRepositoryDe
 const MEASURED_LARGE_CODEBASE_DELIVERIES = String(pricing.measuredLargeCodebaseDeliveries);
 const MEASURED_SOLO_LARGE_CODEBASE_DELIVERIES = String(pricing.measuredSoloLargeCodebaseDeliveries);
 const MEASURED_SNAPSHOT_DELIVERIES = String(pricing.measuredSnapshotDeliveries);
+// Issue #1552: the cost table's all-in price per merged delivery, divided from
+// the same two delivery ranges the Cloud pricing cards print.
+const ALL_IN_SOLO_PER_DELIVERY = allInPerDelivery(
+  pricing.soloMonthlyUsd,
+  pricing.measuredSoloRepositoryDeliveryRange,
+);
+const ALL_IN_PRO_PER_DELIVERY = allInPerDelivery(
+  pricing.cloudMonthlyUsd,
+  pricing.measuredSmallRepositoryDeliveryRange,
+);
 
 const HOST_ALIASES = {
   "www.orbi.build": "orbi.build",
@@ -88,10 +98,15 @@ const PATH_REDIRECTS = new Map([
   ["/autonomous-coding-agent", "/guides/autonomous-coding-agent/"],
   ["/self-hosted-coding-agent", "/guides/self-hosted-coding-agent/"],
   ["/codex-github-issues", "/guides/codex-github-issues/"],
+  // Issue #1553: /self-hosted is the keyword short URL competitors use
+  // (tembo.io/self-hosted), so a visitor typing it reaches the same guide the
+  // slug alias above already points at instead of a 404.
+  ["/self-hosted", "/guides/self-hosted-coding-agent/"],
   ["/zh/issue-to-release", "/zh/guides/issue-to-release/"],
   ["/zh/autonomous-coding-agent", "/zh/guides/autonomous-coding-agent/"],
   ["/zh/self-hosted-coding-agent", "/zh/guides/self-hosted-coding-agent/"],
   ["/zh/codex-github-issues", "/zh/guides/codex-github-issues/"],
+  ["/zh/self-hosted", "/zh/guides/self-hosted-coding-agent/"],
   // Issue #964: the author page moved with the author name. The old slug lives
   // here and nowhere else, so every external link to it still reaches the page.
   ["/about/lawrence-liu", "/about/larry-orbi/"],
@@ -911,6 +926,8 @@ async function assetResponse(asset, cloudLoginConfigured, founding = { logins: [
       MEASURED_SMALL_REPOSITORY_DELIVERY_RANGE,
     )
     .replaceAll(pricing.measuredSoloRepositoryDeliveryRangeToken, MEASURED_SOLO_REPOSITORY_DELIVERY_RANGE)
+    .replaceAll(pricing.allInSoloPerDeliveryToken, ALL_IN_SOLO_PER_DELIVERY)
+    .replaceAll(pricing.allInProPerDeliveryToken, ALL_IN_PRO_PER_DELIVERY)
     .replaceAll(pricing.measuredLargeCodebaseDeliveriesToken, MEASURED_LARGE_CODEBASE_DELIVERIES)
     .replaceAll(pricing.measuredSoloLargeCodebaseDeliveriesToken, MEASURED_SOLO_LARGE_CODEBASE_DELIVERIES)
     .replaceAll(pricing.measuredSnapshotDeliveriesToken, MEASURED_SNAPSHOT_DELIVERIES)

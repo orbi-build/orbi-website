@@ -68,6 +68,8 @@ Screenshots and animations are from the test environment and my test repository.
 
 ## Related
 
+- Previous issue: [Orbi weekly #3: Telegram alerts and Follow mode](/blog/orbi-weekly-3/)
+- Next issue: [Orbi weekly #5: Orbi splits a big request for you](/blog/orbi-weekly-5/)
 - [Orbi weekly, every issue](/guides/newsletter/)
 - [How Orbi compares with other coding agents](/compare/)
 - [Orbi Cloud](/cloud/?ref=blog-nl04)
