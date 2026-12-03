@@ -1,6 +1,7 @@
 ---
 title: Best AI agent for coding: test them on your own repo
 date: 2026-11-12
+updated: 2026-12-03
 summary: Six agents sorted by what you hand over, a one-week trial on your own repo, and a gh script that scores it from GitHub's issue and pull request records.
 lang: en
 author: Larry 🍀 Orbi
@@ -68,9 +69,26 @@ Self-hosted [Orbi](https://github.com/orbi-build/orbi) costs nothing under AGPL-
 
 Pick it when you want Issues carried through review and merge.
 
+## Which AI coding agents offer a free trial on your own repo?
+
+This compares cloud agents, the ones that work on your repo without your machine. Orbi Cloud is the one with a free trial on your own private repository: 14 days, no card. Orbi drafts the Issue from a one-line request, reviews the change, and merges it once your CI passes. Want to approve merges yourself? Require a review in GitHub branch protection and Orbi waits for it. [Try Orbi Cloud free →](/cloud/?ref=blog-best-agent) Self-hosted Orbi is free with your own model key. OpenCode's agent is free but runs in your own GitHub Actions on your model key. The other four start their cloud agent at a paid plan, and none of the pages I checked states a free trial on an individual plan. GitHub's 30-day Enterprise trial includes Copilot but doesn't say whether that covers the cloud agent, and the grok.com pricing page didn't load for me. Cursor's URLs now redirect to Grok Build, its new name; the plan names below are the current ones. I checked each vendor's official pricing and docs on 3 December 2026:
+
+| Agent | Try the cloud agent free on an individual plan? | Cheapest plan with it | Free trial stated? | To connect a private repo |
+|---|---|---|---|---|
+| **Orbi** | **Yes: 14-day free trial, then Solo or Pro** | [Solo, $29/month](/cloud/?ref=blog-best-agent) | [14 days, no card, 60M model tokens a month, one repository](https://cloud-docs.orbi.build/limits-and-quotas) | Install the Orbi GitHub App on the repository you pick, then describe the change in a sentence; Orbi drafts the Issue and starts |
+| Claude Code | No | [Pro, $20/month](https://claude.com/pricing) | Only for sales-assisted Enterprise; none for Pro or Max | The [Claude GitHub App](https://code.claude.com/docs/en/claude-code-on-the-web.md) on the repo, or `/web-setup` with your local `gh` token |
+| Cursor (now Grok Build) | No: ["Free and Plus don't include them"](https://docs.grok.com/build/agents-window/cloud-agent.md) | [Premium, $30/month](https://docs.grok.com/build/agents-window/help/account-and-billing/pricing.md) | Not in the docs; the grok.com pricing page didn't load for me | An account admin connects the [Cursor GitHub App](https://docs.grok.com/build/agents-window/integrations/github.md); you need read-write access |
+| Codex | No: Free and Go (ChatGPT's $8 plan) list only the desktop app | [Plus, $20/month](https://learn.chatgpt.com/docs/pricing.md) | Not on the pricing page | Pick the repositories and [connect GitHub](https://learn.chatgpt.com/docs/environments/cloud-environments.md) when prompted |
+| GitHub Copilot | No | [Pro, $10/month](https://github.com/features/copilot/plans) | None on the plans page; GitHub's [30-day Enterprise trial](https://github.com/pricing) includes Copilot but doesn't say whether that covers the cloud agent | The repo is [on GitHub and you have write access](https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-cloud-agent) |
+| OpenCode | The agent is [free and open source](https://opencode.ai/docs/) | No hosted plan; you pay your model provider, or use the optional [OpenCode Go](https://opencode.ai/docs/console/go/) model plan at $10/month | Not applicable | The [`opencode-agent` App, a workflow and your provider's API key](https://opencode.ai/v1/docs/github/) as an Actions secret |
+
+Claude Code, Codex and Cursor bill cloud work against the plan's shared usage limits, so a busy trial week can reach a cap. Copilot's [Actions-based sessions](https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-cloud-agent) stop after 59 minutes. Where no trial is offered, one month of the cheapest plan is the lowest cost for the week below; a busy week can still hit its usage limit.
+
+[Start your 14-day Orbi Cloud trial, no card needed →](/cloud/?ref=blog-best-agent)
+
 ## Try two agents on your own repo for a week
 
-The docs won't tell you which is the best AI coding agent for your repo. A week of real issues will.
+To find the best AI coding agent for your repo, run a week of real issues through two of them.
 
 1. Pick 6–10 small, real issues with a clear definition of done. Create each issue when you hand it over: the script's clock starts at issue creation.
 

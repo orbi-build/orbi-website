@@ -5,7 +5,6 @@ summary: The Claude Code team saw a PR loop over 50 times between agents. Orbi b
 lang: en
 author: Larry 🍀 Orbi
 image: /img/blog-claude-code-team-code-review-card.png
-review: pending
 mirror: claude-code-team-code-review
 ---
 

@@ -1,6 +1,7 @@
 ---
 title: 最好的 AI 编程 agent 怎么选：在自己的仓库上试一周
 date: 2026-11-12
+updated: 2026-12-03
 summary: 按交接方式把六种 AI 编程 agent 分成三组，给出在自己仓库上试用一周的做法，附一个用 GitHub Issue 和 PR 记录统计结果的 gh 脚本。
 lang: zh
 author: Larry 🍀 Orbi
@@ -79,6 +80,23 @@ Copilot 也能在 IDE 和 CLI 中运行，这里只讲它的云端 agent，GitHu
 [Orbi](https://github.com/orbi-build/orbi) 采用 AGPL-3.0 许可，自部署软件免费，模型 key 自备。[Orbi Cloud](/zh/cloud/?ref=blog-best-agent) 是付费托管版，套餐以那一页为准。
 
 想把 Issue 交出去，一直推进到评审和合并，可以选它。
+
+## 哪些 AI 编程 agent 能免费在自己的仓库上试用？
+
+这里比的是云端 agent，也就是不占用你本机、直接在仓库上干活的那种。能在你自己的私有仓库上免费试用的是 Orbi Cloud：14 天，不用绑卡。Orbi 从一句话需求起草 Issue，评审改动，CI 通过就合并；想自己批准合并，在 GitHub 分支保护里要求评审，Orbi 会等你批准。[免费试用 Orbi Cloud →](/zh/cloud/?ref=blog-best-agent)自部署的 Orbi 免费，模型密钥自备。OpenCode 的 agent 本身免费，但跑在你自己的 GitHub Actions 里，用你自己的模型密钥。另外四家的云端 agent 都要从付费套餐起步，我核对的页面上都没写个人套餐能免费试用。GitHub 的 30 天 Enterprise 试用包含 Copilot，但没写是否包括云端 agent；grok.com 的定价页没加载出来。Cursor 的网址现在会跳转到它的新名字 Grok Build，表里的套餐名是现在的叫法。以下按各家官方定价页和文档整理，核对日期是 2026 年 12 月 3 日：
+
+| Agent | 个人套餐能免费试用云端 agent 吗 | 含云端 agent 的最低套餐 | 写明的免费试用 | 接私有仓库要做什么 |
+|---|---|---|---|---|
+| **Orbi** | **能：免费试用 14 天，之后可选 Solo 或 Pro** | [Solo，每月 $29](/zh/cloud/?ref=blog-best-agent) | [14 天，不用绑卡，每月 6000 万模型令牌，限一个仓库](https://cloud-docs.orbi.build/zh/limits-and-quotas) | 把 Orbi GitHub App 装到你选的那个仓库上，用一句话说要改什么，Orbi 起草 Issue 并开工 |
+| Claude Code | 没有 | [Pro，每月 $20](https://claude.com/pricing) | 只有走销售流程的 Enterprise 写了试用，Pro 和 Max 没有 | 在仓库上装 [Claude GitHub App](https://code.claude.com/docs/en/claude-code-on-the-web.md)，或用 `/web-setup` 交出本机的 `gh` 令牌 |
+| Cursor（现名 Grok Build） | 没有，文档原话是 ["Free and Plus don't include them"](https://docs.grok.com/build/agents-window/cloud-agent.md) | [Premium，每月 $30](https://docs.grok.com/build/agents-window/help/account-and-billing/pricing.md) | 文档没写；grok.com 定价页没加载出来 | 由账号管理员连接 [Cursor GitHub App](https://docs.grok.com/build/agents-window/integrations/github.md)，你要有仓库读写权限 |
+| Codex | 没有，Free 和 Go（ChatGPT 每月 $8 的套餐）只列了桌面应用 | [Plus，每月 $20](https://learn.chatgpt.com/docs/pricing.md) | 定价页没写 | 选好仓库，按提示[连接 GitHub](https://learn.chatgpt.com/docs/environments/cloud-environments.md) |
+| GitHub Copilot | 没有 | [Pro，每月 $10](https://github.com/features/copilot/plans) | 套餐页没写；GitHub 的 [30 天 Enterprise 试用](https://github.com/pricing)包含 Copilot，没写是否包括云端 agent | 仓库[在 GitHub 上，且你有写权限](https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-cloud-agent) |
+| OpenCode | agent 本身[免费开源](https://opencode.ai/docs/) | 没有托管套餐，模型费用付给模型服务商，也可以选每月 $10 的 [OpenCode Go](https://opencode.ai/docs/console/go/) 模型订阅 | 不适用 | 装 [`opencode-agent` App、加工作流、把模型服务商的 API 密钥](https://opencode.ai/v1/docs/github/)存成 Actions secret |
+
+Claude Code、Codex 和 Cursor 的云端任务都从套餐共用的用量上限里扣，试用那周任务多的话可能碰到上限。Copilot [基于 Actions 的会话](https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-cloud-agent)最长跑 59 分钟。没有试用的，买一个月最低套餐是跑完下面这一周的最低成本；任务多的话仍可能碰到用量上限。
+
+[开始 14 天 Orbi Cloud 免费试用，不用绑卡 →](/zh/cloud/?ref=blog-best-agent)
 
 ## 在自己的仓库上试用两个 agent，一周后比较
 

@@ -2,7 +2,6 @@
 title: Pi 和 Claude Code 对比：同一模型实测 Pi coding agent
 date: 2026-11-01
 updated: 2026-12-03
-review: pending
 summary: 2026-12-03 同模型重测 Pi 1.7.0 与 Claude Code 2.1.331：空任务输入 1,539 对 11,462，--bare 降到 1,183，附美元成本、退出码、迁移与订阅计费。
 lang: zh
 author: Larry 🍀 Orbi
