@@ -6,7 +6,6 @@ lang: zh
 author: Larry 🍀 Orbi
 image: /img/blog-claude-code-team-code-review-card.png
 mirror: claude-code-team-code-review
-review: pending
 ---
 
 Claude Code 团队写了一篇文章，讲在 Claude 写了大约 90% 代码之后，他们怎么做代码审查（[How the Claude Code team does code review](https://x.com/addyosmani/status/2114604912520921136)，2026 年 10 月 26 日由 Addy Osmani 发在 X 上，以团队口吻写成）。这篇写给在 agent 的 PR 上跑 AI 审查、又想让审查循环能停下来的工程师，把原文的经验和 Orbi（我在做的开源交付引擎）的做法并排放在一起。文末的审查提示词规则可以直接抄走。文中的数字来自 1,963 个由 Orbi 的 agent 写、Orbi 的审查方放行的已合并 PR。

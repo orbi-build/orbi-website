@@ -6,7 +6,6 @@ lang: en
 author: Larry 🍀 Orbi
 image: /img/blog-claude-code-team-code-review-card.png
 mirror: claude-code-team-code-review
-review: pending
 ---
 
 The Claude Code team published how it reviews code now that Claude writes about 90% of it ([How the Claude Code team does code review](https://x.com/addyosmani/status/2114604912520921136), posted by Addy Osmani on X on 26 October 2026 and written in the team's voice). This post is for engineers who run an AI reviewer on agent pull requests and want the review loop to end. I set the team's lessons next to how Orbi, the open-source delivery engine I build, handles the same loop, using 1,963 merged pull requests that Orbi's agent wrote and Orbi's reviewer passed. The prompt rules at the end can be copied as they are.
