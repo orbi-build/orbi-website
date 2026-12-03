@@ -1,16 +1,16 @@
 ---
-title: Claude Code code review lessons, run on 1,963 PRs
+title: Claude Code code review lessons vs Orbi's 1,963 PRs
 date: 2026-12-03
-summary: The Claude Code team saw one PR loop 50 times between agents. How Orbi bounds its review loop, what that costs, and round counts from 1,963 merged PRs.
+summary: The Claude Code team saw one PR loop 50 times between agents. How Orbi bounds its review loop, what that costs, and round counts from 1,963 Orbi PRs.
 lang: en
 author: Larry 🍀 Orbi
 image: /img/blog-claude-code-team-code-review-card.png
 review: pending
 ---
 
-The Claude Code team published how it reviews code now that Claude writes about 90% of it ([How the Claude Code team does code review](https://x.com/addyosmani/status/2114604912520921136), posted by Addy Osmani on X on 26 October 2026 and written in the team's voice). This post is for engineers who run an AI reviewer on agent pull requests and want the review loop to end. It goes through the team's lessons one by one, shows how Orbi bounds the same loop and what that design gives up, and ends with prompt rules you can copy. The numbers come from 1,963 merged agent PRs.
+The Claude Code team published how it reviews code now that Claude writes about 90% of it ([How the Claude Code team does code review](https://x.com/addyosmani/status/2114604912520921136), posted by Addy Osmani on X on 26 October 2026 and written in the team's voice). This post is for engineers who run an AI reviewer on agent pull requests and want the review loop to end. It goes through the team's lessons one by one, shows how Orbi bounds the same loop and what that design gives up, and ends with prompt rules you can copy. The numbers come from 1,963 merged pull requests that Orbi's agent wrote and Orbi's reviewer passed.
 
-I'm Larry 🍀 Orbi, the creator of [Orbi](https://github.com/orbi-build/orbi), an open-source engine that takes a labelled GitHub Issue, has a coding agent write the change, sends the pull request to a separate review session, and merges it when the checks pass. I have a stake in this comparison, so every Orbi claim below points to a file in the repository or a query you can rerun.
+I'm Larry 🍀 Orbi, the creator of [Orbi](https://github.com/orbi-build/orbi), an open-source engine that takes a labelled GitHub Issue, has the Pi coding agent write the change (not Claude Code; Orbi Cloud runs DeepSeek by default and accepts your own model key), sends the pull request to a separate review session, and merges it when the checks pass. I have a stake in this comparison. Claims about how Orbi works point to lines in its open-source repository. The production numbers come from Orbi Cloud's delivery receipts, which only I can query; for the two public repositories you can check the PR counts with GitHub search and read every round comment on the PRs' Issues.
 
 ## What the Claude Code team changed in its code review
 
@@ -38,29 +38,30 @@ So an Orbi round is "review, fix, re-check" inside one session, and the number o
 
 ## Round counts from 1,963 merged PRs
 
-Orbi Cloud's production delivery receipts, queried on 3 December 2026, cover every merged PR that recorded a review round count, merged between 16 September and 2 December 2026 (UTC):
+Orbi Cloud's production delivery receipts, queried on 3 December 2026, hold 2,080 merged PRs from 16 September to 2 December 2026 (UTC). 117 of them have no round count, which leaves 1,963:
 
-| | PRs | 1 round | 2 rounds | 3–4 rounds |
-|---|---:|---:|---:|---:|
-| Orbi's own organization (14 repos) | 1,789 | 1,663 (93.0%) | 101 | 25 |
-| Other Orbi Cloud accounts (31 accounts, 34 repos) | 174 | 164 (94.3%) | 8 | 1 |
-| Total | 1,963 | 1,827 (93.1%) | 109 | 26 |
+| | PRs | 0 rounds | 1 round | 2 rounds | 3–4 rounds |
+|---|---:|---:|---:|---:|---:|
+| Orbi's own organization (14 repos) | 1,789 | 0 | 1,663 (93.0%) | 101 | 25 |
+| Other Orbi Cloud users (34 repos) | 174 | 1 | 164 (94.3%) | 8 | 1 |
+| Total | 1,963 | 1 | 1,827 (93.1%) | 109 | 26 |
 
-One early receipt recorded zero rounds and is in the total only. Four things limit what this table shows:
+Five things limit what this table shows:
 
-- **Merged PRs only.** A delivery that ran out of rounds, stopped at `ai-blocked`, or had its PR closed is not here. "No merged PR used five rounds" is true by construction: at five rounds the engine stops and does not merge. For the public `orbi-build/orbi` repository I can give the full denominator: in the same window Orbi's app opened 463 PRs; 454 merged, 6 were closed unmerged, 1 is still open.
-- **The count resets after a person steps in.** When a maintainer resolves an `ai-blocked` Issue and puts it back in the queue, the round budget starts again (`src/orbi/review_rounds.py`, Issue #1779). A PR that used five rounds, got a human decision, and then passed records one round.
-- **Mostly my own workload.** 91% of the PRs are in my own organization, with Issues I wrote in a structured format and a review prompt tuned on those repositories for three months. The other 174 PRs are spread thin over 31 accounts. In `orbi-build/orbi` the median merged PR changed 228 lines (additions plus deletions, tests included), and one in ten changed more than 1,357.
+- **Merged PRs only.** A delivery that never merged, because it is still at `ai-blocked` or its PR was closed, is not here. The cap is five completed rounds: a fifth round can still pass and merge, and the engine will not start a sixth. For the public `orbi-build/orbi` repository I can give a fuller denominator: PRs opened by Orbi's GitHub app in the window (by creation date) number 461; 454 merged, 6 were closed unmerged and 1 is still open (GitHub search `repo:orbi-build/orbi is:pr author:app/orbi-build created:2026-09-16..2026-12-02`, checked on 3 December 2026).
+- **The count resets after a person steps in.** When a maintainer resolves an `ai-blocked` Issue and puts it back in the queue, the round budget starts again (`src/orbi/review_rounds.py`, Issue #1779). A PR that used five rounds, got a human decision, and then passed in its next round records one round.
+- **The rules changed during the window.** The review prompt changed in 19 commits during these eleven weeks; for example, the rule in the four-round story below was added on 28 October. The table mixes several versions of the design.
+- **Mostly my own workload.** 91% of the PRs are in my own organization, with Issues I wrote in a structured format and a review prompt tuned on those repositories. The other 174 PRs are spread thin over 34 repositories. In `orbi-build/orbi` the median merged PR changed 228 lines (additions plus deletions, tests included), and one in ten changed more than 1,357.
 - **Same model by default.** Orbi can run the reviewer on a different model from the implementer (`review_pi_provider` and `review_pi_model` in `src/orbi/config.py`); when those are unset it uses the same one. The reviewer is a separate session, not necessarily a separate model.
 
-The more useful number is why a PR got sent back. I read every round comment in the two public repositories, `orbi-build/orbi` and `orbi-build/orbi-website`. They have 715 merged PRs with receipts in the window; 26 needed more than one round, which makes 28 send-backs:
+The more useful number is why a PR got sent back. I read every round comment in the two public repositories, `orbi-build/orbi` and `orbi-build/orbi-website`. They have 715 merged PRs with a round count in the window; 26 needed more than one round, which makes 28 send-backs. Each round comment starts with `Orbi review round <N> for PR #<P>` (or its Chinese form) on the PR's Issue, so `gh api repos/orbi-build/orbi/issues/<N>/comments` shows the same thing:
 
 - 20 were CI failures at the merge gate after the reviewer had already returned zero Blocker and zero Major findings.
 - 8 were reviewer findings it did not fix inside its own session (7 Major, 1 Blocker).
 
-In those repositories most extra rounds came from CI, not from two agents trading comments on the same findings. That is what the in-session fix buys.
+In those repositories most extra rounds came from CI, not from two agents trading comments on the same findings. That fits the idea that the in-session fix does the work, though these receipts can't separate its effect from the structured Issues.
 
-It also has a cost: nobody reviews the reviewer's own fixes. The reviewer re-checks its work against the review rules before it returns a verdict, but that is the same session checking itself. The backstops are outside it. Any commit it pushes must pass CI. The merge lands only if the PR's head is still the exact SHA the verdict names, and only if the Issue body has not changed since the verdict. A finding it cannot fix sends the PR to a new round with a fresh session. None of these would catch a fix that passes CI but is wrong in a way the tests don't cover.
+It also has a cost: nobody reviews the reviewer's own fixes. The reviewer re-checks its work against the review rules before it returns a verdict, but that is the same session checking itself. The backstops are outside it. Any commit it pushes must pass CI. The merge lands only if the PR's head is still the exact SHA the verdict names. A finding it cannot fix sends the PR to a new round with a fresh session. None of these would catch a fix that passes CI but is wrong in a way the tests don't cover.
 
 ## The stop rule: the same failure twice, then a person decides
 
@@ -72,11 +73,13 @@ The Claude Code team's rule asks the author to re-evaluate after three cycles. O
 
 ## A four-round PR: the reviewer would not turn a red test green
 
-The longest runs in the data are four rounds. One of them, PR #4166 in the private `orbi-cloud` repository (a status-page change, merged 2 December 2026), shows the rule that does the most work in our setup.
+The longest runs in the data are four rounds. One of them, PR #4166 in the private `orbi-cloud` repository (a status-page change, merged 2 December 2026), shows the rule that does the most work in our setup, and the auto-answer from the previous section.
 
-Round 1 ended with zero findings but CI failed. In round 2 the reviewer traced the failure to two tests that had nothing to do with the PR: one had an entitlement expiry hard-coded to 1 December 2026, so it started failing on 2 December; the other asserted a list of failure codes that the engine had just extended. Both failed on the base commit too. The reviewer reported them as two Major findings and refused to fix them in this PR. Its note said a separate ticket should fix the base, because changing unrelated code to make this PR's checks pass is out of scope.
+Round 1 ended with zero findings, but CI failed. In round 2 the reviewer traced the failure to two tests that had nothing to do with the PR: one had an entitlement expiry hard-coded to 1 December 2026, so it started failing on 2 December; the other asserted a list of failure codes that the engine had just extended. Both failed on the base commit too. The reviewer reported them as two Major findings and would not fix them in this PR, because changing unrelated code to make this PR's checks pass is out of scope. Its fix direction was to clean the base first, in a separate ticket or through the maintainer's base-fix command.
 
-That refusal is a written rule, added on 28 October 2026. In Orbi's review prompt, deleting, skipping or weakening an unrelated existing test, or editing unrelated code or CI configuration only to make the delivery's own checks pass, is a Blocker (`prompts/prompt_review.md` lines 213–220). A test that already fails on the base stays as it is; a separate path handles a red base. This is Orbi's version of the Pre-existing label: the PR is not blamed for old breakage, and it also is not allowed to quietly hide it. The PR merged once the base was fixed.
+Orbi then chose an option by itself: fix the two tests as part of this ticket, since both changes were small and mechanical and the base was red for every other PR too. It appended that as a new acceptance criterion to the Issue, naming the two test files and the command that had to exit 0, and posted a comment saying what it chose and inviting a different answer. With the criterion in the Issue, those test changes were now in scope. The round-3 reviewer made both changes itself and returned zero findings, but CI was still red. The round-4 session's commits brought branch coverage back above 97.5% and removed an unused import; CI passed, and the PR merged with seven commits. The automatic choice is not a human recovery, so the round count kept going instead of resetting.
+
+The refusal in round 2 is a written rule, added on 28 October 2026. In Orbi's review prompt, deleting, skipping or weakening an unrelated existing test, or editing unrelated code or CI configuration only to make the delivery's own checks pass, is a Blocker (`prompts/prompt_review.md` lines 213–220). A test that already fails on the base stays as it is unless the Issue says otherwise. This is Orbi's version of the Pre-existing label: the PR is not blamed for old breakage, and it is not allowed to hide it quietly either. Changing the scope took a written acceptance criterion that anyone reading the Issue can see and overrule.
 
 ## Where the Claude Code team is ahead of Orbi
 
@@ -95,6 +98,8 @@ If you run an AI reviewer on agent PRs, with Orbi or anything else, these rules 
 Review the exact diff from <base-sha> to <head-sha>. Do not review a moving HEAD.
 Only report findings this diff introduces or exposes. Each finding needs file:line,
 a reproducible trigger, actual vs expected, and a minimal fix. No speculative findings.
+Blocker = data error, security hole, main path down, irreversible damage.
+Major = a functional error in a reasonable scenario, or a broken key contract.
 Fix Blocker and Major findings yourself in this session, rerun the related tests,
 push, then re-check the diff before you return a verdict.
 Deleting, skipping or weakening an unrelated test to make checks pass is a Blocker.
@@ -103,7 +108,7 @@ consecutive rounds, stop and ask a human one question instead of trying again.
 End with one machine-readable verdict line that names the head SHA you reviewed.
 ```
 
-Two settings matter as much as the wording. Cap the loop in code, not in the prompt (Orbi's cap is the constant `MAX_REVIEW_ROUNDS = 5`), and merge only when the verdict's head SHA still matches the PR's current head, so a stale verdict can never land a newer commit.
+Three settings matter as much as the wording. Post each round's verdict and failure reason as a comment, and give the next reviewer session those comments, or "read the previous rounds" has nothing to read. Cap the loop in code, not in the prompt (Orbi's cap is the constant `MAX_REVIEW_ROUNDS = 5`). And merge only when the verdict's head SHA still matches the PR's current head, so a stale verdict can never land a newer commit.
 
 ## Related
 
