@@ -5,6 +5,7 @@ summary: Claude Code 团队见过一个 PR 在两个 agent 之间来回 50 多�
 lang: zh
 author: Larry 🍀 Orbi
 image: /img/blog-claude-code-team-code-review-card.png
+review: pending
 mirror: claude-code-team-code-review
 ---
 
