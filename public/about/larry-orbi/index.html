@@ -90,6 +90,11 @@
     <section class="compare-section shell" aria-label="Posts by Larry 🍀 Orbi">
       <div class="post-list">
     <article class="post-entry">
+      <h2 class="post-entry-title"><a href="/blog/claude-code-team-code-review/">How Claude Code and Orbi stop agent review loops</a></h2>
+      <p class="post-entry-meta"><time datetime="2026-12-03">2026-12-03</time></p>
+      <p class="post-entry-summary">The Claude Code team saw a PR loop over 50 times between agents. Orbi breaks it with in-session fixes and a repeat rule. The costs, and 1,963 PRs of data.</p>
+    </article>
+    <article class="post-entry">
       <h2 class="post-entry-title"><a href="/blog/pi-coding-agent-vs-codex/">Pi vs Codex on the same model: 4 coding tasks</a></h2>
       <p class="post-entry-meta"><time datetime="2026-12-02">2026-12-02</time></p>
       <p class="post-entry-summary">Same model, four coding tasks: Pi and Codex both passed, neither consistently faster. Codex's sandbox refused a write outside its roots; Pi wrote the file.</p>
@@ -220,9 +225,9 @@
       <p class="post-entry-summary">On three small tasks with DeepSeek, both passed every run. Default Claude Code used 1.9-3.0x OpenCode's input tokens; Claude Code --bare used 0.21-0.36x.</p>
     </article>
     <article class="post-entry">
-      <h2 class="post-entry-title"><a href="/blog/pi-coding-agent-vs-claude-code/">Pi coding agent vs Claude Code: same model, measured</a></h2>
+      <h2 class="post-entry-title"><a href="/blog/pi-coding-agent-vs-claude-code/">Pi vs Claude Code (Pi coding agent): same model</a></h2>
       <p class="post-entry-meta"><time datetime="2026-11-01">2026-11-01</time></p>
-      <p class="post-entry-summary">With permissions open, both passed every run on two small tasks. Default Claude Code used about 7 to 8 times Pi's input tokens; --bare came close to Pi.</p>
+      <p class="post-entry-summary">Pi agent vs Claude Code retested on DeepSeek (Pi 1.7.0, Claude Code 2.1.331): 1,539 vs 11,462 no-op tokens, --bare 1,183, plus cost, migration and auth.</p>
     </article>
     <article class="post-entry">
       <h2 class="post-entry-title"><a href="/blog/pi-extensions-in-production/">Pi extensions in production: isolate, then write one</a></h2>

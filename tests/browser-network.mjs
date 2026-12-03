@@ -443,6 +443,13 @@ export const BADGE_PLACEHOLDER_SIZES = [
   // aria-label "Listed on Maker Launches"; the vendor snippet declares the
   // same 250x54 box). The same platform's dark variant answers 200 too.
   { host: "makerlaunches.com", width: 250, height: 54 },
+  // 2026-12-03 AI Tool Finder official "Featured on AI Tool Finder" badge
+  // (Issue #1548), measured on the live URL: /assets/brand/featured-on-aitoolfinder.svg
+  // 260x64 (SVG, 478 bytes, width/height and viewBox 0 0 260 64, aria-label
+  // "Featured on AI Tool Finder"; the verifier's own snippet declares the same
+  // 260x64 box). Its verifier requires the link to stay Dofollow. Do not add
+  // nofollow.
+  { host: "aitoolfinder.org", width: 260, height: 64 },
   { host: "mylaunchstash.com", width: 234, height: 54 },
   { host: "launchclash.com", width: 197, height: 54 },
   // 2026-11-28 ToolSeekr featured badge, measured on the live URL:

@@ -2012,6 +2012,34 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // AI Tool Finder (orbi-growth #831) publishes the free listing only after its
+  // verifier (https://aitoolfinder.org/backlink-verify/) finds a visibly
+  // rendered, Dofollow link to https://aitoolfinder.org/ in the server-rendered
+  // page. The official SVG snippet, measured on the live URL 2026-12-03 (200
+  // image/svg+xml, 478 bytes, width/height and viewBox 0 0 260 64, aria-label
+  // "Featured on AI Tool Finder"), keeps the row's rel="noopener" and nothing
+  // else: nofollow, ugc or sponsored would fail the verification.
+  it("carries the AI Tool Finder badge in the footer, on en and zh (Issue #1548)", () => {
+    const badgeHref = "https://aitoolfinder.org/";
+    const badge = `<a href="${badgeHref}" target="_blank" rel="noopener">`
+      + '<img src="https://aitoolfinder.org/assets/brand/featured-on-aitoolfinder.svg" alt="Featured on AI Tool Finder" width="260" height="64" /></a>';
+    for (const output of ["index.html", "zh/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      const occurrences = footer.split(badge).length - 1;
+      expect(occurrences, `${output}: the AI Tool Finder badge must ship exactly once in the footer`)
+        .toBe(1);
+      const anchor = footerAnchorTag(footer, badgeHref);
+      expect(anchor, `${output}: the AI Tool Finder badge anchor must be found by its href`)
+        .toContain('target="_blank"');
+      // The verifier's rule (https://aitoolfinder.org/backlink-verify/): the
+      // link must be Dofollow — no nofollow, ugc or sponsored in rel.
+      for (const unfollowed of ["nofollow", "ugc", "sponsored"]) {
+        expect(anchor, `${output}: the link must stay Dofollow (${unfollowed} would fail verification)`)
+          .not.toContain(unfollowed);
+      }
+    }
+  });
+
   // ToolSeekr (free submit) requires a followed, server-rendered homepage
   // badge at https://toolseekr.com/tool/orbi before the listing can go live.
   // The official snippet is the jsDelivr SVG (300x80 viewBox, 4462 bytes,
