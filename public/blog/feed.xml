@@ -6,6 +6,13 @@
     <description>Notes from shipping Orbi in the open: delivery runs, failures, fixes, and measurements.</description>
     <language>en</language>
     <item>
+      <title>How Claude Code and Orbi stop agent review loops</title>
+      <link>https://orbi.build/blog/claude-code-team-code-review/</link>
+      <guid isPermaLink="true">https://orbi.build/blog/claude-code-team-code-review/</guid>
+      <pubDate>Thu, 03 Dec 2026 00:00:00 GMT</pubDate>
+      <description>The Claude Code team saw a PR loop over 50 times between agents. Orbi breaks it with in-session fixes and a repeat rule. The costs, and 1,963 PRs of data.</description>
+    </item>
+    <item>
       <title>Pi vs Codex on the same model: 4 coding tasks</title>
       <link>https://orbi.build/blog/pi-coding-agent-vs-codex/</link>
       <guid isPermaLink="true">https://orbi.build/blog/pi-coding-agent-vs-codex/</guid>
