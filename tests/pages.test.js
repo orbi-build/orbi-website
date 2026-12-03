@@ -1662,6 +1662,31 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1570: Awesome Tools verifies the free listing by fetching the
+  // server-rendered page and looking for its own snippet — dofollow, site root,
+  // link text unchanged. The badge row renders on the two language homes only
+  // (Issue #1466), so both homes must carry it and no inner page may.
+  it("carries the Awesome Tools backlink in the footer badge row, on en and zh (Issue #1570)", () => {
+    const anchor = '<a href="https://awesome.tools">Awesome Tools</a>';
+    for (const output of ["index.html", "zh/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      const occurrences = footer.split(anchor).length - 1;
+      expect(occurrences, `${output}: the Awesome Tools backlink must ship exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, "https://awesome.tools");
+      // The opening tag carries no rel at all: that is what makes it dofollow,
+      // and it keeps the anchor identical to the vendor's snippet.
+      expect(tag, `${output}: the Awesome Tools backlink must be dofollow`).toBe(anchor.slice(0, anchor.indexOf(">") + 1));
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(track, `${output}: the backlink belongs in the badge track`).toContain(anchor);
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no badge-row backlink`)
+        .not.toContain('href="https://awesome.tools"');
+    }
+  });
+
   // Issue #1466: the directory badge row stays on the two language homes, so the
   // remaining pages pay no backlink to any directory. The assertion derives the
   // row's links from the shipped home footers — never a hand-kept page list — and
