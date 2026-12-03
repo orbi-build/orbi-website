@@ -463,6 +463,13 @@ export const BADGE_PLACEHOLDER_SIZES = [
   // width/height and viewBox 0 0 172 40). Light theme preferred to match
   // the rest of the strip. Do not add nofollow.
   { host: "whatisnew.today", width: 172, height: 40 },
+  // 2026-12-03 SaaSRow official badge (Issue #1498), measured on the live URL:
+  // saasrow.pwa.pit.world/for.svg?site=orbi.build 200x44 (SVG, 1446 bytes,
+  // width/height and viewBox 0 0 200 44; the vendor's email snippet declares
+  // the same 200x44 box). An unlisted free entry is hidden after 2026-12-09
+  // without this badge in the server-rendered home page. The snippet names no
+  // rel, so nothing here adds nofollow.
+  { host: "saasrow.pwa.pit.world", width: 200, height: 44 },
 ];
 const FALLBACK_PLACEHOLDER_SIZE = { width: 1, height: 1 };
 

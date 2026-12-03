@@ -2040,6 +2040,30 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // SaaSRow (Issue #1498) keeps the free listing live only while the
+  // server-rendered home page carries its official badge: the site's
+  // 2026-11-25 email says the entry is hidden after 2026-12-09 otherwise.
+  // The official snippet was re-checked on the live endpoints 2026-12-03:
+  // /for.svg?site=orbi.build answers 200 image/svg+xml (1446 bytes, 200x44
+  // dark badge) and /for?site=orbi.build answers 302 to the listing. The
+  // shared strip ships that snippet verbatim once on each language's home
+  // page; the vendor snippet names no rel, so the backlink stays crawlable.
+  it("carries the SaaSRow badge in the footer, on en and zh (Issue #1498)", () => {
+    const badgeHref = "https://saasrow.pwa.pit.world/for?site=orbi.build";
+    const badge = `<a href="${badgeHref}">`
+      + '<img src="https://saasrow.pwa.pit.world/for.svg?site=orbi.build" alt="Orbi on SaaSRow" width="200" height="44" loading="lazy"></a>';
+    for (const output of ["index.html", "zh/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      const occurrences = footer.split(badge).length - 1;
+      expect(occurrences, `${output}: the SaaSRow badge must ship exactly once in the footer`)
+        .toBe(1);
+      expect(footerAnchorTag(footer, badgeHref), `${output}: the badge anchor must be found by its href`)
+        .toContain("saasrow.pwa.pit.world/for?site=orbi.build");
+      expect(footerAnchorTag(footer, badgeHref), `${output}: the badge must stay a crawlable backlink`)
+        .not.toContain("nofollow");
+    }
+  });
+
   it("carries the 11 compare deep dives, in the right language tree", () => {
     for (const page of content()) {
       const footer = footerRegion(shipped.get(page.output));
