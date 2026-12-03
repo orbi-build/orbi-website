@@ -78,11 +78,6 @@
     <section class="compare-section shell" aria-label="文章列表">
       <div class="post-list">
     <article class="post-entry">
-      <h2 class="post-entry-title"><a href="/zh/blog/claude-code-team-code-review/">Claude Code 团队和 Orbi 怎样让 agent 审查循环停下来</a></h2>
-      <p class="post-entry-meta"><time datetime="2026-12-03">2026-12-03</time></p>
-      <p class="post-entry-summary">Claude Code 团队见过一个 PR 在两个 agent 之间来回 50 多轮。Orbi 靠审查方当场修和「重复即停」，不让这类 PR 围着同一个问题打转。本文写这样做的代价，以及 1,963 个 PR 各用了几轮审查。</p>
-    </article>
-    <article class="post-entry">
       <h2 class="post-entry-title"><a href="/zh/blog/pi-coding-agent-vs-codex/">Pi vs Codex：同一模型下的四项编程任务实测</a></h2>
       <p class="post-entry-meta"><time datetime="2026-12-02">2026-12-02</time></p>
       <p class="post-entry-summary">同一模型下，Pi 1.7.0 和 Codex CLI 0.167.0 四项编程任务都通过，各在两项上更快；Codex 的 workspace-write 沙箱拦下了一次它可写根目录之外的写入，Pi 写进去了。</p>
@@ -213,9 +208,9 @@
       <p class="post-entry-summary">27 次编程运行均通过测试；默认 Claude Code 输入 token 为 OpenCode 的 1.9–3.0 倍，--bare 为 0.21–0.36 倍。</p>
     </article>
     <article class="post-entry">
-      <h2 class="post-entry-title"><a href="/zh/blog/pi-coding-agent-vs-claude-code/">Pi coding agent 和 Claude Code 对比：同一模型实测</a></h2>
+      <h2 class="post-entry-title"><a href="/zh/blog/pi-coding-agent-vs-claude-code/">Pi 和 Claude Code 对比：同一模型实测 Pi coding agent</a></h2>
       <p class="post-entry-meta"><time datetime="2026-11-01">2026-11-01</time></p>
-      <p class="post-entry-summary">让同一模型跑两个小编程任务，放开权限后全部通过。默认 Claude Code 的输入 token 是 Pi 的 7 到 8 倍；加 --bare 后，用量和 Pi 接近，多数更低。</p>
+      <p class="post-entry-summary">2026-12-03 同模型重测 Pi 1.7.0 与 Claude Code 2.1.331：空任务输入 1,539 对 11,462，--bare 降到 1,183，附美元成本、退出码、迁移与订阅计费。</p>
     </article>
     <article class="post-entry">
       <h2 class="post-entry-title"><a href="/zh/blog/pi-extensions-in-production/">Orbi 怎么在生产里隔离加载 Pi 扩展和技能，又自己写了哪两个扩展</a></h2>

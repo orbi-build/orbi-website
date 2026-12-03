@@ -263,10 +263,6 @@ Shipping notes from the root domain: what each delivery run hit, what fixed
 it, and the numbers behind both, traced to the issues they came from. RSS
 feed of the English posts: https://orbi.build/blog/feed.xml
 
-- How Claude Code and Orbi stop agent review loops (English):
-  https://orbi.build/blog/claude-code-team-code-review/
-- Claude Code 团队和 Orbi 怎样让 agent 审查循环停下来 (Chinese):
-  https://orbi.build/zh/blog/claude-code-team-code-review/
 - Pi vs Codex on the same model: 4 coding tasks (English):
   https://orbi.build/blog/pi-coding-agent-vs-codex/
 - Pi vs Codex：同一模型下的四项编程任务实测 (Chinese):
@@ -371,9 +367,9 @@ feed of the English posts: https://orbi.build/blog/feed.xml
   https://orbi.build/blog/opencode-vs-claude-code/
 - OpenCode vs Claude Code：同一模型，无人值守实测 (Chinese):
   https://orbi.build/zh/blog/opencode-vs-claude-code/
-- Pi coding agent vs Claude Code: same model, measured (English):
+- Pi vs Claude Code (Pi coding agent): same model (English):
   https://orbi.build/blog/pi-coding-agent-vs-claude-code/
-- Pi coding agent 和 Claude Code 对比：同一模型实测 (Chinese):
+- Pi 和 Claude Code 对比：同一模型实测 Pi coding agent (Chinese):
   https://orbi.build/zh/blog/pi-coding-agent-vs-claude-code/
 - Pi extensions in production: isolate, then write one (English):
   https://orbi.build/blog/pi-extensions-in-production/

@@ -1,13 +1,5 @@
 [
   {
-    "slug": "claude-code-team-code-review",
-    "title": "How Claude Code and Orbi stop agent review loops",
-    "summary": "The Claude Code team saw a PR loop over 50 times between agents. Orbi breaks it with in-session fixes and a repeat rule. The costs, and 1,963 PRs of data.",
-    "zhSlug": "claude-code-team-code-review",
-    "zhTitle": "Claude Code 团队和 Orbi 怎样让 agent 审查循环停下来",
-    "related": []
-  },
-  {
     "slug": "pi-coding-agent-vs-codex",
     "title": "Pi vs Codex on the same model: 4 coding tasks",
     "summary": "Same model, four coding tasks: Pi and Codex both passed, neither consistently faster. Codex's sandbox refused a write outside its roots; Pi wrote the file.",
@@ -217,10 +209,10 @@
   },
   {
     "slug": "pi-coding-agent-vs-claude-code",
-    "title": "Pi coding agent vs Claude Code: same model, measured",
-    "summary": "With permissions open, both passed every run on two small tasks. Default Claude Code used about 7 to 8 times Pi's input tokens; --bare came close to Pi.",
+    "title": "Pi vs Claude Code (Pi coding agent): same model",
+    "summary": "Pi agent vs Claude Code retested on DeepSeek (Pi 1.7.0, Claude Code 2.1.331): 1,539 vs 11,462 no-op tokens, --bare 1,183, plus cost, migration and auth.",
     "zhSlug": "pi-coding-agent-vs-claude-code",
-    "zhTitle": "Pi coding agent 和 Claude Code 对比：同一模型实测",
+    "zhTitle": "Pi 和 Claude Code 对比：同一模型实测 Pi coding agent",
     "related": []
   },
   {
