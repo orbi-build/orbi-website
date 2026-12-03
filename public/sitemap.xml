@@ -398,6 +398,18 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/trust/"/>
   </url>
   <url>
+    <loc>https://orbi.build/blog/claude-code-team-code-review/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/claude-code-team-code-review/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/claude-code-team-code-review/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/claude-code-team-code-review/"/>
+  </url>
+  <url>
+    <loc>https://orbi.build/zh/blog/claude-code-team-code-review/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/claude-code-team-code-review/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/claude-code-team-code-review/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/claude-code-team-code-review/"/>
+  </url>
+  <url>
     <loc>https://orbi.build/blog/pi-coding-agent-vs-codex/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/pi-coding-agent-vs-codex/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/pi-coding-agent-vs-codex/"/>

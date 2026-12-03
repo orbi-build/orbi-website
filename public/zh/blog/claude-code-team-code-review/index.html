@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Claude Code 团队和 Orbi 怎样让 agent 审查循环停下来 | Orbi</title>
+  <meta name="description" content="Claude Code 团队见过一个 PR 在两个 agent 之间来回 50 多轮。Orbi 靠审查方当场修和「重复即停」，不让这类 PR 围着同一个问题打转。本文写这样做的代价，以及 1,963 个 PR 各用了几轮审查。">
+  <link rel="canonical" href="https://orbi.build/zh/blog/claude-code-team-code-review/">
+  <link rel="alternate" hreflang="en" href="https://orbi.build/blog/claude-code-team-code-review/">
+  <link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/claude-code-team-code-review/">
+  <link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/claude-code-team-code-review/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Claude Code 团队和 Orbi 怎样让 agent 审查循环停下来">
+  <meta property="og:description" content="Claude Code 团队见过一个 PR 在两个 agent 之间来回 50 多轮。Orbi 靠审查方当场修和「重复即停」，不让这类 PR 围着同一个问题打转。本文写这样做的代价，以及 1,963 个 PR 各用了几轮审查。">
+  <meta property="og:url" content="https://orbi.build/zh/blog/claude-code-team-code-review/">
+  <meta property="og:image" content="https://orbi.build/img/blog-claude-code-team-code-review-card.png">
+  <meta property="og:image:alt" content="Claude Code 团队和 Orbi 怎样让 agent 审查循环停下来">
+  <meta property="article:published_time" content="2026-12-03">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Claude Code 团队和 Orbi 怎样让 agent 审查循环停下来","datePublished":"2026-12-03","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/zh/blog/claude-code-team-code-review/","image":"https://orbi.build/img/blog-claude-code-team-code-review-card.png","inLanguage":"zh-CN","description":"Claude Code 团队见过一个 PR 在两个 agent 之间来回 50 多轮。Orbi 靠审查方当场修和「重复即停」，不让这类 PR 围着同一个问题打转。本文写这样做的代价，以及 1,963 个 PR 各用了几轮审查。","url":"https://orbi.build/zh/blog/claude-code-team-code-review/"}</script>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#06151b">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="/styles.css">
+
+  <style>
+    /* Blog-only layout: the shared .shell/.compare-hero rules stay unchanged. */
+    .post-grid { max-width: 52rem; margin: 0 auto; padding: 0 24px; }
+    .post-hero { padding: 84px 0 68px; }
+    /* Issue #860: the body text column is wider than --hero-copy-width, so the
+       hero fills it and the h1/lede right edge lands on the body text. */
+    .post-hero h1, .post-hero .hero-lede { max-width: none; }
+    .post-body { padding-top: 12px; padding-bottom: 30px; }
+    .post-body h2, .post-body .related-links h2 { font-family: var(--display); font-size: 1.5rem; line-height: 1.25; margin: 42px 0 10px; scroll-margin-top: 24px; }
+    .post-body .related-links { margin: 0; }
+    .post-cta {
+      margin: 42px 0 12px;
+      padding: 30px;
+      border-radius: var(--radius-card);
+      background: var(--night);
+      color: #edf5f0;
+      text-align: center;
+    }
+    .post-cta h2 { margin: 0 0 18px; color: #edf5f0; font-family: var(--display); font-size: 1.5rem; line-height: 1.25; }
+    .post-cta .button { margin: 0 auto; color: var(--night); text-decoration: none; }
+    .post-cta-note { margin: 10px 0 18px; color: #aec2bd; font-size: 0.9rem; }
+    .post-cta .post-cta-link { color: #edf5f0; font-size: 0.9rem; text-underline-offset: 3px; }
+    .post-cta .post-cta-link:hover { color: #fff; }
+    .post-cta-inline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 28px 0;
+      padding: 12px 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      background: var(--paper-2);
+    }
+    .post-cta-inline span { color: var(--ink); font-size: 0.95rem; }
+    .post-cta-inline .button { flex: 0 0 auto; min-height: 40px; padding: 0 14px; font-size: 0.85rem; }
+    .post-toc { position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; align-self: start; padding-top: 26px; }
+    .post-toc h2 { margin: 0 0 10px; padding: 0; font: 500 0.75rem/1.5rem var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
+    .post-toc ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--line); }
+    .post-toc ol ol { border-left: 0; }
+    .post-body .post-toc-inline ol { margin: 0; padding-left: 2.2em; }
+    .post-body .post-toc-inline ol ol { list-style: none; padding-left: 1em; margin-top: 0; }
+    .post-toc li { margin: 0; }
+    .post-toc-inline li { margin: 6px 0; }
+    .post-toc-link { display: block; color: var(--ink-soft); font-size: 0.92rem; line-height: 1.4; text-decoration: none; overflow-wrap: anywhere; }
+    .post-toc .post-toc-link { padding: 6px 0 6px 15px; margin-left: -1px; border-left: 1px solid transparent; font-size: 0.875rem; line-height: 1.25rem; }
+    .post-toc ol ol .post-toc-link { padding-left: 27px; }
+    .post-toc-link:hover, .post-toc-link.is-current { color: var(--ink); }
+    .post-toc .post-toc-link.is-current { border-left-color: var(--ink); color: var(--ink); font-weight: 600; }
+    .post-toc-inline { display: none; margin: 0 0 28px; border: 1px solid var(--line); border-radius: var(--radius-card); padding: 12px 16px; }
+    .post-toc-inline summary { cursor: pointer; font-weight: 600; }
+    .post-toc-inline ol { margin-top: 12px; }
+
+    .post-body h3 { font-family: var(--display); font-size: 1.13rem; line-height: 1.3; margin: 30px 0 6px; }
+    .post-body p { margin: 14px 0; }
+    /* Issue #833: this line sits on the dark .night hero, so it uses the dark-band secondary color. */
+    .post-series { margin: 10px 0 6px; color: #9aada9; font-size: 0.95rem; }
+    .post-series a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+    /* Issue #887 shipped the byline here; Issue #1465 moved its rules to
+       styles.css so the comparison, guide and benchmark pages share them. */
+    .post-body ul, .post-body ol { margin: 14px 0; padding-left: 22px; }
+    .post-body li { margin: 6px 0; }
+    .post-body a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+    .post-body code { font-family: var(--mono); font-size: 0.88em; background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--radius-control); padding: 1px 5px; white-space: nowrap; display: inline-block; max-width: 100%; overflow-x: auto; vertical-align: bottom; }
+    .post-body code.post-code--spaced { white-space: normal; display: inline; }
+    .post-body pre { background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 14px 16px; overflow-x: auto; margin: 18px 0; }
+    .post-body pre code, .post-body pre code.post-code--spaced, .post-body pre code.post-code--single { background: none; border: none; padding: 0; font-size: 0.85rem; white-space: pre; overflow-wrap: normal; display: inline; max-width: none; overflow: visible; }
+    .post-table-scroll { overflow-x: auto; }
+    .post-body table { width: 100%; border-collapse: collapse; }
+    .post-body th, .post-body td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; }
+    .post-body th { background: var(--paper-2); }
+    .post-body strong { font-weight: 600; }
+    .post-media { margin: 24px 0; }
+    .post-body svg { max-width: 100%; height: auto; }
+    .post-media img, .post-media iframe, .post-media svg { display: block; width: 100%; border: 0; border-radius: var(--radius-card); }
+    .post-media img, .post-media svg { height: auto; }
+    .post-media iframe { aspect-ratio: 16 / 9; }
+    .post-media figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 8px; }
+    @media (min-width: 1200px) {
+      .post-grid { display: grid; grid-template-columns: minmax(0, 52rem) 200px; column-gap: 56px; max-width: calc(52rem + 256px); padding: 0; }
+      /* Issue #1555: nothing sits beside the title row, so the hero spans both
+         columns and the h1 wraps in the whole header width instead of stopping
+         at the body column (52rem) with the 200px TOC column empty beside it. */
+      .post-hero { grid-column: 1 / -1; padding-left: 16px; padding-right: 16px; }
+      /* #860 stays: the lede and the byline are as wide as the body text, not
+         as the wider title row, so their right edge still lands on the body's
+         (52rem column minus its 2x16px padding). */
+      .post-hero .hero-lede, .post-hero .post-byline { max-width: calc(52rem - 32px); }
+      .post-body { grid-column: 1; padding-left: 16px; padding-right: 16px; }
+      .post-toc { grid-column: 2; grid-row: 1; }
+    }
+    @media (max-width: 1199px) {
+      .post-toc { display: none; }
+      .post-toc-inline { display: block; }
+    }
+    @media (max-width: 760px) {
+      .post-hero { padding-top: 64px; padding-bottom: 48px; }
+      .post-cta { padding: 24px 18px; }
+      .post-cta .button { width: 100%; }
+      .post-cta-inline { align-items: stretch; flex-direction: column; gap: 10px; }
+      .post-cta-inline .button { width: 100%; }
+    }
+  </style>
+
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到正文</a>
+
+  <div class="night nav-shell">
+    <header class="site-header">
+      <a class="wordmark" href="/zh/" aria-label="Orbi 首页">
+        <img class="wordmark-mark" src="/logo-mark-on-dark.svg" width="28" height="28" alt="">
+        <span>Orbi</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation-zh" aria-label="打开导航菜单" data-label-open="打开导航菜单" data-label-close="关闭导航菜单" data-menu-toggle>
+        <span aria-hidden="true"><i></i><i></i><i></i></span>
+      </button>
+      <nav id="primary-navigation-zh" aria-label="主导航" data-primary-nav>
+        <a href="/zh/#system">产品怎么运作</a>
+        <a href="/zh/cloud/#pricing">价格</a>
+        <a href="https://cloud-docs.orbi.build/zh/?ref=nav">文档</a>
+        <a data-cta="nav-github" href="https://github.com/orbi-build/orbi">GitHub</a>
+        <a class="nav-apply" data-cta="nav-start" href="/zh/cloud/login">用 GitHub 试用 Cloud</a>
+      </nav>
+    </header>
+  </div>
+
+  <main id="main-content">
+    <div class="night">
+      <div class="post-grid">
+        <section class="post-hero" aria-labelledby="post-title">
+          <p class="eyebrow">博客</p>
+          <h1 id="post-title">Claude Code 团队和 Orbi 怎样让 agent 审查循环停下来</h1>
+          <p class="post-byline"><a href="/zh/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-12-03">2026-12-03</time></p>
+
+          <p class="hero-lede">Claude Code 团队见过一个 PR 在两个 agent 之间来回 50 多轮。Orbi 靠审查方当场修和「重复即停」，不让这类 PR 围着同一个问题打转。本文写这样做的代价，以及 1,963 个 PR 各用了几轮审查。</p>
+        </section>
+      </div>
+    </div>
+
+    <div class="post-grid">
+        <nav class="post-toc" aria-label="本页目录">
+          <h2>本页目录</h2>
+          <ol>
+          <li><a class="post-toc-link" href="#claude-code-团队改了什么">Claude Code 团队改了什么</a></li>
+          <li><a class="post-toc-link" href="#五条经验-orbi-分别怎么做">五条经验，Orbi 分别怎么做</a></li>
+          <li><a class="post-toc-link" href="#orbi-的-一轮-指什么">Orbi 的「一轮」指什么</a></li>
+          <li><a class="post-toc-link" href="#1-963-个已合并-pr-的审查轮次">1,963 个已合并 PR 的审查轮次</a></li>
+          <li><a class="post-toc-link" href="#同一个失败重复出现时停下">同一个失败重复出现时停下</a></li>
+          <li><a class="post-toc-link" href="#pr-4166-基础分支变红时的一次四轮交付">PR #4166：基础分支变红时的一次四轮交付</a></li>
+          <li><a class="post-toc-link" href="#orbi-比原文走得更远的地方">Orbi 比原文走得更远的地方</a></li>
+          <li><a class="post-toc-link" href="#claude-code-团队领先-orbi-的地方">Claude Code 团队领先 Orbi 的地方</a></li>
+          <li><a class="post-toc-link" href="#让你自己的-agent-审查方收敛">让你自己的 agent 审查方收敛</a></li>
+          <li><a class="post-toc-link" href="#相关">相关</a></li>
+          </ol>
+        </nav>
+      <article class="post-body">
+        <details class="post-toc-inline">
+          <summary>本页目录 · 10 节</summary>
+          <ol>
+          <li><a class="post-toc-link" href="#claude-code-团队改了什么">Claude Code 团队改了什么</a></li>
+          <li><a class="post-toc-link" href="#五条经验-orbi-分别怎么做">五条经验，Orbi 分别怎么做</a></li>
+          <li><a class="post-toc-link" href="#orbi-的-一轮-指什么">Orbi 的「一轮」指什么</a></li>
+          <li><a class="post-toc-link" href="#1-963-个已合并-pr-的审查轮次">1,963 个已合并 PR 的审查轮次</a></li>
+          <li><a class="post-toc-link" href="#同一个失败重复出现时停下">同一个失败重复出现时停下</a></li>
+          <li><a class="post-toc-link" href="#pr-4166-基础分支变红时的一次四轮交付">PR #4166：基础分支变红时的一次四轮交付</a></li>
+          <li><a class="post-toc-link" href="#orbi-比原文走得更远的地方">Orbi 比原文走得更远的地方</a></li>
+          <li><a class="post-toc-link" href="#claude-code-团队领先-orbi-的地方">Claude Code 团队领先 Orbi 的地方</a></li>
+          <li><a class="post-toc-link" href="#让你自己的-agent-审查方收敛">让你自己的 agent 审查方收敛</a></li>
+          <li><a class="post-toc-link" href="#相关">相关</a></li>
+          </ol>
+        </details>
+<p>Claude Code 团队写了一篇文章，讲在 Claude 写了大约 90% 代码之后，他们怎么做代码审查（<a href="https://x.com/addyosmani/status/2114604912520921136">How the Claude Code team does code review</a>，2026 年 10 月 26 日由 Addy Osmani 发在 X 上，以团队口吻写成）。这篇写给在 agent 的 PR 上跑 AI 审查、又想让审查循环能停下来的工程师，把原文的经验和 Orbi（我在做的开源交付引擎）的做法并排放在一起。文末的审查提示词规则可以直接抄走。文中的数字来自 1,963 个由 Orbi 的 agent 写、Orbi 的审查方放行的已合并 PR。</p>
+<p>我是 Larry 🍀 Orbi，<a href="https://github.com/orbi-build/orbi">Orbi</a> 的创始人。Orbi 是一个开源引擎：拿到打了标签的 GitHub Issue，让 Pi（一个开源编程 agent）写代码（不是 Claude Code；Orbi Cloud 默认用 DeepSeek，也可以填你自己的模型密钥），把 PR 交给一个单独的审查会话，检查通过后合并。我和这个对照有利益关系。讲 Orbi 怎么运转的地方，都指向开源仓库里的具体文件，多数带行号；生产数字来自 Orbi Cloud 的交付回执，只有我能查，其中两个公开仓的部分，你可以用 GitHub 搜索核对 PR 数，也能在每张票下面读到每一轮的审查评论。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a></aside>
+<h2 id="claude-code-团队改了什么">Claude Code 团队改了什么</h2>
+<p>原文讲了六层检查，外加回滚：开 PR 前的验证、每个 PR 都过一遍 AI 审查、可以拦住合并的安全审查、CI、按风险分级的人工批准、合并队列和分阶段发布。对 agent 审 agent 最有用的是讲收敛的那一段。他们在 CLI 项目里见过一个 PR，在写代码的 agent 和审查的 agent 之间一晚上来回了 50 多轮，最后是人手动停下的。拿 <code class="post-code--spaced">git blame</code> 查审查方反复提的那些问题，大约 59% 落在第一轮就已存在的代码上：按原文的说法，审查系统「很少找到新 bug」，每一轮只是多翻出几个旧的。</p>
+<p>他们的改法是：三轮之后，审查方让作者重新考虑方案；之后几轮只审新增的改动；意见写明是哪一类问题，让作者一次改全；报过的问题不再重复报。意见分 Important、Nit、Pre-existing 三种标记，每一条都要么修掉，要么写明理由后关掉。</p>
+<h2 id="五条经验-orbi-分别怎么做">五条经验，Orbi 分别怎么做</h2>
+<p>下面五条是原文里和 agent 审 agent 有关的部分；合并队列、分阶段发布和回滚不在这次对照里。</p>
+<p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">原文的经验</th>
+<th scope="col">Orbi 的做法</th>
+<th scope="col"><code class="post-code--single">orbi-build/orbi</code> 里的出处</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">用全新的上下文审改动</th>
+<td>审查方是单独的会话，有自己的提示词，从不接着写代码那个会话往下聊</td>
+<td><code class="post-code--single">prompts/prompt_review.md</code> 第 3–5 行</td>
+</tr>
+<tr>
+<th scope="row">拿出能跑的证据，不说「做完了」</th>
+<td>当前 head 上通过的 CI 检查就是测试证据；审查方只在复现失败、或验证自己的修改时才重跑测试</td>
+<td><code class="post-code--single">prompts/prompt_review.md</code> 第 221–225、257–261 行</td>
+</tr>
+<tr>
+<th scope="row">标出原本就有的问题，不怪到作者头上</th>
+<td>只报这次改动引入或暴露的问题，每条都要有 <code class="post-code--single">file:line</code>、触发条件和最小改法</td>
+<td><code class="post-code--single">prompts/prompt_review.md</code> 第 226–228 行</td>
+</tr>
+<tr>
+<th scope="row">每条意见要么修掉，要么写理由关掉</th>
+<td>Blocker 和 Major 级的问题由审查方在同一个会话里自己修，修完再给出一个结论；Minor 级的可以留着，列在结论里。基础分支上本来就有的失败只报不修，除非票面扩大范围</td>
+<td><code class="post-code--single">prompts/prompt_review.md</code> 第 266–274、330–347 行</td>
+</tr>
+<tr>
+<th scope="row">给轮次设上限，让审查收敛</th>
+<td>每次尝试最多五个完成的轮次；连续两轮看到同一个失败，审查方提前停下</td>
+<td><code class="post-code--single">src/orbi/review_rounds.py</code> 第 61 行；<code class="post-code--single">prompts/prompt_review.md</code> 第 63–82 行</td>
+</tr>
+</tbody></table></div>
+<p>行号对应 <code class="post-code--single">origin/main</code> 的 <code class="post-code--single">01b6ed57</code> 提交。设计上差别最大的是第四行。</p>
+<h2 id="orbi-的-一轮-指什么">Orbi 的「一轮」指什么</h2>
+<p>Claude Code 那边的一轮是一个来回：审查方提意见，写代码的 agent 推一个提交，审查方再读一遍。Orbi 的审查方可以直接改代码。发现 Blocker 或 Major 级问题时，它在 PR 分支上改掉，重跑相关测试，推上去，再按票面验收项把改动核一遍，然后才给结论（<code class="post-code--single">prompts/prompt_review.md</code> 第 264–316 行）。如果它推了修改，引擎会等新 head 上的 CI，通过就合并，不另开一轮。只有三种情况会开下一轮：结论是 <code class="post-code--single">findings</code>（还有没修掉的 Blocker 或 Major）；<code class="post-code--single">blocked_on_human_decision</code> 的问题得到回答、重新排队；合并门禁上 CI 失败。合并门禁是合并前的最后一道检查：看 CI 结果、PR 是否落后基础分支、head 有没有变。PR 只是落后于基础分支时，由合并门禁负责同步，不算一轮。</p>
+<p>所以 Orbi 的一轮是在一个会话里「审、修、再核」，一个会话里改了几处，回执不会记录。Orbi 的轮数和 Claude Code 的轮数不是同一个单位，下面的数字描述的是 Orbi 的循环，不是两边的比分。</p>
+<h2 id="1-963-个已合并-pr-的审查轮次">1,963 个已合并 PR 的审查轮次</h2>
+<p>Orbi Cloud 每合并一个 PR 就记一条交付回执：PR、合并提交和审查轮数。2026 年 12 月 3 日查询：9 月 16 日到 12 月 2 日（UTC）共有 2,080 个已合并 PR，其中 117 个没有记录轮次，剩下 1,963 个。假如这 117 个全都用了不止一轮，2,080 个里一轮通过的比例会是 87.8%；按有轮次记录的 1,963 个算是 93.1%。</p>
+<p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col" align="right">PR 数</th>
+<th scope="col" align="right">0 轮</th>
+<th scope="col" align="right">1 轮</th>
+<th scope="col" align="right">2 轮</th>
+<th scope="col" align="right">3–4 轮</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">Orbi 自己的组织（14 个仓库）</th>
+<td align="right">1,789</td>
+<td align="right">0</td>
+<td align="right">1,663（93.0%）</td>
+<td align="right">101</td>
+<td align="right">25</td>
+</tr>
+<tr>
+<th scope="row">其他 Orbi Cloud 用户（34 个仓库）</th>
+<td align="right">174</td>
+<td align="right">1</td>
+<td align="right">164（94.3%）</td>
+<td align="right">8</td>
+<td align="right">1</td>
+</tr>
+<tr>
+<th scope="row">合计</th>
+<td align="right">1,963</td>
+<td align="right">1</td>
+<td align="right">1,827（93.1%）</td>
+<td align="right">109</td>
+<td align="right">26</td>
+</tr>
+</tbody></table></div>
+<p>那条轮数记为零的回执是 9 月份另一位用户仓库里的一个 PR，回执本身没写为什么没有轮次。这张表有五处局限：</p>
+<ul>
+<li>只算合并了的 PR。没合并的交付不在表里，包括还停在 <code class="post-code--single">ai-blocked</code> 的、PR 被关掉的。上限是五个已完成的轮次：第五轮通过照样合并，引擎不会开第六轮。公开仓 <code class="post-code--single">orbi-build/orbi</code> 我能给出更完整的分母：窗口内 Orbi 的 GitHub 应用开了 461 个 PR（按创建时间），合并 454 个，6 个未合并就关了，1 个还开着（GitHub 搜索 <code class="post-code--spaced">repo:orbi-build/orbi is:pr author:app/orbi-build created:2026-09-16..2026-12-02</code>，2026 年 12 月 3 日核对）。</li>
+<li>人介入之后计数会清零。维护者处理完一张 <code class="post-code--single">ai-blocked</code> 的票、把它放回队列，轮次预算从头算（<code class="post-code--single">src/orbi/review_rounds.py</code>，Issue #1779）。一个 PR 用完五轮、经人决定后下一轮通过，回执记的是一轮。</li>
+<li>规则在窗口内改过。这十一周里有 19 次提交改动了审查提示词，比如下面四轮那个例子里的规则，是 10 月 28 日才加的。表里混着好几个版本的设计。</li>
+<li>大部分是我自己的活。91% 的 PR 在我自己的组织里，票是我按固定格式写的，审查提示词也是在这几个仓库上调出来的。其余 174 个 PR 分散在 34 个仓库里，每个仓库都不多。<code class="post-code--single">orbi-build/orbi</code> 里，已合并 PR 改动行数（增加加删除，含测试）的中位数是 228 行，十个里有一个超过 1,357 行。</li>
+<li>审查方默认用同一个模型。Orbi 可以让审查方用和写代码不同的模型（<code class="post-code--single">src/orbi/config.py</code> 里的 <code class="post-code--single">review_pi_provider</code> 和 <code class="post-code--single">review_pi_model</code>），不设就用同一个。审查方是单独的会话，不一定是单独的模型。</li>
+</ul>
+<p>更有用的是 PR 为什么被打回。两个公开仓 <code class="post-code--single">orbi-build/orbi</code> 和 <code class="post-code--single">orbi-build/orbi-website</code> 的每一条轮次评论我都读了。窗口内这两个仓有 715 个记录了轮次的已合并 PR，其中 26 个用了不止一轮（24 个两轮，2 个三轮），一共打回 28 次。每条轮次评论都发在 PR 对应的票下面，开头是 <code class="post-code--spaced">Orbi review round &lt;N&gt; for PR #&lt;P&gt;</code>（或者中文的「Orbi 评审第 N 轮」），用 <code class="post-code--spaced">gh api --paginate repos/orbi-build/orbi/issues/&lt;issue&gt;/comments</code>（网站仓换成 <code class="post-code--single">orbi-website</code>）能看到：</p>
+<ul>
+<li>20 次是合并门禁上 CI 失败，而审查方那一轮已经给出零个 Blocker、零个 Major。</li>
+<li>8 次是审查方没在自己会话里修掉的问题（7 个 Major，1 个 Blocker）。</li>
+</ul>
+<p>在这两个仓里，多出来的轮次大多来自 CI，不是两个 agent 围着同一批意见来回争。「审查方当场修」也许能解释一部分，但回执分不清这有多少是它的功劳、多少是因为票写得结构化。</p>
+<p>当场修有代价：审查方自己改的代码，没有人再审。它给结论前会按审查规则把自己的修改再查一遍，但那是同一个会话自己查自己。兜底都在会话之外：</p>
+<ul>
+<li>它推的每个提交都要过 CI。</li>
+<li>合并的必须是 Orbi 最后检查过的那个提交。通常就是结论里写的 head；PR 落后时，是合并门禁在它上面合入基础分支、CI 通过后的提交，这次合入审查方不会再读。</li>
+<li>修不掉的问题会开新一轮，由一个新会话接手。</li>
+</ul>
+<p>这些都拦不住一种情况：修改能过 CI，但错在测试没覆盖的地方。</p>
+<h2 id="同一个失败重复出现时停下">同一个失败重复出现时停下</h2>
+<p>光有轮次上限，循环还是可能在同一堵墙上把预算烧完。Orbi 的审查方开始审查之前，会先读这次交付前几轮的记录。连续两轮或更多轮看到同一个失败原因，它就不再走同一条修法，而是返回 <code class="post-code--single">blocked_on_human_decision</code>：带一条说明重复了什么的 Major 意见，再带一个问题，问题有两到四个选项，每个选项都写成一条可以追加到票面的验收项（<code class="post-code--single">prompts/prompt_review.md</code> 第 63–123 行）。这个判断是审查方读前几轮评论自己做的，引擎本身不数重复次数。</p>
+<p>接下来怎么走，取决于问题是什么。如果涉及接受外部贡献者的代码、钱或定价，或者推翻维护者写明的决定，票停在 <code class="post-code--single">ai-blocked</code> 等人。其他问题里，如果审查方标了推荐选项，引擎会自己采用一次：把那条验收项追加到票面，重新排队，再发一条评论说明选了什么，有异议的话回复另一个选项就行。没有推荐选项，就等人回答。</p>
+<p>Claude Code 团队的规则是三轮后让作者重新评估。Orbi 也有次数上限，但它提前停下看的是重复：一直碰到不同的真问题，可以把五轮用完；卡在同一个问题上，两轮就停下来要一次决定，决定之后可以接着跑。</p>
+<h2 id="pr-4166-基础分支变红时的一次四轮交付">PR #4166：基础分支变红时的一次四轮交付</h2>
+<p>数据里最长的是四轮。其中一个是私有仓 <code class="post-code--single">orbi-cloud</code> 的 PR #4166（改状态页，2026 年 12 月 2 日合并），这个例子里既有我们这里最管用的一条规则，也有上一节说的自动选项。</p>
+<p>第 1 轮审查没有意见，但 CI 失败了。第 2 轮，审查方查出失败来自两个跟这个 PR 无关的测试：一个把一次性权益的到期时间写死成 2026 年 12 月 1 日，所以 12 月 2 日开始就过不了；另一个断言了一份失败原因码清单，而 Orbi 引擎刚在自己的主分支上往里加了新码，这个仓库的 CI 拉的正是引擎主分支。两个测试在基础提交上也一样失败。因为它们让这个 PR 的检查一直红着，审查方把它们报成两条 Major 意见并注明是原本就有的问题，拒绝在这个 PR 里改，因为为了让这个 PR 的检查变绿去改无关代码属于越界。它给的修法是先把基础分支清干净：另开一张票，或者由维护者跑修基线的命令。</p>
+<p>下一次审查会话开始前，审查方读到前两轮都卡在同一个失败上，就不再重试，返回了 <code class="post-code--single">blocked_on_human_decision</code>，附一道带推荐答案的选择题：在这张票里一并修掉这两个测试，因为两处都是机械的小改动，而且基础分支对其他所有 PR 也是红的。Orbi 自己采用了这个答案。这次停下不算审查轮次：Orbi 记的是一条「重新排队」评论，所以轮数还是两轮。Orbi 随后把这一条作为新的验收项追加到票面，写明两个测试文件和必须退出码为 0 的命令，再发评论说明选了什么、可以回复别的选项，但不等回复。验收项写进票面之后，改这两个测试就在范围之内了。第 3 轮的审查方自己改掉了两个测试，结论是零个问题，但 CI 仍然是红的。第 4 轮会话的提交把掉下去的分支覆盖率补回 97.5% 以上，删掉一个没用的引入，CI 通过，PR 带着七个提交合并。自动选项不算人工恢复，所以轮次接着往下数，没有清零。</p>
+<p>第 2 轮那次拒绝依据的规则，是 2026 年 10 月 28 日加进提示词的。Orbi 的审查提示词规定：只为了让本次交付的检查通过，就删除、跳过或放宽一个无关的现有测试，或者改无关的代码、CI 配置，一律算 Blocker（<code class="post-code--single">prompts/prompt_review.md</code> 第 213–220 行）。在基础提交上本来就失败的测试保持原样，除非票面另有要求。这就是 Orbi 版本的 Pre-existing 标记：PR 不为旧问题背锅，但也不许把旧问题藏起来。要扩大范围，得在票面上写一条验收项，任何看这张票的人都看得到，维护者也能推翻。</p>
+<h2 id="orbi-比原文走得更远的地方">Orbi 比原文走得更远的地方</h2>
+<ul>
+<li>不为小毛病卡住 PR。结论只要零个 Blocker、零个 Major 就判通过；Minor 级意见会列在结论里，但不拦合并，也不占轮次。意见必须来自这次改动，每条都要有 <code class="post-code--single">file:line</code> 和能复现的触发条件，不许报猜测性的问题（<code class="post-code--single">prompts/prompt_review.md</code> 第 226–228、330–331 行）。原文从另一面说了同一件事：一条小意见，人一秒就能关掉，agent 作者却会为它多交一个提交、多走一轮审查。</li>
+<li>审查方能修的都自己修。原文里，agent 在夜里修掉意见，PR 再过一轮审查。Orbi 的审查方在给结论之前就把 Blocker 和 Major 修掉，修不了或越界不该修的才会占一轮。两个公开仓的 28 次打回里，20 次是审查方已经没有 Blocker 和 Major 可报、CI 却失败了，另外 8 次是它没修掉的意见。</li>
+<li>看到重复就停，而且决定写在票面上。原文那个 PR 来回 50 多轮后是人手动停的，他们的改法是三轮后让作者重新评估。Orbi 的审查方只要连续两轮看到同一个失败就停下，返回一道选项都是验收项的问题；采用哪个选项，就把哪条追加到票面，维护者看得到，也能换一个回答。</li>
+<li>用省事的办法让检查变绿算 Blocker。为了让检查通过去删除、跳过或放宽无关测试，在 Orbi 的审查提示词里是最高级别的问题。原文没有写类似的规则。</li>
+<li>Orbi 自己的交付不用人点批准。原文的目标是大多数 PR 最多一个人参与，作者也算在内，低风险的改动也可以由自动审查放行。Orbi 自己的交付在我的仓库里合并不用人点批准，靠 CI、审查结论和 Orbi 最后检查过的那个提交；写票的人仍在环里，下一节那两种例外也仍然会停下来等人。</li>
+<li>审查方的规则是公开的。审查提示词、轮次上限和合并门禁都在 Orbi 的公开仓库里，每一轮都在票下面留一条评论。</li>
+</ul>
+<h2 id="claude-code-团队领先-orbi-的地方">Claude Code 团队领先 Orbi 的地方</h2>
+<p>原文里有几层，Orbi 现在还没有：</p>
+<ul>
+<li>Orbi 没有单独的安全审查。安全问题只是同一次审查里 Blocker 的一类（<code class="post-code--single">prompts/prompt_review.md</code> 第 319 行），不是能独立拦住合并的第二道审查。</li>
+<li>意见不经过投票筛选。Orbi 每轮只有一个审查方。Claude Code 团队让几个找 bug 的 agent 并行跑，只留下得票够多的意见。</li>
+<li>人工批准不按风险分级。我的仓库没有分支规则要求批准，Orbi 自己的交付只看门禁就合并，不按改动的风险分级要人批准。有两种情况会停下来等人：外部贡献者的 PR 即使审查通过也永远不自动合并（<code class="post-code--single">src/orbi/review_merge.py</code>，Issue #842）；分支规则要求批准时，Orbi 等人批准，不会自己批，详见<a href="/zh/blog/should-ai-approve-pull-requests/">AI 该不该批准 PR？</a>。</li>
+<li>没有拿过去的事故给审查方打分。Claude Code 团队每天拿引发过事故的 PR 给审查方打分。Orbi 的审查提示词是通过普通的票来改的，还没有这样的评测集。</li>
+</ul>
+<h2 id="让你自己的-agent-审查方收敛">让你自己的 agent 审查方收敛</h2>
+<p>不管你用不用 Orbi，只要在 agent 的 PR 上跑 AI 审查，下面这些规则都能直接用。每一条现在都在 Orbi 的审查提示词里。当场修需要审查方能往 PR 分支推代码；只读的审查机器人也能用其余几条。保留英文，是因为我用下来，模型照英文提示词做得更稳。</p>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="已复制">复制</button><pre><code class="language-text" data-copy-source>Review the exact diff from &lt;base-sha&gt; to &lt;head-sha&gt;. Do not review a moving HEAD.
+Only report findings this diff introduces or exposes. Each finding needs file:line,
+a reproducible trigger, actual vs expected, and a minimal fix. No speculative findings.
+Blocker = data error, security hole, main path down, irreversible damage.
+Major = a functional error in a reasonable scenario, or a broken key contract.
+Fix the Blocker and Major findings this diff introduces or exposes yourself,
+in this session; rerun the related tests, push, then re-check the diff before
+you return a verdict.
+Deleting, skipping or weakening an unrelated test to make checks pass is a Blocker.
+A failure that also happens on the base is pre-existing: report it, but do not fix it
+here unless the Issue&#39;s acceptance criteria say so.
+Before reviewing, read the previous rounds. If the same failure appears in two
+consecutive rounds, stop and ask a human one question instead of trying again.
+End with one machine-readable verdict line that names the head SHA you reviewed.
+</code></pre></div>
+<p>它的大意是：只审固定的两个提交之间的改动；只报这次改动带进来的问题，每条要有位置、触发条件、实际与预期、最小改法；本次改动引入或暴露的 Blocker 和 Major 自己当场修，跑测试、推上去、再核一遍；为让检查变绿去动无关测试算 Blocker，基础分支上本来就有的失败只报不修（除非票面验收项要求）；先读前几轮，同一个失败连续两轮就停下来问人；最后输出一行带审查 SHA 的结论。</p>
+<p>有三项设置和措辞一样要紧。每一轮的结论和失败原因都发成评论，并交给下一轮的审查会话，不然「先读前几轮」无从读起。轮次上限写在代码里，不要写在提示词里（Orbi 的上限是常量 <code class="post-code--spaced">MAX_REVIEW_ROUNDS = 5</code>）。只合并你最后检查过的那个提交（Orbi 把它交给 <code class="post-code--spaced">gh pr merge --match-head-commit</code>），这样 head 一旦变动，合并就会失败。</p>
+<aside class="post-cta">
+  <h2>Orbi 把你的 Issue 一路做到发版。</h2>
+  <a class="button button-signal" data-cta="post-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a>
+  <p class="post-cta-note">不用绑定信用卡 · 只授权你选的仓库</p>
+  <a class="post-cta-link" data-cta="post-selfhost" href="https://github.com/orbi-build/orbi">想自己部署？开源免费（AGPL）→</a>
+</aside><h2 id="相关">相关</h2>
+<p>Orbi 用什么门禁代替点「批准」，见<a href="/zh/blog/should-ai-approve-pull-requests/">AI 该不该批准 PR？在合并这一步把关</a>；合并门禁的细节在<a href="/zh/guides/auto-merge-ai-prs/">AI 代码审查工作流：让 AI 自己合并 PR 的四道门</a>。agent 的 PR 合并之后卡在哪，见<a href="/zh/blog/ai-code-review-bottleneck/">AI 代码评审是瓶颈吗？我们的 PR 卡在合并之后</a>；<code class="post-code--single">ai-blocked</code> 停下时用户那边看到什么，见<a href="/zh/blog/what-autonomous-actually-means/">AI 编码 agent 说不之后，交付会怎样？</a>。<a href="/zh/cloud/?ref=blog-review">Orbi Cloud</a> 在你的 GitHub 仓库上跑这套审查循环，<a href="/zh/compare/">对比页</a>把 Orbi 和其他编程 agent 放在一起比。</p>
+
+<!--orbi:related-posts-->
+      </article>
+    </div>
+  </main>
+
+<section class="subscribe-box shell" aria-labelledby="subscribe-title">
+  <h2 class="subscribe-title" id="subscribe-title">Orbi 这周又能多做什么</h2>
+  <form class="subscribe-form" action="/subscribe" method="post" data-subscribe-form data-success="请到邮箱点确认链接，确认后就订阅好了。" data-invalid="邮箱格式不对" data-unavailable="暂时无法订阅，请重试。">
+    <label class="sr-only" for="subscribe-email-zh">邮箱地址</label>
+    <input id="subscribe-email-zh" type="email" name="email" autocomplete="email" required placeholder="你的邮箱">
+    <input type="hidden" name="lang" value="zh">
+    <button class="button button-ghost" type="submit">订阅</button>
+    <p class="subscribe-status" data-subscribe-status aria-live="polite"></p>
+  </form>
+  <p class="subscribe-note">每周一封：新功能、实测文章，还有我们自己用 Orbi 干活的数据。随时退订。</p>
+</section>
+
+  <script src="/subscribe.js" defer></script>
+
+  <footer class="site-footer shell">
+    <div class="footer-brand">
+      <a class="wordmark wordmark-footer" href="/zh/" aria-label="Orbi 首页">
+        <img class="wordmark-mark" src="/logo-mark.svg" width="28" height="28" alt="">
+        <span>Orbi</span>
+      </a>
+      <p class="orbi-site-footer-p">不会随 Session 消失的软件生产。</p>
+    </div>
+    <nav aria-label="页脚导航">
+      <div class="footer-group">
+        <h2>产品</h2>
+        <ul><li><a href="/zh/cloud/">Cloud</a></li><li><a href="/zh/cloud/#pricing">价格</a></li><li><a href="/zh/#system">产品怎么运作</a></li><li><a href="/zh/evidence/">Orbi 交付自己的记录</a></li><li><a href="/zh/trust/">信任与安全</a></li><li><a href="https://github.com/orbi-build/orbi/releases">发布记录</a></li><li><a href="https://status.orbi.build">状态</a></li></ul>
+      </div>
+      <div class="footer-group">
+        <h2>资源</h2>
+        <ul><li><a href="/zh/evidence/">Orbi 交付自己的记录</a></li><li><a href="/zh/benchmark/">我们怎么测 harness</a></li><li><a href="/zh/guides/pi-coding-agent/">Pi 系列：Orbi 是怎么实现的</a></li><li><a href="/zh/cost/">每个 PR 花多少钱</a></li><li><a href="/aiready/zh/">ai-ready 12 要素</a></li><li><a href="/zh/compare/">与同类工具对比</a></li><li><a href="/zh/blog/">博客</a></li><li><a href="/zh/blog/ai-contribute-to-open-source/">开源贡献</a></li><li><a href="https://docs.orbi.build/zh">自托管文档</a></li><li><a href="https://cloud-docs.orbi.build/?ref=footer">Cloud 文档</a></li><li><a href="/zh/#faq">常见问题</a></li></ul>
+      </div>
+      <div class="footer-group footer-guides">
+        <h2>指南</h2>
+        <ul><li><a href="/zh/guides/">指南</a></li><li><a href="/zh/guides/issue-to-release/">Issue 到发版</a></li><li><a href="/zh/guides/ci-gates/">CI 门禁</a></li><li><a href="/zh/guides/auto-merge-ai-prs/">自动合并 AI PR</a></li><li><a href="/zh/guides/autonomous-coding-agent/">自主编程 agent</a></li><li><a href="/zh/guides/self-hosted-coding-agent/">自托管编程 agent</a></li><li><a href="/zh/guides/codex-github-issues/">Codex 处理 GitHub Issue</a></li><li><a href="https://aiready.sh/zh/">ai-ready 十二要素</a></li></ul>
+      </div>
+      <div class="footer-group footer-compare">
+        <h2>对比</h2>
+        <ul><li><a href="/zh/compare/orca/">Orbi vs Orca</a></li><li><a href="/zh/compare/openclaw/">Orbi vs OpenClaw</a></li><li><a href="/zh/compare/github-copilot-coding-agent/">Orbi vs GitHub Copilot cloud agent</a></li><li><a href="/zh/compare/managed-agents/">Orbi vs Claude Managed Agents</a></li><li><a href="/zh/compare/claude-code/">Orbi vs Claude Code</a></li><li><a href="/zh/compare/openhands/">Orbi vs OpenHands</a></li><li><a href="/zh/compare/hermes-agent/">Orbi vs Hermes Agent</a></li><li><a href="/zh/compare/keelen/">Orbi vs Keelen</a></li><li><a href="/zh/compare/codex/">Orbi vs OpenAI Codex</a></li><li><a href="/zh/compare/devin/">Orbi vs Devin</a></li><li><a href="/zh/compare/jules/">Orbi vs Google Jules</a></li><li><a href="/zh/compare/cursor/">Orbi vs Cursor Cloud Agents</a></li><li><a href="/zh/compare/">全部对比</a></li></ul>
+      </div>
+      <div class="footer-group">
+        <h2>公司</h2>
+        <ul><li><a href="/zh/about/">关于</a></li><li><a href="/zh/support/">支持</a></li><li><a href="https://github.com/orbi-build/orbi/milestones">路线图</a></li><li><a href="/zh/privacy/">隐私政策</a></li><li><a href="/zh/terms/">服务条款</a></li><li><a href="https://github.com/orbi-build/orbi">GitHub</a></li><li><a href="https://x.com/xqliu" rel="me">X</a></li><li><a href="https://www.youtube.com/@orbibuild" rel="me">YouTube</a></li><li><a href="https://www.reddit.com/r/OrbiBuild/">Reddit</a></li></ul>
+      </div>
+    </nav>
+    <div class="footer-language language" role="group" aria-label="语言"><span aria-current="page">ZH</span><a href="/blog/claude-code-team-code-review/" lang="en" aria-label="English">EN</a></div>
+    <p class="footer-legal">© 2026 Low Code, LLC</p>
+  </footer>
+
+  <script src="/demo.js" defer></script>
+
+<script>(()=>{try{const links=[...document.querySelectorAll('.post-toc-link')];const targetOf=(link)=>link.getAttribute('href').slice(1);const headings=[...new Set(links.map(link=>document.getElementById(targetOf(link))).filter(Boolean))];const setCurrent=(heading)=>{links.forEach((link)=>link.classList.toggle('is-current',targetOf(link)===heading.id));};if('IntersectionObserver' in window){const update=()=>{const current=headings.findLast((heading)=>heading.getBoundingClientRect().top<=innerHeight*.4)??headings[0];if(current)setCurrent(current);};const observer=new IntersectionObserver(update,{rootMargin:'-24px 0px -60% 0px',threshold:0});headings.forEach((heading)=>observer.observe(heading));addEventListener('scroll',update,{passive:true});update();}}catch(error){console.warn('post_toc_observer_failed',error);}})();</script><script>(()=>{
+  const endpoint="/cloud/e", start=Date.now();
+  let visible=document.visibilityState!=="hidden", visibleAt=visible?start:0, visibleMs=0, interacted=false, engagedSent=false, depthSent=false, maxDepth=0;
+  const send=(kind,detail,extra)=>{const body={kind,path:location.pathname};if(detail!==undefined)body.detail=String(detail);if(extra)Object.assign(body,extra);try{if(!navigator.sendBeacon(endpoint,new Blob([JSON.stringify(body)],{type:"application/json"})))console.warn("engagement_report_failed","sendBeacon returned false");}catch(error){console.warn("engagement_report_failed",error);}};
+  send("visit",undefined,{search:location.search,referrer:document.referrer});
+  const elapsed=()=>visibleMs+(visible?Date.now()-visibleAt:0);
+  const check=()=>{if(!engagedSent&&interacted&&elapsed()>=10000){engagedSent=true;send("engaged");}};
+  const schedule=()=>setTimeout(check,Math.max(0,10000-elapsed()));
+  const markInteraction=()=>{interacted=true;check();};
+  ["scroll","pointerdown","keydown","touchstart"].forEach(type=>addEventListener(type,markInteraction,{passive:true}));
+  const depth=()=>{const height=document.documentElement.scrollHeight;maxDepth=Math.max(maxDepth,height<=0?100:Math.min(100,Math.floor((scrollY+innerHeight)/height*100)));};
+  addEventListener("scroll",depth,{passive:true});
+  schedule();
+  const hide=()=>{depth();if(visible){visibleMs+=Date.now()-visibleAt;visible=false;}check();if(!depthSent){depthSent=true;send("scroll_depth",Math.max(25,Math.min(100,Math.floor(maxDepth/25)*25)));}};
+  const show=()=>{if(!visible){visible=true;visibleAt=Date.now();schedule();}};
+  addEventListener("visibilitychange",()=>document.visibilityState==="hidden"?hide():show());
+  addEventListener("pagehide",hide);
+  addEventListener("click",event=>{const link=event.target.closest?.("[data-cta]");if(link)send("cta_click",link.dataset.cta);},{passive:true});
+  const sectionViews=new Set();
+  const sectionDetail=section=>section.id||section.classList?.[0];
+  if(typeof IntersectionObserver!=="undefined"){
+    const sections=[...document.querySelectorAll("main section")].filter(section=>!section.parentElement?.closest("section"));
+    const thresholds=[.3,...sections.map(section=>{const height=section.getBoundingClientRect().height;return height>0?Math.min(.3,innerHeight*.5/height):.3;})];
+    const sectionObserver=new IntersectionObserver(entries=>{entries.forEach(entry=>{
+      const detail=sectionDetail(entry.target);
+      if(detail&&!sectionViews.has(entry.target)&&((entry.intersectionRatio||0)>=.3||(entry.intersectionRect?.height||0)>=innerHeight*.5)){
+        sectionViews.add(entry.target);send("section_view",detail);sectionObserver.unobserve(entry.target);
+      }
+    });},{threshold:thresholds});
+    sections.forEach(section=>sectionObserver.observe(section));
+  }
+})();</script><script data-login-handoff>(()=>{
+  const login=new RegExp("^(?:/zh)?/cloud/login/?$"), pending=new Map();
+  const pendingLabel=/^zh/i.test(document.documentElement.lang)?"正在打开 GitHub…":"Opening GitHub…";
+  addEventListener("click",event=>{
+    if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    const link=event.target.closest?.("a[href]");
+    if(!link||!login.test(link.pathname))return;
+    if(pending.has(link)){event.preventDefault();return;}
+    pending.set(link,link.innerHTML);
+    link.setAttribute("aria-disabled","true");
+    setTimeout(()=>{link.textContent=pendingLabel;},0);
+  },true);
+  addEventListener("pageshow",event=>{
+    if(!event.persisted)return;
+    pending.forEach((html,link)=>{link.innerHTML=html;link.removeAttribute("aria-disabled");});
+    pending.clear();
+  });
+})();</script><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "44c2c3310e2e46b7955bb09f04c93fd1"}'></script><script>(function(){
+  var start=function(){
+    !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+    posthog.init("phc_nhxAwie7BY0blOSHfAbNzRGcb2rGDJInLUGPh93i8Mx",{api_host:"/api/ph",ui_host:"https://us.posthog.com",autocapture:true,disable_session_recording:false});
+  };
+  if(document.readyState==="complete")start();else addEventListener("load",start,{once:true});
+})();</script></body>
+</html>
