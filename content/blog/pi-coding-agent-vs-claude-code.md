@@ -2,7 +2,6 @@
 title: Pi vs Claude Code (Pi coding agent): same model
 date: 2026-11-01
 updated: 2026-12-03
-review: pending
 summary: Pi agent vs Claude Code retested on DeepSeek (Pi 1.7.0, Claude Code 2.1.331): 1,539 vs 11,462 no-op tokens, --bare 1,183, plus cost, migration and auth.
 lang: en
 author: Larry 🍀 Orbi
