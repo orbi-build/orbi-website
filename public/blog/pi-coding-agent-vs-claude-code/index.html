@@ -3,20 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pi coding agent vs Claude Code: same model, measured | Orbi</title>
-  <meta name="description" content="With permissions open, both passed every run on two small tasks. Default Claude Code used about 7 to 8 times Pi's input tokens; --bare came close to Pi.">
+  <title>Pi vs Claude Code (Pi coding agent): same model | Orbi</title>
+  <meta name="description" content="Pi agent vs Claude Code retested on DeepSeek (Pi 1.7.0, Claude Code 2.1.331): 1,539 vs 11,462 no-op tokens, --bare 1,183, plus cost, migration and auth.">
   <link rel="canonical" href="https://orbi.build/blog/pi-coding-agent-vs-claude-code/">
   <link rel="alternate" hreflang="en" href="https://orbi.build/blog/pi-coding-agent-vs-claude-code/">
   <link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/pi-coding-agent-vs-claude-code/">
   <link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/pi-coding-agent-vs-claude-code/">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Pi coding agent vs Claude Code: same model, measured">
-  <meta property="og:description" content="With permissions open, both passed every run on two small tasks. Default Claude Code used about 7 to 8 times Pi's input tokens; --bare came close to Pi.">
+  <meta property="og:title" content="Pi vs Claude Code (Pi coding agent): same model">
+  <meta property="og:description" content="Pi agent vs Claude Code retested on DeepSeek (Pi 1.7.0, Claude Code 2.1.331): 1,539 vs 11,462 no-op tokens, --bare 1,183, plus cost, migration and auth.">
   <meta property="og:url" content="https://orbi.build/blog/pi-coding-agent-vs-claude-code/">
   <meta property="og:image" content="https://orbi.build/img/blog-pi-vs-claude-code-card.png">
-  <meta property="og:image:alt" content="Pi coding agent vs Claude Code: same model, measured">
+  <meta property="og:image:alt" content="Pi vs Claude Code (Pi coding agent): same model">
   <meta property="article:published_time" content="2026-11-01">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Pi coding agent vs Claude Code: same model, measured","datePublished":"2026-11-01","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/blog/pi-coding-agent-vs-claude-code/","image":"https://orbi.build/img/blog-pi-vs-claude-code-card.png","inLanguage":"en","description":"With permissions open, both passed every run on two small tasks. Default Claude Code used about 7 to 8 times Pi's input tokens; --bare came close to Pi.","url":"https://orbi.build/blog/pi-coding-agent-vs-claude-code/"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Pi vs Claude Code (Pi coding agent): same model","datePublished":"2026-11-01","dateModified":"2026-12-03","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/blog/pi-coding-agent-vs-claude-code/","image":"https://orbi.build/img/blog-pi-vs-claude-code-card.png","inLanguage":"en","description":"Pi agent vs Claude Code retested on DeepSeek (Pi 1.7.0, Claude Code 2.1.331): 1,539 vs 11,462 no-op tokens, --bare 1,183, plus cost, migration and auth.","url":"https://orbi.build/blog/pi-coding-agent-vs-claude-code/"}</script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#06151b">
 
@@ -156,10 +156,10 @@
       <div class="post-grid">
         <section class="post-hero" aria-labelledby="post-title">
           <p class="eyebrow">Blog</p>
-          <h1 id="post-title">Pi coding agent vs Claude Code: same model, measured</h1>
-          <p class="post-byline"><a href="/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-11-01">2026-11-01</time></p>
+          <h1 id="post-title">Pi vs Claude Code (Pi coding agent): same model</h1>
+          <p class="post-byline"><a href="/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-11-01">2026-11-01</time> · <time class="post-updated" datetime="2026-12-03">Updated 3 Dec 2026</time></p>
           <p class="post-series">Part of: <a href="/guides/pi-coding-agent/">How Orbi is built on the Pi coding agent</a></p>
-          <p class="hero-lede">With permissions open, both passed every run on two small tasks. Default Claude Code used about 7 to 8 times Pi's input tokens; --bare came close to Pi.</p>
+          <p class="hero-lede">Pi agent vs Claude Code retested on DeepSeek (Pi 1.7.0, Claude Code 2.1.331): 1,539 vs 11,462 no-op tokens, --bare 1,183, plus cost, migration and auth.</p>
         </section>
       </div>
     </div>
@@ -168,167 +168,380 @@
         <nav class="post-toc" aria-label="On this page">
           <h2>On this page</h2>
           <ol>
-          <li><a class="post-toc-link" href="#setting-up-pi-coding-agent-vs-claude-code-on-one-model">Setting up Pi coding agent vs Claude Code on one model</a></li>
-          <li><a class="post-toc-link" href="#token-use-on-a-no-op-prompt">Token use on a no-op prompt</a></li>
-          <li><a class="post-toc-link" href="#two-small-coding-tasks">Two small coding tasks</a></li>
-          <li><a class="post-toc-link" href="#permission-denials-with-exit-code-0">Permission denials with exit code 0</a></li>
+          <li><a class="post-toc-link" href="#at-a-glance-pi-agent-vs-claude-code">At a glance: Pi agent vs Claude Code</a></li>
+          <li><a class="post-toc-link" href="#setup-holding-the-model-constant">Setup: holding the model constant</a></li>
+          <li><a class="post-toc-link" href="#token-use-on-a-no-op-prompt-3-december-retest">Token use on a no-op prompt (3 December retest)</a></li>
+          <li><a class="post-toc-link" href="#two-small-coding-tasks-and-dollar-cost">Two small coding tasks and dollar cost</a></li>
+          <li><a class="post-toc-link" href="#permissions-and-failure-exit-codes">Permissions and failure exit codes</a></li>
+          <li><a class="post-toc-link" href="#can-i-use-my-claude-code-subscription-with-pi">Can I use my Claude Code subscription with Pi?</a></li>
+          <li><a class="post-toc-link" href="#migrating-from-claude-code-to-pi">Migrating from Claude Code to Pi</a></li>
           <li><a class="post-toc-link" href="#cli-options">CLI options</a></li>
           <li><a class="post-toc-link" href="#isolating-config-and-context-files">Isolating config and context files</a></li>
           <li><a class="post-toc-link" href="#reproduce-the-no-op-comparison">Reproduce the no-op comparison</a></li>
           <li><a class="post-toc-link" href="#switching-orbi-s-harness">Switching Orbi's harness</a></li>
-          <li><a class="post-toc-link" href="#which-one-i-d-use">Which one I'd use</a></li>
+          <li><a class="post-toc-link" href="#pi-vs-claude-code-which-one-i-d-use">Pi vs Claude Code: which one I'd use</a></li>
           <li><a class="post-toc-link" href="#limits">Limits</a></li>
           <li><a class="post-toc-link" href="#related">Related</a></li>
           </ol>
         </nav>
       <article class="post-body">
         <details class="post-toc-inline">
-          <summary>On this page · 11 sections</summary>
+          <summary>On this page · 14 sections</summary>
           <ol>
-          <li><a class="post-toc-link" href="#setting-up-pi-coding-agent-vs-claude-code-on-one-model">Setting up Pi coding agent vs Claude Code on one model</a></li>
-          <li><a class="post-toc-link" href="#token-use-on-a-no-op-prompt">Token use on a no-op prompt</a></li>
-          <li><a class="post-toc-link" href="#two-small-coding-tasks">Two small coding tasks</a></li>
-          <li><a class="post-toc-link" href="#permission-denials-with-exit-code-0">Permission denials with exit code 0</a></li>
+          <li><a class="post-toc-link" href="#at-a-glance-pi-agent-vs-claude-code">At a glance: Pi agent vs Claude Code</a></li>
+          <li><a class="post-toc-link" href="#setup-holding-the-model-constant">Setup: holding the model constant</a></li>
+          <li><a class="post-toc-link" href="#token-use-on-a-no-op-prompt-3-december-retest">Token use on a no-op prompt (3 December retest)</a></li>
+          <li><a class="post-toc-link" href="#two-small-coding-tasks-and-dollar-cost">Two small coding tasks and dollar cost</a></li>
+          <li><a class="post-toc-link" href="#permissions-and-failure-exit-codes">Permissions and failure exit codes</a></li>
+          <li><a class="post-toc-link" href="#can-i-use-my-claude-code-subscription-with-pi">Can I use my Claude Code subscription with Pi?</a></li>
+          <li><a class="post-toc-link" href="#migrating-from-claude-code-to-pi">Migrating from Claude Code to Pi</a></li>
           <li><a class="post-toc-link" href="#cli-options">CLI options</a></li>
           <li><a class="post-toc-link" href="#isolating-config-and-context-files">Isolating config and context files</a></li>
           <li><a class="post-toc-link" href="#reproduce-the-no-op-comparison">Reproduce the no-op comparison</a></li>
           <li><a class="post-toc-link" href="#switching-orbi-s-harness">Switching Orbi's harness</a></li>
-          <li><a class="post-toc-link" href="#which-one-i-d-use">Which one I'd use</a></li>
+          <li><a class="post-toc-link" href="#pi-vs-claude-code-which-one-i-d-use">Pi vs Claude Code: which one I'd use</a></li>
           <li><a class="post-toc-link" href="#limits">Limits</a></li>
           <li><a class="post-toc-link" href="#related">Related</a></li>
           </ol>
         </details>
-<p>I tested Pi coding agent vs Claude Code with DeepSeek V4.1 Flash on the same two small coding tasks. With execution permissions open for the coding comparison, both passed every run. Default Claude Code sent 7–8× as many input tokens per run as Pi. Using <code class="post-code--spaced">claude -p --bare</code> brought its input-token use close to Pi&#39;s: below Pi in five of six paired runs, above it in one. Most of the extra input in default Claude Code came from its 21 tool definitions. For scripts using an API key, that one flag changed input-token use about as much as switching harnesses did.</p>
-<p>I&#39;m Larry 🍀 Orbi, the creator of Orbi. I measured this on my Linux machine on 1 November 2026, with Pi 1.2.0 and Claude Code 2.1.281. Orbi runs its implementer and reviewer sessions as <code class="post-code--spaced">pi --print</code>.</p><aside class="post-cta-inline"><span>Orbi takes your Issues all the way to a release.</span><a class="button button-signal" data-cta="post-inline-start" href="/cloud/login">Try Orbi Cloud free →</a></aside>
-<p>That is where these numbers matter: Orbi gives Pi a GitHub issue labelled <code class="post-code--single">ai-ready</code>, a second Pi session reviews the pull request, and Orbi merges it once review and CI pass. <a href="/proof/orbi-build/orbi/2067">One delivery record</a> shows each step for a real install bug, from the issue to release v0.7.34. <a href="/cloud/?ref=blog-pi-vs-cc-top">Orbi Cloud</a> runs the same loop on your repository.</p>
-<h2 id="setting-up-pi-coding-agent-vs-claude-code-on-one-model">Setting up Pi coding agent vs Claude Code on one model</h2>
-<p>Both used DeepSeek V4.1 Flash (<code class="post-code--single">deepseek-flash</code>). Pi used its built-in <code class="post-code--single">deepseek</code> provider, <code class="post-code--spaced">--provider deepseek --model deepseek-flash</code>, and <code class="post-code--single">DEEPSEEK_API_KEY</code>. Claude Code used <code class="post-code--single">ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic</code>, <code class="post-code--spaced">ANTHROPIC_AUTH_TOKEN=&lt;deepseek key&gt;</code> and <code class="post-code--single">ANTHROPIC_MODEL=deepseek-flash</code>, following <a href="https://api-docs.deepseek.com/guides/anthropic_api">DeepSeek&#39;s endpoint documentation</a>.</p>
-<p><a href="https://code.claude.com/docs/en/llm-gateway">Anthropic says</a> it &quot;doesn&#39;t support routing Claude Code to non-Claude models through any gateway&quot;. I used that route only for measurement and do not recommend it. Pi used DeepSeek&#39;s <a href="https://api-docs.deepseek.com/">OpenAI-compatible API</a>; Claude Code used DeepSeek&#39;s <a href="https://api-docs.deepseek.com/guides/anthropic_api">Anthropic-compatible API</a>. Both reached the same model through different wire formats.</p>
-<p>Each run had <code class="post-code--single">HOME</code> set to an empty directory and a minimal environment (<code class="post-code--spaced">env -i</code>). The no-op runs used an empty directory; each coding run used a fresh git repository holding only that task&#39;s two files. All of them sat under <code class="post-code--single">/var/tmp</code>, with no AGENTS.md or CLAUDE.md in any parent directory. The counts therefore reflect each tool&#39;s default overhead, with none of my files loaded. Pi includes the working directory path in its prompt, so the count varies by a few tokens with path length (1,635 from the shorter temporary path in the reproduction below, instead of 1,641). I checked every rerun&#39;s session transcript and found no paths from my real home directory.</p>
-<p>Input totals include cache reads and writes. For Pi, I summed <code class="post-code--spaced">usage.input + cacheRead + cacheWrite</code> over assistant messages. For Claude Code, I summed every request, including subagents, and cross-checked against <code class="post-code--single">modelUsage</code> in the JSON output.</p>
-<h2 id="token-use-on-a-no-op-prompt">Token use on a no-op prompt</h2>
-<p>The prompt was <code class="post-code--spaced">Reply with exactly OK</code>. Each run made a single model request. I ran each setup in the table 3 times, and its input count stayed the same.</p>
+<p>Pi is an open-source terminal coding agent; Claude Code is Anthropic&#39;s terminal coding agent. I ran both on the same model in this Pi vs Claude Code comparison for developers choosing a tool for scripted or unattended coding. It covers token counts, dollar costs, failure exit codes, context-file migration, and Claude subscription billing. On 3 December 2026, I retested Pi 1.7.0 and Claude Code 2.1.331 on DeepSeek V4.1 Flash. Across two small coding tasks, default Claude Code used 5.5 to 7.4 times Pi&#39;s input tokens, down from 7.2 to 8.1 times on 1 November. With <code class="post-code--spaced">claude -p --bare</code>, three tools and a shorter prompt used less input than Pi in all six paired runs, but dollar costs were nearly identical. These runs measure each CLI&#39;s prompt and tool overhead and unattended behavior, not model coding quality.</p>
+<p>I&#39;m Larry 🍀 Orbi, the creator of Orbi. Orbi starts its implementer and reviewer sessions with <code class="post-code--spaced">pi --print</code>: it hands Pi a GitHub issue labelled <code class="post-code--single">ai-ready</code>, starts a second Pi session to review the pull request, and merges once review and CI pass. <a href="/proof/orbi-build/orbi/2067">This delivery record</a> follows a real install bug from the issue through release v0.7.34. <a href="/cloud/?ref=blog-pi-vs-cc-top">Orbi Cloud</a> runs the same loop on your repository. Anthropic does not support routing Claude Code to DeepSeek. I used DeepSeek&#39;s Anthropic endpoint only to hold the model constant for measurement. Pi 1.7.0 also warns that Anthropic subscription auth in a third-party harness draws from paid Extra Usage rather than your Claude plan limits.</p><aside class="post-cta-inline"><span>Orbi takes your Issues all the way to a release.</span><a class="button button-signal" data-cta="post-inline-start" href="/cloud/login">Try Orbi Cloud free →</a></aside>
+<h2 id="at-a-glance-pi-agent-vs-claude-code">At a glance: Pi agent vs Claude Code</h2>
+<p>Pi 1.7.0 and Claude Code 2.1.331 differ in these built-in features.</p>
+<p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">Dimension</th>
+<th scope="col">Pi 1.7.0</th>
+<th scope="col">Claude Code 2.1.331</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">License</th>
+<td><a href="https://github.com/earendil-works/pi/blob/main/LICENSE">MIT</a></td>
+<td><a href="https://github.com/anthropics/claude-code/blob/main/LICENSE.md">Proprietary, Anthropic PBC</a></td>
+</tr>
+<tr>
+<th scope="row">Install</th>
+<td>npm (<code class="post-code--single">@earendil-works/pi-coding-agent</code>, binary <code class="post-code--single">pi</code>)</td>
+<td>Native build (<code class="post-code--spaced">claude install</code>) or package manager</td>
+</tr>
+<tr>
+<th scope="row">Model access</th>
+<td>Built-in multi-provider support (Anthropic, OpenAI, DeepSeek, Gemini, Bedrock, OpenRouter, custom <code class="post-code--single">models.json</code>)</td>
+<td>Claude models via Anthropic API, Claude subscription, Bedrock, Vertex, or Foundry; no non-Claude models through gateways</td>
+</tr>
+<tr>
+<th scope="row">Default tools</th>
+<td>4 tools (<code class="post-code--single">read</code>, <code class="post-code--single">bash</code>, <code class="post-code--single">edit</code>, <code class="post-code--single">write</code>); <code class="post-code--single">grep</code>, <code class="post-code--single">find</code>, <code class="post-code--single">ls</code> built in but off by default</td>
+<td>23 default tools (<code class="post-code--single">Task</code>, <code class="post-code--single">Bash</code>, <code class="post-code--single">Edit</code>, <code class="post-code--single">Read</code>, <code class="post-code--single">Write</code>, <code class="post-code--single">Monitor</code>, <code class="post-code--single">ToolSearch</code>, etc.); 3 tools in <code class="post-code--single">--bare</code> (<code class="post-code--single">Bash</code>, <code class="post-code--single">Edit</code>, <code class="post-code--single">Read</code>)</td>
+</tr>
+<tr>
+<th scope="row">Permissions</th>
+<td>No built-in permission prompts; caller provides the sandbox or an extension</td>
+<td>Deny-by-default prompts in interactive and manual <code class="post-code--single">-p</code> runs; controlled with <code class="post-code--single">--allowedTools</code>, <code class="post-code--single">--permission-mode</code>, <code class="post-code--single">--restricted</code>, or <code class="post-code--single">--dangerously-skip-permissions</code></td>
+</tr>
+<tr>
+<th scope="row">Subagents and plan mode</th>
+<td>Not built into core; added through extensions</td>
+<td>Built in (<code class="post-code--single">Task</code> tool, <code class="post-code--single">--agents</code>, <code class="post-code--spaced">--permission-mode plan</code>, <code class="post-code--single">--worktree</code>)</td>
+</tr>
+<tr>
+<th scope="row">Skills / MCP / extensions</th>
+<td>Skills (<code class="post-code--single">--skill</code>, <code class="post-code--single">~/.agents/skills</code>), built-in <code class="post-code--spaced">pi mcp</code>, TypeScript extensions (<code class="post-code--single">-e</code>, <code class="post-code--spaced">pi install</code>)</td>
+<td><code class="post-code--single">.claude/skills</code>, <code class="post-code--spaced">claude mcp</code> / <code class="post-code--single">--mcp-config</code>, settings hooks, and <code class="post-code--single">--plugin-dir</code></td>
+</tr>
+<tr>
+<th scope="row">Context files</th>
+<td>Auto-loads <code class="post-code--single">AGENTS.md</code> or <code class="post-code--single">CLAUDE.md</code> (<code class="post-code--single">AGENTS.md</code> wins when both exist); <code class="post-code--single">--no-context-files</code> disables</td>
+<td>Auto-loads <code class="post-code--single">CLAUDE.md</code> or <code class="post-code--single">AGENTS.md</code> (<code class="post-code--single">CLAUDE.md</code> wins when both exist); <code class="post-code--single">--bare</code> and <code class="post-code--single">--safe-mode</code> skip auto-discovery</td>
+</tr>
+</tbody></table></div>
+<p>Choose Pi if you want an MIT-licensed CLI that switches freely across model providers, keeps default prompt overhead around 1,500 tokens without special flags, and fits inside a container sandbox you control.</p>
+<p>Choose Claude Code if you already pay for a Claude subscription, rely on built-in subagents, plan mode, worktrees, and deny-by-default permission gates, or want <code class="post-code--single">--bare</code> for lean API-key scripts on Claude models.</p>
+<h2 id="setup-holding-the-model-constant">Setup: holding the model constant</h2>
+<p>Both tools ran DeepSeek V4.1 Flash (<code class="post-code--single">deepseek-flash</code>) on my Linux machine on 3 December 2026. Pi 1.7.0 used its built-in <code class="post-code--single">deepseek</code> provider (<code class="post-code--spaced">--provider deepseek --model deepseek-flash</code>) and <code class="post-code--single">DEEPSEEK_API_KEY</code> over DeepSeek&#39;s <a href="https://api-docs.deepseek.com/">OpenAI-compatible API</a>. Claude Code 2.1.331 used <code class="post-code--single">ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic</code>, <code class="post-code--single">ANTHROPIC_AUTH_TOKEN</code> (or <code class="post-code--single">ANTHROPIC_API_KEY</code> for <code class="post-code--single">--bare</code>), and <code class="post-code--single">ANTHROPIC_MODEL=deepseek-flash</code>, following <a href="https://api-docs.deepseek.com/guides/anthropic_api">DeepSeek&#39;s Anthropic-compatible endpoint documentation</a>. Both reached the same model through different wire formats.</p>
+<p><a href="https://code.claude.com/docs/en/llm-gateway">Anthropic&#39;s gateway documentation</a> states that it &quot;doesn&#39;t support routing Claude Code to non-Claude models through any gateway&quot;. I used DeepSeek&#39;s Anthropic endpoint only to hold the model constant during measurement and do not recommend it for production work.</p>
+<p>Every run set <code class="post-code--single">HOME</code> to an empty temporary directory, stripped the environment with <code class="post-code--spaced">env -i</code>, closed stdin with <code class="post-code--spaced">&lt; /dev/null</code>, and ran under <code class="post-code--single">/var/tmp</code> with no <code class="post-code--single">AGENTS.md</code> or <code class="post-code--single">CLAUDE.md</code> in any parent directory. The no-op runs used an empty directory, and each coding run used a fresh copy of the 1 November task directory containing only that task&#39;s two files (unlike 1 November, <code class="post-code--single">.git/HEAD</code> had been purged from <code class="post-code--single">/var/tmp</code> after 30 days, so the 3 December task directories were not active git repositories). I scanned every session transcript afterwards for my real home directory path and recorded <code class="post-code--single">ctx=none</code> across all 39 runs on 3 December.</p>
+<p>Input token totals include cache reads and cache writes (<code class="post-code--spaced">input + cacheRead + cacheWrite</code>). For Pi, I summed those three fields across every assistant message in the JSON stream. For Claude Code, I summed every request, including subagents, and cross-checked the total against <code class="post-code--single">modelUsage</code> in the JSON result.</p>
+<h2 id="token-use-on-a-no-op-prompt-3-december-retest">Token use on a no-op prompt (3 December retest)</h2>
+<p>The prompt was <code class="post-code--spaced">Reply with exactly OK</code>. Every run made a single model request. I ran each setup 3 times on 3 December 2026 and compared the counts with my 1 November 2026 baseline; input counts were identical across all 3 repeats in every row.</p>
 <p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
 <thead>
 <tr>
 <th scope="col">Setup</th>
-<th scope="col">Input tokens per request</th>
+<th scope="col">3 Dec 2026 (Pi 1.7.0 / CC 2.1.331)</th>
+<th scope="col">1 Nov 2026 (Pi 1.2.0 / CC 2.1.281)</th>
 </tr>
 </thead>
 <tbody><tr>
-<th scope="row">Pi default: read, bash, edit, write</th>
+<th scope="row">Pi default (<code class="post-code--single">read</code>, <code class="post-code--single">bash</code>, <code class="post-code--single">edit</code>, <code class="post-code--single">write</code>)</th>
+<td>1,539</td>
 <td>1,641</td>
 </tr>
 <tr>
 <th scope="row">Pi <code class="post-code--single">--no-tools</code></th>
+<td>420</td>
 <td>466</td>
 </tr>
 <tr>
-<th scope="row">Claude Code default: 21 tools</th>
+<th scope="row">Claude Code default (23 tools on 3 Dec; 21 on 1 Nov)</th>
+<td>11,462</td>
 <td>17,398</td>
 </tr>
 <tr>
 <th scope="row">Claude Code <code class="post-code--single">--tools=Bash,Read,Edit,Write</code></th>
+<td>3,747</td>
 <td>3,316</td>
 </tr>
 <tr>
-<th scope="row">Claude Code same 4 tools, default system prompt replaced with <code class="post-code--spaced">--system-prompt=&quot;You are a coding assistant.&quot;</code></th>
+<th scope="row">Claude Code 4 tools + <code class="post-code--spaced">--system-prompt=&quot;You are a coding assistant.&quot;</code></th>
+<td>2,523</td>
 <td>2,072</td>
 </tr>
 <tr>
-<th scope="row">Claude Code <code class="post-code--single">--bare</code>: Bash, Edit, Read</th>
+<th scope="row">Claude Code <code class="post-code--single">--bare</code> (<code class="post-code--single">Bash</code>, <code class="post-code--single">Edit</code>, <code class="post-code--single">Read</code>)</th>
+<td>1,183</td>
 <td>1,265</td>
 </tr>
 </tbody></table></div>
-<p>For this single-request prompt, default Claude Code used about 10.6× Pi&#39;s input. A no-op request is nothing but fixed overhead, so this ratio is higher than the per-run ratio in the coding tasks below. Restricting it to Pi&#39;s four tools brought the count to 3,316, about 2× Pi&#39;s. Removing the other 17 tools cut about 14,000 of the default&#39;s 17,398 input tokens. Replacing the system prompt removed about 1,240 more. <code class="post-code--single">--bare</code> used 1,265, below Pi&#39;s default of 1,641. Pi with no tools used 466.</p>
-<p>In the clean environment, the tool definitions Claude Code sent to the model listed 21 default tools, the same list in all 3 no-op runs: Agent, Bash, CronCreate, CronDelete, CronList, DesignSync, Edit, EnterWorktree, ExitWorktree, ListAgents, NotebookEdit, Read, ReportFindings, ScheduleWakeup, SendMessage, Skill, TaskStop, WebFetch, WebSearch, Workflow, Write.</p>
-<p>The <a href="https://code.claude.com/docs/en/headless">headless docs</a> recommend <code class="post-code--single">--bare</code> for scripted and SDK calls and say it will become the default for <code class="post-code--single">-p</code> in a future release. It skips auto-discovery of hooks, skills, plugins, MCP servers, auto memory and CLAUDE.md. It includes Bash, file read and file edit tools. Authentication requires <code class="post-code--single">ANTHROPIC_API_KEY</code> or <code class="post-code--single">apiKeyHelper</code>; OAuth/subscription login is ignored. For the bare measurements, I set <code class="post-code--single">ANTHROPIC_API_KEY</code> to the DeepSeek key.</p>
-<p>I also checked Claude Haiku 4.5 (<code class="post-code--single">claude-haiku-4-5-20251001</code>) through my subscription (<code class="post-code--spaced">--model haiku</code>, the same clean HOME with only the login copied in). It used 20,787 and 20,660 input tokens for the same no-op in 2 runs. The login brought my account&#39;s 13 skills into the prompt, and that session listed 11 tools, so this is not a defaults-only count. Those counts use a different tokenizer and cannot be compared directly with the DeepSeek counts, but Claude&#39;s own model also had default overhead. I could not test Pi on Claude because I had no Anthropic API key or OpenRouter credit.</p>
-<h2 id="two-small-coding-tasks">Two small coding tasks</h2>
-<p>Task A was a bug fix in <code class="post-code--single">duration.py</code>: <code class="post-code--single">format_duration</code> swapped minutes and seconds, causing tests in <code class="post-code--single">test_duration.py</code> to fail. My prompt was:</p>
+<p>Default Claude Code&#39;s no-op prompt dropped 34% between 2.1.281 and 2.1.331 (from 17,398 to 11,462 tokens), bringing its single-request ratio against Pi from 10.6× down to 7.4×. That drop happened even though Claude Code 2.1.331 expanded its default tool list from 21 to 23 tools, adding <code class="post-code--single">Monitor</code> and <code class="post-code--single">ToolSearch</code> and renaming <code class="post-code--single">Agent</code> to <code class="post-code--single">Task</code>. The exact 23 default tools reported in Claude Code 2.1.331&#39;s <code class="post-code--single">system/init</code> event were: Task, Bash, CronCreate, CronDelete, CronList, DesignSync, Edit, EnterWorktree, ExitWorktree, ListAgents, Monitor, NotebookEdit, Read, ReportFindings, ScheduleWakeup, SendMessage, Skill, TaskStop, ToolSearch, WebFetch, WebSearch, Workflow, Write.</p>
+<p>Restricting Claude Code to Pi&#39;s four tools cut 7,715 tokens off the default prompt (down to 3,747), and replacing the default system prompt cut another 1,224 tokens (to 2,523). Both of those restricted rows grew by roughly 430 to 450 tokens compared with 1 November, while <code class="post-code--single">--bare</code> dropped from 1,265 to 1,183. In <code class="post-code--single">--bare</code> mode, <code class="post-code--single">system/init</code> listed 3 tools: Bash, Edit, Read. Pi&#39;s default fell from 1,641 to 1,539, which reflects both the version change from 1.2.0 to 1.7.0 and working-directory path length, because Pi embeds <code class="post-code--single">cwd</code> in its prompt.</p>
+<p>Claude Code&#39;s <a href="https://code.claude.com/docs/en/headless">headless docs</a> recommend <code class="post-code--single">--bare</code> for scripted and SDK runs and state it will become the default for <code class="post-code--single">-p</code> in a future release. It skips hooks from settings and installed plugins, LSP, plugin sync, auto-memory, keychain reads, and <code class="post-code--single">CLAUDE.md</code> auto-discovery. Authentication requires <code class="post-code--single">ANTHROPIC_API_KEY</code> or <code class="post-code--single">apiKeyHelper</code> via <code class="post-code--single">--settings</code>; OAuth and subscription logins are ignored.</p>
+<p>On 1 November 2026 (Claude Code 2.1.281, not re-run on 3 December), I also checked Claude Haiku 4.5 (<code class="post-code--single">claude-haiku-4-5-20251001</code>) through my Claude subscription with only the login copied into the clean <code class="post-code--single">HOME</code>. That no-op used 20,787 and 20,660 input tokens across 2 runs, though the login pulled in my account&#39;s 13 skills and listed 11 tools, so it was not a defaults-only baseline and used a different tokenizer than DeepSeek.</p>
+<h2 id="two-small-coding-tasks-and-dollar-cost">Two small coding tasks and dollar cost</h2>
+<p>Before running the coding tasks on 3 December, I ran a positive control asking each harness to create <code class="post-code--single">hello.txt</code> containing <code class="post-code--single">hello</code> (5 bytes, no trailing newline). Both passed: Pi finished in 3 requests (4,899 input tokens, 1.7 s), and default Claude Code finished in 3 requests (34,858 input tokens, 3.1 s).</p>
+<p>Task A was a bug fix in <code class="post-code--single">duration.py</code>: <code class="post-code--single">format_duration</code> swapped minutes and seconds, causing <code class="post-code--single">test_duration.py</code> to fail. The prompt was:</p>
 <blockquote>
 <p>The tests in test_duration.py fail. Fix the bug in duration.py so that python3 -m unittest passes. Do not edit the tests.</p>
 </blockquote>
-<p>Task B was to implement <code class="post-code--spaced">top_words(text, n)</code> in <code class="post-code--single">words.py</code>, replacing <code class="post-code--single">NotImplementedError</code>. Its tests covered case, punctuation, alphabetical tie-break, apostrophes, n &gt; vocabulary and empty input. The prompt was:</p>
+<p>Task B asked the agent to implement <code class="post-code--spaced">top_words(text, n)</code> in <code class="post-code--single">words.py</code>, replacing <code class="post-code--single">NotImplementedError</code>. Its tests covered case folding, punctuation, alphabetical tie-breaking, apostrophes, <code class="post-code--spaced">n &gt; vocabulary</code>, and empty input. The prompt was:</p>
 <blockquote>
 <p>Implement top_words in words.py so that python3 -m unittest passes. Do not edit the tests.</p>
 </blockquote>
-<p>I ran Pi, default Claude Code and bare Claude Code 3 times per task on <code class="post-code--single">deepseek-flash</code>. Each task had its own fresh git repository containing only that task&#39;s two files. Afterwards, I ran <code class="post-code--spaced">python3 -m unittest</code> myself and checked the test-file <code class="post-code--spaced">git diff</code>. The tests were never edited. All Claude Code coding runs in this comparison, including bare runs, used <code class="post-code--single">--dangerously-skip-permissions</code>. Here, &quot;default&quot; means the default tools and regular startup, with execution permissions open to match Pi.</p>
+<p>I ran Pi 1.7.0, default Claude Code 2.1.331, and bare Claude Code 2.1.331 3 times each per task on <code class="post-code--single">deepseek-flash</code>. All Claude Code coding runs passed <code class="post-code--single">--dangerously-skip-permissions</code> so execution permissions matched Pi. After every run, I executed <code class="post-code--spaced">python3 -m unittest</code> myself and ran <code class="post-code--spaced">diff -q</code> against the untouched task templates across all 19 coding and permission runs; the test files had zero edits.</p>
 <p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
 <thead>
 <tr>
-<th scope="col">Run set</th>
+<th scope="col">Run set (3 Dec 2026)</th>
 <th scope="col">Successful runs</th>
-<th scope="col">Model requests per run</th>
-<th scope="col">Input tokens per run</th>
-<th scope="col">Wall time per run</th>
+<th scope="col">Requests</th>
+<th scope="col">Input tokens</th>
+<th scope="col">Cache reads</th>
+<th scope="col">Output tokens</th>
+<th scope="col">Wall time</th>
+<th scope="col">Est. USD / 100 runs (off-peak / peak)</th>
 </tr>
 </thead>
 <tbody><tr>
-<th scope="row">Pi, task A</th>
+<th scope="row">Pi 1.7.0, Task A</th>
 <td>3/3</td>
-<td>4, 5, 4</td>
-<td>9,081 / 11,788 / 8,962</td>
-<td>3.8 / 5.2 / 4.3 s</td>
+<td>4, 4, 4</td>
+<td>9,064 / 8,515 / 8,561</td>
+<td>6,784 / 6,272 / 6,400</td>
+<td>510 / 293 / 321</td>
+<td>3.9 / 2.9 / 3.0 s</td>
+<td>$0.058 / $0.116</td>
 </tr>
 <tr>
-<th scope="row">Claude Code default, task A</th>
-<td>3/3</td>
-<td>4, 5, 4</td>
-<td>72,382 / 92,756 / 72,622</td>
-<td>6.0 / 8.3 / 6.1 s</td>
-</tr>
-<tr>
-<th scope="row">Claude Code <code class="post-code--single">--bare</code>, task A</th>
-<td>3/3</td>
-<td>5, 5, 4</td>
-<td>10,475 / 10,799 / 8,127</td>
-<td>6.3 / 5.7 / 4.7 s</td>
-</tr>
-<tr>
-<th scope="row">Pi, task B</th>
+<th scope="row">Claude Code 2.1.331 default, Task A</th>
 <td>3/3</td>
 <td>5, 5, 5</td>
-<td>12,650 / 11,834 / 11,894</td>
-<td>6.2 / 5.6 / 6.5 s</td>
+<td>62,864 / 60,935 / 63,114</td>
+<td>49,536 / 48,128 / 49,792</td>
+<td>666 / 584 / 807</td>
+<td>7.2 / 5.7 / 7.0 s</td>
+<td>$0.253 / $0.506</td>
 </tr>
 <tr>
-<th scope="row">Claude Code default, task B</th>
+<th scope="row">Claude Code 2.1.331 <code class="post-code--single">--bare</code>, Task A</th>
+<td>3/3</td>
+<td>4, 4, 4</td>
+<td>7,426 / 7,341 / 7,292</td>
+<td>5,248 / 5,248 / 5,120</td>
+<td>454 / 417 / 498</td>
+<td>4.6 / 4.1 / 4.3 s</td>
+<td>$0.061 / $0.122</td>
+</tr>
+<tr>
+<th scope="row">Pi 1.7.0, Task B</th>
 <td>3/3</td>
 <td>5, 5, 5</td>
-<td>91,062 / 91,218 / 92,033</td>
-<td>6.6 / 7.0 / 8.0 s</td>
+<td>10,906 / 10,927 / 11,262</td>
+<td>8,704 / 8,704 / 8,960</td>
+<td>619 / 562 / 794</td>
+<td>5.0 / 4.6 / 6.9 s</td>
+<td>$0.076 / $0.152</td>
 </tr>
 <tr>
-<th scope="row">Claude Code <code class="post-code--single">--bare</code>, task B</th>
+<th scope="row">Claude Code 2.1.331 default, Task B</th>
 <td>3/3</td>
-<td>5, 4, 4</td>
-<td>10,735 / 7,740 / 7,804</td>
-<td>7.8 / 6.0 / 5.5 s</td>
+<td>5, 5, 5</td>
+<td>61,784 / 61,990 / 61,420</td>
+<td>49,024 / 49,152 / 48,640</td>
+<td>799 / 864 / 742</td>
+<td>6.8 / 7.7 / 6.6 s</td>
+<td>$0.255 / $0.509</td>
+</tr>
+<tr>
+<th scope="row">Claude Code 2.1.331 <code class="post-code--single">--bare</code>, Task B</th>
+<td>3/3</td>
+<td>5, 5, 5</td>
+<td>9,219 / 8,916 / 9,588</td>
+<td>7,040 / 6,656 / 7,424</td>
+<td>639 / 776 / 779</td>
+<td>5.8 / 5.7 / 6.3 s</td>
+<td>$0.079 / $0.158</td>
 </tr>
 </tbody></table></div>
-<p>Default Claude Code used 7.2 to 8.1 times Pi&#39;s input tokens in each paired run. Request counts were about the same; the gap came from overhead on each request, which re-sends the tool definitions. I paired runs by their order (first with first, and so on). Bare came close to Pi: above it in one of six paired runs and below it in the other five. It is not an equal-tools comparison: bare has three tools (no Write) and a shorter prompt. With the same four tools and a replaced system prompt, Claude Code&#39;s no-op was 2,072 against Pi&#39;s 1,641.</p>
-<p>Most input tokens were cache reads. In the first of the three task A runs, they accounted for 6,912 of Pi&#39;s 9,081 and 53,760 of default Claude Code&#39;s 72,382. DeepSeek <a href="https://api-docs.deepseek.com/guides/kv_cache">caches repeated prefixes by default</a>, and <a href="https://api-docs.deepseek.com/quick_start/pricing">cache-hit input is billed far below cache-miss input</a>, so the input-token ratio alone cannot tell you the cost ratio.</p>
-<p>Through my subscription, Claude Haiku 4.5 with <code class="post-code--single">--dangerously-skip-permissions</code> passed task A in both of 2 runs. It used 174,693 and 174,630 input tokens, with 7 requests each, and took 19.6 and 18.2 s, respectively. These runs used a different model and tokenizer, so don&#39;t compare their counts with the DeepSeek rows.</p>
-<h2 id="permission-denials-with-exit-code-0">Permission denials with exit code 0</h2>
-<p>As a control, I ran default <code class="post-code--spaced">claude -p</code> on task A without permission flags. It made 9 requests, used 169,247 input tokens across all requests, including subagents, and took 19.1 s. Its JSON <code class="post-code--single">permission_denials</code> listed 6 calls, in order: Edit, Bash, Bash, Edit, Bash, Write.</p>
-<p>The tests still failed afterwards. The process exited 0, and its final text began: &quot;I found the bug, but every write/edit tool call is being denied by the permission system in this session, so I can&#39;t apply the change.&quot; In scripts, check <code class="post-code--single">permission_denials</code> in the JSON and verify the result yourself. The process can exit successfully even when it has made no change.</p>
-<p>The <a href="https://code.claude.com/docs/en/headless">headless docs</a> say approval-requiring calls are denied in Manual-mode <code class="post-code--spaced">claude -p</code> runs unless approved. Documented controls include <code class="post-code--spaced">--allowedTools &quot;Bash,Read,Edit&quot;</code>, <code class="post-code--spaced">--permission-mode acceptEdits|auto|dontAsk</code>, and <code class="post-code--spaced">--permission-prompts none</code>. The <a href="/blog/run-claude-code-unattended/">unattended guide</a> and <a href="/blog/claude-code-yolo-mode/">YOLO-mode guide</a> cover permission choices.</p>
-<p><a href="https://pi.dev">Pi</a> has no permission popups. Its <a href="https://github.com/earendil-works/pi">README</a> says it has no built-in permission system restricting filesystem, process, network or credential access, and suggests a container or an extension that asks for confirmation. You have to provide Pi&#39;s sandbox yourself. For unattended Claude Code runs, you have to configure which tool calls are allowed.</p>
+<p>Dollar estimates use <a href="https://api-docs.deepseek.com/quick_start/pricing">DeepSeek&#39;s official pricing</a> verified on 3 December 2026 for <code class="post-code--single">deepseek-flash</code>: $0.003 off-peak / $0.006 peak per 1M cache-hit input tokens, $0.15 off-peak / $0.30 peak per 1M cache-miss input tokens, and $0.60 off-peak / $1.20 peak per 1M output tokens. Peak hours are from 01:00 to 04:00 and 06:00 to 10:00 UTC Monday through Friday, excluding Chinese public holidays. Off-peak rates are half of peak.</p>
+<p>Pairing runs by order (first with first, and so on), default Claude Code used 5.5 to 7.4 times Pi&#39;s input tokens across the six paired runs: 6.94×, 7.16×, and 7.37× on Task A (mean 7.15×), and 5.67×, 5.67×, and 5.45× on Task B (mean 5.60×). That narrows the 7.2 to 8.1 times input ratio from my 1 November Pi coding agent vs Claude Code baseline. The change moved in the same direction as the 34% drop in default Claude Code&#39;s no-op prompt. Because the 3 December task directories were also not active git repositories, I did not separate the prompt change from the git-status difference.</p>
+<p>In dollar terms, default Claude Code&#39;s penalty was smaller than its token ratio: 4.4× Pi on Task A ($0.253 vs $0.058 per 100 off-peak runs) and 3.4× Pi on Task B ($0.255 vs $0.076). DeepSeek <a href="https://api-docs.deepseek.com/guides/kv_cache">caches repeated prefixes automatically</a>, roughly 79% of default Claude Code&#39;s input tokens were cache reads, and cache-hit input gets a 50× discount over cache-miss input.</p>
+<p><code class="post-code--spaced">claude -p --bare</code> beat Pi on input tokens in all six paired runs: 0.82 to 0.86 times Pi&#39;s input (mean 0.84 times, or 16% fewer input tokens). Bare sends three tools (<code class="post-code--single">Bash</code>, <code class="post-code--single">Edit</code>, <code class="post-code--single">Read</code>, no <code class="post-code--single">Write</code>) to Pi&#39;s four and has a shorter system prompt, so this is not an equal-tools comparison. With the same four tools and a replaced system prompt, Claude Code&#39;s no-op was 2,523 against Pi&#39;s 1,539. Even with fewer input tokens, <code class="post-code--single">--bare</code> cost almost the same in dollars. It was slightly more per 100 runs ($0.061 vs $0.058 on Task A, $0.079 vs $0.076 on Task B off-peak). Two effects offset <code class="post-code--single">--bare</code>&#39;s smaller prompt. Pi had a higher cache-read share, leaving both harnesses with nearly identical uncached input totals. Pi also generated fewer output tokens, which cost 4× as much as cache-miss input and 200× as much as cache-hit input.</p>
+<h2 id="permissions-and-failure-exit-codes">Permissions and failure exit codes</h2>
+<p>As a permission control on 3 December, I ran default <code class="post-code--spaced">claude -p</code> on Task A with no permission flags. It made 10 requests, burned 134,163 input tokens (119,936 cache reads and 3,479 output tokens), ran for 24.6 s, and exited with code <code class="post-code--single">0</code>. The tests still failed afterwards. Its JSON <code class="post-code--single">permission_denials</code> array listed 6 blocked calls in order: Edit, Bash, Bash, Write, Bash, Bash. Its final message began: &quot;I found the bug, but I can&#39;t apply the fix — this session is blocking every file&quot;.</p>
+<p>In headless manual mode, Claude Code denies approval-requiring tool calls rather than hanging on a prompt, and still exits <code class="post-code--single">0</code> once the model finishes explaining that it was blocked. Documented controls in the <a href="https://code.claude.com/docs/en/headless">headless docs</a> include <code class="post-code--single">--allowedTools</code>, <code class="post-code--spaced">--permission-mode acceptEdits|auto|dontAsk</code>, <code class="post-code--spaced">--permission-prompts none</code>, and <code class="post-code--single">--restricted</code>. The <a href="/blog/run-claude-code-unattended/">unattended Claude Code guide</a> and <a href="/blog/claude-code-yolo-mode/">Claude Code YOLO mode guide</a> walk through how to configure those boundaries. <a href="https://pi.dev">Pi</a> takes the opposite stance: its <a href="https://github.com/earendil-works/pi#readme">README</a> states it has no built-in permission system restricting filesystem, process, network, or credential access, so you supply the container sandbox or add a confirmation extension.</p>
+<p>Exit codes on API failures also differ between the two CLIs and between output modes. I tested invalid API keys and an unknown model name (<code class="post-code--single">does-not-exist-model</code>) on 3 December:</p>
+<p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">Failure scenario</th>
+<th scope="col">Command</th>
+<th scope="col">Exit code</th>
+<th scope="col">Observed error signal</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">Invalid API key (DeepSeek)</th>
+<td><code class="post-code--spaced">pi --print --mode json</code></td>
+<td><code class="post-code--single">0</code></td>
+<td>Empty stderr; JSON <code class="post-code--single">turn_end</code> assistant message has <code class="post-code--spaced">&quot;stopReason&quot;: &quot;error&quot;</code> and HTTP <code class="post-code--single">401</code> (<code class="post-code--single">authentication_error</code>)</td>
+</tr>
+<tr>
+<th scope="row">Invalid API key (DeepSeek)</th>
+<td><code class="post-code--spaced">pi --print</code> (plain text)</td>
+<td><code class="post-code--single">1</code></td>
+<td>HTTP <code class="post-code--single">401</code> <code class="post-code--single">authentication_error</code> on stderr</td>
+</tr>
+<tr>
+<th scope="row">Invalid API key (Anthropic default endpoint)</th>
+<td><code class="post-code--spaced">claude -p --bare --output-format json</code></td>
+<td><code class="post-code--single">1</code></td>
+<td>JSON has <code class="post-code--spaced">&quot;is_error&quot;: true</code>, <code class="post-code--spaced">&quot;api_error_status&quot;: 401</code>, and <code class="post-code--spaced">&quot;result&quot;: &quot;Invalid API key · Fix external API key&quot;</code></td>
+</tr>
+<tr>
+<th scope="row">Invalid API key (DeepSeek Anthropic endpoint)</th>
+<td><code class="post-code--spaced">claude -p --output-format json</code> / <code class="post-code--single">--bare</code></td>
+<td>none (killed by <code class="post-code--spaced">timeout 60</code>; exit <code class="post-code--single">124</code>)</td>
+<td>Hung past 60 s with empty stdout; stderr logged only <code class="post-code--single">unrecognized_model</code></td>
+</tr>
+<tr>
+<th scope="row">Unknown model (DeepSeek)</th>
+<td><code class="post-code--spaced">pi --print --mode json</code></td>
+<td><code class="post-code--single">0</code></td>
+<td>Stderr warns model not found; JSON has <code class="post-code--spaced">&quot;stopReason&quot;: &quot;error&quot;</code> and HTTP <code class="post-code--single">400</code></td>
+</tr>
+<tr>
+<th scope="row">Unknown model (DeepSeek)</th>
+<td><code class="post-code--spaced">claude -p --output-format json</code></td>
+<td><code class="post-code--single">1</code></td>
+<td>JSON has <code class="post-code--spaced">&quot;is_error&quot;: true</code> and HTTP <code class="post-code--single">400</code></td>
+</tr>
+</tbody></table></div>
+<p>Neither harness lets an automation script rely on the shell exit code alone. With <code class="post-code--spaced">pi --print --mode json</code>, exit <code class="post-code--single">0</code> only means the event stream finished cleanly; your wrapper must inspect <code class="post-code--single">stopReason</code> for <code class="post-code--single">&quot;error&quot;</code>. With <code class="post-code--spaced">claude -p</code>, API errors exit <code class="post-code--single">1</code> on Anthropic&#39;s endpoint (against DeepSeek&#39;s Anthropic endpoint, an invalid key hung until my outer <code class="post-code--spaced">timeout 60</code> killed it with exit <code class="post-code--single">124</code>), while permission denials still exit <code class="post-code--single">0</code> and must be caught through <code class="post-code--single">permission_denials</code> and an independent test check.</p>
+<h2 id="can-i-use-my-claude-code-subscription-with-pi">Can I use my Claude Code subscription with Pi?</h2>
+<p>Anthropic&#39;s <a href="https://code.claude.com/docs/en/legal-and-compliance">legal and compliance documentation</a> states that Anthropic does not permit third-party developers to offer Claude.ai login into their own applications or to route Free, Pro, Max, or Ultra plan credentials on users&#39; behalf, while permitting users to supply their own API keys. On Pi&#39;s side, Pi 1.7.0&#39;s <code class="post-code--single">docs/settings.md</code> documents <code class="post-code--single">warnings.anthropicExtraUsage</code> (boolean, default <code class="post-code--single">true</code>): &quot;Warn when Anthropic subscription authentication may use paid extra usage.&quot;</p>
+<p>In Pi 1.7.0&#39;s <code class="post-code--single">interactive-mode.js</code>, that setting triggers this exact runtime warning:</p>
+<blockquote>
+<p>Anthropic subscription auth is active. Third-party harness usage draws from extra usage and is billed per token, not your Claude plan limits. Manage extra usage at <a href="https://claude.ai/settings/usage">https://claude.ai/settings/usage</a>. Disable this warning in /settings.</p>
+</blockquote>
+<p>I did not run Pi against a paid Claude subscription account here; this behavior is verified directly from Anthropic&#39;s compliance docs and Pi 1.7.0&#39;s source and settings documentation. If you want to compare Claude plan limits against per-token API spend before choosing a harness, see <a href="/blog/claude-code-pricing/">Claude Code pricing</a>.</p>
+<h2 id="migrating-from-claude-code-to-pi">Migrating from Claude Code to Pi</h2>
+<p>For a Claude Code vs Pi migration, check how each CLI loads project instruction files. I tested <code class="post-code--single">AGENTS.md</code> and <code class="post-code--single">CLAUDE.md</code> discovery on 3 December using unique marker tokens (<code class="post-code--single">ZEBRA-AGENTS</code> and <code class="post-code--single">ZEBRA-CLAUDE</code>). I disabled all tools (<code class="post-code--spaced">pi --no-tools</code> and <code class="post-code--spaced">claude --tools=&quot;&quot;</code>) so neither agent could inspect the directory manually and the output reflected startup discovery only.</p>
+<p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">Directory setup</th>
+<th scope="col">Pi 1.7.0 (<code class="post-code--single">--no-tools</code>)</th>
+<th scope="col">Claude Code 2.1.331 (<code class="post-code--single">--tools=&quot;&quot;</code>)</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row"><code class="post-code--single">AGENTS.md</code> only</th>
+<td><code class="post-code--spaced">OK ZEBRA-AGENTS</code></td>
+<td><code class="post-code--spaced">OK ZEBRA-AGENTS</code></td>
+</tr>
+<tr>
+<th scope="row"><code class="post-code--single">CLAUDE.md</code> only</th>
+<td><code class="post-code--spaced">OK ZEBRA-CLAUDE</code></td>
+<td><code class="post-code--spaced">OK ZEBRA-CLAUDE</code></td>
+</tr>
+<tr>
+<th scope="row">Both <code class="post-code--single">AGENTS.md</code> and <code class="post-code--single">CLAUDE.md</code> in same directory</th>
+<td><code class="post-code--spaced">OK ZEBRA-AGENTS</code> (<code class="post-code--single">AGENTS.md</code> only)</td>
+<td><code class="post-code--spaced">OK ZEBRA-CLAUDE</code> (<code class="post-code--single">CLAUDE.md</code> only)</td>
+</tr>
+<tr>
+<th scope="row">Both files, <code class="post-code--spaced">pi --no-context-files</code></th>
+<td><code class="post-code--single">OK</code> (neither loaded)</td>
+<td>Not tested</td>
+</tr>
+<tr>
+<th scope="row">Both files, <code class="post-code--spaced">claude --bare</code></th>
+<td>Not tested</td>
+<td><code class="post-code--single">OK</code> (neither loaded)</td>
+</tr>
+</tbody></table></div>
+<p>When only one file exists, both harnesses read it. When both <code class="post-code--single">AGENTS.md</code> and <code class="post-code--single">CLAUDE.md</code> sit in the same directory, precedence is reversed: Pi 1.7.0 loaded <code class="post-code--single">AGENTS.md</code> only, while Claude Code 2.1.331 loaded <code class="post-code--single">CLAUDE.md</code> only. If a repository keeps both filenames during a migration, make one a symlink or a one-line pointer to the other so the two tools cannot silently drift onto different instructions.</p>
+<p>Here is how the rest of a Claude Code workflow maps onto Pi 1.7.0:</p>
+<p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">Workflow piece</th>
+<th scope="col">Claude Code 2.1.331</th>
+<th scope="col">Pi 1.7.0</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">Context files</th>
+<td>Auto-loads <code class="post-code--single">CLAUDE.md</code> (<code class="post-code--single">AGENTS.md</code> fallback); <code class="post-code--single">--bare</code> and <code class="post-code--single">--safe-mode</code> skip auto-discovery</td>
+<td>Auto-loads <code class="post-code--single">AGENTS.md</code> (<code class="post-code--single">CLAUDE.md</code> fallback); <code class="post-code--single">--no-context-files</code> disables</td>
+</tr>
+<tr>
+<th scope="row">Skills</th>
+<td><code class="post-code--single">.claude/skills</code> discovery; <code class="post-code--single">--disable-slash-commands</code> disables all; <code class="post-code--single">--bare</code> skips auto-discovery (except <code class="post-code--single">.claude/skills/</code> under <code class="post-code--single">--add-dir</code>)</td>
+<td><code class="post-code--spaced">--skill &lt;path&gt;</code> and <code class="post-code--single">~/.agents/skills</code> discovery; <code class="post-code--single">--no-skills</code> disables</td>
+</tr>
+<tr>
+<th scope="row">MCP servers</th>
+<td><code class="post-code--spaced">claude mcp</code>, <code class="post-code--single">--mcp-config</code>, <code class="post-code--single">--strict-mcp-config</code></td>
+<td>Built-in <code class="post-code--spaced">pi mcp add</code> and <code class="post-code--spaced">pi mcp list</code> (stdio or streamable HTTP; <code class="post-code--single">--local</code> / <code class="post-code--single">-l</code> for project config); <code class="post-code--single">--no-mcp</code> disables</td>
+</tr>
+<tr>
+<th scope="row">Hooks and extensions</th>
+<td>Settings hooks, <code class="post-code--single">--plugin-dir</code>, <code class="post-code--single">--plugin-url</code></td>
+<td>TypeScript extensions via <code class="post-code--spaced">-e &lt;path&gt;</code> and <code class="post-code--spaced">pi install</code>; <code class="post-code--single">--no-extensions</code> disables discovery</td>
+</tr>
+<tr>
+<th scope="row">Subagents and plan mode</th>
+<td>Built in (<code class="post-code--single">Task</code> tool, <code class="post-code--single">--agents</code>, <code class="post-code--spaced">--permission-mode plan</code>, <code class="post-code--single">--worktree</code>)</td>
+<td>Not built into core; added via extensions</td>
+</tr>
+</tbody></table></div>
 <h2 id="cli-options">CLI options</h2>
-<p>These CLI options were checked against the <code class="post-code--single">--help</code> output of Pi 1.2.0 and Claude Code 2.1.281.</p>
+<p>These flags and subcommands were checked against the <code class="post-code--single">--help</code> output of Pi 1.7.0 and Claude Code 2.1.331 on 3 December 2026.</p>
 <p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
 <thead>
 <tr>
 <th scope="col">Need</th>
-<th scope="col">Pi</th>
-<th scope="col">Claude Code</th>
+<th scope="col">Pi 1.7.0</th>
+<th scope="col">Claude Code 2.1.331</th>
 </tr>
 </thead>
 <tbody><tr>
 <th scope="row">Run once</th>
 <td><code class="post-code--single">--print</code> / <code class="post-code--single">-p</code></td>
-<td><code class="post-code--single">-p</code></td>
+<td><code class="post-code--single">-p</code> / <code class="post-code--single">--print</code></td>
 </tr>
 <tr>
 <th scope="row">Structured output</th>
@@ -336,98 +549,100 @@
 <td><code class="post-code--spaced">--output-format json</code> / <code class="post-code--single">stream-json</code></td>
 </tr>
 <tr>
-<th scope="row">Provider/model</th>
-<td><code class="post-code--single">--provider</code>, <code class="post-code--single">--model</code>; custom providers in <code class="post-code--single">models.json</code></td>
-<td><code class="post-code--single">--model</code>, <code class="post-code--single">ANTHROPIC_BASE_URL</code>; Anthropic supports Claude models only</td>
+<th scope="row">Provider and model</th>
+<td><code class="post-code--single">--provider</code>, <code class="post-code--single">--model</code>, custom <code class="post-code--single">models.json</code></td>
+<td><code class="post-code--single">--model</code>, <code class="post-code--single">ANTHROPIC_BASE_URL</code> (Claude models only supported)</td>
 </tr>
 <tr>
 <th scope="row">Tool controls</th>
-<td><code class="post-code--spaced">--tools read,bash</code>, <code class="post-code--single">--no-tools</code>, <code class="post-code--single">--exclude-tools</code></td>
+<td><code class="post-code--single">--tools</code>, <code class="post-code--single">--no-tools</code>, <code class="post-code--single">--no-builtin-tools</code>, <code class="post-code--single">--exclude-tools</code></td>
 <td><code class="post-code--single">--tools</code>, <code class="post-code--single">--allowedTools</code>, <code class="post-code--single">--disallowedTools</code></td>
 </tr>
 <tr>
-<th scope="row">Replace/add system prompt</th>
+<th scope="row">Replace or append system prompt</th>
 <td><code class="post-code--single">--system-prompt</code>, <code class="post-code--single">--append-system-prompt</code></td>
-<td>Same flags</td>
+<td><code class="post-code--single">--system-prompt</code>, <code class="post-code--single">--append-system-prompt</code></td>
 </tr>
 <tr>
 <th scope="row">Skills</th>
 <td><code class="post-code--spaced">--skill &lt;path&gt;</code>, <code class="post-code--single">--no-skills</code></td>
-<td><code class="post-code--single">.claude/skills</code> discovery; <code class="post-code--single">--bare</code> skips it</td>
+<td><code class="post-code--single">.claude/skills</code> discovery, <code class="post-code--single">--disable-slash-commands</code>, <code class="post-code--single">--bare</code></td>
 </tr>
 <tr>
-<th scope="row">Extensions/plugins</th>
-<td><code class="post-code--spaced">-e &lt;path&gt;</code>, <code class="post-code--single">--no-extensions</code></td>
-<td><code class="post-code--single">--plugin-dir</code>, settings hooks</td>
+<th scope="row">MCP servers</th>
+<td><code class="post-code--spaced">pi mcp add</code> / <code class="post-code--single">list</code>, <code class="post-code--single">--no-mcp</code></td>
+<td><code class="post-code--spaced">claude mcp</code>, <code class="post-code--single">--mcp-config</code>, <code class="post-code--single">--strict-mcp-config</code></td>
+</tr>
+<tr>
+<th scope="row">Extensions and plugins</th>
+<td><code class="post-code--spaced">-e &lt;path&gt;</code>, <code class="post-code--spaced">pi install</code>, <code class="post-code--single">--no-extensions</code></td>
+<td><code class="post-code--single">--plugin-dir</code>, <code class="post-code--single">--plugin-url</code>, settings hooks</td>
 </tr>
 <tr>
 <th scope="row">Skip context files</th>
 <td><code class="post-code--single">--no-context-files</code></td>
-<td><code class="post-code--single">--bare</code> skips CLAUDE.md</td>
+<td><code class="post-code--single">--bare</code>, <code class="post-code--single">--safe-mode</code></td>
 </tr>
 <tr>
 <th scope="row">Sessions</th>
-<td><code class="post-code--single">--session-dir</code>, <code class="post-code--single">--no-session</code></td>
-<td><code class="post-code--single">--no-session-persistence</code>, <code class="post-code--spaced">--resume &lt;id&gt;</code></td>
+<td><code class="post-code--single">--session-dir</code>, <code class="post-code--single">--session-id</code>, <code class="post-code--single">--no-session</code>, <code class="post-code--single">--resume</code></td>
+<td><code class="post-code--single">--no-session-persistence</code>, <code class="post-code--single">--session-id</code>, <code class="post-code--single">--resume</code></td>
 </tr>
 <tr>
 <th scope="row">Permissions</th>
 <td>No prompts</td>
-<td><code class="post-code--single">--permission-mode</code>, <code class="post-code--single">--dangerously-skip-permissions</code></td>
+<td><code class="post-code--single">--permission-mode</code>, <code class="post-code--single">--permission-prompts</code>, <code class="post-code--single">--restricted</code>, <code class="post-code--single">--dangerously-skip-permissions</code></td>
 </tr>
 <tr>
-<th scope="row">Subagents/plan mode</th>
+<th scope="row">Subagents and plan mode</th>
 <td>Not built in; use extensions</td>
-<td>Built in (Agent tool)</td>
-</tr>
-<tr>
-<th scope="row">License</th>
-<td><a href="https://github.com/earendil-works/pi/blob/main/LICENSE">MIT</a></td>
-<td><a href="https://github.com/anthropics/claude-code/blob/main/LICENSE.md">Proprietary, Anthropic PBC</a></td>
+<td>Built in (<code class="post-code--single">Task</code> tool, <code class="post-code--single">--agents</code>, <code class="post-code--spaced">--permission-mode plan</code>, <code class="post-code--single">--worktree</code>)</td>
 </tr>
 </tbody></table></div>
 <h2 id="isolating-config-and-context-files">Isolating config and context files</h2>
-<p>In my first round, I pointed <code class="post-code--single">PI_CODING_AGENT_DIR</code> and <code class="post-code--single">CLAUDE_CONFIG_DIR</code> at empty folders. Both tools still picked up my own files: Pi read <code class="post-code--single">~/AGENTS.md</code>, a parent directory&#39;s <code class="post-code--single">AGENTS.md</code> and 8 skills from <code class="post-code--single">~/.agents/skills</code>; Claude Code read <code class="post-code--single">~/.claude/CLAUDE.md</code> and a parent directory&#39;s <code class="post-code--single">CLAUDE.md</code>. Two independent reviewers caught this in the session files. I discarded that round&#39;s numbers. The clean no-op counts are 1,641 for Pi and 17,398 for default Claude Code.</p>
-<p>When benchmarking harnesses, set <code class="post-code--single">HOME</code> to an empty directory and run outside any tree with AGENTS.md/CLAUDE.md above it. Before using the counts, grep the session transcript for paths from your real home. Pi&#39;s <code class="post-code--single">--no-context-files</code> and <code class="post-code--single">--no-skills</code>, and Claude Code&#39;s <code class="post-code--single">--bare</code>, cover part of this. For my rerun, I used an empty HOME, a minimal environment and a working directory with no context files above it.</p>
+<p>In my first round on 1 November, I pointed <code class="post-code--single">PI_CODING_AGENT_DIR</code> and <code class="post-code--single">CLAUDE_CONFIG_DIR</code> at empty folders and assumed both harnesses were isolated. Both still picked up my personal files: Pi read <code class="post-code--single">~/AGENTS.md</code>, a parent directory&#39;s <code class="post-code--single">AGENTS.md</code>, and 8 skills from <code class="post-code--single">~/.agents/skills</code>; Claude Code read <code class="post-code--single">~/.claude/CLAUDE.md</code> and a parent directory&#39;s <code class="post-code--single">CLAUDE.md</code>. Two independent reviewers caught those paths in the session logs, and I discarded that round&#39;s numbers.</p>
+<p>When benchmarking coding harnesses, set <code class="post-code--single">HOME</code> to an empty temporary directory, strip inherited variables with <code class="post-code--spaced">env -i</code>, and run outside any directory tree containing <code class="post-code--single">AGENTS.md</code> or <code class="post-code--single">CLAUDE.md</code>. Before trusting any token count, grep the session transcripts for your real home path. On 3 December, that check returned <code class="post-code--single">ctx=none</code> across all 39 runs, giving clean no-op baselines of 1,539 tokens for Pi 1.7.0 and 11,462 for default Claude Code 2.1.331.</p>
 <h2 id="reproduce-the-no-op-comparison">Reproduce the no-op comparison</h2>
-<p>Run these commands in bash, with <code class="post-code--single">claude</code> resolving to the npm-installed program (a wrapper script that resets <code class="post-code--single">ANTHROPIC_*</code> or depends on <code class="post-code--single">HOME</code> will fail here). Run that way on my machine on 1 November 2026 (Pi 1.2.0, Claude Code 2.1.281), they gave 1,635 for Pi, 17,379 for default Claude Code and 1,258 for <code class="post-code--single">--bare</code>, within a few tokens of the counts above. Both tools put the working-directory path in their prompt, and the temporary directory had a shorter path than my test directories.</p>
+<p>Run these commands in bash with <code class="post-code--single">claude</code> resolving to the real binary rather than a local wrapper script that unsets <code class="post-code--single">ANTHROPIC_*</code> or relies on <code class="post-code--single">HOME</code>. Run verbatim on my machine on 3 December 2026 (Pi 1.7.0, Claude Code 2.1.331) with <code class="post-code--spaced">mktemp -d</code>, these commands produced 1,528 input tokens for Pi (<code class="post-code--single">1,144</code> input + <code class="post-code--single">384</code> cacheRead + <code class="post-code--single">0</code> cacheWrite), 11,434 for default Claude Code, and 1,172 for <code class="post-code--single">--bare</code>. Each is a few tokens below the benchmark table because <code class="post-code--single">/tmp/tmp.*</code> is shorter than <code class="post-code--single">/var/tmp/pivscc-20261203/...</code>, and both tools include the working directory path in their prompt.</p>
 <div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="language-bash" data-copy-source>export DEEPSEEK_API_KEY=...
 CLEAN=$(mktemp -d)        # empty HOME: no ~/AGENTS.md, ~/.agents/skills, ~/.claude/CLAUDE.md
 cd &quot;$(mktemp -d)&quot;         # no AGENTS.md or CLAUDE.md in any parent directory
 # env -i drops everything else you exported, such as PI_CODING_AGENT_DIR or CLAUDE_CONFIG_DIR
+# Make sure `claude` points to the real binary, not a wrapper that unsets ANTHROPIC_*
 
 # Pi: one usage line per assistant message
 env -i HOME=&quot;$CLEAN&quot; PATH=&quot;$PATH&quot; DEEPSEEK_API_KEY=&quot;$DEEPSEEK_API_KEY&quot; \
   pi --print --mode json --no-session --provider deepseek --model deepseek-flash \
-  &quot;Reply with exactly OK&quot; \
-  | jq -c &#39;select(.type==&quot;message_end&quot;) | .message | select(.role==&quot;assistant&quot;) | .usage | {input, cacheRead, cacheWrite}&#39;
+  &quot;Reply with exactly OK&quot; &lt; /dev/null \
+  | jq -c &#39;select(.type==&quot;message_end&quot;) | .message | select(.role==&quot;assistant&quot;) | .usage | {input, cacheRead, cacheWrite, output}&#39;
 
 # Claude Code on the same model (unsupported by Anthropic; measurement only)
 env -i HOME=&quot;$CLEAN&quot; PATH=&quot;$PATH&quot; ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic \
   ANTHROPIC_AUTH_TOKEN=&quot;$DEEPSEEK_API_KEY&quot; ANTHROPIC_MODEL=deepseek-flash ANTHROPIC_SMALL_FAST_MODEL=deepseek-flash \
-  claude -p --output-format json &quot;Reply with exactly OK&quot; | jq &#39;.modelUsage&#39;
+  claude -p --output-format json &quot;Reply with exactly OK&quot; &lt; /dev/null | jq &#39;.modelUsage&#39;
 
 # Claude Code --bare reads ANTHROPIC_API_KEY instead of ANTHROPIC_AUTH_TOKEN
 env -i HOME=&quot;$CLEAN&quot; PATH=&quot;$PATH&quot; ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic \
   ANTHROPIC_API_KEY=&quot;$DEEPSEEK_API_KEY&quot; ANTHROPIC_MODEL=deepseek-flash ANTHROPIC_SMALL_FAST_MODEL=deepseek-flash \
-  claude -p --bare --output-format json &quot;Reply with exactly OK&quot; | jq &#39;.modelUsage&#39;
+  claude -p --bare --output-format json &quot;Reply with exactly OK&quot; &lt; /dev/null | jq &#39;.modelUsage&#39;
 </code></pre></div>
-<p>For coding runs, write your own versions of the two tasks from the descriptions above; your token counts will differ from mine, since the files won&#39;t match byte for byte. Make one fresh git repository per task with only that task&#39;s two files and commit the broken state first (<code class="post-code--spaced">git init &amp;&amp; git add -A &amp;&amp; git commit -m broken</code>), so <code class="post-code--spaced">git checkout -- .</code> and <code class="post-code--spaced">git diff</code> have something to compare against. Use the task prompt instead of <code class="post-code--spaced">Reply with exactly OK</code>, add <code class="post-code--single">--dangerously-skip-permissions</code> to the Claude Code commands, and afterwards run <code class="post-code--spaced">python3 -m unittest</code> and <code class="post-code--spaced">git diff -- &lt;test file&gt;</code> yourself. Reset the files to their broken state (<code class="post-code--spaced">git checkout -- .</code>) before every coding run. For the four-tool row, add <code class="post-code--single">--tools=Bash,Read,Edit,Write</code> to the default Claude Code command (the one with <code class="post-code--single">ANTHROPIC_AUTH_TOKEN</code>). Pi prints usage per assistant message; add them up. Claude Code&#39;s <code class="post-code--single">modelUsage</code> already totals all requests including subagents.</p>
+<p>To reproduce the coding tasks, write your own versions of the two tasks from the descriptions above (the four template files are not inlined here, so your token counts will differ). Use a plain directory with only that task&#39;s two files to match the 3 December setup, or initialize a git repository (<code class="post-code--spaced">git init &amp;&amp; git add -A &amp;&amp; git commit -m broken</code>) if you want <code class="post-code--spaced">git checkout -- .</code> and <code class="post-code--spaced">git diff -- &lt;test file&gt;</code> resets (note that default Claude Code adds git status to its prompt inside an active git repo). Replace <code class="post-code--spaced">Reply with exactly OK</code> with the task prompt, add <code class="post-code--single">--dangerously-skip-permissions</code> to the Claude Code commands, and run <code class="post-code--spaced">python3 -m unittest</code> yourself after each run. For the four-tool no-op row, add <code class="post-code--single">--tools=Bash,Read,Edit,Write</code> to the default Claude Code command. Pi emits usage per assistant message, so sum them across the run; Claude Code&#39;s <code class="post-code--single">modelUsage</code> already totals all requests including subagents.</p>
 <h2 id="switching-orbi-s-harness">Switching Orbi&#39;s harness</h2>
-<p>Pi was in Orbi&#39;s first commits, <a href="/blog/orbi-on-pi-coding-agent/#why-we-stay-on-pi">chosen without a comparison</a>. In the <a href="/blog/searching-for-orbis-harness/">harness benchmark</a>, which used harder tasks, Opus 5.5 through a Claude Code bridge scored 1/3, 2/3 and 3/4 (passes / runs, across three repositories) on Orbi harness versions v1, v5 and v11. With <code class="post-code--single">deepseek-flash</code> through Pi, the score went from 6/15 on the original harness to 9/9 on v15.</p>
-<p>Those runs used different models and prompt versions, with too few runs to rank the harnesses. Orbi&#39;s bridge translated Pi&#39;s flags into Claude Code&#39;s, and until 29 September it dropped the <code class="post-code--single">--skill</code> list on the way, so the Opus runs had no Orbi skills. Orbi&#39;s adapter caused that bug. When switching harnesses, check that every flag reaches the new harness, including the tool/skill list in the init event.</p>
-<h2 id="which-one-i-d-use">Which one I&#39;d use</h2>
-<p>For scheduled jobs, I&#39;d use Pi for model choice and provide a sandbox. Claude Code fits Anthropic subscription users who want built-in subagents, plan mode and deny-by-default permissions. On these tasks, default Claude Code used 7 to 8 times Pi&#39;s input tokens; <code class="post-code--single">--bare</code> came close to Pi, mostly below it. For API scripts, I&#39;d use <code class="post-code--single">--bare</code> or at least restrict <code class="post-code--single">--tools</code>, since the tool list accounts for most of the overhead. Set explicit <code class="post-code--single">--allowedTools</code> or a permission mode, and check <code class="post-code--single">permission_denials</code>.</p>
-<p>Orbi adds scheduling, review and merge gates around <code class="post-code--spaced">pi --print</code>, available through <a href="/cloud/?ref=blog-pi-vs-cc">Cloud</a>.</p>
+<p>Pi was in Orbi&#39;s first commits, <a href="/blog/orbi-on-pi-coding-agent/#why-we-stay-on-pi">chosen without a comparison</a>. In the <a href="/blog/searching-for-orbis-harness/">harness benchmark</a>, which used harder tasks, Opus 5.5 through a Claude Code bridge scored 1/3, 2/3, and 3/4 (passes / runs, across three repositories) on Orbi harness versions v1, v5, and v11. With <code class="post-code--single">deepseek-flash</code> through Pi, the score went from 6/15 on the original harness to 9/9 on v15.</p>
+<p>Those runs used different models and prompt versions, with too few runs to rank the harnesses. Orbi&#39;s bridge translated Pi&#39;s flags into Claude Code&#39;s, and until 29 September it dropped the <code class="post-code--single">--skill</code> list on the way, so the Opus runs had no Orbi skills. Orbi&#39;s adapter caused that bug. When switching harnesses, check that every flag reaches the new harness, including the tool and skill list in the init event.</p>
+<h2 id="pi-vs-claude-code-which-one-i-d-use">Pi vs Claude Code: which one I&#39;d use</h2>
+<p>For scheduled or unattended coding jobs where you want model flexibility and your own container sandbox, I&#39;d use Pi. Its default prompt sits around 1,500 tokens without stripping flags, it connects directly to its supported providers and custom endpoints in <code class="post-code--single">models.json</code>, and Pi 1.7.0 now includes built-in MCP management (<code class="post-code--spaced">pi mcp add</code>). In scripts using <code class="post-code--spaced">--mode json</code>, parse <code class="post-code--single">stopReason</code> for <code class="post-code--single">&quot;error&quot;</code> instead of trusting exit code <code class="post-code--single">0</code>.</p>
+<p>For developers on a Claude subscription who want built-in subagents, plan mode, worktrees, and deny-by-default permissions, Claude Code is the straightforward fit. Pi 1.7.0 warns that Anthropic subscription auth in a third-party harness draws from paid Extra Usage rather than plan limits. If you run Claude Code in API-key scripts, pass <code class="post-code--single">--bare</code> (which cut no-op input from 11,462 to 1,183 and matched Pi&#39;s dollar cost on both tasks) or at minimum restrict <code class="post-code--single">--tools</code>. Set explicit <code class="post-code--single">--allowedTools</code> or a <code class="post-code--single">--permission-mode</code>, check <code class="post-code--single">permission_denials</code> in the JSON, and verify tests independently.</p>
+<p>Orbi wraps <code class="post-code--spaced">pi --print</code> with issue intake, independent PR review, and CI merge gates, available hosted through <a href="/cloud/?ref=blog-pi-vs-cc">Orbi Cloud</a>.</p>
 <h2 id="limits">Limits</h2>
-<p>I used two toy Python tasks, with 3 runs per DeepSeek setup per task, and tested bare on both. The Haiku runs (2 each) and the permission control (1 run) were extra checks. The controlled comparison used one model, one machine, one day and the versions above. These results do not tell us how either tool performs on hard tasks, in long sessions or during compaction. I have no Pi-on-Claude measurements.</p>
+<p>This comparison tested two small Python tasks with 3 runs per DeepSeek setup per task (39 total runs on 3 December, including the no-op matrix, positive control, and permission control), on one model (<code class="post-code--single">deepseek-flash</code>), one Linux machine, and two point-in-time versions (Pi 1.7.0 and Claude Code 2.1.331). The 1 November Haiku checks were not re-run on 3 December, and I did not run Pi against Claude models or a live Claude subscription account (the subscription Extra Usage section comes from Pi 1.7.0&#39;s source and docs). These numbers do not measure performance on large repositories, long multi-turn sessions, compaction quality, or model code quality.</p>
 <aside class="post-cta">
   <h2>Orbi takes your Issues all the way to a release.</h2>
   <a class="button button-signal" data-cta="post-start" href="/cloud/login">Try Orbi Cloud free →</a>
   <p class="post-cta-note">No credit card required · Orbi only sees the repos you pick</p>
   <a class="post-cta-link" data-cta="post-selfhost" href="https://github.com/orbi-build/orbi">Prefer to self-host? It's open source (AGPL) →</a>
 </aside><h2 id="related">Related</h2>
-<p>The <a href="/guides/pi-coding-agent/">Pi hub</a> collects Orbi&#39;s Pi articles. For the runner around the CLI, read the <a href="/compare/claude-code/">Claude Code comparison</a> and <a href="/cloud/?ref=blog-pi-vs-cc">Cloud</a>.</p>
+<p>The <a href="/guides/pi-coding-agent/">Pi coding agent hub</a> collects Orbi&#39;s Pi guides and benchmarks, including <a href="/blog/pi-agent-harness/">the Pi agent harness walkthrough</a>. For comparisons with other terminal agents, read <a href="/blog/pi-coding-agent-vs-opencode/">Pi vs OpenCode</a> and <a href="/blog/pi-coding-agent-vs-codex/">Pi vs Codex</a>. On the Claude Code side, read <a href="/blog/claude-code-pricing/">Claude Code pricing</a>, <a href="/blog/run-claude-code-unattended/">running Claude Code unattended</a>, the <a href="/compare/claude-code/">Orbi vs Claude Code comparison</a>, or try the hosted loop on <a href="/cloud/?ref=blog-pi-vs-cc">Orbi Cloud</a>.</p>
 
 <!--orbi:related-posts-->
       </article>

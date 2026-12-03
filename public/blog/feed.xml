@@ -188,11 +188,11 @@
       <description>On three small tasks with DeepSeek, both passed every run. Default Claude Code used 1.9-3.0x OpenCode's input tokens; Claude Code --bare used 0.21-0.36x.</description>
     </item>
     <item>
-      <title>Pi coding agent vs Claude Code: same model, measured</title>
+      <title>Pi vs Claude Code (Pi coding agent): same model</title>
       <link>https://orbi.build/blog/pi-coding-agent-vs-claude-code/</link>
       <guid isPermaLink="true">https://orbi.build/blog/pi-coding-agent-vs-claude-code/</guid>
       <pubDate>Sun, 01 Nov 2026 00:00:00 GMT</pubDate>
-      <description>With permissions open, both passed every run on two small tasks. Default Claude Code used about 7 to 8 times Pi's input tokens; --bare came close to Pi.</description>
+      <description>Pi agent vs Claude Code retested on DeepSeek (Pi 1.7.0, Claude Code 2.1.331): 1,539 vs 11,462 no-op tokens, --bare 1,183, plus cost, migration and auth.</description>
     </item>
     <item>
       <title>Pi extensions in production: isolate, then write one</title>
