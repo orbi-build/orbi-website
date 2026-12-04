@@ -263,6 +263,10 @@ Shipping notes from the root domain: what each delivery run hit, what fixed
 it, and the numbers behind both, traced to the issues they came from. RSS
 feed of the English posts: https://orbi.build/blog/feed.xml
 
+- Orbi weekly #9: not sure what to change? Orbi (English):
+  https://orbi.build/blog/orbi-weekly-9/
+- Orbi 周报 #9：没想好改什么，也能直接开工 (Chinese):
+  https://orbi.build/zh/blog/orbi-weekly-9/
 - How Claude Code and Orbi stop agent review loops (English):
   https://orbi.build/blog/claude-code-team-code-review/
 - Claude Code 团队和 Orbi 怎样让 agent 审查循环停下来 (Chinese):
@@ -401,11 +405,11 @@ feed of the English posts: https://orbi.build/blog/feed.xml
   https://orbi.build/zh/blog/opencode-alternatives/
 - Claude Code pricing: Pro, Max, Ultra, Team and API (English):
   https://orbi.build/blog/claude-code-pricing/
-- Cursor vs Claude Code: workflow, plans and usage (English):
+- Cursor vs Claude Code: CLI, workflow, plans and usage (English):
   https://orbi.build/blog/cursor-vs-claude-code/
 - Claude Code 价格：Pro、Max、Ultra、Team 和 API 怎么付费 (Chinese):
   https://orbi.build/zh/blog/claude-code-pricing/
-- Cursor 与 Claude Code 对比：工作流、套餐和用量 (Chinese):
+- Cursor 与 Claude Code 对比：CLI、工作流、套餐和用量 (Chinese):
   https://orbi.build/zh/blog/cursor-vs-claude-code/
 - Can an AI agent contribute to open source? (English):
   https://orbi.build/blog/ai-contribute-to-open-source/

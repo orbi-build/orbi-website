@@ -6,6 +6,13 @@
     <description>Notes from shipping Orbi in the open: delivery runs, failures, fixes, and measurements.</description>
     <language>en</language>
     <item>
+      <title>Orbi weekly #9: not sure what to change? Orbi</title>
+      <link>https://orbi.build/blog/orbi-weekly-9/</link>
+      <guid isPermaLink="true">https://orbi.build/blog/orbi-weekly-9/</guid>
+      <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Not sure what to change? Orbi now reads your repository and suggests a few tasks to start on.</description>
+    </item>
+    <item>
       <title>How Claude Code and Orbi stop agent review loops</title>
       <link>https://orbi.build/blog/claude-code-team-code-review/</link>
       <guid isPermaLink="true">https://orbi.build/blog/claude-code-team-code-review/</guid>
@@ -251,11 +258,11 @@
       <description>Compare Claude Code pricing for Pro, Max, Ultra and API access. Check limits, usage credits, API credit exclusions and which account pays before upgrading.</description>
     </item>
     <item>
-      <title>Cursor vs Claude Code: workflow, plans and usage</title>
+      <title>Cursor vs Claude Code: CLI, workflow, plans and usage</title>
       <link>https://orbi.build/blog/cursor-vs-claude-code/</link>
       <guid isPermaLink="true">https://orbi.build/blog/cursor-vs-claude-code/</guid>
       <pubDate>Sun, 18 Oct 2026 00:00:00 GMT</pubDate>
-      <description>Choose Cursor vs Claude Code by workflow, execution environment and billing. Compare current plans, Claude access and a simple task evaluation checklist.</description>
+      <description>Cursor vs Claude Code by workflow, plans and billing, plus a measured headless CLI test: what each agent may do unattended and if exit codes show a block.</description>
     </item>
     <item>
       <title>Can an AI agent contribute to open source?</title>

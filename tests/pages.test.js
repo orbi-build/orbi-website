@@ -1687,6 +1687,32 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1585: Indie Alternatives lists Orbi and hands out its own badge for the
+  // site footer, so the shared track carries the official snippet once on each
+  // language home — dofollow, site root, alt and box unchanged. Like Awesome
+  // Tools (#1570) the row renders on the two homes only (Issue #1466).
+  it("carries the Indie Alternatives badge in the footer badge row, on en and zh (Issue #1585)", () => {
+    const badge = '<a href="https://indiealternatives.dev"><img src="https://indiealternatives.dev/badge.svg" alt="Listed on Indie Alternatives" width="190" height="36"></a>';
+    for (const output of ["index.html", "zh/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      const occurrences = footer.split(badge).length - 1;
+      expect(occurrences, `${output}: the Indie Alternatives badge must ship exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, "https://indiealternatives.dev");
+      // The official snippet carries no rel at all: that is what makes it
+      // dofollow, and it keeps the anchor identical to the vendor's snippet.
+      expect(tag, `${output}: the Indie Alternatives backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(track, `${output}: the badge belongs in the badge track`).toContain(badge);
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no badge-row backlink`)
+        .not.toContain('href="https://indiealternatives.dev"');
+    }
+  });
+
   // Issue #1466: the directory badge row stays on the two language homes, so the
   // remaining pages pay no backlink to any directory. The assertion derives the
   // row's links from the shipped home footers — never a hand-kept page list — and
