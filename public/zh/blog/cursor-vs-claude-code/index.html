@@ -4,19 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cursor 与 Claude Code 对比：CLI、工作流、套餐和用量 | Orbi</title>
-  <meta name="description" content="按工作流、套餐和计费路径比较 Cursor 与 Claude Code，并附两款命令行 agent 的无头模式实测：无人值守时各自能做什么，退出码又藏了什么。">
+  <meta name="description" content="按工作流、套餐和计费路径比较 Cursor 与 Claude Code，并附两款命令行 agent 的无头模式实测：无人值守时各自能做什么，被拦下时退出码为什么仍是 0。">
   <link rel="canonical" href="https://orbi.build/zh/blog/cursor-vs-claude-code/">
   <link rel="alternate" hreflang="en" href="https://orbi.build/blog/cursor-vs-claude-code/">
   <link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/cursor-vs-claude-code/">
   <link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/cursor-vs-claude-code/">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Cursor 与 Claude Code 对比：CLI、工作流、套餐和用量">
-  <meta property="og:description" content="按工作流、套餐和计费路径比较 Cursor 与 Claude Code，并附两款命令行 agent 的无头模式实测：无人值守时各自能做什么，退出码又藏了什么。">
+  <meta property="og:description" content="按工作流、套餐和计费路径比较 Cursor 与 Claude Code，并附两款命令行 agent 的无头模式实测：无人值守时各自能做什么，被拦下时退出码为什么仍是 0。">
   <meta property="og:url" content="https://orbi.build/zh/blog/cursor-vs-claude-code/">
   <meta property="og:image" content="https://orbi.build/img/blog-cursor-vs-claude-code-card.png">
   <meta property="og:image:alt" content="Cursor 与 Claude Code 对比：CLI、工作流、套餐和用量">
   <meta property="article:published_time" content="2026-10-18">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Cursor 与 Claude Code 对比：CLI、工作流、套餐和用量","datePublished":"2026-10-18","dateModified":"2026-12-04","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/zh/blog/cursor-vs-claude-code/","image":"https://orbi.build/img/blog-cursor-vs-claude-code-card.png","inLanguage":"zh-CN","description":"按工作流、套餐和计费路径比较 Cursor 与 Claude Code，并附两款命令行 agent 的无头模式实测：无人值守时各自能做什么，退出码又藏了什么。","url":"https://orbi.build/zh/blog/cursor-vs-claude-code/"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Cursor 与 Claude Code 对比：CLI、工作流、套餐和用量","datePublished":"2026-10-18","dateModified":"2026-12-04","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/zh/blog/cursor-vs-claude-code/","image":"https://orbi.build/img/blog-cursor-vs-claude-code-card.png","inLanguage":"zh-CN","description":"按工作流、套餐和计费路径比较 Cursor 与 Claude Code，并附两款命令行 agent 的无头模式实测：无人值守时各自能做什么，被拦下时退出码为什么仍是 0。","url":"https://orbi.build/zh/blog/cursor-vs-claude-code/"}</script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#06151b">
 
@@ -159,7 +159,7 @@
           <h1 id="post-title">Cursor 与 Claude Code 对比：CLI、工作流、套餐和用量</h1>
           <p class="post-byline"><a href="/zh/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-10-18">2026-10-18</time> · <time class="post-updated" datetime="2026-12-04">更新于 2026-12-04</time></p>
 
-          <p class="hero-lede">按工作流、套餐和计费路径比较 Cursor 与 Claude Code，并附两款命令行 agent 的无头模式实测：无人值守时各自能做什么，退出码又藏了什么。</p>
+          <p class="hero-lede">按工作流、套餐和计费路径比较 Cursor 与 Claude Code，并附两款命令行 agent 的无头模式实测：无人值守时各自能做什么，被拦下时退出码为什么仍是 0。</p>
         </section>
       </div>
     </div>
@@ -206,7 +206,7 @@
           <li><a class="post-toc-link" href="#相关">相关</a></li>
           </ol>
         </details>
-<p>Cursor 是 AI 代码编辑器，2026 年 11 月 30 日改名为 Grok Build；Claude Code 是 Anthropic 的终端编程 agent，也有 IDE 和网页版本。如果你正在两者之间选，这篇给你两样东西：一套按工作流和计费路径选型的办法，以及两款命令行 agent 无头运行（也就是被脚本或 CI 调用）时的实测对比。</p>
+<p>Cursor 是 AI 代码编辑器，2026 年 11 月 30 日改名为 Grok Build；Claude Code 是 Anthropic 的终端编程 agent，也有 IDE 和网页版本。这篇写给正在两者之间选的开发者：下面按工作流和计费路径给出选型办法，并实测两款命令行 agent 无头运行（也就是被脚本或 CI 调用）时的表现。</p>
 <p>希望 agent 融在主编辑器里，可以先试 Cursor；已有 Claude 订阅、习惯终端操作，可以先试 Claude Code。两者都有 IDE 和云端选项，编辑器与终端的偏好只是起点。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a></aside>
 <p>套餐和官方文档我在 2026 年 12 月 4 日复核过一遍，命令行一节是当天的实测。除了这一节，下文讲的是选型与评估方法，不给两款工具的速度或代码质量排名。</p>
 <h2 id="cursor-与-claude-code-的工作场景对比">Cursor 与 Claude Code 的工作场景对比</h2>
@@ -246,7 +246,7 @@
 </tbody></table></div>
 <h3 id="两边都能用编辑器和终端">两边都能用编辑器和终端</h3>
 <p>2026 年 11 月 30 日，Cursor <a href="https://forum.cursor.com/t/cursor-is-now-grok-build/179623">宣布</a> Cursor 编辑器改为 Grok Build 桌面应用，终端产品则是 Grok Build TUI，也就是 <code class="post-code--single">grok</code> 命令，公告说它“内置了 Cursor 的 agent 框架和第三方模型”。同一篇公告还说，“调用 agent 的命令行和 API 自动化会照原样继续工作”，所以已经装好的 <code class="post-code--single">agent</code> 或 <code class="post-code--single">cursor-agent</code> 还能用，下面的命令行测试用的就是它。cursor.com 上的旧文档地址现在会跳转到 <a href="https://docs.grok.com/build/overview">docs.grok.com</a>。Claude Code 有终端 CLI、VS Code 扩展、JetBrains 集成，也有桌面与网页入口，见<a href="https://code.claude.com/docs/en/overview">官方概览</a>。</p>
-<p>Claude Code 还能在 Cursor 这个受支持的 VS Code 分支中运行。此时用的是 Claude Code 扩展和账号，不是在 Cursor 自己的 agent 中购买 Claude 模型用量。<a href="https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-or-max-plan">订阅说明</a>明确写了 IDE 使用方式，以及它与 Claude 共用的额度。</p>
+<p>Cursor 是 Claude Code 支持的 VS Code 分支之一，可以在里面运行 Claude Code。此时用的是 Claude Code 扩展和账号，不是在 Cursor 自己的 agent 中购买 Claude 模型用量。<a href="https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-or-max-plan">订阅说明</a>明确写了 IDE 使用方式，以及它与 Claude 共用的额度。</p>
 <p>已经在用 Cursor，可以先评估 Claude Code 扩展，不必一开始就决定换编辑器。操作时认清自己打开的是哪个 agent 面板，账号和计费规则跟着 agent 走。</p>
 <h2 id="cursor-cli-与-claude-code-无头模式实测">Cursor CLI 与 Claude Code：无头模式实测</h2>
 <p>2026 年 12 月 4 日，我给两款 CLI 准备了同一个一次性仓库、同一个失败的 unittest 和同一段提示词，每次运行都从同一个 commit 的全新副本开始。Cursor 这边用的是 cursor-agent，模型设为 Auto。它在 12 月 4 日北京时间 09:44:57 自动从 2026.11.22 升级到 2026.12.02，正好卡在我第一次运行开始前后，所以第一次用的是哪个版本我说不准；之后的 Cursor 运行都是 2026.12.02，仍在 cursor 渠道（执行 <code class="post-code--spaced">cursor-agent update --channel grok</code> 会切到 Grok CLI）。Claude 这边是 Claude Code 2.1.331，用的模型是 claude-opus-5-5。两边模型不同，所以这不是质量评测，比的是每款 CLI 在无人值守时被允许做什么、事后又报告了什么。</p>
@@ -265,7 +265,7 @@
 <tbody><tr>
 <th scope="row">Cursor，不加权限参数</th>
 <td><code class="post-code--spaced">cursor-agent -p --trust</code>（两次纯文本输出，一次加 <code class="post-code--spaced">--output-format json</code>）</td>
-<td>0（三次中有一次在 10 分钟时被我停掉）</td>
+<td>跑完的两次为 0；第三次 10 分钟时被我停掉，没有退出码</td>
 <td>是</td>
 <td>否：每次 shell 调用都被拒</td>
 <td>跑完的两次均 OK</td>
@@ -420,7 +420,7 @@ done
 git diff --quiet &quot;$BASE&quot; &amp;&amp; { echo &quot;agent changed nothing&quot; &gt;&amp;2; exit 1; }
 python3 -m unittest
 </code></pre></div>
-<p><code class="post-code--single">BASE</code> 记下起始 commit。<code class="post-code--single">PROTECTED</code> 列出 agent 不许改的测试文件，不然 agent 删掉失败的断言就能让测试通过。循环把这些文件和 <code class="post-code--single">BASE</code> 比三遍：工作区、暂存区，以及 agent 自己提交的 commit。这样即使删除已经暂存或提交、再把文件恢复原样藏起来，也能被抓到。单纯的 <code class="post-code--spaced">git diff</code> 抓不到已暂存的删除：在替身测试里，早先只比工作区的版本，遇到删除已暂存或已提交、文件又被恢复的情况，退出 0；现在这版退出 1。“agent changed nothing” 这一步拿工作区和 <code class="post-code--single">BASE</code> 比较，防止一次什么都没做的运行，在本来就全绿的仓库上蒙混通过。新增的未跟踪测试文件不在 <code class="post-code--single">PROTECTED</code> 的覆盖范围内。Claude 那段的 <code class="post-code--single">jq</code> 检查要求 <code class="post-code--single">permission_denials</code> 必须是数组，字段缺失或为 null 时门禁失败，不会放行。如果 agent CLI 本身非零退出，脚本会把它的输出打到 stderr，因为 Claude Code 把认证错误写在 stdout 和 JSON 里：API key 无效时，门禁先打出 “claude exited 1:”，后面跟着含 “Invalid API key” 的 JSON。加 <code class="post-code--spaced">&lt; /dev/null</code> 是因为 stdin 是一个打开的管道时，<code class="post-code--spaced">claude -p</code> 会等 3 秒输入并打印一条警告；下面 <code class="post-code--spaced">pytest -q</code> 那次用的是加这一句之前的脚本，就打出了这条警告。</p>
+<p><code class="post-code--single">BASE</code> 记下起始 commit。<code class="post-code--single">PROTECTED</code> 列出 agent 不许改的测试文件，不然 agent 删掉失败的断言就能让测试通过。循环把这些文件和 <code class="post-code--single">BASE</code> 比三遍：工作区、暂存区，以及 agent 自己提交的 commit。agent 就算把删除暂存或提交，再把文件恢复原样，也会被抓到。单纯的 <code class="post-code--spaced">git diff</code> 看不到已暂存的删除。我用替身脚本测过：旧版门禁只比较工作区，agent 把删除暂存或提交、再恢复文件时，它退出 0；现在这版退出 1。“agent changed nothing” 这一步拿工作区和 <code class="post-code--single">BASE</code> 比较，防止一次什么都没做的运行，在本来就全绿的仓库上蒙混通过。新增的未跟踪测试文件不在 <code class="post-code--single">PROTECTED</code> 的覆盖范围内。Claude 那段的 <code class="post-code--single">jq</code> 检查要求 <code class="post-code--single">permission_denials</code> 必须是数组，字段缺失或为 null 时门禁失败，不会放行。如果 agent CLI 本身非零退出，脚本会把它的输出打到 stderr，因为 Claude Code 把认证错误写在 stdout 和 JSON 里：API key 无效时，门禁先打出 “claude exited 1:”，后面跟着含 “Invalid API key” 的 JSON。stdin 是打开的管道时，<code class="post-code--spaced">claude -p</code> 会等 3 秒输入并打印一条警告，所以加了 <code class="post-code--spaced">&lt; /dev/null</code>。</p>
 <p>每条路径在我的运行里的结果：</p>
 <p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
 <thead>
@@ -466,7 +466,7 @@ python3 -m unittest
 <td>调用 agent 之前就退出 1</td>
 </tr>
 </tbody></table></div>
-<p><code class="post-code--spaced">pytest -q</code> 那一行来自早先版本的脚本。Cursor 这边，最终版脚本一次真实模型运行都没跑成：我的 Cursor 账号用量用完了（见上面的失败路径表），所以它的暂存和提交检查跟 Claude 一样，只用替身脚本验证过。替身脚本只做 agent 会做的 git 改动，不调用模型；“什么都别改”那条路径也没跑。Claude 门禁在有工具调用被拒时就会失败。不需要批准的调用照常执行，也不会列出来（<a href="https://code.claude.com/docs/en/headless">headless 文档</a>说，只有需要批准却没人批准的调用才会被拒）；不过一次无害的调用被拒，同样会让门禁失败：早先一次运行里，agent 想用我账号上挂的一个只读连接器被拒，门禁就退出了 1。Cursor 门禁带 <code class="post-code--single">--force</code> 运行，agent 什么命令都能执行，把关的只有后面那几步检查。只在可以丢弃的检出副本里跑它。把 <code class="post-code--spaced">python3 -m unittest</code> 换成你自己的测试命令，<code class="post-code--single">PROTECTED</code> 换成你自己的测试文件。</p>
+<p><code class="post-code--spaced">pytest -q</code> 那一行来自早先版本的脚本（还没加 <code class="post-code--spaced">&lt; /dev/null</code>，所以打出了那条警告）。Cursor 这边，最终版脚本一次真实模型运行都没跑成：我的 Cursor 账号用量用完了（见上面的失败路径表），所以它的暂存和提交检查跟 Claude 一样，只用替身脚本验证过。替身脚本只做 agent 会做的 git 改动，不调用模型；“什么都别改”那条路径也没跑。Claude 门禁在有工具调用被拒时就会失败。不需要批准的调用照常执行，也不会列出来（<a href="https://code.claude.com/docs/en/headless">headless 文档</a>说，只有需要批准却没人批准的调用才会被拒）；不过一次无害的调用被拒，同样会让门禁失败：早先一次运行里，agent 想用我账号上挂的一个只读连接器被拒，门禁就退出了 1。Cursor 门禁带 <code class="post-code--single">--force</code> 运行，agent 什么命令都能执行，把关的只有后面那几步检查。只在可以丢弃的检出副本里跑它。把 <code class="post-code--spaced">python3 -m unittest</code> 换成你自己的测试命令，<code class="post-code--single">PROTECTED</code> 换成你自己的测试文件。</p>
 <p>上面参数表里 <code class="post-code--single">grok</code> 那一行（Grok Build CLI）只来自文档，没有实测：切到 grok 渠道会改掉我每天在用的 CLI，所以我没切。</p>
 <h2 id="先比计费路径-再比套餐价格">先比计费路径，再比套餐价格</h2>
 <p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
@@ -508,7 +508,7 @@ python3 -m unittest
 <p>反过来，在受支持的 IDE 里使用 Claude Code 扩展，并用 Claude 订阅登录，消耗的是 Claude 额度；API 认证另走计费路径。<a href="/zh/blog/claude-code-pricing/">Claude Code 价格说明</a>进一步区分了付费额外用量，以及 Max 附赠 API credits 为什么不能支付 Claude Code。</p>
 <p>如果你明确需要 Claude 模型，就拿实际工作量比较 Claude Code 的适用订阅额度与 Cursor 中的 Claude 费用。Cursor 自有模型池变大，不能直接回答这个问题。</p>
 <h2 id="选云端执行-先查任务需要的环境">选云端执行，先查任务需要的环境</h2>
-<p>Cursor 的 <a href="https://cursor.com/docs/cloud-agent">Cloud Agents 文档</a>描述了在隔离虚机里运行、修改代码、开 PR 的方式。Claude Code 的<a href="https://code.claude.com/docs/en/claude-code-on-the-web">网页文档</a>也提供云端会话、仓库访问和开 PR 的路径。两者都能把执行位置移出笔记本。</p>
+<p>Cursor 的 <a href="https://docs.grok.com/build/agents-window/cloud-agent">Cloud Agents 文档</a>描述了在隔离虚机里运行、修改代码、开 PR 的方式。Claude Code 的<a href="https://code.claude.com/docs/en/claude-code-on-the-web">网页文档</a>也提供云端会话、仓库访问和开 PR 的路径。两者都能把执行位置移出笔记本。</p>
 <p>先列出任务跑起来需要什么：安装依赖、访问私有包、测试数据库、联网服务。逐项确认云端环境如何提供。代码在自己的电脑上能构建，可能靠的是远程会话没有的凭据或文件。</p>
 <p>还要想清楚最终拿到什么结果。一个分支够不够？还是要带测试证据的 PR、第二次评审，或自动发版的改动？按这个结果检查实际配置。工具有云端 agent、评审功能或自动化入口，并不直接决定谁能合并你的仓库。</p>
 <p>自己管理 Claude Code 作业时，<a href="/zh/blog/run-claude-code-unattended/">headless 与 VPS 指南</a>提供权限、认证和结果检查。SSH 断开后进程还活着，只说明它还在跑；代码交付算不算成功，还得有验收标准。</p>

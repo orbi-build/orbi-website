@@ -2,7 +2,7 @@
 title: Cursor 与 Claude Code 对比：CLI、工作流、套餐和用量
 date: 2026-10-18
 updated: 2026-12-04
-summary: 按工作流、套餐和计费路径比较 Cursor 与 Claude Code，并附两款命令行 agent 的无头模式实测：无人值守时各自能做什么，退出码又藏了什么。
+summary: 按工作流、套餐和计费路径比较 Cursor 与 Claude Code，并附两款命令行 agent 的无头模式实测：无人值守时各自能做什么，被拦下时退出码为什么仍是 0。
 lang: zh
 author: Larry 🍀 Orbi
 image: /img/blog-cursor-vs-claude-code-card.png
@@ -10,7 +10,7 @@ mirror: cursor-vs-claude-code
 review: pending
 ---
 
-Cursor 是 AI 代码编辑器，2026 年 11 月 30 日改名为 Grok Build；Claude Code 是 Anthropic 的终端编程 agent，也有 IDE 和网页版本。如果你正在两者之间选，这篇给你两样东西：一套按工作流和计费路径选型的办法，以及两款命令行 agent 无头运行（也就是被脚本或 CI 调用）时的实测对比。
+Cursor 是 AI 代码编辑器，2026 年 11 月 30 日改名为 Grok Build；Claude Code 是 Anthropic 的终端编程 agent，也有 IDE 和网页版本。这篇写给正在两者之间选的开发者：下面按工作流和计费路径给出选型办法，并实测两款命令行 agent 无头运行（也就是被脚本或 CI 调用）时的表现。
 
 希望 agent 融在主编辑器里，可以先试 Cursor；已有 Claude 订阅、习惯终端操作，可以先试 Claude Code。两者都有 IDE 和云端选项，编辑器与终端的偏好只是起点。
 
@@ -30,7 +30,7 @@ Cursor 是 AI 代码编辑器，2026 年 11 月 30 日改名为 Grok Build；Cla
 
 2026 年 11 月 30 日，Cursor [宣布](https://forum.cursor.com/t/cursor-is-now-grok-build/179623) Cursor 编辑器改为 Grok Build 桌面应用，终端产品则是 Grok Build TUI，也就是 `grok` 命令，公告说它“内置了 Cursor 的 agent 框架和第三方模型”。同一篇公告还说，“调用 agent 的命令行和 API 自动化会照原样继续工作”，所以已经装好的 `agent` 或 `cursor-agent` 还能用，下面的命令行测试用的就是它。cursor.com 上的旧文档地址现在会跳转到 [docs.grok.com](https://docs.grok.com/build/overview)。Claude Code 有终端 CLI、VS Code 扩展、JetBrains 集成，也有桌面与网页入口，见[官方概览](https://code.claude.com/docs/en/overview)。
 
-Claude Code 还能在 Cursor 这个受支持的 VS Code 分支中运行。此时用的是 Claude Code 扩展和账号，不是在 Cursor 自己的 agent 中购买 Claude 模型用量。[订阅说明](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-or-max-plan)明确写了 IDE 使用方式，以及它与 Claude 共用的额度。
+Cursor 是 Claude Code 支持的 VS Code 分支之一，可以在里面运行 Claude Code。此时用的是 Claude Code 扩展和账号，不是在 Cursor 自己的 agent 中购买 Claude 模型用量。[订阅说明](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-or-max-plan)明确写了 IDE 使用方式，以及它与 Claude 共用的额度。
 
 已经在用 Cursor，可以先评估 Claude Code 扩展，不必一开始就决定换编辑器。操作时认清自己打开的是哪个 agent 面板，账号和计费规则跟着 agent 走。
 
@@ -42,7 +42,7 @@ Claude Code 还能在 Cursor 这个受支持的 VS Code 分支中运行。此时
 
 | 运行 | 命令 | 退出码 | 改了 `form.py`？ | agent 跑了测试？ | 我自己跑测试 |
 |---|---|---|---|---|---|
-| Cursor，不加权限参数 | `cursor-agent -p --trust`（两次纯文本输出，一次加 `--output-format json`） | 0（三次中有一次在 10 分钟时被我停掉） | 是 | 否：每次 shell 调用都被拒 | 跑完的两次均 OK |
+| Cursor，不加权限参数 | `cursor-agent -p --trust`（两次纯文本输出，一次加 `--output-format json`） | 跑完的两次为 0；第三次 10 分钟时被我停掉，没有退出码 | 是 | 否：每次 shell 调用都被拒 | 跑完的两次均 OK |
 | Cursor，自动批准 | `cursor-agent -p --trust --force --output-format json` | 0 | 是 | 是 | OK |
 | Cursor，项目白名单 | `cursor-agent -p --trust --output-format json`，`.cursor/cli.json` 里放行 `Shell(python3)` | 0 | 是 | 是 | OK |
 | Claude Code，不加权限参数 | `claude -p --setting-sources project --output-format json` | 0 | 否：编辑被拒 | 否：Bash 被拒 | 1 个失败 |
@@ -119,7 +119,7 @@ git diff --quiet "$BASE" && { echo "agent changed nothing" >&2; exit 1; }
 python3 -m unittest
 ```
 
-`BASE` 记下起始 commit。`PROTECTED` 列出 agent 不许改的测试文件，不然 agent 删掉失败的断言就能让测试通过。循环把这些文件和 `BASE` 比三遍：工作区、暂存区，以及 agent 自己提交的 commit。这样即使删除已经暂存或提交、再把文件恢复原样藏起来，也能被抓到。单纯的 `git diff` 抓不到已暂存的删除：在替身测试里，早先只比工作区的版本，遇到删除已暂存或已提交、文件又被恢复的情况，退出 0；现在这版退出 1。“agent changed nothing” 这一步拿工作区和 `BASE` 比较，防止一次什么都没做的运行，在本来就全绿的仓库上蒙混通过。新增的未跟踪测试文件不在 `PROTECTED` 的覆盖范围内。Claude 那段的 `jq` 检查要求 `permission_denials` 必须是数组，字段缺失或为 null 时门禁失败，不会放行。如果 agent CLI 本身非零退出，脚本会把它的输出打到 stderr，因为 Claude Code 把认证错误写在 stdout 和 JSON 里：API key 无效时，门禁先打出 “claude exited 1:”，后面跟着含 “Invalid API key” 的 JSON。加 `< /dev/null` 是因为 stdin 是一个打开的管道时，`claude -p` 会等 3 秒输入并打印一条警告；下面 `pytest -q` 那次用的是加这一句之前的脚本，就打出了这条警告。
+`BASE` 记下起始 commit。`PROTECTED` 列出 agent 不许改的测试文件，不然 agent 删掉失败的断言就能让测试通过。循环把这些文件和 `BASE` 比三遍：工作区、暂存区，以及 agent 自己提交的 commit。agent 就算把删除暂存或提交，再把文件恢复原样，也会被抓到。单纯的 `git diff` 看不到已暂存的删除。我用替身脚本测过：旧版门禁只比较工作区，agent 把删除暂存或提交、再恢复文件时，它退出 0；现在这版退出 1。“agent changed nothing” 这一步拿工作区和 `BASE` 比较，防止一次什么都没做的运行，在本来就全绿的仓库上蒙混通过。新增的未跟踪测试文件不在 `PROTECTED` 的覆盖范围内。Claude 那段的 `jq` 检查要求 `permission_denials` 必须是数组，字段缺失或为 null 时门禁失败，不会放行。如果 agent CLI 本身非零退出，脚本会把它的输出打到 stderr，因为 Claude Code 把认证错误写在 stdout 和 JSON 里：API key 无效时，门禁先打出 “claude exited 1:”，后面跟着含 “Invalid API key” 的 JSON。stdin 是打开的管道时，`claude -p` 会等 3 秒输入并打印一条警告，所以加了 `< /dev/null`。
 
 每条路径在我的运行里的结果：
 
@@ -133,7 +133,7 @@ python3 -m unittest
 | API key 无效 / 用量用完 | 退出 1：stderr 上是 “claude exited 1:” 和 agent 的 JSON | 退出 1：用量用完报错后打出 “cursor-agent exited 1:” |
 | `PROMPT` 为空 | 调用 agent 之前就退出 1 | 调用 agent 之前就退出 1 |
 
-`pytest -q` 那一行来自早先版本的脚本。Cursor 这边，最终版脚本一次真实模型运行都没跑成：我的 Cursor 账号用量用完了（见上面的失败路径表），所以它的暂存和提交检查跟 Claude 一样，只用替身脚本验证过。替身脚本只做 agent 会做的 git 改动，不调用模型；“什么都别改”那条路径也没跑。Claude 门禁在有工具调用被拒时就会失败。不需要批准的调用照常执行，也不会列出来（[headless 文档](https://code.claude.com/docs/en/headless)说，只有需要批准却没人批准的调用才会被拒）；不过一次无害的调用被拒，同样会让门禁失败：早先一次运行里，agent 想用我账号上挂的一个只读连接器被拒，门禁就退出了 1。Cursor 门禁带 `--force` 运行，agent 什么命令都能执行，把关的只有后面那几步检查。只在可以丢弃的检出副本里跑它。把 `python3 -m unittest` 换成你自己的测试命令，`PROTECTED` 换成你自己的测试文件。
+`pytest -q` 那一行来自早先版本的脚本（还没加 `< /dev/null`，所以打出了那条警告）。Cursor 这边，最终版脚本一次真实模型运行都没跑成：我的 Cursor 账号用量用完了（见上面的失败路径表），所以它的暂存和提交检查跟 Claude 一样，只用替身脚本验证过。替身脚本只做 agent 会做的 git 改动，不调用模型；“什么都别改”那条路径也没跑。Claude 门禁在有工具调用被拒时就会失败。不需要批准的调用照常执行，也不会列出来（[headless 文档](https://code.claude.com/docs/en/headless)说，只有需要批准却没人批准的调用才会被拒）；不过一次无害的调用被拒，同样会让门禁失败：早先一次运行里，agent 想用我账号上挂的一个只读连接器被拒，门禁就退出了 1。Cursor 门禁带 `--force` 运行，agent 什么命令都能执行，把关的只有后面那几步检查。只在可以丢弃的检出副本里跑它。把 `python3 -m unittest` 换成你自己的测试命令，`PROTECTED` 换成你自己的测试文件。
 
 上面参数表里 `grok` 那一行（Grok Build CLI）只来自文档，没有实测：切到 grok 渠道会改掉我每天在用的 CLI，所以我没切。
 
@@ -157,7 +157,7 @@ python3 -m unittest
 
 ## 选云端执行，先查任务需要的环境
 
-Cursor 的 [Cloud Agents 文档](https://cursor.com/docs/cloud-agent)描述了在隔离虚机里运行、修改代码、开 PR 的方式。Claude Code 的[网页文档](https://code.claude.com/docs/en/claude-code-on-the-web)也提供云端会话、仓库访问和开 PR 的路径。两者都能把执行位置移出笔记本。
+Cursor 的 [Cloud Agents 文档](https://docs.grok.com/build/agents-window/cloud-agent)描述了在隔离虚机里运行、修改代码、开 PR 的方式。Claude Code 的[网页文档](https://code.claude.com/docs/en/claude-code-on-the-web)也提供云端会话、仓库访问和开 PR 的路径。两者都能把执行位置移出笔记本。
 
 先列出任务跑起来需要什么：安装依赖、访问私有包、测试数据库、联网服务。逐项确认云端环境如何提供。代码在自己的电脑上能构建，可能靠的是远程会话没有的凭据或文件。
 

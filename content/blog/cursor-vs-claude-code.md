@@ -42,7 +42,7 @@ The repository had one function, `validate_signup` in `form.py`, and three tests
 
 | Run | Command | Exit code | Edited `form.py`? | Agent ran the tests? | My test run |
 |---|---|---|---|---|---|
-| Cursor, no permission flags | `cursor-agent -p --trust` (two runs plain text, one with `--output-format json`) | 0 (one of three runs stopped at 10 min) | Yes | No: every shell call was denied | OK in the two finished runs |
+| Cursor, no permission flags | `cursor-agent -p --trust` (two runs plain text, one with `--output-format json`) | 0 in the two finished runs; I stopped the third at 10 min, so it has no exit code | Yes | No: every shell call was denied | OK in the two finished runs |
 | Cursor, auto-approve | `cursor-agent -p --trust --force --output-format json` | 0 | Yes | Yes | OK |
 | Cursor, project allow-list | `cursor-agent -p --trust --output-format json` with `.cursor/cli.json` allowing `Shell(python3)` | 0 | Yes | Yes | OK |
 | Claude Code, no permission flags | `claude -p --setting-sources project --output-format json` | 0 | No: the edit was denied | No: Bash was denied | 1 failure |
@@ -157,7 +157,7 @@ This matters most when your requirement is specifically “use Claude.” Compar
 
 ## Cloud work needs an environment check
 
-Cursor's [Cloud Agents documentation](https://cursor.com/docs/cloud-agent) describes agents running in isolated virtual machines, making changes and opening pull requests. Claude Code's [web documentation](https://code.claude.com/docs/en/claude-code-on-the-web) describes cloud sessions with repository access and a path to pull requests. Both can move execution away from the laptop.
+Cursor's [Cloud Agents documentation](https://docs.grok.com/build/agents-window/cloud-agent) describes agents running in isolated virtual machines, making changes and opening pull requests. Claude Code's [web documentation](https://code.claude.com/docs/en/claude-code-on-the-web) describes cloud sessions with repository access and a path to pull requests. Both can move execution away from the laptop.
 
 Before choosing either cloud path, list what a task needs to run: dependency installation, access to private packages, a test database and any network services. Verify how you will supply those requirements in the cloud environment. A repository that builds on your laptop may depend on credentials or files that the remote session does not have.
 

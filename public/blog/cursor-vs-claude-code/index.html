@@ -265,7 +265,7 @@
 <tbody><tr>
 <th scope="row">Cursor, no permission flags</th>
 <td><code class="post-code--spaced">cursor-agent -p --trust</code> (two runs plain text, one with <code class="post-code--spaced">--output-format json</code>)</td>
-<td>0 (one of three runs stopped at 10 min)</td>
+<td>0 in the two finished runs; I stopped the third at 10 min, so it has no exit code</td>
 <td>Yes</td>
 <td>No: every shell call was denied</td>
 <td>OK in the two finished runs</td>
@@ -508,7 +508,7 @@ python3 -m unittest
 <p>Conversely, a Claude Code subscription login uses Claude&#39;s allowance, including when you use Claude Code inside a supported IDE. API authentication takes a separate billing path. <a href="/blog/claude-code-pricing/">Claude Code pricing</a> explains the distinction, paid extra usage and why Max&#39;s monthly API credits do not pay for Claude Code.</p>
 <p>This matters most when your requirement is specifically “use Claude.” Compare Claude Code&#39;s applicable subscription allowance with Cursor&#39;s Claude usage charges for your actual workload. A larger Cursor-model pool alone does not answer that question.</p>
 <h2 id="cloud-work-needs-an-environment-check">Cloud work needs an environment check</h2>
-<p>Cursor&#39;s <a href="https://cursor.com/docs/cloud-agent">Cloud Agents documentation</a> describes agents running in isolated virtual machines, making changes and opening pull requests. Claude Code&#39;s <a href="https://code.claude.com/docs/en/claude-code-on-the-web">web documentation</a> describes cloud sessions with repository access and a path to pull requests. Both can move execution away from the laptop.</p>
+<p>Cursor&#39;s <a href="https://docs.grok.com/build/agents-window/cloud-agent">Cloud Agents documentation</a> describes agents running in isolated virtual machines, making changes and opening pull requests. Claude Code&#39;s <a href="https://code.claude.com/docs/en/claude-code-on-the-web">web documentation</a> describes cloud sessions with repository access and a path to pull requests. Both can move execution away from the laptop.</p>
 <p>Before choosing either cloud path, list what a task needs to run: dependency installation, access to private packages, a test database and any network services. Verify how you will supply those requirements in the cloud environment. A repository that builds on your laptop may depend on credentials or files that the remote session does not have.</p>
 <p>Then define the result. Is a branch enough? Do you need a pull request with test evidence, another review, or an automatically released change? Check the configured workflow for that result. Having a cloud agent, a review feature or an automation available doesn&#39;t settle who may merge into your repository.</p>
 <p>For a self-managed Claude Code job, the <a href="/blog/run-claude-code-unattended/">headless and VPS guide</a> covers permissions, authentication and result checks. Keeping a process alive after SSH disconnects solves one operational problem; you still need to decide what counts as a successful code change.</p>
