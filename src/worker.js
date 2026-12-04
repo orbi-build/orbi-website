@@ -1127,6 +1127,14 @@ async function handleFetch(request, env, ctx) {
       return engagementResponse(request, env, ctx);
     }
 
+    // The delivery-record hubs /proof/ and /zh/proof/ belong to the Cloud
+    // Worker, whose routes (orbi.build/proof/*, orbi.build/zh/proof/*) do not
+    // match the slashless path, so it lands here with no page behind it.
+    // Exact match only: the slashed path never reaches this Worker.
+    if (url.pathname === "/proof" || url.pathname === "/zh/proof") {
+      return Response.redirect(`https://${url.hostname}${url.pathname}/${url.search}`, 301);
+    }
+
     const pathRedirect = PATH_REDIRECTS.get(url.pathname.endsWith("/") ? url.pathname.slice(0, -1) : url.pathname);
     if (pathRedirect) {
       return Response.redirect(`https://${url.hostname}${pathRedirect}${url.search}`, 301);
@@ -1369,9 +1377,10 @@ async function engagementResponse(request, env, ctx) {
 }
 
 // The Assets binding folds %2f and repeated slashes into one path before it
-// serves it, and gives a directory its trailing slash; only those two
-// rewrites are accepted, so no other part of the path is decoded and no route
-// or permission semantics move here.
+// serves it, gives a directory its trailing slash, and serves a folder's
+// index.html at the folder (/blog/index.html → /blog/); only those rewrites
+// are accepted, so no other part of the path is decoded and no route or
+// permission semantics move here.
 function canonicalAssetPath(pathname) {
   return pathname.replace(/%2f/gi, "/").replace(/\/{2,}/g, "/");
 }
@@ -1392,7 +1401,8 @@ function normalizedPathRedirect(asset, url) {
   }
   if (target.origin !== url.origin) return null;
   const canonical = canonicalAssetPath(url.pathname);
-  if (target.pathname !== canonical && target.pathname !== `${canonical}/`) return null;
+  const folder = canonical.endsWith("/index.html") ? canonical.slice(0, -"index.html".length) : null;
+  if (target.pathname !== canonical && target.pathname !== `${canonical}/` && target.pathname !== folder) return null;
   if (target.pathname === url.pathname) return null;
   return new Response(null, {
     status: 308,
