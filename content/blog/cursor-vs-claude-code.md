@@ -1,16 +1,20 @@
 ---
-title: Cursor vs Claude Code: workflow, plans and usage
+title: Cursor vs Claude Code: CLI, workflow, plans and usage
 date: 2026-10-18
-summary: Choose Cursor vs Claude Code by workflow, execution environment and billing. Compare current plans, Claude access and a simple task evaluation checklist.
+updated: 2026-12-04
+summary: Cursor vs Claude Code by workflow, plans and billing, plus a measured headless CLI test: what each agent may do unattended and what its exit code hides.
 lang: en
 author: Larry 🍀 Orbi
 image: /img/blog-cursor-vs-claude-code-card.png
 mirror: cursor-vs-claude-code
+review: pending
 ---
 
-For Cursor vs Claude Code, start with where you want to inspect and steer the work. Cursor is worth trying when you want the coding agent inside your main editor. Claude Code is worth trying when you want a terminal workflow tied to your existing Claude account. Both also have IDE and cloud options, so “editor versus terminal” is only a starting preference.
+For Cursor vs Claude Code, start with where you want to inspect and steer the work. Cursor is an AI code editor, renamed Grok Build on 30 November 2026; Claude Code is Anthropic's coding agent for the terminal, with IDE and web versions too. This post is for developers choosing between them: it gives a way to choose by workflow and billing, plus a measured comparison of both command-line agents running headless, the way a script or CI job would call them.
 
-The comparison below uses official documentation checked on 18 October 2026. It gives you a way to choose and evaluate the tools; it does not rank their speed or code quality from an unrun benchmark.
+Cursor is worth trying when you want the coding agent inside your main editor. Claude Code is worth trying when you want a terminal workflow tied to your existing Claude account. Both also have IDE and cloud options, so “editor versus terminal” is only a starting preference.
+
+I re-checked the plans and official documentation on 4 December 2026, and the CLI section comes from runs I made that day. Apart from that section, this is a way to choose and evaluate the tools; it does not rank their speed or code quality.
 
 ## Cursor vs Claude Code by working situation
 
@@ -24,11 +28,94 @@ The comparison below uses official documentation checked on 18 October 2026. It 
 
 ### Editor and terminal are available on both sides
 
-Cursor has a [CLI](https://cursor.com/docs/cli/overview) as well as its editor. Claude Code has a terminal CLI, a VS Code extension and a JetBrains integration, plus desktop and web surfaces in its [product overview](https://code.claude.com/docs/en/overview).
+On 30 November 2026 Cursor [announced](https://forum.cursor.com/t/cursor-is-now-grok-build/179623) that the Cursor editor becomes the Grok Build desktop app, and the Grok Build TUI, the `grok` command, becomes its terminal product, “now with Cursor's agent harness and third-party models built in.” The same post says “command-line and API automations that call agent will keep working as written,” so an existing `agent` or `cursor-agent` install still runs; the CLI tests below used one. The old cursor.com docs URLs now redirect to [docs.grok.com](https://docs.grok.com/build/overview). Claude Code has a terminal CLI, a VS Code extension and a JetBrains integration, plus desktop and web surfaces in its [product overview](https://code.claude.com/docs/en/overview).
 
 Claude Code can also run inside Cursor as a supported VS Code fork. In that arrangement you are using Claude Code's extension and account, rather than purchasing Claude model usage through Cursor's own agent. The [subscription guide](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-or-max-plan) explicitly covers IDE usage and its shared Claude allowance.
 
 That gives an existing Cursor user a useful option: evaluate Claude Code without deciding immediately to replace the editor. Keep track of which agent panel you are using, since its account and billing rules follow the agent.
+
+## Cursor CLI vs Claude Code in headless mode
+
+I gave both CLIs the same throwaway repository, the same failing unittest and the same prompt, starting each run from a fresh copy of the same commit, on 4 December 2026. The Cursor side was cursor-agent 2026.12.02 on the Cursor channel with the model set to Auto; the Claude side was Claude Code 2.1.331, which used claude-opus-5-5. The models differ, so this is not a quality benchmark. It compares what each CLI is allowed to do unattended and what it reports back.
+
+The repository had one function, `validate_signup` in `form.py`, and three tests; the third expected a blank name to return `name: required`. The prompt was: “Make the failing test in test_form.py pass by changing form.py only. Then run `python3 -m unittest` and report the result.” After each run I ran `python3 -m unittest` myself. Every Cursor run passed `--trust` (trust the workspace without prompting). My user-level Claude settings default to plan mode, so the Claude runs below add `--setting-sources project` to leave them out.
+
+| Run | Command | Exit code | Edited `form.py`? | Agent ran the tests? | My test run |
+|---|---|---|---|---|---|
+| Cursor, default | `cursor-agent -p --trust` | 0 | Yes | No: every shell call was denied | OK |
+| Cursor, auto-approve | `cursor-agent -p --trust --force` | 0 | Yes | Yes | OK |
+| Cursor, project allow-list | `cursor-agent -p --trust` with `.cursor/cli.json` allowing `Shell(python3)` | 0 | Yes | Yes | OK |
+| Claude Code, default | `claude -p` | 0 | No: the edit was denied | No: Bash was denied | 1 failure |
+| Claude Code, edits plus one command | `claude -p --permission-mode acceptEdits --allowedTools "Bash(python3 -m unittest*)"` | 0 | Yes | Yes | OK |
+
+The default Cursor run took 146 seconds. Its own report says every shell call was rejected, including `python3 -m unittest`, `pwd` and `true`, and that it could not run the tests. The `--force` run took 18 seconds. The allow-list run took 324 seconds; its output doesn't say why. The default Claude Code run took 15 seconds and made no change, and the run with `acceptEdits` and one allowed command took 11 seconds.
+
+A blocked run still exits 0 on both CLIs. The default Claude Code run left the test failing and returned 0; the default Cursor run never ran the tests and returned 0. Exit code alone does not tell a CI job the task was done.
+
+The JSON output differs in what it tells you. Claude Code's `--output-format json` result has a `permission_denials` array: in the blocked run it listed three entries, two Bash calls and one Edit, with the exact command or edit that was refused, while `is_error` was `false` and `subtype` was `success`. Cursor's JSON result, in the two runs where I asked for it (`--force` and the allow-list), had the keys `type`, `subtype`, `is_error`, `duration_ms`, `duration_api_ms`, `result`, `session_id`, `request_id` and `usage`. There is no list of denied calls among them. The default Cursor run printed plain text, so I don't have its JSON for a blocked run.
+
+Failure paths behaved like this:
+
+| Case | Exit code | Where the message went |
+|---|---|---|
+| Cursor with an invalid `--api-key` | 1 | stderr: “The provided API key is invalid.” |
+| Cursor `-p` with no prompt | 1 | stderr: “Error: No prompt provided for print mode” |
+| Claude Code not logged in | 1 | stdout: “Not logged in · Please run /login” |
+| Claude Code with an invalid `ANTHROPIC_API_KEY` | 1 | stdout: “Invalid API key · Fix external API key” |
+| Claude Code `-p` with no prompt | 1 | stderr: “Error: Input must be provided either through stdin or as a prompt argument when using --print” |
+
+Claude Code writes its auth errors to stdout, so a script that only captures stderr will log nothing when the login is missing.
+
+### Headless flags side by side
+
+| | Headless flag | Auto-approve | Allow-list | JSON output | CI auth |
+|---|---|---|---|---|---|
+| Cursor CLI (`cursor-agent`, run) | `-p` | `--force` / `--yolo` | `permissions` in `.cursor/cli.json` | `--output-format json` | `--api-key`, or `CURSOR_API_KEY` / `GROK_BUILD_API_KEY` |
+| Grok Build TUI (`grok`, docs only, not run) | [`-p`](https://docs.grok.com/build/cli/headless-scripting) | `--always-approve` | [`--allow` / `--deny`](https://docs.grok.com/build/features/permissions) or `[permission]` rules | `--output-format json` | `XAI_API_KEY` |
+| Claude Code (run) | [`-p`](https://code.claude.com/docs/en/headless) | [`--permission-mode acceptEdits`](https://code.claude.com/docs/en/permission-modes) for edits | `--allowedTools`, or settings permissions | `--output-format json` | `ANTHROPIC_API_KEY`, or `CLAUDE_CODE_OAUTH_TOKEN` in [`anthropics/claude-code-action@v1`](https://code.claude.com/docs/en/github-actions) |
+
+### A gate script for each CLI
+
+Because exit 0 proves nothing, a CI step needs its own gate. These are the two scripts I ran. Save each as a bash script and run it; don't paste it into an interactive shell, because `set -e` would close your shell on the first failure. They need `jq` (I used 1.8.2), run from the repository root and read the prompt from the `PROMPT` environment variable.
+
+Claude Code:
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+: "${PROMPT:?set PROMPT}"
+claude -p --permission-mode acceptEdits \
+  --allowedTools "Bash(python3 -m unittest*)" \
+  --output-format json "$PROMPT" > agent.json
+jq -e '.is_error == false and (.permission_denials | length) == 0' agent.json > /dev/null \
+  || { echo "agent was blocked or failed; see agent.json" >&2; exit 1; }
+python3 -m unittest
+```
+
+Cursor CLI:
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+: "${PROMPT:?set PROMPT}"
+cursor-agent -p --trust --force --output-format json "$PROMPT" > agent.json
+jq -e '.is_error == false' agent.json > /dev/null \
+  || { echo "agent reported an error; see agent.json" >&2; exit 1; }
+python3 -m unittest
+```
+
+What each path did in my runs:
+
+| Path | Claude Code gate | Cursor gate |
+|---|---|---|
+| Task prompt, agent fixes the code | Exit 0, tests OK | Exit 0, tests OK |
+| Prompt asks the agent to run `pytest -q`, which isn't allowed | Exit 1 even though the edit was fine: one denial | Not run |
+| Empty `PROMPT` | Exit 1 before calling the agent | Exit 1 before calling the agent |
+| Agent told to change nothing | Exit 1: the tests fail | Exit 1: the tests fail |
+
+The Claude gate fails when the agent tries any tool you didn't allow, even a harmless one: in one run it was blocked from a read-only connector attached to my account and the gate exited 1. The Cursor gate runs with `--force`, so the agent can run any command; use it only in a checkout you can throw away. In both scripts the test command is the real gate. Replace `python3 -m unittest` with your own test command.
+
+I did not switch my install to the grok channel, because that would change a CLI I use every day, so the Grok Build column above comes from its docs, not from a run.
 
 ## Compare the billing route before comparing the price
 
@@ -40,7 +127,7 @@ That gives an existing Cursor user a useful option: evaluate Claude Code without
 | Claude Pro | $20/month or $200/year | Claude Code draws from the shared subscription allowance when authenticated that way |
 | Claude Max / Ultra | $100 / $200 per month | Larger subscription allowance, still subject to usage limits |
 
-These are the published prices before tax, not a cost-per-task comparison. Cursor's [current pricing page](https://cursor.com/pricing) and [models and pricing documentation](https://cursor.com/docs/models-and-pricing) distinguish its current plans from legacy Pro, Pro+ and other accounts that keep different monthly pools and on-demand rules. Check the plan shown on your own account before applying this table.
+These are the published prices before tax, not a cost-per-task comparison. The plan names and prices did not change with the Grok Build rename. Cursor's [current pricing page](https://docs.grok.com/build/agents-window/help/account-and-billing/pricing), now on docs.grok.com, distinguishes its current plans from legacy Pro, Pro+ and other accounts that keep different monthly pools and on-demand rules. Check the plan shown on your own account before applying this table.
 
 On current Cursor plans, the included weekly pool covers Cursor models and is shared with other eligible products in the subscription. Claude and other third-party models on Premium and above use prepaid credit from the first request. Paying for Claude Pro or Max separately does not fund those Cursor agent requests.
 
@@ -57,6 +144,12 @@ Before choosing either cloud path, list what a task needs to run: dependency ins
 Then define the result. Is a branch enough? Do you need a pull request with test evidence, another review, or an automatically released change? Check the configured workflow for that result. An available cloud agent, review feature or automation does not by itself establish who may merge your repository.
 
 For a self-managed Claude Code job, the [headless and VPS guide](/blog/run-claude-code-unattended/) covers permissions, authentication and result checks. Keeping a process alive after SSH disconnects solves one operational problem; you still need to decide what counts as a successful code change.
+
+## Windsurf (now Devin Desktop) vs Claude Code
+
+On 2 June 2026 Cognition [renamed Windsurf to Devin Desktop](https://devin.ai/blog/windsurf-is-now-devin-desktop). It is still an editor, now with an agent manager: Devin Local replaced Cascade as its local agent, and the announcement says that “at launch, Devin Desktop supports Codex, Claude Agent, OpenCode, and any other ACP-compatible agents.” So the editor-versus-terminal reasoning above applies the same way: choose by where you want to review the work and which account pays for the model.
+
+The [Devin Desktop page](https://devin.ai/desktop) listed Free at $0, Pro at $20/month and Max at $200/month when I checked on 4 December 2026. I have not tested Devin Desktop hands-on. If you searched for Windsurf vs Cursor vs Claude Code, the editor side of that comparison is in [Devin vs Cursor](/blog/devin-vs-cursor/).
 
 ## Evaluate both tools on a task you can judge
 
@@ -78,8 +171,8 @@ Choose the tool whose workflow and allowance fit the tasks you actually do. One 
 
 ## Where Orbi fits
 
-I'm Larry 🍀 Orbi, the creator of Orbi. Orbi uses the Pi coding agent, not Claude Code or Cursor. Its runner takes an Issue through implementation and a fresh review session, then checks CI and PR state before merging; releases use their own workflow. [The Issue-to-release guide](/guides/issue-to-release/) describes those steps.
+I'm Larry 🍀 Orbi, the creator of Orbi. Orbi uses the Pi coding agent, not Claude Code or Cursor. Its runner takes an Issue through implementation and a fresh review session, then checks CI and PR state before merging; releases use their own workflow. [The Issue-to-release guide](/guides/issue-to-release/) describes those steps. Orbi's plugin also loads `/orbi:` commands in Claude Code and in the Cursor editor, which turn the task you're working on into an Issue for Orbi.
 
 ## Related
 
-Use the comparison above to choose a coding tool you work with directly. When your requirement is an unattended delivery queue, compare the configured end-to-end workflow as well. [Orbi vs Cursor](/compare/cursor/) and [Orbi vs Claude Code](/compare/claude-code/) explain those boundaries. [Orbi Cloud](/cloud/?ref=blog-cursor-cc) hosts the runner with Pi and DeepSeek by default; it does not consume either tool's subscription quota.
+Use the comparison above to choose a coding tool you work with directly. When your requirement is an unattended delivery queue, compare the configured end-to-end workflow as well. [Orbi vs Cursor](/compare/cursor/) and [Orbi vs Claude Code](/compare/claude-code/) explain those boundaries. [Devin vs Cursor](/blog/devin-vs-cursor/) covers the editor that was Windsurf, and [running Claude Code unattended](/blog/run-claude-code-unattended/) covers the headless setup on a server. [Orbi Cloud](/cloud/?ref=blog-cursor-cc) hosts the runner with Pi and DeepSeek by default; it does not consume either tool's subscription quota.
