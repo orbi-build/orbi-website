@@ -84,6 +84,14 @@ describe("Worker request helpers", () => {
       expect(new URL(response.headers.get("location")).search).toBe("?ref=x");
     }
   });
+  it("sends the slashless delivery-record hub paths to the Cloud hubs instead of an empty 404", async () => {
+    const assets = { fetch: () => Promise.resolve(new Response(null, { status: 404 })) };
+    for (const [path, hub] of [["/proof", "/proof/"], ["/zh/proof", "/zh/proof/"]]) {
+      const response = await handleFetch(new Request(`https://orbi.build${path}?ref=x`), { ASSETS: assets });
+      expect(response.status, path).toBe(301);
+      expect(response.headers.get("location"), path).toBe(`https://orbi.build${hub}?ref=x`);
+    }
+  });
   it("301 redirects the old author page URL to the new one on both languages", async () => {
     const assets = { fetch: () => Promise.resolve(new Response("missing", { status: 404 })) };
     for (const [oldPath, newPath] of [
@@ -182,6 +190,11 @@ describe("Worker request helpers", () => {
     ["/zh//blog//", "/zh/blog/"],
     ["/blog//feed.xml", "/blog/feed.xml"],
     ["/cloud", "/cloud/"],
+    // Production 2026-12-05: /blog/index.html, /index.html answered 500 — the
+    // binding serves a folder's index without its file name.
+    ["/blog/index.html", "/blog/"],
+    ["/zh/index.html", "/zh/"],
+    ["/index.html", "/"],
   ]);
 
   function canonicalisingAssets() {
@@ -209,6 +222,9 @@ describe("Worker request helpers", () => {
         ["/zh//blog//", "/zh/blog/"],
         ["/blog//feed.xml", "/blog/feed.xml"],
         ["//robots.txt?ref=x", "/robots.txt?ref=x"],
+        ["/blog/index.html", "/blog/"],
+        ["/zh/index.html?ref=x", "/zh/?ref=x"],
+        ["/index.html", "/"],
       ]) {
         for (const method of ["GET", "HEAD"]) {
           const response = await handleFetch(

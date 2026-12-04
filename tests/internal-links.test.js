@@ -58,8 +58,10 @@ const WORKER_ROUTES = new Set([
 //     belongs to the Cloud Worker (docs/cloud-endpoints.md), never to us.
 //   /proof/…      — the delivery-summary pages the Cloud Worker renders, one
 //     path per Issue, so the prefix is all this repository can know
-//     (tests/pages.test.js, Issue #1123).
-const CLOUD_ROUTES = ["/api/checkout", "/proof/"];
+//     (tests/pages.test.js, Issue #1123). /zh/proof/ is the same Worker's
+//     Chinese tree. The footer links both hubs, which canon() reads without
+//     their trailing slash, so the bare hub paths are listed as well.
+const CLOUD_ROUTES = ["/api/checkout", "/proof", "/proof/", "/zh/proof", "/zh/proof/"];
 
 const onRoute = (target) =>
   WORKER_ROUTES.has(target) ||
