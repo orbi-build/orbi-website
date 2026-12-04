@@ -7,7 +7,6 @@ lang: zh
 author: Larry 🍀 Orbi
 image: /img/blog-cursor-vs-claude-code-card.png
 mirror: cursor-vs-claude-code
-review: pending
 ---
 
 Cursor 是 AI 代码编辑器，2026 年 11 月 30 日改名为 Grok Build；Claude Code 是 Anthropic 的终端编程 agent，也有 IDE 和网页版本。这篇写给正在两者之间选的开发者：下面按工作流和计费路径给出选型办法，并实测两款命令行 agent 无头运行（也就是被脚本或 CI 调用）时的表现。
