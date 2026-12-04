@@ -190,6 +190,11 @@ describe("Worker request helpers", () => {
     ["/zh//blog//", "/zh/blog/"],
     ["/blog//feed.xml", "/blog/feed.xml"],
     ["/cloud", "/cloud/"],
+    // Production 2026-12-05: /blog/index.html, /index.html answered 500 — the
+    // binding serves a folder's index without its file name.
+    ["/blog/index.html", "/blog/"],
+    ["/zh/index.html", "/zh/"],
+    ["/index.html", "/"],
   ]);
 
   function canonicalisingAssets() {
@@ -217,6 +222,9 @@ describe("Worker request helpers", () => {
         ["/zh//blog//", "/zh/blog/"],
         ["/blog//feed.xml", "/blog/feed.xml"],
         ["//robots.txt?ref=x", "/robots.txt?ref=x"],
+        ["/blog/index.html", "/blog/"],
+        ["/zh/index.html?ref=x", "/zh/?ref=x"],
+        ["/index.html", "/"],
       ]) {
         for (const method of ["GET", "HEAD"]) {
           const response = await handleFetch(
