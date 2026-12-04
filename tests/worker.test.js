@@ -84,6 +84,14 @@ describe("Worker request helpers", () => {
       expect(new URL(response.headers.get("location")).search).toBe("?ref=x");
     }
   });
+  it("sends the slashless delivery-record hub paths to the Cloud hubs instead of an empty 404", async () => {
+    const assets = { fetch: () => Promise.resolve(new Response(null, { status: 404 })) };
+    for (const [path, hub] of [["/proof", "/proof/"], ["/zh/proof", "/zh/proof/"]]) {
+      const response = await handleFetch(new Request(`https://orbi.build${path}?ref=x`), { ASSETS: assets });
+      expect(response.status, path).toBe(301);
+      expect(response.headers.get("location"), path).toBe(`https://orbi.build${hub}?ref=x`);
+    }
+  });
   it("301 redirects the old author page URL to the new one on both languages", async () => {
     const assets = { fetch: () => Promise.resolve(new Response("missing", { status: 404 })) };
     for (const [oldPath, newPath] of [

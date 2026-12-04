@@ -40,7 +40,11 @@ beforeAll(async () => {
   execFileSync("node", [join(ROOT, "scripts", "build-pages.mjs"), "--out", builtDir], {
     timeout: 60_000,
   });
-  pages = await loadPages();
+  // The not-found pages have no URL of their own (static assets serve them
+  // for any missing path), so the per-URL checks here — canonical, hreflang,
+  // description, shared nav — do not apply; tests/not-found-page.test.js
+  // covers what a visitor reads on them.
+  pages = (await loadPages()).filter((page) => page.output !== "404.html" && page.output !== "zh/404.html");
   posts = await collectPosts();
   guides = await collectGuides();
   shipped = new Map();

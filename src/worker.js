@@ -1127,6 +1127,14 @@ async function handleFetch(request, env, ctx) {
       return engagementResponse(request, env, ctx);
     }
 
+    // The delivery-record hubs /proof/ and /zh/proof/ belong to the Cloud
+    // Worker, whose routes (orbi.build/proof/*, orbi.build/zh/proof/*) do not
+    // match the slashless path, so it lands here with no page behind it.
+    // Exact match only: the slashed path never reaches this Worker.
+    if (url.pathname === "/proof" || url.pathname === "/zh/proof") {
+      return Response.redirect(`https://${url.hostname}${url.pathname}/${url.search}`, 301);
+    }
+
     const pathRedirect = PATH_REDIRECTS.get(url.pathname.endsWith("/") ? url.pathname.slice(0, -1) : url.pathname);
     if (pathRedirect) {
       return Response.redirect(`https://${url.hostname}${pathRedirect}${url.search}`, 301);
