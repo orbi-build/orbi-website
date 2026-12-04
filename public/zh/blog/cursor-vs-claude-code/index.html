@@ -206,7 +206,7 @@
           <li><a class="post-toc-link" href="#相关">相关</a></li>
           </ol>
         </details>
-<p>Cursor 是 AI 代码编辑器，2026 年 11 月 30 日改名为 Grok Build；Claude Code 是 Anthropic 的终端编程 agent，也有 IDE 和网页版本。这篇写给正在两者之间选型的开发者。读完你会拿到一套按工作流和计费路径选型的方法，以及两款命令行 agent 以无头方式运行（也就是脚本或 CI 调用它们的方式）的实测对比。</p>
+<p>Cursor 是 AI 代码编辑器，2026 年 11 月 30 日改名为 Grok Build；Claude Code 是 Anthropic 的终端编程 agent，也有 IDE 和网页版本。如果你正在两者之间选，这篇给你两样东西：一套按工作流和计费路径选型的办法，以及两款命令行 agent 无头运行（也就是被脚本或 CI 调用）时的实测对比。</p>
 <p>希望 agent 融在主编辑器里，可以先试 Cursor；已有 Claude 订阅、习惯终端操作，可以先试 Claude Code。两者都有 IDE 和云端选项，编辑器与终端的偏好只是起点。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a></aside>
 <p>套餐和官方文档我在 2026 年 12 月 4 日复核过一遍，命令行一节是当天的实测。除了这一节，下文讲的是选型与评估方法，不给两款工具的速度或代码质量排名。</p>
 <h2 id="cursor-与-claude-code-的工作场景对比">Cursor 与 Claude Code 的工作场景对比</h2>
@@ -306,7 +306,7 @@
 <p>耗时（两款 CLI 之间不可横比）：不加权限参数的 Cursor 我跑了三次。第一次在版本不确定的那次，用了 146 秒；第二次在 2026.12.02 上，用了 56 秒。第三次同样在 2026.12.02 上、加了 <code class="post-code--spaced">--output-format json</code>，10 分钟后还在重试被拒的 shell 调用，我把它停了；它在 stdout 上什么都没输出，因为 JSON 要到结束时才会打印。三次都改了 <code class="post-code--single">form.py</code>，都没跑测试。第一次的报告说每个 shell 调用都被拒，包括 <code class="post-code--spaced">python3 -m unittest</code>、<code class="post-code--single">pwd</code> 和 <code class="post-code--single">true</code>。<code class="post-code--single">--force</code> 那次用了 18 秒。白名单那次用了 324 秒，输出里看不出原因。不加权限参数的 Claude Code 用了 15 秒，没改任何东西；加 <code class="post-code--single">acceptEdits</code> 并放行一条命令的那次用了 11 秒。</p>
 <p>被拦下的运行，两款 CLI 都照样退出 0。不加权限参数的 Claude Code 让测试保持失败，返回 0；不加权限参数、跑完了的两次 Cursor 根本没跑测试，也返回 0。只看退出码，CI 作业没法判断任务做完了没有。</p>
 <p>两边的 JSON 输出能告诉你的东西不一样。Claude Code 的 <code class="post-code--spaced">--output-format json</code> 结果里有一个 <code class="post-code--single">permission_denials</code> 数组：被拦下的那次列了三条，两条 Bash 调用、一条 Edit，写明被拒的具体命令或编辑内容，同时 <code class="post-code--single">is_error</code> 是 <code class="post-code--single">false</code>，<code class="post-code--single">subtype</code> 是 <code class="post-code--single">success</code>。Cursor 的 JSON 结果，在我要了 JSON 的两次运行里（<code class="post-code--single">--force</code> 和白名单），键是 <code class="post-code--single">type</code>、<code class="post-code--single">subtype</code>、<code class="post-code--single">is_error</code>、<code class="post-code--single">duration_ms</code>、<code class="post-code--single">duration_api_ms</code>、<code class="post-code--single">result</code>、<code class="post-code--single">session_id</code>、<code class="post-code--single">request_id</code> 和 <code class="post-code--single">usage</code>，里面没有被拒调用的列表。不加权限参数、跑完了的两次 Cursor 输出的是纯文本，要 JSON 的那次又没跑完，所以我手上没有 Cursor 在被拦下时的 JSON。</p>
-<p>失败路径的表现如下：</p>
+<p>失败路径我也各试了几种：</p>
 <p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
 <thead>
 <tr>
@@ -466,8 +466,8 @@ python3 -m unittest
 <td>调用 agent 之前就退出 1</td>
 </tr>
 </tbody></table></div>
-<p><code class="post-code--spaced">pytest -q</code> 那一行来自早先版本的脚本。Cursor 这边，最终版脚本一次真实模型运行都没跑成：我的 Cursor 账号用量用完了（见上面的失败路径表），所以它的暂存和提交检查跟 Claude 一样，只用替身脚本验证过。替身脚本只做 agent 会做的 git 改动，不调用模型；“什么都别改”那条路径也没跑。Claude 门禁在有工具调用被拒时就会失败。不需要批准的调用照常执行，也不会列出来（<a href="https://code.claude.com/docs/en/headless">headless 文档</a>说，只有需要批准却没人批准的调用才会被拒）；不过一次无害的调用被拒，同样会让门禁失败：早先一次运行里，agent 想用我账号上挂的一个只读连接器被拒，门禁就退出了 1。Cursor 门禁带 <code class="post-code--single">--force</code> 运行，agent 可以执行任何命令，权限是全开的，把关的只有后面那几步检查。只在可以丢弃的检出副本里跑它。把 <code class="post-code--spaced">python3 -m unittest</code> 换成你自己的测试命令，<code class="post-code--single">PROTECTED</code> 换成你自己的测试文件。</p>
-<p>我没有把安装切到 grok 渠道，因为那会改动我每天在用的 CLI，所以上面参数表里 <code class="post-code--single">grok</code> 那一行，也就是 Grok Build CLI，来自文档，没有实测。</p>
+<p><code class="post-code--spaced">pytest -q</code> 那一行来自早先版本的脚本。Cursor 这边，最终版脚本一次真实模型运行都没跑成：我的 Cursor 账号用量用完了（见上面的失败路径表），所以它的暂存和提交检查跟 Claude 一样，只用替身脚本验证过。替身脚本只做 agent 会做的 git 改动，不调用模型；“什么都别改”那条路径也没跑。Claude 门禁在有工具调用被拒时就会失败。不需要批准的调用照常执行，也不会列出来（<a href="https://code.claude.com/docs/en/headless">headless 文档</a>说，只有需要批准却没人批准的调用才会被拒）；不过一次无害的调用被拒，同样会让门禁失败：早先一次运行里，agent 想用我账号上挂的一个只读连接器被拒，门禁就退出了 1。Cursor 门禁带 <code class="post-code--single">--force</code> 运行，agent 什么命令都能执行，把关的只有后面那几步检查。只在可以丢弃的检出副本里跑它。把 <code class="post-code--spaced">python3 -m unittest</code> 换成你自己的测试命令，<code class="post-code--single">PROTECTED</code> 换成你自己的测试文件。</p>
+<p>上面参数表里 <code class="post-code--single">grok</code> 那一行（Grok Build CLI）只来自文档，没有实测：切到 grok 渠道会改掉我每天在用的 CLI，所以我没切。</p>
 <h2 id="先比计费路径-再比套餐价格">先比计费路径，再比套餐价格</h2>
 <p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
 <thead>
@@ -511,9 +511,9 @@ python3 -m unittest
 <p>Cursor 的 <a href="https://cursor.com/docs/cloud-agent">Cloud Agents 文档</a>描述了在隔离虚机里运行、修改代码、开 PR 的方式。Claude Code 的<a href="https://code.claude.com/docs/en/claude-code-on-the-web">网页文档</a>也提供云端会话、仓库访问和开 PR 的路径。两者都能把执行位置移出笔记本。</p>
 <p>先列出任务跑起来需要什么：安装依赖、访问私有包、测试数据库、联网服务。逐项确认云端环境如何提供。代码在自己的电脑上能构建，可能靠的是远程会话没有的凭据或文件。</p>
 <p>还要想清楚最终拿到什么结果。一个分支够不够？还是要带测试证据的 PR、第二次评审，或自动发版的改动？按这个结果检查实际配置。工具有云端 agent、评审功能或自动化入口，并不直接决定谁能合并你的仓库。</p>
-<p>自己管理 Claude Code 作业时，<a href="/zh/blog/run-claude-code-unattended/">headless 与 VPS 指南</a>提供权限、认证和结果检查。SSH 断开后进程还在，只解决了一个运行问题，成功交付代码仍需要验收标准。</p>
+<p>自己管理 Claude Code 作业时，<a href="/zh/blog/run-claude-code-unattended/">headless 与 VPS 指南</a>提供权限、认证和结果检查。SSH 断开后进程还活着，只说明它还在跑；代码交付算不算成功，还得有验收标准。</p>
 <h2 id="windsurf-现-devin-desktop-与-claude-code">Windsurf（现 Devin Desktop）与 Claude Code</h2>
-<p>2026 年 6 月 2 日，Cognition <a href="https://devin.ai/blog/windsurf-is-now-devin-desktop">把 Windsurf 改名为 Devin Desktop</a>。它仍是编辑器，多了一个 agent 管理器：本地 agent 由 Devin Local 取代了 Cascade，公告说“Devin Desktop 上线时支持 Codex、Claude Agent、OpenCode，以及任何兼容 ACP 的 agent”。Devin 的 <a href="https://docs.devin.ai/desktop/acp">ACP 文档</a>列出了“Claude Agent — Anthropic&#39;s coding agent”，链接指向 anthropic.com/claude-code。文档还说，使用外部 ACP agent 时，计费在你和该 agent 的提供方之间直接结算，认证也在 agent 里完成，比如用它的 <code class="post-code--single">/login</code>。照文档的说法，在 Devin Desktop 里这样跑 Claude，用的是你的 Anthropic 账号，不消耗 Devin 额度；这一点我没有实测。搜 Windsurf 和 Claude Code 对比时要注意，Devin Desktop 是编辑器，Claude Code 是终端 agent，两者不是同类对比；前面编辑器与终端的思路同样适用：看你想在哪里检查改动，以及由哪个账号为模型付费。</p>
+<p>2026 年 6 月 2 日，Cognition <a href="https://devin.ai/blog/windsurf-is-now-devin-desktop">把 Windsurf 改名为 Devin Desktop</a>。它仍是编辑器，多了一个 agent 管理器：本地 agent 由 Devin Local 取代了 Cascade，公告说“Devin Desktop 上线时支持 Codex、Claude Agent、OpenCode，以及任何兼容 ACP 的 agent”。Devin 的 <a href="https://docs.devin.ai/desktop/acp">ACP 文档</a>列出了“Claude Agent — Anthropic&#39;s coding agent”，链接指向 anthropic.com/claude-code。文档还说，使用外部 ACP agent 时，计费在你和该 agent 的提供方之间直接结算，认证也在 agent 里完成，比如用它的 <code class="post-code--single">/login</code>。照文档的说法，在 Devin Desktop 里这样跑 Claude，用的是你的 Anthropic 账号，不消耗 Devin 额度；这一点我没有实测。如果你是搜 Windsurf 和 Claude Code 对比来的：Devin Desktop 是编辑器，Claude Code 是终端 agent，两者本来就不是同一类东西。前面那套编辑器还是终端的思路照样适用，看你想在哪里检查改动，由哪个账号给模型付钱。</p>
 <p>我在 2026 年 12 月 4 日查看时，<a href="https://devin.ai/desktop">Devin Desktop 页面</a>列的是 Free 0 美元、Pro 每月 20 美元、Max 每月 200 美元。我没有上手用过 Devin Desktop。如果你搜的是 Windsurf、Cursor、Claude Code 三者对比，编辑器那一侧的比较见 <a href="/zh/blog/devin-vs-cursor/">Devin 与 Cursor 对比</a>。</p>
 <h2 id="用一个自己能判断的任务评估两边">用一个自己能判断的任务评估两边</h2>
 <p>从待办里挑一项范围明确的真实改动，比如拒绝空表单提交并加回归测试。两边从同一个干净 commit 开始，提供相同需求与验收标准。不要选只有某一边会话拿到背景才能答对的任务。</p>
@@ -547,7 +547,7 @@ python3 -m unittest
 </tr>
 </tbody></table></div>
 <p>在目标环境独立跑测试，读改动影响的调用路径。UI 任务还要打开实际页面，走一遍键盘操作。如果一次尝试失败，把失败也保留下来，别只比较各自最好的一次输出。</p>
-<p>选择工作流和额度更适合日常任务的工具。一个任务可以暴露配置问题，也能看出评审操作是否顺手。样本太小，不能据此说哪款工具的代码质量普遍更好。第一次结果清楚以后，再换一种任务类型验证，才适合决定团队的工作方式。</p>
+<p>最后选工作流和额度更贴合你日常任务的那一款。一个任务可以暴露配置问题，也能看出评审操作是否顺手。样本太小，不能据此说哪款工具的代码质量普遍更好。第一次结果清楚以后，再换一种任务类型验证，才适合决定团队的工作方式。</p>
 <h2 id="orbi-接的是哪一段工作">Orbi 接的是哪一段工作</h2>
 <p>我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 用编程 agent Pi，不使用 Claude Code 或 Cursor。runner 会把 Issue 交给实现会话，再启动独立评审会话，检查 CI 和 PR 状态后才合并；发版走单独流程。<a href="/zh/guides/issue-to-release/">Issue 到发版指南</a>说明了这些步骤。Orbi 的插件也会在 Claude Code 和 Cursor 编辑器里加载 <code class="post-code--single">/orbi:</code> 命令，把你手上正在做的任务转成一张交给 Orbi 的 Issue。</p>
 <aside class="post-cta">

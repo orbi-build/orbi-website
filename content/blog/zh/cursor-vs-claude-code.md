@@ -10,7 +10,7 @@ mirror: cursor-vs-claude-code
 review: pending
 ---
 
-Cursor 是 AI 代码编辑器，2026 年 11 月 30 日改名为 Grok Build；Claude Code 是 Anthropic 的终端编程 agent，也有 IDE 和网页版本。这篇写给正在两者之间选型的开发者。读完你会拿到一套按工作流和计费路径选型的方法，以及两款命令行 agent 以无头方式运行（也就是脚本或 CI 调用它们的方式）的实测对比。
+Cursor 是 AI 代码编辑器，2026 年 11 月 30 日改名为 Grok Build；Claude Code 是 Anthropic 的终端编程 agent，也有 IDE 和网页版本。如果你正在两者之间选，这篇给你两样东西：一套按工作流和计费路径选型的办法，以及两款命令行 agent 无头运行（也就是被脚本或 CI 调用）时的实测对比。
 
 希望 agent 融在主编辑器里，可以先试 Cursor；已有 Claude 订阅、习惯终端操作，可以先试 Claude Code。两者都有 IDE 和云端选项，编辑器与终端的偏好只是起点。
 
@@ -54,7 +54,7 @@ Claude Code 还能在 Cursor 这个受支持的 VS Code 分支中运行。此时
 
 两边的 JSON 输出能告诉你的东西不一样。Claude Code 的 `--output-format json` 结果里有一个 `permission_denials` 数组：被拦下的那次列了三条，两条 Bash 调用、一条 Edit，写明被拒的具体命令或编辑内容，同时 `is_error` 是 `false`，`subtype` 是 `success`。Cursor 的 JSON 结果，在我要了 JSON 的两次运行里（`--force` 和白名单），键是 `type`、`subtype`、`is_error`、`duration_ms`、`duration_api_ms`、`result`、`session_id`、`request_id` 和 `usage`，里面没有被拒调用的列表。不加权限参数、跑完了的两次 Cursor 输出的是纯文本，要 JSON 的那次又没跑完，所以我手上没有 Cursor 在被拦下时的 JSON。
 
-失败路径的表现如下：
+失败路径我也各试了几种：
 
 | 情况 | 退出码 | 错误信息去了哪里 |
 |---|---|---|
@@ -133,9 +133,9 @@ python3 -m unittest
 | API key 无效 / 用量用完 | 退出 1：stderr 上是 “claude exited 1:” 和 agent 的 JSON | 退出 1：用量用完报错后打出 “cursor-agent exited 1:” |
 | `PROMPT` 为空 | 调用 agent 之前就退出 1 | 调用 agent 之前就退出 1 |
 
-`pytest -q` 那一行来自早先版本的脚本。Cursor 这边，最终版脚本一次真实模型运行都没跑成：我的 Cursor 账号用量用完了（见上面的失败路径表），所以它的暂存和提交检查跟 Claude 一样，只用替身脚本验证过。替身脚本只做 agent 会做的 git 改动，不调用模型；“什么都别改”那条路径也没跑。Claude 门禁在有工具调用被拒时就会失败。不需要批准的调用照常执行，也不会列出来（[headless 文档](https://code.claude.com/docs/en/headless)说，只有需要批准却没人批准的调用才会被拒）；不过一次无害的调用被拒，同样会让门禁失败：早先一次运行里，agent 想用我账号上挂的一个只读连接器被拒，门禁就退出了 1。Cursor 门禁带 `--force` 运行，agent 可以执行任何命令，权限是全开的，把关的只有后面那几步检查。只在可以丢弃的检出副本里跑它。把 `python3 -m unittest` 换成你自己的测试命令，`PROTECTED` 换成你自己的测试文件。
+`pytest -q` 那一行来自早先版本的脚本。Cursor 这边，最终版脚本一次真实模型运行都没跑成：我的 Cursor 账号用量用完了（见上面的失败路径表），所以它的暂存和提交检查跟 Claude 一样，只用替身脚本验证过。替身脚本只做 agent 会做的 git 改动，不调用模型；“什么都别改”那条路径也没跑。Claude 门禁在有工具调用被拒时就会失败。不需要批准的调用照常执行，也不会列出来（[headless 文档](https://code.claude.com/docs/en/headless)说，只有需要批准却没人批准的调用才会被拒）；不过一次无害的调用被拒，同样会让门禁失败：早先一次运行里，agent 想用我账号上挂的一个只读连接器被拒，门禁就退出了 1。Cursor 门禁带 `--force` 运行，agent 什么命令都能执行，把关的只有后面那几步检查。只在可以丢弃的检出副本里跑它。把 `python3 -m unittest` 换成你自己的测试命令，`PROTECTED` 换成你自己的测试文件。
 
-我没有把安装切到 grok 渠道，因为那会改动我每天在用的 CLI，所以上面参数表里 `grok` 那一行，也就是 Grok Build CLI，来自文档，没有实测。
+上面参数表里 `grok` 那一行（Grok Build CLI）只来自文档，没有实测：切到 grok 渠道会改掉我每天在用的 CLI，所以我没切。
 
 ## 先比计费路径，再比套餐价格
 
@@ -163,11 +163,11 @@ Cursor 的 [Cloud Agents 文档](https://cursor.com/docs/cloud-agent)描述了�
 
 还要想清楚最终拿到什么结果。一个分支够不够？还是要带测试证据的 PR、第二次评审，或自动发版的改动？按这个结果检查实际配置。工具有云端 agent、评审功能或自动化入口，并不直接决定谁能合并你的仓库。
 
-自己管理 Claude Code 作业时，[headless 与 VPS 指南](/zh/blog/run-claude-code-unattended/)提供权限、认证和结果检查。SSH 断开后进程还在，只解决了一个运行问题，成功交付代码仍需要验收标准。
+自己管理 Claude Code 作业时，[headless 与 VPS 指南](/zh/blog/run-claude-code-unattended/)提供权限、认证和结果检查。SSH 断开后进程还活着，只说明它还在跑；代码交付算不算成功，还得有验收标准。
 
 ## Windsurf（现 Devin Desktop）与 Claude Code
 
-2026 年 6 月 2 日，Cognition [把 Windsurf 改名为 Devin Desktop](https://devin.ai/blog/windsurf-is-now-devin-desktop)。它仍是编辑器，多了一个 agent 管理器：本地 agent 由 Devin Local 取代了 Cascade，公告说“Devin Desktop 上线时支持 Codex、Claude Agent、OpenCode，以及任何兼容 ACP 的 agent”。Devin 的 [ACP 文档](https://docs.devin.ai/desktop/acp)列出了“Claude Agent — Anthropic's coding agent”，链接指向 anthropic.com/claude-code。文档还说，使用外部 ACP agent 时，计费在你和该 agent 的提供方之间直接结算，认证也在 agent 里完成，比如用它的 `/login`。照文档的说法，在 Devin Desktop 里这样跑 Claude，用的是你的 Anthropic 账号，不消耗 Devin 额度；这一点我没有实测。搜 Windsurf 和 Claude Code 对比时要注意，Devin Desktop 是编辑器，Claude Code 是终端 agent，两者不是同类对比；前面编辑器与终端的思路同样适用：看你想在哪里检查改动，以及由哪个账号为模型付费。
+2026 年 6 月 2 日，Cognition [把 Windsurf 改名为 Devin Desktop](https://devin.ai/blog/windsurf-is-now-devin-desktop)。它仍是编辑器，多了一个 agent 管理器：本地 agent 由 Devin Local 取代了 Cascade，公告说“Devin Desktop 上线时支持 Codex、Claude Agent、OpenCode，以及任何兼容 ACP 的 agent”。Devin 的 [ACP 文档](https://docs.devin.ai/desktop/acp)列出了“Claude Agent — Anthropic's coding agent”，链接指向 anthropic.com/claude-code。文档还说，使用外部 ACP agent 时，计费在你和该 agent 的提供方之间直接结算，认证也在 agent 里完成，比如用它的 `/login`。照文档的说法，在 Devin Desktop 里这样跑 Claude，用的是你的 Anthropic 账号，不消耗 Devin 额度；这一点我没有实测。如果你是搜 Windsurf 和 Claude Code 对比来的：Devin Desktop 是编辑器，Claude Code 是终端 agent，两者本来就不是同一类东西。前面那套编辑器还是终端的思路照样适用，看你想在哪里检查改动，由哪个账号给模型付钱。
 
 我在 2026 年 12 月 4 日查看时，[Devin Desktop 页面](https://devin.ai/desktop)列的是 Free 0 美元、Pro 每月 20 美元、Max 每月 200 美元。我没有上手用过 Devin Desktop。如果你搜的是 Windsurf、Cursor、Claude Code 三者对比，编辑器那一侧的比较见 [Devin 与 Cursor 对比](/zh/blog/devin-vs-cursor/)。
 
@@ -187,7 +187,7 @@ Cursor 的 [Cloud Agents 文档](https://cursor.com/docs/cloud-agent)描述了�
 
 在目标环境独立跑测试，读改动影响的调用路径。UI 任务还要打开实际页面，走一遍键盘操作。如果一次尝试失败，把失败也保留下来，别只比较各自最好的一次输出。
 
-选择工作流和额度更适合日常任务的工具。一个任务可以暴露配置问题，也能看出评审操作是否顺手。样本太小，不能据此说哪款工具的代码质量普遍更好。第一次结果清楚以后，再换一种任务类型验证，才适合决定团队的工作方式。
+最后选工作流和额度更贴合你日常任务的那一款。一个任务可以暴露配置问题，也能看出评审操作是否顺手。样本太小，不能据此说哪款工具的代码质量普遍更好。第一次结果清楚以后，再换一种任务类型验证，才适合决定团队的工作方式。
 
 ## Orbi 接的是哪一段工作
 
