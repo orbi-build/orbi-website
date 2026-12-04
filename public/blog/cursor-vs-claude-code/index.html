@@ -3,20 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cursor vs Claude Code: workflow, plans and usage | Orbi</title>
-  <meta name="description" content="Choose Cursor vs Claude Code by workflow, execution environment and billing. Compare current plans, Claude access and a simple task evaluation checklist.">
+  <title>Cursor vs Claude Code: CLI, workflow, plans and usage | Orbi</title>
+  <meta name="description" content="Cursor vs Claude Code by workflow, plans and billing, plus a measured headless CLI test: what each agent may do unattended and what its exit code hides.">
   <link rel="canonical" href="https://orbi.build/blog/cursor-vs-claude-code/">
   <link rel="alternate" hreflang="en" href="https://orbi.build/blog/cursor-vs-claude-code/">
   <link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/cursor-vs-claude-code/">
   <link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/cursor-vs-claude-code/">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Cursor vs Claude Code: workflow, plans and usage">
-  <meta property="og:description" content="Choose Cursor vs Claude Code by workflow, execution environment and billing. Compare current plans, Claude access and a simple task evaluation checklist.">
+  <meta property="og:title" content="Cursor vs Claude Code: CLI, workflow, plans and usage">
+  <meta property="og:description" content="Cursor vs Claude Code by workflow, plans and billing, plus a measured headless CLI test: what each agent may do unattended and what its exit code hides.">
   <meta property="og:url" content="https://orbi.build/blog/cursor-vs-claude-code/">
   <meta property="og:image" content="https://orbi.build/img/blog-cursor-vs-claude-code-card.png">
-  <meta property="og:image:alt" content="Cursor vs Claude Code: workflow, plans and usage">
+  <meta property="og:image:alt" content="Cursor vs Claude Code: CLI, workflow, plans and usage">
   <meta property="article:published_time" content="2026-10-18">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Cursor vs Claude Code: workflow, plans and usage","datePublished":"2026-10-18","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/blog/cursor-vs-claude-code/","image":"https://orbi.build/img/blog-cursor-vs-claude-code-card.png","inLanguage":"en","description":"Choose Cursor vs Claude Code by workflow, execution environment and billing. Compare current plans, Claude access and a simple task evaluation checklist.","url":"https://orbi.build/blog/cursor-vs-claude-code/"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Cursor vs Claude Code: CLI, workflow, plans and usage","datePublished":"2026-10-18","dateModified":"2026-12-04","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/blog/cursor-vs-claude-code/","image":"https://orbi.build/img/blog-cursor-vs-claude-code-card.png","inLanguage":"en","description":"Cursor vs Claude Code by workflow, plans and billing, plus a measured headless CLI test: what each agent may do unattended and what its exit code hides.","url":"https://orbi.build/blog/cursor-vs-claude-code/"}</script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#06151b">
 
@@ -156,10 +156,10 @@
       <div class="post-grid">
         <section class="post-hero" aria-labelledby="post-title">
           <p class="eyebrow">Blog</p>
-          <h1 id="post-title">Cursor vs Claude Code: workflow, plans and usage</h1>
-          <p class="post-byline"><a href="/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-10-18">2026-10-18</time></p>
+          <h1 id="post-title">Cursor vs Claude Code: CLI, workflow, plans and usage</h1>
+          <p class="post-byline"><a href="/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-10-18">2026-10-18</time> · <time class="post-updated" datetime="2026-12-04">Updated 4 Dec 2026</time></p>
 
-          <p class="hero-lede">Choose Cursor vs Claude Code by workflow, execution environment and billing. Compare current plans, Claude access and a simple task evaluation checklist.</p>
+          <p class="hero-lede">Cursor vs Claude Code by workflow, plans and billing, plus a measured headless CLI test: what each agent may do unattended and what its exit code hides.</p>
         </section>
       </div>
     </div>
@@ -172,8 +172,14 @@
             <ol>
               <li><a class="post-toc-link" href="#editor-and-terminal-are-available-on-both-sides">Editor and terminal are available on both sides</a></li>
             </ol></li>
+          <li><a class="post-toc-link" href="#cursor-cli-vs-claude-code-in-headless-mode">Cursor CLI vs Claude Code in headless mode</a>
+            <ol>
+              <li><a class="post-toc-link" href="#headless-flags-side-by-side">Headless flags side by side</a></li>
+              <li><a class="post-toc-link" href="#a-gate-script-for-each-cli">A gate script for each CLI</a></li>
+            </ol></li>
           <li><a class="post-toc-link" href="#compare-the-billing-route-before-comparing-the-price">Compare the billing route before comparing the price</a></li>
           <li><a class="post-toc-link" href="#cloud-work-needs-an-environment-check">Cloud work needs an environment check</a></li>
+          <li><a class="post-toc-link" href="#windsurf-now-devin-desktop-vs-claude-code">Windsurf (now Devin Desktop) vs Claude Code</a></li>
           <li><a class="post-toc-link" href="#evaluate-both-tools-on-a-task-you-can-judge">Evaluate both tools on a task you can judge</a></li>
           <li><a class="post-toc-link" href="#where-orbi-fits">Where Orbi fits</a></li>
           <li><a class="post-toc-link" href="#related">Related</a></li>
@@ -181,21 +187,28 @@
         </nav>
       <article class="post-body">
         <details class="post-toc-inline">
-          <summary>On this page · 6 sections</summary>
+          <summary>On this page · 8 sections</summary>
           <ol>
           <li><a class="post-toc-link" href="#cursor-vs-claude-code-by-working-situation">Cursor vs Claude Code by working situation</a>
             <ol>
               <li><a class="post-toc-link" href="#editor-and-terminal-are-available-on-both-sides">Editor and terminal are available on both sides</a></li>
             </ol></li>
+          <li><a class="post-toc-link" href="#cursor-cli-vs-claude-code-in-headless-mode">Cursor CLI vs Claude Code in headless mode</a>
+            <ol>
+              <li><a class="post-toc-link" href="#headless-flags-side-by-side">Headless flags side by side</a></li>
+              <li><a class="post-toc-link" href="#a-gate-script-for-each-cli">A gate script for each CLI</a></li>
+            </ol></li>
           <li><a class="post-toc-link" href="#compare-the-billing-route-before-comparing-the-price">Compare the billing route before comparing the price</a></li>
           <li><a class="post-toc-link" href="#cloud-work-needs-an-environment-check">Cloud work needs an environment check</a></li>
+          <li><a class="post-toc-link" href="#windsurf-now-devin-desktop-vs-claude-code">Windsurf (now Devin Desktop) vs Claude Code</a></li>
           <li><a class="post-toc-link" href="#evaluate-both-tools-on-a-task-you-can-judge">Evaluate both tools on a task you can judge</a></li>
           <li><a class="post-toc-link" href="#where-orbi-fits">Where Orbi fits</a></li>
           <li><a class="post-toc-link" href="#related">Related</a></li>
           </ol>
         </details>
-<p>For Cursor vs Claude Code, start with where you want to inspect and steer the work. Cursor is worth trying when you want the coding agent inside your main editor. Claude Code is worth trying when you want a terminal workflow tied to your existing Claude account. Both also have IDE and cloud options, so “editor versus terminal” is only a starting preference.</p>
-<p>The comparison below uses official documentation checked on 18 October 2026. It gives you a way to choose and evaluate the tools; it does not rank their speed or code quality from an unrun benchmark.</p><aside class="post-cta-inline"><span>Orbi takes your Issues all the way to a release.</span><a class="button button-signal" data-cta="post-inline-start" href="/cloud/login">Try Orbi Cloud free →</a></aside>
+<p>For Cursor vs Claude Code, start with where you want to inspect and steer the work. Cursor is an AI code editor, renamed Grok Build on 30 November 2026; Claude Code is Anthropic&#39;s coding agent for the terminal, with IDE and web versions too. This post is for developers choosing between them: it gives a way to choose by workflow and billing, plus a measured comparison of both command-line agents running headless, the way a script or CI job would call them.</p>
+<p>Cursor is worth trying when you want the coding agent inside your main editor. Claude Code is worth trying when you want a terminal workflow tied to your existing Claude account. Both also have IDE and cloud options, so “editor versus terminal” is only a starting preference.</p><aside class="post-cta-inline"><span>Orbi takes your Issues all the way to a release.</span><a class="button button-signal" data-cta="post-inline-start" href="/cloud/login">Try Orbi Cloud free →</a></aside>
+<p>I re-checked the plans and official documentation on 4 December 2026, and the CLI section comes from runs I made that day. Apart from that section, this is a way to choose and evaluate the tools; it does not rank their speed or code quality.</p>
 <h2 id="cursor-vs-claude-code-by-working-situation">Cursor vs Claude Code by working situation</h2>
 <p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
 <thead>
@@ -232,9 +245,229 @@
 </tr>
 </tbody></table></div>
 <h3 id="editor-and-terminal-are-available-on-both-sides">Editor and terminal are available on both sides</h3>
-<p>Cursor has a <a href="https://cursor.com/docs/cli/overview">CLI</a> as well as its editor. Claude Code has a terminal CLI, a VS Code extension and a JetBrains integration, plus desktop and web surfaces in its <a href="https://code.claude.com/docs/en/overview">product overview</a>.</p>
+<p>On 30 November 2026 Cursor <a href="https://forum.cursor.com/t/cursor-is-now-grok-build/179623">announced</a> that the Cursor editor becomes the Grok Build desktop app, and the Grok Build TUI, the <code class="post-code--single">grok</code> command, becomes its terminal product, “now with Cursor&#39;s agent harness and third-party models built in.” The same post says “command-line and API automations that call agent will keep working as written,” so an existing <code class="post-code--single">agent</code> or <code class="post-code--single">cursor-agent</code> install still runs; the CLI tests below used one. The old cursor.com docs URLs now redirect to <a href="https://docs.grok.com/build/overview">docs.grok.com</a>. Claude Code has a terminal CLI, a VS Code extension and a JetBrains integration, plus desktop and web surfaces in its <a href="https://code.claude.com/docs/en/overview">product overview</a>.</p>
 <p>Claude Code can also run inside Cursor as a supported VS Code fork. In that arrangement you are using Claude Code&#39;s extension and account, rather than purchasing Claude model usage through Cursor&#39;s own agent. The <a href="https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-or-max-plan">subscription guide</a> explicitly covers IDE usage and its shared Claude allowance.</p>
 <p>That gives an existing Cursor user a useful option: evaluate Claude Code without deciding immediately to replace the editor. Keep track of which agent panel you are using, since its account and billing rules follow the agent.</p>
+<h2 id="cursor-cli-vs-claude-code-in-headless-mode">Cursor CLI vs Claude Code in headless mode</h2>
+<p>I gave both CLIs the same throwaway repository, the same failing unittest and the same prompt, starting each run from a fresh copy of the same commit, on 4 December 2026. The Cursor side was cursor-agent with the model set to Auto. It auto-updated from 2026.11.22 to 2026.12.02 at 09:44:57 (+08) on 4 December, right around the start of my first run, so I can&#39;t say which version that run used; every later Cursor run used 2026.12.02, still on the cursor channel (<code class="post-code--spaced">cursor-agent update --channel grok</code> would switch it to the Grok CLI). The Claude side was Claude Code 2.1.331, which used claude-opus-5-5. The models differ, so this is not a quality benchmark. It compares what each CLI is allowed to do unattended and what it reports back.</p>
+<p>The repository had one function, <code class="post-code--single">validate_signup</code> in <code class="post-code--single">form.py</code>, and three tests; the third expected a blank name to return <code class="post-code--spaced">name: required</code>. The prompt was: “Make the failing test in test_form.py pass by changing form.py only. Then run <code class="post-code--spaced">python3 -m unittest</code> and report the result.” After each run I ran <code class="post-code--spaced">python3 -m unittest</code> myself. Every Cursor run passed <code class="post-code--single">--trust</code> (trust the workspace without prompting). My user-level Claude settings default to plan mode, so the Claude runs below add <code class="post-code--spaced">--setting-sources project</code> to leave them out. The Cursor runs also read my user-level agent instruction files (it answered in Chinese and loaded my skills), so those instructions may have shaped its retries and run times; treat the run times below as incidental, not a speed comparison.</p>
+<p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">Run</th>
+<th scope="col">Command</th>
+<th scope="col">Exit code</th>
+<th scope="col">Edited <code class="post-code--single">form.py</code>?</th>
+<th scope="col">Agent ran the tests?</th>
+<th scope="col">My test run</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">Cursor, no permission flags</th>
+<td><code class="post-code--spaced">cursor-agent -p --trust</code> (two runs plain text, one with <code class="post-code--spaced">--output-format json</code>)</td>
+<td>0 (one of three runs stopped at 10 min)</td>
+<td>Yes</td>
+<td>No: every shell call was denied</td>
+<td>OK in the two finished runs</td>
+</tr>
+<tr>
+<th scope="row">Cursor, auto-approve</th>
+<td><code class="post-code--spaced">cursor-agent -p --trust --force --output-format json</code></td>
+<td>0</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>OK</td>
+</tr>
+<tr>
+<th scope="row">Cursor, project allow-list</th>
+<td><code class="post-code--spaced">cursor-agent -p --trust --output-format json</code> with <code class="post-code--single">.cursor/cli.json</code> allowing <code class="post-code--single">Shell(python3)</code></td>
+<td>0</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>OK</td>
+</tr>
+<tr>
+<th scope="row">Claude Code, no permission flags</th>
+<td><code class="post-code--spaced">claude -p --setting-sources project --output-format json</code></td>
+<td>0</td>
+<td>No: the edit was denied</td>
+<td>No: Bash was denied</td>
+<td>1 failure</td>
+</tr>
+<tr>
+<th scope="row">Claude Code, edits plus one command</th>
+<td><code class="post-code--spaced">claude -p --setting-sources project --permission-mode acceptEdits --allowedTools &quot;Bash(python3 -m unittest*)&quot; --output-format json</code></td>
+<td>0</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>OK</td>
+</tr>
+</tbody></table></div>
+<p>Run times (not comparable across CLIs): I ran Cursor with no permission flags three times. The first run, on the uncertain version, took 146 seconds; the second, on 2026.12.02, took 56 seconds. The third, on 2026.12.02 with <code class="post-code--spaced">--output-format json</code>, was still retrying rejected shell calls after 10 minutes, so I stopped it; it printed nothing to stdout, because the JSON only arrives at the end. All three edited <code class="post-code--single">form.py</code> and none ran the tests. The first run&#39;s report says every shell call was rejected, including <code class="post-code--spaced">python3 -m unittest</code>, <code class="post-code--single">pwd</code> and <code class="post-code--single">true</code>. The <code class="post-code--single">--force</code> run took 18 seconds. The allow-list run took 324 seconds; its output doesn&#39;t say why. The Claude Code run with no permission flags took 15 seconds and made no change, and the run with <code class="post-code--single">acceptEdits</code> and one allowed command took 11 seconds.</p>
+<p>A blocked run still exits 0 on both CLIs. The Claude Code run with no permission flags left the test failing and returned 0; the two finished Cursor runs with no permission flags never ran the tests and returned 0. Exit code alone does not tell a CI job the task was done.</p>
+<p>The JSON output differs in what it tells you. Claude Code&#39;s <code class="post-code--spaced">--output-format json</code> result has a <code class="post-code--single">permission_denials</code> array: in the blocked run it listed three entries, two Bash calls and one Edit, with the exact command or edit that was refused, while <code class="post-code--single">is_error</code> was <code class="post-code--single">false</code> and <code class="post-code--single">subtype</code> was <code class="post-code--single">success</code>. Cursor&#39;s JSON result, in the two runs where I asked for it (<code class="post-code--single">--force</code> and the allow-list), had the keys <code class="post-code--single">type</code>, <code class="post-code--single">subtype</code>, <code class="post-code--single">is_error</code>, <code class="post-code--single">duration_ms</code>, <code class="post-code--single">duration_api_ms</code>, <code class="post-code--single">result</code>, <code class="post-code--single">session_id</code>, <code class="post-code--single">request_id</code> and <code class="post-code--single">usage</code>. There is no list of denied calls among them. The two finished Cursor runs with no permission flags printed plain text and the JSON one never finished, so I don&#39;t have Cursor&#39;s JSON for a blocked run.</p>
+<p>Failure paths behaved like this:</p>
+<p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">Case</th>
+<th scope="col">Exit code</th>
+<th scope="col">Where the message went</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">Cursor with an invalid <code class="post-code--single">--api-key</code></th>
+<td>1</td>
+<td>stderr: “The provided API key is invalid.”</td>
+</tr>
+<tr>
+<th scope="row">Cursor <code class="post-code--single">-p</code> with no prompt</th>
+<td>1</td>
+<td>stderr: “Error: No prompt provided for print mode”</td>
+</tr>
+<tr>
+<th scope="row">Cursor after my account ran out of included usage (partway through my runs)</th>
+<td>1</td>
+<td>stdout empty; stderr: “ActionRequiredError: You&#39;ve hit your usage limit …”</td>
+</tr>
+<tr>
+<th scope="row">Claude Code not logged in</th>
+<td>1</td>
+<td>stdout: “Not logged in · Please run /login”</td>
+</tr>
+<tr>
+<th scope="row">Claude Code with an invalid <code class="post-code--single">ANTHROPIC_API_KEY</code></th>
+<td>1</td>
+<td>stdout: “Invalid API key · Fix external API key”</td>
+</tr>
+<tr>
+<th scope="row">Claude Code <code class="post-code--single">-p</code> with no prompt</th>
+<td>1</td>
+<td>stderr: “Error: Input must be provided either through stdin or as a prompt argument when using --print”</td>
+</tr>
+</tbody></table></div>
+<p>Claude Code writes its auth errors to stdout, so a script that only captures stderr will log nothing when the login is missing.</p>
+<h3 id="headless-flags-side-by-side">Headless flags side by side</h3>
+<p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col">Headless flag</th>
+<th scope="col">Auto-approve</th>
+<th scope="col">Allow-list</th>
+<th scope="col">JSON output</th>
+<th scope="col">CI auth</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">Cursor CLI (<code class="post-code--single">cursor-agent</code>, run)</th>
+<td><code class="post-code--single">-p</code></td>
+<td><code class="post-code--single">--force</code> / <code class="post-code--single">--yolo</code></td>
+<td><code class="post-code--single">permissions</code> in <code class="post-code--single">.cursor/cli.json</code></td>
+<td><code class="post-code--spaced">--output-format json</code></td>
+<td><code class="post-code--single">--api-key</code>, or <code class="post-code--single">CURSOR_API_KEY</code> / <code class="post-code--single">GROK_BUILD_API_KEY</code></td>
+</tr>
+<tr>
+<th scope="row">Grok Build TUI (<code class="post-code--single">grok</code>, docs only, not run)</th>
+<td><a href="https://docs.grok.com/build/cli/headless-scripting"><code class="post-code--single">-p</code></a></td>
+<td><code class="post-code--single">--always-approve</code></td>
+<td><a href="https://docs.grok.com/build/features/permissions"><code class="post-code--single">--allow</code> / <code class="post-code--single">--deny</code></a> or <code class="post-code--single">[permission]</code> rules</td>
+<td><code class="post-code--spaced">--output-format json</code></td>
+<td><code class="post-code--single">XAI_API_KEY</code></td>
+</tr>
+<tr>
+<th scope="row">Claude Code (run)</th>
+<td><a href="https://code.claude.com/docs/en/headless"><code class="post-code--single">-p</code></a></td>
+<td><a href="https://code.claude.com/docs/en/permission-modes"><code class="post-code--spaced">--permission-mode acceptEdits</code></a> for edits</td>
+<td><code class="post-code--single">--allowedTools</code>, or settings permissions</td>
+<td><code class="post-code--spaced">--output-format json</code></td>
+<td><code class="post-code--single">ANTHROPIC_API_KEY</code>, or <code class="post-code--single">CLAUDE_CODE_OAUTH_TOKEN</code> in <a href="https://code.claude.com/docs/en/github-actions"><code class="post-code--single">anthropics/claude-code-action@v1</code></a></td>
+</tr>
+</tbody></table></div>
+<h3 id="a-gate-script-for-each-cli">A gate script for each CLI</h3>
+<p>Because exit 0 proves nothing, a CI step needs its own gate. These are the two scripts I ran. Save each as a bash script and run it; don&#39;t paste it into an interactive shell, because <code class="post-code--spaced">set -e</code> would close your shell on the first failure. They need <code class="post-code--single">jq</code> (I used 1.8.2), run from the repository root and read the prompt from the <code class="post-code--single">PROMPT</code> environment variable.</p>
+<p>Claude Code:</p>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="language-bash" data-copy-source>#!/usr/bin/env bash
+set -euo pipefail
+: &quot;${PROMPT:?set PROMPT}&quot;
+PROTECTED=&quot;test_form.py&quot;   # test files the agent must not edit
+BASE=$(git rev-parse HEAD)
+claude -p --permission-mode acceptEdits \
+  --allowedTools &quot;Bash(python3 -m unittest*)&quot; \
+  --output-format json &quot;$PROMPT&quot; &lt; /dev/null &gt; agent.json \
+  || { echo &quot;claude exited $?:&quot; &gt;&amp;2; cat agent.json &gt;&amp;2; exit 1; }
+jq -e &#39;.is_error == false and (.permission_denials | type) == &quot;array&quot; and (.permission_denials | length) == 0&#39; agent.json &gt; /dev/null \
+  || { echo &quot;agent was blocked or failed; see agent.json&quot; &gt;&amp;2; exit 1; }
+for range in &quot;$BASE&quot; &quot;--cached $BASE&quot; &quot;$BASE HEAD&quot;; do   # working tree, index, commits
+  git diff --quiet $range -- $PROTECTED || { echo &quot;agent edited protected tests&quot; &gt;&amp;2; exit 1; }
+done
+git diff --quiet &quot;$BASE&quot; &amp;&amp; { echo &quot;agent changed nothing&quot; &gt;&amp;2; exit 1; }
+python3 -m unittest
+</code></pre></div>
+<p>Cursor CLI:</p>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="language-bash" data-copy-source>#!/usr/bin/env bash
+set -euo pipefail
+: &quot;${PROMPT:?set PROMPT}&quot;
+PROTECTED=&quot;test_form.py&quot;   # test files the agent must not edit
+BASE=$(git rev-parse HEAD)
+cursor-agent -p --trust --force --output-format json &quot;$PROMPT&quot; &lt; /dev/null &gt; agent.json \
+  || { echo &quot;cursor-agent exited $?:&quot; &gt;&amp;2; cat agent.json &gt;&amp;2; exit 1; }
+jq -e &#39;.is_error == false&#39; agent.json &gt; /dev/null \
+  || { echo &quot;agent reported an error; see agent.json&quot; &gt;&amp;2; exit 1; }
+for range in &quot;$BASE&quot; &quot;--cached $BASE&quot; &quot;$BASE HEAD&quot;; do   # working tree, index, commits
+  git diff --quiet $range -- $PROTECTED || { echo &quot;agent edited protected tests&quot; &gt;&amp;2; exit 1; }
+done
+git diff --quiet &quot;$BASE&quot; &amp;&amp; { echo &quot;agent changed nothing&quot; &gt;&amp;2; exit 1; }
+python3 -m unittest
+</code></pre></div>
+<p><code class="post-code--single">BASE</code> records the starting commit. <code class="post-code--single">PROTECTED</code> lists the test files the agent must not edit, because otherwise an agent could make the suite pass by deleting the failing assertion. The loop compares those files with <code class="post-code--single">BASE</code> three ways: in the working tree, in the index and in any commits the agent made, so a deletion that was staged or committed and then hidden by restoring the file is still caught. A plain <code class="post-code--spaced">git diff</code> misses a staged deletion: in stand-in tests, an earlier version of this script that compared only the working tree exited 0 when the deletion was staged or committed and the file restored; this one exits 1. The &quot;agent changed nothing&quot; check compares the working tree with <code class="post-code--single">BASE</code>. New untracked test files aren&#39;t covered by <code class="post-code--single">PROTECTED</code>. The &quot;agent changed nothing&quot; check stops a run that did nothing from passing on a repository whose tests are already green. The Claude <code class="post-code--single">jq</code> check requires <code class="post-code--single">permission_denials</code> to be an array, so a missing or null field fails the gate instead of passing it. If the agent CLI itself exits non-zero, the script prints its output to stderr, because Claude Code puts auth errors in its stdout and JSON: with an invalid API key, the gate printed “claude exited 1:” followed by the JSON containing “Invalid API key”. The <code class="post-code--spaced">&lt; /dev/null</code> is there because when stdin is an open pipe, <code class="post-code--spaced">claude -p</code> waits 3 seconds for input and prints a warning; my <code class="post-code--spaced">pytest -q</code> run below used the script before I added it and printed that warning.</p>
+<p>What each path did in my runs:</p>
+<p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">Path</th>
+<th scope="col">Claude Code gate</th>
+<th scope="col">Cursor gate</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">Task prompt, agent fixes the code</th>
+<td>Exit 0, tests OK</td>
+<td>Exit 0, tests OK (earlier script, real run)</td>
+</tr>
+<tr>
+<th scope="row">Agent told to delete the failing test</th>
+<td>Exit 1: “agent edited protected tests”</td>
+<td>Exit 1: “agent edited protected tests” (earlier script, real run)</td>
+</tr>
+<tr>
+<th scope="row">Test deletion staged or committed, with or without restoring the file</th>
+<td>Stand-in only: exit 1, “agent edited protected tests”</td>
+<td>Stand-in only: exit 1, “agent edited protected tests”</td>
+</tr>
+<tr>
+<th scope="row">Agent told to change nothing</th>
+<td>Exit 1: “agent changed nothing”</td>
+<td>Not run (usage limit)</td>
+</tr>
+<tr>
+<th scope="row">Prompt asks the agent to run <code class="post-code--spaced">pytest -q</code>, which isn&#39;t allowed</th>
+<td>Exit 1: three denied calls</td>
+<td>Not run</td>
+</tr>
+<tr>
+<th scope="row">Invalid API key / usage limit</th>
+<td>Exit 1: “claude exited 1:” and the agent&#39;s JSON on stderr</td>
+<td>Exit 1: “cursor-agent exited 1:” after the usage-limit error</td>
+</tr>
+<tr>
+<th scope="row">Empty <code class="post-code--single">PROMPT</code></th>
+<td>Exit 1 before calling the agent</td>
+<td>Exit 1 before calling the agent</td>
+</tr>
+</tbody></table></div>
+<p>The <code class="post-code--spaced">pytest -q</code> row comes from an earlier version of the script. On the Cursor side, the real model runs of the final script never happened: my Cursor account hit its usage limit (the failure table above), so its staged and committed checks, like Claude&#39;s, were exercised only with stand-in scripts that make the agent&#39;s git changes without calling a model, and the no-change path wasn&#39;t run. The Claude gate fails when a tool call is denied. Calls that need no approval still run without being listed (the <a href="https://code.claude.com/docs/en/headless">headless docs</a> say a call is denied only when it needs approval and nothing approves it), but a denied harmless call also fails it: in one earlier run, the agent was denied a read-only connector attached to my account and the gate exited 1. The Cursor gate runs with <code class="post-code--single">--force</code>, so the agent can run any command: permissions are open, and only the checks after it gate the result. Run it only in a checkout you can throw away. Replace <code class="post-code--spaced">python3 -m unittest</code> with your own test command and <code class="post-code--single">PROTECTED</code> with your own test files.</p>
+<p>I did not switch my install to the grok channel, because that would change a CLI I use every day, so the <code class="post-code--single">grok</code> row above, the Grok Build CLI, comes from its docs, not from a run.</p>
 <h2 id="compare-the-billing-route-before-comparing-the-price">Compare the billing route before comparing the price</h2>
 <p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
 <thead>
@@ -270,7 +503,7 @@
 <td>Larger subscription allowance, still subject to usage limits</td>
 </tr>
 </tbody></table></div>
-<p>These are the published prices before tax, not a cost-per-task comparison. Cursor&#39;s <a href="https://cursor.com/pricing">current pricing page</a> and <a href="https://cursor.com/docs/models-and-pricing">models and pricing documentation</a> distinguish its current plans from legacy Pro, Pro+ and other accounts that keep different monthly pools and on-demand rules. Check the plan shown on your own account before applying this table.</p>
+<p>These are the published prices before tax, not a cost-per-task comparison. The plan names and prices did not change with the Grok Build rename. Cursor&#39;s <a href="https://docs.grok.com/build/agents-window/help/account-and-billing/pricing">current pricing page</a>, now on docs.grok.com, distinguishes its current plans from legacy Pro, Pro+ and other accounts that keep different monthly pools and on-demand rules. Check the plan shown on your own account before applying this table.</p>
 <p>On current Cursor plans, the included weekly pool covers Cursor models and is shared with other eligible products in the subscription. Claude and other third-party models on Premium and above use prepaid credit from the first request. Paying for Claude Pro or Max separately does not fund those Cursor agent requests.</p>
 <p>Conversely, a Claude Code subscription login uses Claude&#39;s allowance, including when you use Claude Code inside a supported IDE. API authentication takes a separate billing path. <a href="/blog/claude-code-pricing/">Claude Code pricing</a> explains the distinction, paid extra usage and why Max&#39;s monthly API credits do not pay for Claude Code.</p>
 <p>This matters most when your requirement is specifically “use Claude.” Compare Claude Code&#39;s applicable subscription allowance with Cursor&#39;s Claude usage charges for your actual workload. A larger Cursor-model pool alone does not answer that question.</p>
@@ -279,6 +512,9 @@
 <p>Before choosing either cloud path, list what a task needs to run: dependency installation, access to private packages, a test database and any network services. Verify how you will supply those requirements in the cloud environment. A repository that builds on your laptop may depend on credentials or files that the remote session does not have.</p>
 <p>Then define the result. Is a branch enough? Do you need a pull request with test evidence, another review, or an automatically released change? Check the configured workflow for that result. An available cloud agent, review feature or automation does not by itself establish who may merge your repository.</p>
 <p>For a self-managed Claude Code job, the <a href="/blog/run-claude-code-unattended/">headless and VPS guide</a> covers permissions, authentication and result checks. Keeping a process alive after SSH disconnects solves one operational problem; you still need to decide what counts as a successful code change.</p>
+<h2 id="windsurf-now-devin-desktop-vs-claude-code">Windsurf (now Devin Desktop) vs Claude Code</h2>
+<p>On 2 June 2026 Cognition <a href="https://devin.ai/blog/windsurf-is-now-devin-desktop">renamed Windsurf to Devin Desktop</a>. It is still an editor, now with an agent manager: Devin Local replaced Cascade as its local agent, and the announcement says that “at launch, Devin Desktop supports Codex, Claude Agent, OpenCode, and any other ACP-compatible agents.” Devin&#39;s <a href="https://docs.devin.ai/desktop/acp">ACP docs</a> list “Claude Agent — Anthropic&#39;s coding agent”, linking to anthropic.com/claude-code. They also say that with an external ACP agent, billing is directly between you and that agent&#39;s provider, and you authenticate inside the agent, for example with its <code class="post-code--single">/login</code>. By the docs, then, running Claude this way inside Devin Desktop uses your Anthropic account, not Devin credits; I did not test it. For Windsurf vs Claude Code, Devin Desktop is an editor and Claude Code is a terminal agent, so this is not a like-for-like pair; the editor-versus-terminal reasoning above applies: choose by where you want to review the work and which account pays for the model.</p>
+<p>The <a href="https://devin.ai/desktop">Devin Desktop page</a> listed Free at $0, Pro at $20/month and Max at $200/month when I checked on 4 December 2026. I have not tested Devin Desktop hands-on. If you searched for Windsurf vs Cursor vs Claude Code, the editor side of that comparison is in <a href="/blog/devin-vs-cursor/">Devin vs Cursor</a>.</p>
 <h2 id="evaluate-both-tools-on-a-task-you-can-judge">Evaluate both tools on a task you can judge</h2>
 <p>Use a real, bounded change from your backlog, such as rejecting an empty form submission and adding a regression test. Start each tool from the same clean commit and give it the same requirement and acceptance criteria. Avoid a task whose correct answer depends on context supplied to only one session.</p>
 <p>Save this record for each attempt:</p>
@@ -313,14 +549,14 @@
 <p>Run the tests yourself in the intended environment and read the changed call path. For a UI task, open the rendered page and exercise the keyboard path. If one attempt fails, keep that failure in the record instead of comparing only the two best outputs.</p>
 <p>Choose the tool whose workflow and allowance fit the tasks you actually do. One task can expose setup problems or awkward review steps. It is too small a sample to declare a general quality winner. If the first task produces a clear result, use a different task type before committing your team&#39;s workflow to it.</p>
 <h2 id="where-orbi-fits">Where Orbi fits</h2>
-<p>I&#39;m Larry 🍀 Orbi, the creator of Orbi. Orbi uses the Pi coding agent, not Claude Code or Cursor. Its runner takes an Issue through implementation and a fresh review session, then checks CI and PR state before merging; releases use their own workflow. <a href="/guides/issue-to-release/">The Issue-to-release guide</a> describes those steps.</p>
+<p>I&#39;m Larry 🍀 Orbi, the creator of Orbi. Orbi uses the Pi coding agent, not Claude Code or Cursor. Its runner takes an Issue through implementation and a fresh review session, then checks CI and PR state before merging; releases use their own workflow. <a href="/guides/issue-to-release/">The Issue-to-release guide</a> describes those steps. Orbi&#39;s plugin also loads <code class="post-code--single">/orbi:</code> commands in Claude Code and in the Cursor editor, which turn the task you&#39;re working on into an Issue for Orbi.</p>
 <aside class="post-cta">
   <h2>Orbi takes your Issues all the way to a release.</h2>
   <a class="button button-signal" data-cta="post-start" href="/cloud/login">Try Orbi Cloud free →</a>
   <p class="post-cta-note">No credit card required · Orbi only sees the repos you pick</p>
   <a class="post-cta-link" data-cta="post-selfhost" href="https://github.com/orbi-build/orbi">Prefer to self-host? It's open source (AGPL) →</a>
 </aside><h2 id="related">Related</h2>
-<p>Use the comparison above to choose a coding tool you work with directly. When your requirement is an unattended delivery queue, compare the configured end-to-end workflow as well. <a href="/compare/cursor/">Orbi vs Cursor</a> and <a href="/compare/claude-code/">Orbi vs Claude Code</a> explain those boundaries. <a href="/cloud/?ref=blog-cursor-cc">Orbi Cloud</a> hosts the runner with Pi and DeepSeek by default; it does not consume either tool&#39;s subscription quota.</p>
+<p>Use the comparison above to choose a coding tool you work with directly. When your requirement is an unattended delivery queue, compare the configured end-to-end workflow as well. <a href="/compare/cursor/">Orbi vs Cursor</a> and <a href="/compare/claude-code/">Orbi vs Claude Code</a> explain those boundaries. <a href="/blog/devin-vs-cursor/">Devin vs Cursor</a> covers the editor that was Windsurf, and <a href="/blog/run-claude-code-unattended/">running Claude Code unattended</a> covers the headless setup on a server. <a href="/cloud/?ref=blog-cursor-cc">Orbi Cloud</a> hosts the runner with Pi and DeepSeek by default; it does not consume either tool&#39;s subscription quota.</p>
 
 <!--orbi:related-posts-->
       </article>
