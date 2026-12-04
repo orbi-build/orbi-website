@@ -2,7 +2,7 @@
 title: Cursor vs Claude Code: CLI, workflow, plans and usage
 date: 2026-10-18
 updated: 2026-12-04
-summary: Cursor vs Claude Code by workflow, plans and billing, plus a measured headless CLI test: what each agent may do unattended and what its exit code hides.
+summary: Cursor vs Claude Code by workflow, plans and billing, plus a measured headless CLI test: what each agent may do unattended and if its exit code shows a block.
 lang: en
 author: Larry 🍀 Orbi
 image: /img/blog-cursor-vs-claude-code-card.png
@@ -10,7 +10,7 @@ mirror: cursor-vs-claude-code
 review: pending
 ---
 
-For Cursor vs Claude Code, the first question is where you want to inspect and steer the work. Cursor is an AI code editor, renamed Grok Build on 30 November 2026; Claude Code is Anthropic's coding agent for the terminal, with IDE and web versions too. Below I compare them by workflow and billing, then report what happened when I ran both command-line agents headless, the way a script or CI job would call them.
+For Cursor vs Claude Code, choose by where you want to inspect and steer the work. Cursor is an AI code editor, renamed Grok Build on 30 November 2026; Claude Code is Anthropic's coding agent for the terminal, with IDE and web versions too. Below I compare them by workflow and billing, then report what happened when I ran both command-line agents headless, the way a script or CI job would call them.
 
 Cursor is worth trying when you want the coding agent inside your main editor. Claude Code is worth trying when you want a terminal workflow tied to your existing Claude account. Both also have IDE and cloud options, so “editor versus terminal” is only a starting preference.
 
@@ -52,7 +52,7 @@ Run times (not comparable across CLIs): I ran Cursor with no permission flags th
 
 A blocked run still exits 0 on both CLIs. The Claude Code run with no permission flags left the test failing and returned 0; the two finished Cursor runs with no permission flags never ran the tests and returned 0. A CI job can't use the exit code alone to tell whether the task was done.
 
-The JSON output is where the two differ. Claude Code's `--output-format json` result has a `permission_denials` array: in the blocked run it listed three entries, two Bash calls and one Edit, with the exact command or edit that was refused, while `is_error` was `false` and `subtype` was `success`. Cursor's JSON result, in the two runs where I asked for it (`--force` and the allow-list), had the keys `type`, `subtype`, `is_error`, `duration_ms`, `duration_api_ms`, `result`, `session_id`, `request_id` and `usage`, with no list of denied calls. The two finished Cursor runs with no permission flags printed plain text and the JSON one never finished, so I don't have Cursor's JSON for a blocked run.
+Claude Code's `--output-format json` result has a `permission_denials` array: in the blocked run it listed three entries, two Bash calls and one Edit, with the exact command or edit that was refused, while `is_error` was `false` and `subtype` was `success`. Cursor's JSON result, in the two runs where I asked for it (`--force` and the allow-list), had the keys `type`, `subtype`, `is_error`, `duration_ms`, `duration_api_ms`, `result`, `session_id`, `request_id` and `usage`, with no list of denied calls. The two finished Cursor runs with no permission flags printed plain text and the JSON one never finished, so I don't have Cursor's JSON for a blocked run.
 
 Failure paths behaved like this:
 
@@ -119,7 +119,11 @@ git diff --quiet "$BASE" && { echo "agent changed nothing" >&2; exit 1; }
 python3 -m unittest
 ```
 
-`BASE` records the starting commit. `PROTECTED` lists the test files the agent must not edit, because otherwise an agent could make the suite pass by deleting the failing assertion. The loop compares those files with `BASE` three ways: in the working tree, in the index and in any commits the agent made, so a deletion that was staged or committed and then hidden by restoring the file is still caught. A plain `git diff` misses a staged deletion: in stand-in tests, an earlier version of this script that compared only the working tree exited 0 when the deletion was staged or committed and the file restored; this one exits 1. New untracked test files aren't covered by `PROTECTED`. The "agent changed nothing" check compares the working tree with `BASE`, so a run that did nothing can't pass on a repository whose tests are already green. The Claude `jq` check requires `permission_denials` to be an array, so a missing or null field fails the gate instead of passing it. If the agent CLI itself exits non-zero, the script prints its output to stderr, because Claude Code puts auth errors in its stdout and JSON: with an invalid API key, the gate printed “claude exited 1:” followed by the JSON containing “Invalid API key”. The `< /dev/null` is there because when stdin is an open pipe, `claude -p` waits 3 seconds for input and prints a warning; my `pytest -q` run below used the script before I added it and printed that warning.
+`BASE` records the starting commit. `PROTECTED` lists the test files the agent must not edit, because otherwise an agent could make the suite pass by deleting the failing assertion. The loop compares those files with `BASE` three ways: in the working tree, in the index and in any commits the agent made, so a deletion that was staged or committed and then hidden by restoring the file is still caught. A plain `git diff` misses a staged deletion: in stand-in tests, an earlier version of this script that compared only the working tree exited 0 when the deletion was staged or committed and the file restored; this one exits 1. New untracked test files aren't covered by `PROTECTED`.
+
+The "agent changed nothing" check compares the working tree with `BASE`, so a run that did nothing can't pass on a repository whose tests are already green. It ignores untracked files, so a run that only adds new files also stops here. The Claude `jq` check requires `permission_denials` to be an array, so a missing or null field fails the gate instead of passing it.
+
+If the agent CLI itself exits non-zero, the script prints its output to stderr, because Claude Code puts auth errors in its stdout and JSON: with an invalid API key, the gate printed “claude exited 1:” followed by the JSON containing “Invalid API key”. The `< /dev/null` is there because when stdin is an open pipe, `claude -p` waits 3 seconds for input and prints a warning; my `pytest -q` run below used the script before I added it and printed that warning. The Claude gate leaves out `--setting-sources project`: an explicit `--permission-mode` takes precedence over the default mode in my user settings, and the gate exited 0 on my machine without that flag.
 
 What each path did in my runs:
 
@@ -153,7 +157,7 @@ On current Cursor plans, the included weekly pool covers Cursor models and is sh
 
 Conversely, a Claude Code subscription login uses Claude's allowance, including when you use Claude Code inside a supported IDE. API authentication takes a separate billing path. [Claude Code pricing](/blog/claude-code-pricing/) explains the distinction, paid extra usage and why Max's monthly API credits do not pay for Claude Code.
 
-This matters most when your requirement is specifically “use Claude.” Compare Claude Code's applicable subscription allowance with Cursor's Claude usage charges for your actual workload. A larger Cursor-model pool alone does not answer that question.
+This matters most when your requirement is specifically “use Claude.” Compare Claude Code's applicable subscription allowance with Cursor's Claude usage charges for your actual workload.
 
 ## Cloud work needs an environment check
 

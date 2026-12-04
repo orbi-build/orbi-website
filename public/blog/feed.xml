@@ -262,7 +262,7 @@
       <link>https://orbi.build/blog/cursor-vs-claude-code/</link>
       <guid isPermaLink="true">https://orbi.build/blog/cursor-vs-claude-code/</guid>
       <pubDate>Sun, 18 Oct 2026 00:00:00 GMT</pubDate>
-      <description>Cursor vs Claude Code by workflow, plans and billing, plus a measured headless CLI test: what each agent may do unattended and what its exit code hides.</description>
+      <description>Cursor vs Claude Code by workflow, plans and billing, plus a measured headless CLI test: what each agent may do unattended and if its exit code shows a block.</description>
     </item>
     <item>
       <title>Can an AI agent contribute to open source?</title>

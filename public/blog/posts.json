@@ -290,7 +290,7 @@
   {
     "slug": "cursor-vs-claude-code",
     "title": "Cursor vs Claude Code: CLI, workflow, plans and usage",
-    "summary": "Cursor vs Claude Code by workflow, plans and billing, plus a measured headless CLI test: what each agent may do unattended and what its exit code hides.",
+    "summary": "Cursor vs Claude Code by workflow, plans and billing, plus a measured headless CLI test: what each agent may do unattended and if its exit code shows a block.",
     "zhSlug": "cursor-vs-claude-code",
     "zhTitle": "Cursor 与 Claude Code 对比：CLI、工作流、套餐和用量",
     "related": []
