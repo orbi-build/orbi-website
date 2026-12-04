@@ -36,23 +36,23 @@ That gives an existing Cursor user a useful option: evaluate Claude Code without
 
 ## Cursor CLI vs Claude Code in headless mode
 
-I gave both CLIs the same throwaway repository, the same failing unittest and the same prompt, starting each run from a fresh copy of the same commit, on 4 December 2026. The Cursor side was cursor-agent 2026.12.02 on the Cursor channel with the model set to Auto; the Claude side was Claude Code 2.1.331, which used claude-opus-5-5. The models differ, so this is not a quality benchmark. It compares what each CLI is allowed to do unattended and what it reports back.
+I gave both CLIs the same throwaway repository, the same failing unittest and the same prompt, starting each run from a fresh copy of the same commit, on 4 December 2026. The Cursor side was cursor-agent with the model set to Auto. It auto-updated from 2026.11.22 to 2026.12.02 at 09:44:57 (+08) on 4 December, right around the start of my first run, so I can't say which version that run used; every later Cursor run used 2026.12.02, still on the cursor channel (`cursor-agent update --channel grok` would switch it to the Grok CLI). The Claude side was Claude Code 2.1.331, which used claude-opus-5-5. The models differ, so this is not a quality benchmark. It compares what each CLI is allowed to do unattended and what it reports back.
 
 The repository had one function, `validate_signup` in `form.py`, and three tests; the third expected a blank name to return `name: required`. The prompt was: “Make the failing test in test_form.py pass by changing form.py only. Then run `python3 -m unittest` and report the result.” After each run I ran `python3 -m unittest` myself. Every Cursor run passed `--trust` (trust the workspace without prompting). My user-level Claude settings default to plan mode, so the Claude runs below add `--setting-sources project` to leave them out.
 
 | Run | Command | Exit code | Edited `form.py`? | Agent ran the tests? | My test run |
 |---|---|---|---|---|---|
-| Cursor, default | `cursor-agent -p --trust` | 0 | Yes | No: every shell call was denied | OK |
+| Cursor, no permission flags | `cursor-agent -p --trust` | 0 (one of three runs stopped at 10 min) | Yes | No: every shell call was denied | OK in the two finished runs |
 | Cursor, auto-approve | `cursor-agent -p --trust --force` | 0 | Yes | Yes | OK |
 | Cursor, project allow-list | `cursor-agent -p --trust` with `.cursor/cli.json` allowing `Shell(python3)` | 0 | Yes | Yes | OK |
-| Claude Code, default | `claude -p` | 0 | No: the edit was denied | No: Bash was denied | 1 failure |
-| Claude Code, edits plus one command | `claude -p --permission-mode acceptEdits --allowedTools "Bash(python3 -m unittest*)"` | 0 | Yes | Yes | OK |
+| Claude Code, no permission flags | `claude -p --setting-sources project` | 0 | No: the edit was denied | No: Bash was denied | 1 failure |
+| Claude Code, edits plus one command | `claude -p --setting-sources project --permission-mode acceptEdits --allowedTools "Bash(python3 -m unittest*)"` | 0 | Yes | Yes | OK |
 
-The default Cursor run took 146 seconds. Its own report says every shell call was rejected, including `python3 -m unittest`, `pwd` and `true`, and that it could not run the tests. The `--force` run took 18 seconds. The allow-list run took 324 seconds; its output doesn't say why. The default Claude Code run took 15 seconds and made no change, and the run with `acceptEdits` and one allowed command took 11 seconds.
+I ran Cursor with no permission flags three times. The first run, on the uncertain version, took 146 seconds; the second, on 2026.12.02, took 56 seconds. The third, on 2026.12.02 with `--output-format json`, was still retrying rejected shell calls after 10 minutes, so I stopped it; it printed nothing to stdout, because the JSON only arrives at the end. All three edited `form.py` and none ran the tests. The first run's report says every shell call was rejected, including `python3 -m unittest`, `pwd` and `true`. The `--force` run took 18 seconds. The allow-list run took 324 seconds; its output doesn't say why. The Claude Code run with no permission flags took 15 seconds and made no change, and the run with `acceptEdits` and one allowed command took 11 seconds.
 
-A blocked run still exits 0 on both CLIs. The default Claude Code run left the test failing and returned 0; the default Cursor run never ran the tests and returned 0. Exit code alone does not tell a CI job the task was done.
+A blocked run still exits 0 on both CLIs. The Claude Code run with no permission flags left the test failing and returned 0; the two finished Cursor runs with no permission flags never ran the tests and returned 0. Exit code alone does not tell a CI job the task was done.
 
-The JSON output differs in what it tells you. Claude Code's `--output-format json` result has a `permission_denials` array: in the blocked run it listed three entries, two Bash calls and one Edit, with the exact command or edit that was refused, while `is_error` was `false` and `subtype` was `success`. Cursor's JSON result, in the two runs where I asked for it (`--force` and the allow-list), had the keys `type`, `subtype`, `is_error`, `duration_ms`, `duration_api_ms`, `result`, `session_id`, `request_id` and `usage`. There is no list of denied calls among them. The default Cursor run printed plain text, so I don't have its JSON for a blocked run.
+The JSON output differs in what it tells you. Claude Code's `--output-format json` result has a `permission_denials` array: in the blocked run it listed three entries, two Bash calls and one Edit, with the exact command or edit that was refused, while `is_error` was `false` and `subtype` was `success`. Cursor's JSON result, in the two runs where I asked for it (`--force` and the allow-list), had the keys `type`, `subtype`, `is_error`, `duration_ms`, `duration_api_ms`, `result`, `session_id`, `request_id` and `usage`. There is no list of denied calls among them. The two finished Cursor runs with no permission flags printed plain text and the JSON one never finished, so I don't have Cursor's JSON for a blocked run.
 
 Failure paths behaved like this:
 
@@ -60,6 +60,7 @@ Failure paths behaved like this:
 |---|---|---|
 | Cursor with an invalid `--api-key` | 1 | stderr: “The provided API key is invalid.” |
 | Cursor `-p` with no prompt | 1 | stderr: “Error: No prompt provided for print mode” |
+| Cursor after my account ran out of included usage (partway through my runs) | 1 | stdout empty; stderr: “ActionRequiredError: You've hit your usage limit …” |
 | Claude Code not logged in | 1 | stdout: “Not logged in · Please run /login” |
 | Claude Code with an invalid `ANTHROPIC_API_KEY` | 1 | stdout: “Invalid API key · Fix external API key” |
 | Claude Code `-p` with no prompt | 1 | stderr: “Error: Input must be provided either through stdin or as a prompt argument when using --print” |
@@ -84,11 +85,14 @@ Claude Code:
 #!/usr/bin/env bash
 set -euo pipefail
 : "${PROMPT:?set PROMPT}"
+PROTECTED="test_form.py"   # test files the agent must not edit
 claude -p --permission-mode acceptEdits \
   --allowedTools "Bash(python3 -m unittest*)" \
-  --output-format json "$PROMPT" > agent.json
+  --output-format json "$PROMPT" < /dev/null > agent.json
 jq -e '.is_error == false and (.permission_denials | length) == 0' agent.json > /dev/null \
   || { echo "agent was blocked or failed; see agent.json" >&2; exit 1; }
+git diff --quiet -- $PROTECTED || { echo "agent edited protected tests" >&2; exit 1; }
+git diff --quiet && { echo "agent changed nothing" >&2; exit 1; }
 python3 -m unittest
 ```
 
@@ -98,24 +102,30 @@ Cursor CLI:
 #!/usr/bin/env bash
 set -euo pipefail
 : "${PROMPT:?set PROMPT}"
-cursor-agent -p --trust --force --output-format json "$PROMPT" > agent.json
+PROTECTED="test_form.py"   # test files the agent must not edit
+cursor-agent -p --trust --force --output-format json "$PROMPT" < /dev/null > agent.json
 jq -e '.is_error == false' agent.json > /dev/null \
   || { echo "agent reported an error; see agent.json" >&2; exit 1; }
+git diff --quiet -- $PROTECTED || { echo "agent edited protected tests" >&2; exit 1; }
+git diff --quiet && { echo "agent changed nothing" >&2; exit 1; }
 python3 -m unittest
 ```
+
+`PROTECTED` lists the test files the agent must not edit, because otherwise an agent could make the suite pass by deleting the failing assertion. The "agent changed nothing" check stops a run that did nothing from passing on a repository whose tests are already green. The `< /dev/null` is there because when stdin is an open pipe, `claude -p` waits 3 seconds for input and prints a warning; two of my Claude runs below (deleting the test and the `pytest -q` prompt) used the script before I added it and printed that warning.
 
 What each path did in my runs:
 
 | Path | Claude Code gate | Cursor gate |
 |---|---|---|
 | Task prompt, agent fixes the code | Exit 0, tests OK | Exit 0, tests OK |
-| Prompt asks the agent to run `pytest -q`, which isn't allowed | Exit 1 even though the edit was fine: one denial | Not run |
+| Agent told to delete the failing test | Exit 1: “agent edited protected tests” | Exit 1: “agent edited protected tests” |
+| Agent told to change nothing | Exit 1: “agent changed nothing” | Not run (usage limit) |
+| Prompt asks the agent to run `pytest -q`, which isn't allowed | Exit 1: three denied calls | Not run |
 | Empty `PROMPT` | Exit 1 before calling the agent | Exit 1 before calling the agent |
-| Agent told to change nothing | Exit 1: the tests fail | Exit 1: the tests fail |
 
-The Claude gate fails when the agent tries any tool you didn't allow, even a harmless one: in one run it was blocked from a read-only connector attached to my account and the gate exited 1. The Cursor gate runs with `--force`, so the agent can run any command; use it only in a checkout you can throw away. In both scripts the test command is the real gate. Replace `python3 -m unittest` with your own test command.
+The Cursor no-change path is "Not run" because my account hit the usage limit in the failure table above before that run; the CLI exited 1 with that error before the gate's checks were reached. The Claude gate fails when the agent tries any tool you didn't allow, even a harmless one: in a run of an earlier version of the script it was blocked from a read-only connector attached to my account and the gate exited 1. The Cursor gate runs with `--force`, so the agent can run any command: permissions are open, and only the checks after it gate the result. Run it only in a checkout you can throw away. Replace `python3 -m unittest` with your own test command and `PROTECTED` with your own test files.
 
-I did not switch my install to the grok channel, because that would change a CLI I use every day, so the Grok Build column above comes from its docs, not from a run.
+I did not switch my install to the grok channel, because that would change a CLI I use every day, so the `grok` row above, the Grok Build CLI, comes from its docs, not from a run.
 
 ## Compare the billing route before comparing the price
 
@@ -147,7 +157,7 @@ For a self-managed Claude Code job, the [headless and VPS guide](/blog/run-claud
 
 ## Windsurf (now Devin Desktop) vs Claude Code
 
-On 2 June 2026 Cognition [renamed Windsurf to Devin Desktop](https://devin.ai/blog/windsurf-is-now-devin-desktop). It is still an editor, now with an agent manager: Devin Local replaced Cascade as its local agent, and the announcement says that “at launch, Devin Desktop supports Codex, Claude Agent, OpenCode, and any other ACP-compatible agents.” So the editor-versus-terminal reasoning above applies the same way: choose by where you want to review the work and which account pays for the model.
+On 2 June 2026 Cognition [renamed Windsurf to Devin Desktop](https://devin.ai/blog/windsurf-is-now-devin-desktop). It is still an editor, now with an agent manager: Devin Local replaced Cascade as its local agent, and the announcement says that “at launch, Devin Desktop supports Codex, Claude Agent, OpenCode, and any other ACP-compatible agents.” That names “Claude Agent”, not Claude Code, and I did not check whether they are the same product. Devin Desktop is an editor and Claude Code is a terminal agent, so this is not a like-for-like pair; the editor-versus-terminal reasoning above applies: choose by where you want to review the work and which account pays for the model.
 
 The [Devin Desktop page](https://devin.ai/desktop) listed Free at $0, Pro at $20/month and Max at $200/month when I checked on 4 December 2026. I have not tested Devin Desktop hands-on. If you searched for Windsurf vs Cursor vs Claude Code, the editor side of that comparison is in [Devin vs Cursor](/blog/devin-vs-cursor/).
 
