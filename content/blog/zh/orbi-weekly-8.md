@@ -70,6 +70,7 @@ Orbi 创始人
 ## 相关
 
 - 上一期：[Orbi 周报 #7：免费试用改成 14 天，卡住一键交回，急的需求优先做](/zh/blog/orbi-weekly-7/)
+- 下一期：[Orbi 周报 #9：没想好改什么，也能直接开工](/zh/blog/orbi-weekly-9/)
 - [Orbi 周报合集](/zh/guides/newsletter/)
 - [Orbi 和其他编程 agent 的对比](/zh/compare/)
 - [Orbi Cloud](/zh/cloud/?ref=blog-nl08)
