@@ -1,5 +1,13 @@
 [
   {
+    "slug": "orbi-weekly-9",
+    "title": "Orbi weekly #9: not sure what to change? Orbi",
+    "summary": "Not sure what to change? Orbi now reads your repository and suggests a few tasks to start on.",
+    "zhSlug": "orbi-weekly-9",
+    "zhTitle": "Orbi 周报 #9：没想好改什么，也能直接开工",
+    "related": []
+  },
+  {
     "slug": "claude-code-team-code-review",
     "title": "How Claude Code and Orbi stop agent review loops",
     "summary": "The Claude Code team saw a PR loop over 50 times between agents. Orbi breaks it with in-session fixes and a repeat rule. The costs, and 1,963 PRs of data.",
