@@ -1538,7 +1538,7 @@ describe("one unified footer on every content page", () => {
       // Issue #1384 adds the Reddit community link to the Company group.
       // Issue #1479 opens that group with the site-level About page.
       // The trust page sits in the Product group, after the public evidence page.
-      expect(linkCounts, `${page.output}: footer group link counts`).toEqual([7, 11, 8, 13, 9]);
+      expect(linkCounts, `${page.output}: footer group link counts`).toEqual([7, 12, 8, 13, 9]);
       const companyLinks = [...groups[4][2].matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)]
         .map(([, href, label]) => [href, label]);
       const siteBase = page.nav.siteBase ?? "";
@@ -1546,7 +1546,7 @@ describe("one unified footer on every content page", () => {
         ? [[`${siteBase}/zh/about/`, "关于"], [`${siteBase}/zh/support/`, "支持"], ["https://github.com/orbi-build/orbi/milestones", "路线图"], [`${siteBase}/zh/privacy/`, "隐私政策"], [`${siteBase}/zh/terms/`, "服务条款"], ["https://github.com/orbi-build/orbi", "GitHub"], ["https://x.com/xqliu", "X"], ["https://www.youtube.com/@orbibuild", "YouTube"], ["https://www.reddit.com/r/OrbiBuild/", "Reddit"]]
         : [[`${siteBase}/about/`, "About"], [`${siteBase}/support/`, "Support"], ["https://github.com/orbi-build/orbi/milestones", "Roadmap"], [`${siteBase}/privacy/`, "Privacy"], [`${siteBase}/terms/`, "Terms"], ["https://github.com/orbi-build/orbi", "GitHub"], ["https://x.com/xqliu", "X"], ["https://www.youtube.com/@orbibuild", "YouTube"], ["https://www.reddit.com/r/OrbiBuild/", "Reddit"]]);
       const items = [...nav.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]);
-      expect(items, `${page.output}: footer nav drifted`).toHaveLength(48);
+      expect(items, `${page.output}: footer nav drifted`).toHaveLength(49);
     }
   });
 
@@ -3187,6 +3187,7 @@ describe("five-link primary nav and relocated links (Issue #711)", () => {
       label: "Resources",
       items: [
         ["/evidence/", "Orbi builds Orbi"],
+        ["/proof/", "Public delivery records"],
         ["/benchmark/", "How we test the harness"],
         ["/guides/pi-coding-agent/", "Pi series: how Orbi is built"],
         ["/cost/", "Cost per merged PR"],
@@ -3199,6 +3200,7 @@ describe("five-link primary nav and relocated links (Issue #711)", () => {
       label: "资源",
       items: [
         ["/zh/evidence/", "Orbi 交付自己的记录"],
+        ["/zh/proof/", "公开的交付记录"],
         ["/zh/benchmark/", "我们怎么测 harness"],
         ["/zh/guides/pi-coding-agent/", "Pi 系列：Orbi 是怎么实现的"],
         ["/zh/cost/", "每个 PR 花多少钱"],
