@@ -294,7 +294,7 @@ const LANG = {
     comparisonsLabel: "与同类工具对比",
     costLabel: "价格",
     evidenceLabel: "Orbi 交付自己的记录",
-    proofHubLabel: "公开交付记录",
+    proofHubLabel: "公开的交付记录",
     docsLabel: "文档",
     methodLabel: "ai-ready 12 要素",
     methodHref: "/aiready/zh/",

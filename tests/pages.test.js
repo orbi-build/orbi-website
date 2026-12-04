@@ -3200,7 +3200,7 @@ describe("five-link primary nav and relocated links (Issue #711)", () => {
       label: "资源",
       items: [
         ["/zh/evidence/", "Orbi 交付自己的记录"],
-        ["/zh/proof/", "公开交付记录"],
+        ["/zh/proof/", "公开的交付记录"],
         ["/zh/benchmark/", "我们怎么测 harness"],
         ["/zh/guides/pi-coding-agent/", "Pi 系列：Orbi 是怎么实现的"],
         ["/zh/cost/", "每个 PR 花多少钱"],
