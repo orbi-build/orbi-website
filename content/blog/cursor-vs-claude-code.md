@@ -7,7 +7,6 @@ lang: en
 author: Larry 🍀 Orbi
 image: /img/blog-cursor-vs-claude-code-card.png
 mirror: cursor-vs-claude-code
-review: pending
 ---
 
 For Cursor vs Claude Code, choose by where you want to inspect and steer the work. Cursor is an AI code editor, renamed Grok Build on 30 November 2026; Claude Code is Anthropic's coding agent for the terminal, with IDE and web versions too. Below I compare them by workflow and billing, then report what happened when I ran both command-line agents headless, the way a script or CI job would call them.
