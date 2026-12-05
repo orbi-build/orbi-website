@@ -1480,6 +1480,23 @@ describe("the delivery-summary sitemap lives with the Cloud worker (Issue #1123)
   });
 });
 
+// Issue #1596: robots.txt no longer blocks the Cloud login handoff. The
+// Disallow hid the real 302 from Google, which then indexed the login URL
+// itself as "Indexed, though blocked by robots.txt". Crawlers must be allowed
+// to fetch /cloud/login and see the redirect; the two Sitemap lines stay.
+describe("robots.txt lets crawlers see the /cloud/login redirect (Issue #1596)", () => {
+  it("has no Disallow for /cloud/login or /zh/cloud/login", async () => {
+    const robots = await readFile(join(ROOT, "public", "robots.txt"), "utf8");
+    const rules = robots.split("\n").map((line) => line.trim());
+    expect(rules).not.toContain("Disallow: /cloud/login");
+    expect(rules).not.toContain("Disallow: /zh/cloud/login");
+    expect(rules.filter((line) => line.startsWith("Sitemap:"))).toEqual([
+      "Sitemap: https://orbi.build/sitemap.xml",
+      "Sitemap: https://orbi.build/proof/sitemap.xml",
+    ]);
+  });
+});
+
 describe("language mirrors (the forgotten-zh gate)", () => {
   it("pairs every EN page with a ZH page and vice versa", () => {
     const content = pages.filter((p) => !p.standalone);
