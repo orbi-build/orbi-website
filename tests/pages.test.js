@@ -2494,6 +2494,17 @@ describe("cost page leads with the 1511-delivery sample (Issues #886, #1453)", (
     }
   });
 
+  // Issue #1599: Search Console still reported the Dataset as missing `license`
+  // on both language pages. The maintainer fixed the licence on 2026-12-05:
+  // CC BY 4.0 — citable with attribution. Both languages name the same URL.
+  it("licenses the dataset as CC BY 4.0 in both languages (Issue #1599)", () => {
+    for (const { output } of COST_PAGES) {
+      const raw = shipped.get(output).match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
+      const dataset = JSON.parse(raw)["@graph"].find((entry) => entry["@type"] === "Dataset");
+      expect(dataset.license, `${output}: Dataset license`).toBe("https://creativecommons.org/licenses/by/4.0/");
+    }
+  });
+
   // Issue #1453: the 2026-11-24 sample replaces the 2026-10-05 one, and the
   // external-user repositories get their own numbers. What the reader lands on
   // stays the same page: same URL, <title>, H1 and canonical — only the
