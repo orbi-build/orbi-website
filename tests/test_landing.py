@@ -536,12 +536,25 @@ class LandingTests(unittest.TestCase):
         # but was not signed in to Orbi on the installation page.
         self.assertEqual(config["env"]["beta"]["vars"]["CLOUD_LOGIN_URL"], "https://beta.orbi.build/api/login")
 
-    def test_robots_disallows_the_website_endpoints(self) -> None:
-        """The login handoffs are actions, not pages: keep crawlers off them."""
+    def test_robots_lets_crawlers_see_the_login_redirect(self) -> None:
+        """Issue #1596: a Disallowed URL is still indexed.
+
+        Google reported /cloud/login as "Indexed, though blocked by robots.txt":
+        the site's CTAs link there, robots.txt kept the crawler out, and the
+        302 to /api/login that says "this is not a page" was never fetched. So
+        the rule was inverted — the two Disallow lines are gone and the crawl
+        is what keeps the URL out of the index. The sitemap lines stay.
+        """
         robots = (ROOT / "public" / "robots.txt").read_text(encoding="utf-8")
+        rules = [line.strip() for line in robots.splitlines()]
+        self.assertNotIn("Disallow: /cloud/login", rules)
+        self.assertNotIn("Disallow: /zh/cloud/login", rules)
         self.assertEqual(
-            [line for line in robots.splitlines() if line.startswith("Disallow:")],
-            ["Disallow: /cloud/login", "Disallow: /zh/cloud/login"],
+            [rule for rule in rules if rule.startswith("Sitemap:")],
+            [
+                "Sitemap: https://orbi.build/sitemap.xml",
+                "Sitemap: https://orbi.build/proof/sitemap.xml",
+            ],
         )
 
     # Issue #540: the no-terminal-periods test with its verbatim approved
