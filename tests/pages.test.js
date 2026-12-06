@@ -1734,6 +1734,36 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1602: vibecoding.gallery hands out the official badge from its API
+  // offer and verifies it from the initial HTML of the site root — dofollow, no
+  // nofollow/ugc/sponsored, snippet verbatim. The row renders on the two
+  // language homes only (Issue #1466), so both homes must carry it exactly once
+  // and no inner page may.
+  it("carries the Vibe Coding Gallery badge in the footer badge row, on en and zh (Issue #1602)", () => {
+    const badgeHref = "https://vibecoding.gallery/?utm_source=badge&amp;utm_medium=referral";
+    const badge = `<a href="${badgeHref}" target="_blank" rel="noopener"><img src="https://vibecoding.gallery/badges/vcg-en-light.svg" alt="Vibe Coding Gallery · Built with AI" width="240" height="72" /></a>`;
+    for (const output of ["index.html", "zh/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      const occurrences = footer.split(badge).length - 1;
+      expect(occurrences, `${output}: the Vibe Coding Gallery badge must ship exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, badgeHref);
+      // The official snippet carries target/rel="noopener" and nothing that
+      // makes the link uncrawlable: that is what the gallery verifies.
+      expect(tag, `${output}: the Vibe Coding Gallery backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the badge must keep the official target and rel`)
+        .toContain('target="_blank" rel="noopener"');
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(track, `${output}: the badge belongs in the badge track`).toContain(badge);
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no badge-row backlink`)
+        .not.toContain("vibecoding.gallery");
+    }
+  });
+
   // Issue #1466: the directory badge row stays on the two language homes, so the
   // remaining pages pay no backlink to any directory. The assertion derives the
   // row's links from the shipped home footers — never a hand-kept page list — and
