@@ -1764,6 +1764,58 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1605: kitoolsheute.com, theaitoolsindex.com and launchelion.com each
+  // returned the official `badgeHtml` from their submit_tool API on 2026-11-29,
+  // and each re-checks the draft on a schedule against the initial HTML of the
+  // submitted homepage. So all three snippets ship verbatim and dofollow in the
+  // shared track — the row renders on the two homes only (Issue #1466), which is
+  // exactly the page set the directories verify.
+  it("carries the KI Tools Heute, The AI Tools Index and Launchelion badges in the footer badge row, on en and zh (Issue #1605)", () => {
+    const badges = [
+      {
+        name: "KI Tools Heute",
+        href: "https://kitoolsheute.com",
+        snippet: '<a href="https://kitoolsheute.com" target="_blank" rel="noopener"><img src="https://kitoolsheute.com/api/badge" alt="Vorgestellt auf KI Tools Heute" width="239" height="64" /></a>',
+      },
+      {
+        name: "The AI Tools Index",
+        href: "https://theaitoolsindex.com",
+        snippet: '<a href="https://theaitoolsindex.com" target="_blank" rel="noopener"><img src="https://theaitoolsindex.com/api/badge" alt="Featured on The AI Tools Index" width="269" height="64" /></a>',
+      },
+      {
+        name: "Launchelion",
+        href: "https://launchelion.com",
+        snippet: '<a href="https://launchelion.com" target="_blank" rel="noopener"><img src="https://launchelion.com/api/badge" alt="Featured on Launchelion" width="229" height="64" /></a>',
+      },
+    ];
+    for (const output of ["index.html", "zh/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      for (const { name, href, snippet } of badges) {
+        const occurrences = footer.split(snippet).length - 1;
+        expect(occurrences, `${output}: the ${name} badge must ship its official snippet exactly once in the footer`)
+          .toBe(1);
+        expect(track, `${output}: the ${name} badge belongs in the badge track`).toContain(snippet);
+        const tag = footerAnchorTag(footer, href);
+        // The official snippets carry target/rel="noopener" only, so nothing
+        // marks the backlink uncrawlable: that is what the directories verify.
+        expect(tag, `${output}: the ${name} backlink must be dofollow`)
+          .not.toMatch(/nofollow|ugc|sponsored/);
+        expect(tag, `${output}: the ${name} badge must keep the official target and rel`)
+          .toBe(snippet.slice(0, snippet.indexOf(">") + 1));
+      }
+      // The ticket fixes the order, so a later badge does not reshuffle them.
+      const positions = badges.map(({ snippet }) => footer.indexOf(snippet));
+      expect(positions, `${output}: the three badges ship in ticket order`)
+        .toEqual([...positions].sort((a, b) => a - b));
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no badge-row backlink`)
+        .not.toMatch(/kitoolsheute\.com|theaitoolsindex\.com|launchelion\.com/);
+    }
+  });
+
   // Issue #1466: the directory badge row stays on the two language homes, so the
   // remaining pages pay no backlink to any directory. The assertion derives the
   // row's links from the shipped home footers — never a hand-kept page list — and
