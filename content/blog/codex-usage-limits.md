@@ -180,9 +180,56 @@ When capped, Claude Code prints "You've hit your session limit" or "You've hit y
 
 Beyond the plan allowance, both sides have extra balance, and the rules differ. Codex draws purchased credits only after the included allowance runs out ([How long Codex credits last](#how-long-codex-credits-last)). On Claude, if you turn on usage credits in Settings → Usage and keep funds in the balance, capped requests continue at standard API rates ("Now using credits"), billed separately. The monthly spend limit is optional; you can set it to unlimited. Auto-reload for usage credits works only on the web. [Usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans) Max, Ultra, and Team plans also include monthly Claude Platform API credits: $100 on Max, $200 on Ultra, and $20 per Standard or $100 per Premium seat on Team, pooled across the team and capped at $500 a month. They stay separate and do not cover interactive Claude Code or usage credits in Claude, Claude Code, or Claude Cowork. [Monthly API credits](https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans)
 
-## Codex limits and Orbi
+## Use your Codex subscription with Orbi
 
-Orbi is an open-source runner that takes GitHub Issues through review and merge to a tagged release without someone watching it. Its agent is Pi, an open-source coding agent, not Codex CLI, so the Codex login steps above do not configure it. Self-hosted Orbi can use any OpenAI-compatible API with your own key, so its runs bill to that provider and not to a Codex plan. If you sign Pi in with your ChatGPT/Codex subscription instead, it spends the same allowance described above. The [self-hosted guide](/guides/self-hosted-coding-agent/?ref=blog-codex-usage) covers the API-key setup, and the [guide to signing Pi in with a ChatGPT/Codex subscription](/guides/codex-github-issues/?ref=blog-codex-usage) covers the other path. The [cost page](/cost/?ref=blog-codex-usage) lists what 169 Orbi deliveries, each an Issue taken to a merged PR, cost on DeepSeek, with the limits of that sample. Those are DeepSeek prices, not an estimate of OpenAI API costs.
+Orbi is an open-source runner that takes GitHub Issues through review and merge to a tagged release without someone watching it. Its agent is Pi, an open-source coding agent, not Codex CLI, so the Codex login steps above do not configure it. Pi has its own sign-in for a ChatGPT/Codex subscription, through its `openai-codex` provider. Once Pi is signed in, a self-hosted Orbi can run on that subscription with two settings in its config. I ran the Pi commands below on 7 December 2026 with Pi 1.7.0.
+
+### Sign Pi in to your Codex subscription
+
+1. Install Pi on the machine that runs Orbi and sign in as the same OS user that runs the Orbi service. With no `pi_providers` set, Orbi starts Pi with that user's own `~/.pi/agent` directory, so Pi reads the login stored in its `auth.json` ([source](https://github.com/orbi-build/orbi/blob/main/src/orbi/pi_session.py)). A login made under a different OS user is not seen.
+2. Sign in. This opens the ChatGPT sign-in page in your browser:
+
+   ```bash
+   pi auth login openai-codex
+   ```
+
+   On a server with no browser, add `--no-browser`; Pi's help says it then uses another sign-in method, such as a device code. Inside an interactive Pi session, `/login codex` does the same thing.
+3. Check the login:
+
+   ```bash
+   pi auth check --provider openai-codex --model gpt-6-luna --json
+   ```
+
+   On my machine it printed `{"status":"ready","provider":"openai-codex","authType":"oauth"}` and exited with 0. `"authType":"oauth"` means Pi is using the subscription login, not an API key. Leave out `--credentials` in a shared terminal; it prints the token.
+4. Send one real request. It uses a small slice of your allowance:
+
+   ```bash
+   pi -p --provider openai-codex --model gpt-6-luna --no-tools "Reply with exactly: OK"
+   ```
+
+   Mine answered `OK`. If this fails, Orbi will fail the same way, so fix it here first.
+
+### Point Orbi at it
+
+In `<deploy_home>/orbi.toml`, select the provider and model, and leave out `pi_providers`. `openai-codex` is built into Pi, so it needs no provider file and no `OPENAI_API_KEY`:
+
+```toml
+# No pi_providers = ... line.
+pi_provider = "openai-codex"
+pi_model = "gpt-6-luna"
+max_concurrency = 1   # optional: 1 is the default
+```
+
+`pi --list-models` shows the model IDs Pi knows for `openai-codex`. On 7 December, Pi 1.7.0 listed `gpt-6-luna`, `gpt-6-sol`, `gpt-6.1-sol` and others. Pick one your plan can use. Orbi's review step uses the same provider and model unless you also set `review_pi_provider` and `review_pi_model` ([configuration reference](https://docs.orbi.build/configuration)). Orbi's [provider guide](https://docs.orbi.build/providers) records a run on this provider (with an older model, `gpt-5.6-luna`) that opened [orbi-build/orbi#487](https://github.com/orbi-build/orbi/pull/487) in 4 minutes 6 seconds on 7 September 2026.
+
+### What it spends and when it stops
+
+- Every Orbi run, coding and review alike, draws on the same windows as your own Codex sessions. An unattended queue can use up the five-hour or weekly window you wanted for your own work, so start with `max_concurrency = 1` and watch Settings → Usage for the first few Issues.
+- When OpenAI refuses a request because the allowance is used up, the Pi session fails with that error. Orbi does not move to API billing or to another provider on its own. You wait for the reset, or change `pi_provider` and `pi_model` to a provider that bills by API key ([self-hosted guide](/guides/self-hosted-coding-agent/?ref=blog-codex-usage)).
+- If the login expires or you disconnect the app in ChatGPT, run `pi auth login openai-codex` again. Switching providers does not repair it.
+- Keep `auth.json` out of the repository, Issues, PR bodies and logs.
+
+Pi has a second subscription sign-in, Sign in with ChatGPT through its `openai` provider; the [provider guide](https://docs.orbi.build/providers) recommends it for a new Orbi install and keeps `openai-codex` for an existing Codex setup. Both spend your plan allowance, not API credit. The [guide to running Codex on your GitHub Issues](/guides/codex-github-issues/?ref=blog-codex-usage) walks through the whole line, from one label on an Issue to a tagged release. The [cost page](/cost/?ref=blog-codex-usage) lists what 1511 Orbi deliveries, each an Issue taken to a merged PR, cost on DeepSeek up to 24 November 2026 (median $0.081 off-peak), with the limits of that sample. Those are DeepSeek prices, not an estimate of OpenAI API costs.
 
 ## Related
 
