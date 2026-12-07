@@ -182,7 +182,7 @@ Claude Code 的 5 小时窗口从你发出的第一条消息开始算，5 小时
 
 ## 让 Orbi 用你的 Codex 订阅
 
-Orbi 是一个开源 runner，把 GitHub Issue 一路做到审查、合并、打 tag 发版，中间不需要人盯着。它的 agent 是开源编程 agent Pi，不是 Codex CLI，所以上面的 Codex 登录步骤不会配置到 Orbi。Pi 自己能用 ChatGPT/Codex 订阅登录，走的是它内置的 `openai-codex` provider。Pi 登录好以后，自托管的 Orbi 在配置里加两行就能跑在这份订阅上。下面的 Pi 命令，我在 2026 年 12 月 7 日用 Pi 1.7.0 实际跑过。
+Orbi 是一个开源 runner，把 GitHub Issue 一路做到审查、合并、打 tag 发版，中间不需要人盯着。它的 agent 是开源编程 agent Pi，不是 Codex CLI，所以上面的 Codex 登录步骤不会配置到 Orbi。Pi 自己能用 ChatGPT/Codex 订阅登录，走的是它内置的 `openai-codex` provider。Pi 登录好以后，自托管的 Orbi 在配置里设两项就能跑在这份订阅上。下面的 Pi 命令，我在 2026 年 12 月 7 日用 Pi 1.7.0 实际跑过。
 
 ### 让 Pi 登录 Codex 订阅
 
@@ -217,15 +217,15 @@ Orbi 是一个开源 runner，把 GitHub Issue 一路做到审查、合并、打
 # 不写 pi_providers = ... 这一行
 pi_provider = "openai-codex"
 pi_model = "gpt-6-luna"
-max_concurrency = 1
+max_concurrency = 1   # 可不写，默认就是 1
 ```
 
 `pi --list-models` 会列出 Pi 认识的 `openai-codex` 模型 ID。12 月 7 日 Pi 1.7.0 列出的有 `gpt-6-luna`、`gpt-6-sol`、`gpt-6.1-sol` 等，选你的套餐能用的那个。Orbi 的审查步骤默认用同一个 provider 和模型，除非你另外设了 `review_pi_provider` 和 `review_pi_model`（[配置说明](https://docs.orbi.build/zh/configuration)）。Orbi 的 [provider 指南](https://docs.orbi.build/zh/providers)记录了一次用这个 provider（当时的模型是更早的 `gpt-5.6-luna`）的真实运行：2026 年 9 月 7 日，4 分 6 秒开出了 [orbi-build/orbi#487](https://github.com/orbi-build/orbi/pull/487)。
 
 ### 花的是什么额度，什么时候会停
 
-- Orbi 每一次运行，写代码也好、审查也好，扣的都是你自己用 Codex 时的同一组窗口。无人值守的队列可能把你本来留给自己干活的 5 小时窗口用光，所以先设 `max_concurrency = 1`，头几个 Issue 跑的时候盯一下 Settings → Usage。
-- 额度用完后，Pi 会话会收到 OpenAI 返回的错误并失败。Orbi 不会自己改用 API 计费，也不会自己换 provider。要么等重置，要么把 `pi_provider` 和 `pi_model` 换成按 API key 计费的 provider（见[自托管指南](/zh/guides/self-hosted-coding-agent/?ref=blog-codex-usage)）。
+- Orbi 每一次运行，写代码也好、审查也好，扣的都是你自己用 Codex 时的同一组窗口。无人值守的队列可能把你本来留给自己干活的 5 小时或每周窗口用光，所以先设 `max_concurrency = 1`，头几个 Issue 跑的时候盯一下 Settings → Usage。
+- OpenAI 因为额度用完拒绝请求时，Pi 会话会带着这个错误失败。Orbi 不会自己改用 API 计费，也不会自己换 provider。要么等重置，要么把 `pi_provider` 和 `pi_model` 换成按 API key 计费的 provider（见[自托管指南](/zh/guides/self-hosted-coding-agent/?ref=blog-codex-usage)）。
 - 登录过期，或者你在 ChatGPT 里断开了这个应用，就重新跑一次 `pi auth login openai-codex`。换 provider 修不好登录。
 - `auth.json` 不要进仓库、Issue、PR 正文或日志。
 

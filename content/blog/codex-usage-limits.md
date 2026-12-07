@@ -182,7 +182,7 @@ Beyond the plan allowance, both sides have extra balance, and the rules differ. 
 
 ## Use your Codex subscription with Orbi
 
-Orbi is an open-source runner that takes GitHub Issues through review and merge to a tagged release without someone watching it. Its agent is Pi, an open-source coding agent, not Codex CLI, so the Codex login steps above do not configure it. Pi has its own sign-in for a ChatGPT/Codex subscription, through its `openai-codex` provider. Once Pi is signed in, a self-hosted Orbi can run on that subscription with two lines in its config. I ran the Pi commands below on 7 December 2026 with Pi 1.7.0.
+Orbi is an open-source runner that takes GitHub Issues through review and merge to a tagged release without someone watching it. Its agent is Pi, an open-source coding agent, not Codex CLI, so the Codex login steps above do not configure it. Pi has its own sign-in for a ChatGPT/Codex subscription, through its `openai-codex` provider. Once Pi is signed in, a self-hosted Orbi can run on that subscription with two settings in its config. I ran the Pi commands below on 7 December 2026 with Pi 1.7.0.
 
 ### Sign Pi in to your Codex subscription
 
@@ -217,15 +217,15 @@ In `<deploy_home>/orbi.toml`, select the provider and model, and leave out `pi_p
 # No pi_providers = ... line.
 pi_provider = "openai-codex"
 pi_model = "gpt-6-luna"
-max_concurrency = 1
+max_concurrency = 1   # optional: 1 is the default
 ```
 
 `pi --list-models` shows the model IDs Pi knows for `openai-codex`. On 7 December, Pi 1.7.0 listed `gpt-6-luna`, `gpt-6-sol`, `gpt-6.1-sol` and others. Pick one your plan can use. Orbi's review step uses the same provider and model unless you also set `review_pi_provider` and `review_pi_model` ([configuration reference](https://docs.orbi.build/configuration)). Orbi's [provider guide](https://docs.orbi.build/providers) records a run on this provider (with an older model, `gpt-5.6-luna`) that opened [orbi-build/orbi#487](https://github.com/orbi-build/orbi/pull/487) in 4 minutes 6 seconds on 7 September 2026.
 
 ### What it spends and when it stops
 
-- Every Orbi run, coding and review alike, draws on the same windows as your own Codex sessions. An unattended queue can use up the five-hour window you wanted for your own work, so start with `max_concurrency = 1` and watch Settings → Usage for the first few Issues.
-- When the allowance runs out, the Pi session fails with an error from OpenAI. Orbi does not move to API billing or to another provider on its own. You wait for the reset, or change `pi_provider` and `pi_model` to a provider that bills by API key ([self-hosted guide](/guides/self-hosted-coding-agent/?ref=blog-codex-usage)).
+- Every Orbi run, coding and review alike, draws on the same windows as your own Codex sessions. An unattended queue can use up the five-hour or weekly window you wanted for your own work, so start with `max_concurrency = 1` and watch Settings → Usage for the first few Issues.
+- When OpenAI refuses a request because the allowance is used up, the Pi session fails with that error. Orbi does not move to API billing or to another provider on its own. You wait for the reset, or change `pi_provider` and `pi_model` to a provider that bills by API key ([self-hosted guide](/guides/self-hosted-coding-agent/?ref=blog-codex-usage)).
 - If the login expires or you disconnect the app in ChatGPT, run `pi auth login openai-codex` again. Switching providers does not repair it.
 - Keep `auth.json` out of the repository, Issues, PR bodies and logs.
 
