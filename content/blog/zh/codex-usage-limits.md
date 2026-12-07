@@ -186,7 +186,7 @@ Orbi 是一个开源 runner，把 GitHub Issue 一路做到审查、合并、打
 
 ### 让 Pi 登录 Codex 订阅
 
-1. 在跑 Orbi 的那台机器上装 Pi，并且用跑 Orbi 服务的那个系统用户登录。Orbi 每次运行都会给 Pi 建一个单独的目录，这个目录链接的是运行 Orbi 那个用户的 `~/.pi/agent/auth.json`（[源码](https://github.com/orbi-build/orbi/blob/main/src/orbi/pi_session.py)）。换个账户登录，Orbi 看不到。
+1. 在跑 Orbi 的那台机器上装 Pi，并且用跑 Orbi 服务的那个系统用户登录。不写 `pi_providers` 时，Orbi 直接让 Pi 用这个用户自己的 `~/.pi/agent` 目录，读的就是里面 `auth.json` 存的登录（[源码](https://github.com/orbi-build/orbi/blob/main/src/orbi/pi_session.py)）。换一个系统用户登录，Orbi 看不到。
 2. 登录。下面这条命令会在浏览器里打开 ChatGPT 登录页：
 
    ```bash
@@ -229,7 +229,7 @@ max_concurrency = 1
 - 登录过期，或者你在 ChatGPT 里断开了这个应用，就重新跑一次 `pi auth login openai-codex`。换 provider 修不好登录。
 - `auth.json` 不要进仓库、Issue、PR 正文或日志。
 
-Pi 还有另一种订阅登录：通过 `openai` provider 的 Sign in with ChatGPT。两种该用哪个，见 [provider 指南](https://docs.orbi.build/zh/providers)。两种花的都是套餐额度，不是 API 余额。从给 Issue 打一个标签到打 tag 发版的完整流程，见 [Codex 指南](/zh/guides/codex-github-issues/?ref=blog-codex-usage)。[成本页](/zh/cost/?ref=blog-codex-usage)列出了 169 次 Orbi 交付（每次把一个 Issue 做到 PR 合并）在 DeepSeek 上的花费，也写明了这份样本的局限。那是 DeepSeek 的价格，不能拿来估 OpenAI API 的花费。
+Pi 还有另一种订阅登录：通过 `openai` provider 的 Sign in with ChatGPT。[provider 指南](https://docs.orbi.build/zh/providers)建议新装的 Orbi 用这一种，已经配好 Codex 的继续用 `openai-codex`。两种花的都是套餐额度，不是 API 余额。从给 Issue 打一个标签到打 tag 发版的完整流程，见 [Codex 指南](/zh/guides/codex-github-issues/?ref=blog-codex-usage)。[成本页](/zh/cost/?ref=blog-codex-usage)列出了截至 2026 年 11 月 24 日 1511 次 Orbi 交付（每次把一个 Issue 做到 PR 合并）在 DeepSeek 上的花费（非高峰中位 $0.081），也写明了这份样本的局限。那是 DeepSeek 的价格，不能拿来估 OpenAI API 的花费。
 
 ## 相关
 

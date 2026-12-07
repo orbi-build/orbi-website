@@ -186,7 +186,7 @@ Orbi is an open-source runner that takes GitHub Issues through review and merge 
 
 ### Sign Pi in to your Codex subscription
 
-1. Install Pi on the machine that runs Orbi and sign in as the same OS user that runs the Orbi service. Each Orbi run gets its own Pi directory, and that directory links to the `~/.pi/agent/auth.json` of the user running Orbi ([source](https://github.com/orbi-build/orbi/blob/main/src/orbi/pi_session.py)). A login made under another account is not seen.
+1. Install Pi on the machine that runs Orbi and sign in as the same OS user that runs the Orbi service. With no `pi_providers` set, Orbi starts Pi with that user's own `~/.pi/agent` directory, so Pi reads the login stored in its `auth.json` ([source](https://github.com/orbi-build/orbi/blob/main/src/orbi/pi_session.py)). A login made under a different OS user is not seen.
 2. Sign in. This opens the ChatGPT sign-in page in your browser:
 
    ```bash
@@ -229,7 +229,7 @@ max_concurrency = 1
 - If the login expires or you disconnect the app in ChatGPT, run `pi auth login openai-codex` again. Switching providers does not repair it.
 - Keep `auth.json` out of the repository, Issues, PR bodies and logs.
 
-Pi has a second subscription sign-in, Sign in with ChatGPT through its `openai` provider; the [provider guide](https://docs.orbi.build/providers) explains when to use which. Both spend your plan allowance, not API credit. The [guide to running Codex on your GitHub Issues](/guides/codex-github-issues/?ref=blog-codex-usage) walks through the whole line, from one label on an Issue to a tagged release. The [cost page](/cost/?ref=blog-codex-usage) lists what 169 Orbi deliveries, each an Issue taken to a merged PR, cost on DeepSeek, with the limits of that sample. Those are DeepSeek prices, not an estimate of OpenAI API costs.
+Pi has a second subscription sign-in, Sign in with ChatGPT through its `openai` provider; the [provider guide](https://docs.orbi.build/providers) recommends it for a new Orbi install and keeps `openai-codex` for an existing Codex setup. Both spend your plan allowance, not API credit. The [guide to running Codex on your GitHub Issues](/guides/codex-github-issues/?ref=blog-codex-usage) walks through the whole line, from one label on an Issue to a tagged release. The [cost page](/cost/?ref=blog-codex-usage) lists what 1511 Orbi deliveries, each an Issue taken to a merged PR, cost on DeepSeek up to 24 November 2026 (median $0.081 off-peak), with the limits of that sample. Those are DeepSeek prices, not an estimate of OpenAI API costs.
 
 ## Related
 

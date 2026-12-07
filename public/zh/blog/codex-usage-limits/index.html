@@ -435,7 +435,7 @@ codex exec --skip-git-repo-check -m gpt-6-luna &quot;Reply with the single word 
 <p>Orbi 是一个开源 runner，把 GitHub Issue 一路做到审查、合并、打 tag 发版，中间不需要人盯着。它的 agent 是开源编程 agent Pi，不是 Codex CLI，所以上面的 Codex 登录步骤不会配置到 Orbi。Pi 自己能用 ChatGPT/Codex 订阅登录，走的是它内置的 <code class="post-code--single">openai-codex</code> provider。Pi 登录好以后，自托管的 Orbi 在配置里加两行就能跑在这份订阅上。下面的 Pi 命令，我在 2026 年 12 月 7 日用 Pi 1.7.0 实际跑过。</p>
 <h3 id="让-pi-登录-codex-订阅">让 Pi 登录 Codex 订阅</h3>
 <ol>
-<li><p>在跑 Orbi 的那台机器上装 Pi，并且用跑 Orbi 服务的那个系统用户登录。Orbi 每次运行都会给 Pi 建一个单独的目录，这个目录链接的是运行 Orbi 那个用户的 <code class="post-code--single">~/.pi/agent/auth.json</code>（<a href="https://github.com/orbi-build/orbi/blob/main/src/orbi/pi_session.py">源码</a>）。换个账户登录，Orbi 看不到。</p>
+<li><p>在跑 Orbi 的那台机器上装 Pi，并且用跑 Orbi 服务的那个系统用户登录。不写 <code class="post-code--single">pi_providers</code> 时，Orbi 直接让 Pi 用这个用户自己的 <code class="post-code--single">~/.pi/agent</code> 目录，读的就是里面 <code class="post-code--single">auth.json</code> 存的登录（<a href="https://github.com/orbi-build/orbi/blob/main/src/orbi/pi_session.py">源码</a>）。换一个系统用户登录，Orbi 看不到。</p>
 </li>
 <li><p>登录。下面这条命令会在浏览器里打开 ChatGPT 登录页：</p>
 <div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="已复制">复制</button><pre><code class="language-bash" data-copy-source>pi auth login openai-codex
@@ -468,7 +468,7 @@ max_concurrency = 1
 <li>登录过期，或者你在 ChatGPT 里断开了这个应用，就重新跑一次 <code class="post-code--spaced">pi auth login openai-codex</code>。换 provider 修不好登录。</li>
 <li><code class="post-code--single">auth.json</code> 不要进仓库、Issue、PR 正文或日志。</li>
 </ul>
-<p>Pi 还有另一种订阅登录：通过 <code class="post-code--single">openai</code> provider 的 Sign in with ChatGPT。两种该用哪个，见 <a href="https://docs.orbi.build/zh/providers">provider 指南</a>。两种花的都是套餐额度，不是 API 余额。从给 Issue 打一个标签到打 tag 发版的完整流程，见 <a href="/zh/guides/codex-github-issues/?ref=blog-codex-usage">Codex 指南</a>。<a href="/zh/cost/?ref=blog-codex-usage">成本页</a>列出了 169 次 Orbi 交付（每次把一个 Issue 做到 PR 合并）在 DeepSeek 上的花费，也写明了这份样本的局限。那是 DeepSeek 的价格，不能拿来估 OpenAI API 的花费。</p>
+<p>Pi 还有另一种订阅登录：通过 <code class="post-code--single">openai</code> provider 的 Sign in with ChatGPT。<a href="https://docs.orbi.build/zh/providers">provider 指南</a>建议新装的 Orbi 用这一种，已经配好 Codex 的继续用 <code class="post-code--single">openai-codex</code>。两种花的都是套餐额度，不是 API 余额。从给 Issue 打一个标签到打 tag 发版的完整流程，见 <a href="/zh/guides/codex-github-issues/?ref=blog-codex-usage">Codex 指南</a>。<a href="/zh/cost/?ref=blog-codex-usage">成本页</a>列出了截至 2026 年 11 月 24 日 1511 次 Orbi 交付（每次把一个 Issue 做到 PR 合并）在 DeepSeek 上的花费（非高峰中位 $0.081），也写明了这份样本的局限。那是 DeepSeek 的价格，不能拿来估 OpenAI API 的花费。</p>
 <aside class="post-cta">
   <h2>Orbi 把你的 Issue 一路做到发版。</h2>
   <a class="button button-signal" data-cta="post-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a>
