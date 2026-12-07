@@ -180,9 +180,56 @@ Claude Code 的 5 小时窗口从你发出的第一条消息开始算，5 小时
 
 两家各自还有第二份余额，但扣费方式不一样。Codex 只在套餐自带额度用完后才扣购买的 credits（见 [Codex credits 能用多久](#codex-credits-能用多久)）。Claude 这边，在 Settings → Usage 打开 usage credits 并保持余额有钱，撞限后的请求会按标准 API 费率继续跑（提示「Now using credits」），单独计费；月度花费上限可设可不设，不设就不封顶；usage credits 的自动充值只在网页端提供。[usage credits 说明](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans) 另外，Max、Ultra 和 Team 套餐还包含每月的 Claude Platform API credits：Max $100、Ultra $200，Team 每席位 $20（Standard）或 $100（Premium），Team 内合并计算、每月上限 $500。这笔钱单走账，不能用来抵扣交互式 Claude Code，也不能付 Claude、Claude Code 或 Claude Cowork 里的 usage credits。[月度 API credits](https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans)
 
-## Codex 额度和 Orbi
+## 让 Orbi 用你的 Codex 订阅
 
-Orbi 是一个开源 runner，把 GitHub Issue 一路做到审查、合并、打 tag 发版，中间不需要人盯着。它的 agent 是开源编程 agent Pi，不是 Codex CLI，所以上面的 Codex 登录步骤不会配置到 Orbi。自托管 Orbi 可以用任何 OpenAI 兼容 API 和你自己的 key，花费记在那个服务商账上，不占 Codex 套餐额度。如果你让 Pi 用 ChatGPT/Codex 订阅登录，它花的就是上面说的同一份额度。API key 的配置见[自托管指南](/zh/guides/self-hosted-coding-agent/?ref=blog-codex-usage)，让 Pi 用 ChatGPT/Codex 订阅登录的步骤见 [Codex 指南](/zh/guides/codex-github-issues/?ref=blog-codex-usage)。[成本页](/zh/cost/?ref=blog-codex-usage)列出了 169 次 Orbi 交付（每次把一个 Issue 做到 PR 合并）在 DeepSeek 上的花费，也写明了这份样本的局限。那是 DeepSeek 的价格，不能拿来估 OpenAI API 的花费。
+Orbi 是一个开源 runner，把 GitHub Issue 一路做到审查、合并、打 tag 发版，中间不需要人盯着。它的 agent 是开源编程 agent Pi，不是 Codex CLI，所以上面的 Codex 登录步骤不会配置到 Orbi。Pi 自己能用 ChatGPT/Codex 订阅登录，走的是它内置的 `openai-codex` provider。Pi 登录好以后，自托管的 Orbi 在配置里加两行就能跑在这份订阅上。下面的 Pi 命令，我在 2026 年 12 月 7 日用 Pi 1.7.0 实际跑过。
+
+### 让 Pi 登录 Codex 订阅
+
+1. 在跑 Orbi 的那台机器上装 Pi，并且用跑 Orbi 服务的那个系统用户登录。Orbi 每次运行都会给 Pi 建一个单独的目录，这个目录链接的是运行 Orbi 那个用户的 `~/.pi/agent/auth.json`（[源码](https://github.com/orbi-build/orbi/blob/main/src/orbi/pi_session.py)）。换个账户登录，Orbi 看不到。
+2. 登录。下面这条命令会在浏览器里打开 ChatGPT 登录页：
+
+   ```bash
+   pi auth login openai-codex
+   ```
+
+   服务器上没有浏览器就加 `--no-browser`，按 Pi 的帮助说明，这时会改用别的登录方式，比如设备码。在交互式 Pi 会话里输入 `/login codex` 效果一样。
+3. 检查登录状态：
+
+   ```bash
+   pi auth check --provider openai-codex --model gpt-6-luna --json
+   ```
+
+   我这里输出 `{"status":"ready","provider":"openai-codex","authType":"oauth"}`，退出码 0。`"authType":"oauth"` 说明 Pi 用的是订阅登录，不是 API key。在别人看得到的终端里别加 `--credentials`，它会把令牌打出来。
+4. 发一次真实请求，会用掉一点点额度：
+
+   ```bash
+   pi -p --provider openai-codex --model gpt-6-luna --no-tools "Reply with exactly: OK"
+   ```
+
+   我这里回的是 `OK`。这一步不通，Orbi 跑起来也会以同样的方式失败，先在这里修好。
+
+### 让 Orbi 用上它
+
+在 `<deploy_home>/orbi.toml` 里选好 provider 和模型，不要写 `pi_providers`。`openai-codex` 是 Pi 内置的，不需要 provider 文件，也不需要 `OPENAI_API_KEY`：
+
+```toml
+# 不写 pi_providers = ... 这一行
+pi_provider = "openai-codex"
+pi_model = "gpt-6-luna"
+max_concurrency = 1
+```
+
+`pi --list-models` 会列出 Pi 认识的 `openai-codex` 模型 ID。12 月 7 日 Pi 1.7.0 列出的有 `gpt-6-luna`、`gpt-6-sol`、`gpt-6.1-sol` 等，选你的套餐能用的那个。Orbi 的审查步骤默认用同一个 provider 和模型，除非你另外设了 `review_pi_provider` 和 `review_pi_model`（[配置说明](https://docs.orbi.build/zh/configuration)）。Orbi 的 [provider 指南](https://docs.orbi.build/zh/providers)记录了一次用这个 provider（当时的模型是更早的 `gpt-5.6-luna`）的真实运行：2026 年 9 月 7 日，4 分 6 秒开出了 [orbi-build/orbi#487](https://github.com/orbi-build/orbi/pull/487)。
+
+### 花的是什么额度，什么时候会停
+
+- Orbi 每一次运行，写代码也好、审查也好，扣的都是你自己用 Codex 时的同一组窗口。无人值守的队列可能把你本来留给自己干活的 5 小时窗口用光，所以先设 `max_concurrency = 1`，头几个 Issue 跑的时候盯一下 Settings → Usage。
+- 额度用完后，Pi 会话会收到 OpenAI 返回的错误并失败。Orbi 不会自己改用 API 计费，也不会自己换 provider。要么等重置，要么把 `pi_provider` 和 `pi_model` 换成按 API key 计费的 provider（见[自托管指南](/zh/guides/self-hosted-coding-agent/?ref=blog-codex-usage)）。
+- 登录过期，或者你在 ChatGPT 里断开了这个应用，就重新跑一次 `pi auth login openai-codex`。换 provider 修不好登录。
+- `auth.json` 不要进仓库、Issue、PR 正文或日志。
+
+Pi 还有另一种订阅登录：通过 `openai` provider 的 Sign in with ChatGPT。两种该用哪个，见 [provider 指南](https://docs.orbi.build/zh/providers)。两种花的都是套餐额度，不是 API 余额。从给 Issue 打一个标签到打 tag 发版的完整流程，见 [Codex 指南](/zh/guides/codex-github-issues/?ref=blog-codex-usage)。[成本页](/zh/cost/?ref=blog-codex-usage)列出了 169 次 Orbi 交付（每次把一个 Issue 做到 PR 合并）在 DeepSeek 上的花费，也写明了这份样本的局限。那是 DeepSeek 的价格，不能拿来估 OpenAI API 的花费。
 
 ## 相关
 
