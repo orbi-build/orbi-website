@@ -1,12 +1,13 @@
 ---
 title: How to check and reset Codex usage limits
 date: 2026-10-17
-updated: 2026-11-23
+updated: 2026-12-07
 summary: Codex usage limits use five-hour and weekly windows set by plan. Check them on the Usage page or with /status, see when they reset, and keep runs going.
 lang: en
 author: Larry 🍀 Orbi
 image: /img/blog-codex-usage-card.png
 mirror: codex-usage-limits
+review: pending
 ---
 
 Codex usage limits are the allowance included with your ChatGPT plan. On most plans it is measured in a five-hour window, a weekly window, or both. Your remaining balance and reset times are on the [Codex usage dashboard](https://chatgpt.com/codex/settings/usage) (Settings → Usage), and `/status` shows your remaining limits inside a CLI session. If you hit a limit mid-turn, Codex lets the agent keep working on that turn, subject to fair-use limits. After that you wait for the reset, use a reset or credits if your account has them, or switch the CLI to API billing.
@@ -160,6 +161,24 @@ Codex can also leave OpenAI billing entirely: define another provider that speak
 ### Put a hard cap on API spend
 
 A spend alert only sends a notification, and API traffic keeps going. To stop at a monthly cap, open Organization limits in the OpenAI Platform dashboard (or Project settings → Limits), choose Edit spend limit, enter the amount, turn on "Enforce a hard limit" and save. Requests past the cap return a 429 error with `organization_spend_limit_exceeded` or `project_spend_limit_exceeded`. Enforcement is not instantaneous, so recorded spend can go slightly over. API rate limits and your prepaid balance still apply too. [OpenAI spend limits](https://developers.openai.com/api/docs/guides/spend-limits)
+
+## Codex vs Claude Code usage limits
+
+Both Codex and Claude Code meter paid plans through five-hour and weekly windows depending on tier, and once capped you wait for the reset, spend a separate paid balance, or switch to API-key billing. Neither vendor publishes fixed cross-plan message counts, so comparing Claude Code vs Codex usage limits comes down to window rules, where to check usage, and overflow paths. Claude facts below come from Anthropic's official pages, checked on 7 December 2026.
+
+| Area | Codex | Claude Code |
+|---|---|---|
+| Windows | Five-hour and/or weekly by plan; no five-hour window on Pro ([How Codex usage limits work](#how-codex-usage-limits-work)) | Five-hour and weekly on Pro/Max; weekly only on verified Ultra; separate Fable weekly limit on Max/Ultra ([usage limits](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), [paid plans](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan)) |
+| Shared pool | ChatGPT and Codex on Plus/Pro/Business from December 2026, in tokens ([same section](#how-codex-usage-limits-work)) | claude.ai, Claude Code, and Claude Desktop ([usage limits](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work)) |
+| Check usage | Settings → Usage; CLI `/status`, `/usage` ([check limits](#how-to-check-your-codex-usage-limit)) | claude.ai Settings → Usage; CLI `/usage`, `/usage-credits` ([costs](https://code.claude.com/docs/en/costs)) |
+| At the limit | Active turn finishes (fair use); wait, banked/instant reset, credits, upgrade, or API key ([resets](#how-to-reset-a-codex-usage-limit), [API billing](#move-the-run-to-api-billing)) | Wait, usage credits, or API key ([costs](https://code.claude.com/docs/en/costs#when-a-developer-asks-about-a-limit)) |
+| Extra balance | Purchased credits, 12-month expiry, not API credits ([credits](#how-long-codex-credits-last)) | Usage credits (formerly extra usage), separate from monthly API credits ([API credits](https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans)) |
+
+On Claude Code usage limits, the five-hour window starts with your first message and resets five hours later. The weekly limit resets on a fixed account day and time regardless of when you start. [Usage limits](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work) On claude.ai, Settings → Usage shows session usage and weekly reset time. In Claude Code, `/usage` displays plan bars, session tokens, and activity breakdowns (Pro, Max, Ultra, Team, and Enterprise), and `/usage-credits` manages overflow credits except under API-key sign-in. [Manage costs](https://code.claude.com/docs/en/costs)
+
+When capped, Claude Code prints "You've hit your session limit" or "You've hit your weekly limit" with the reset time. [Errors](https://code.claude.com/docs/en/errors#youve-hit-your-session-limit) `/model` cannot bypass a shared plan-seat window, though model-family caps (such as Opus or Sonnet) let you switch outside that family. [Models and limits](https://support.claude.com/en/articles/14552983-models-usage-and-limits-in-claude-code) From v2.1.234, interrupted tasks can auto-resume after reset via `/rate-limit-options` or `autoContinueAtUsageLimit`. Console, Bedrock, Vertex, or Foundry API keys bill per token with no hard stop. [Manage costs](https://code.claude.com/docs/en/costs#when-a-developer-asks-about-a-limit)
+
+Extra balances are a common trap in Codex vs Claude usage limits. Codex draws purchased credits only after included allowance runs out ([How long Codex credits last](#how-long-codex-credits-last)). On Claude, turning on usage credits in Settings → Usage continues capped requests at standard API rates ("Now using credits"), billed separately with a monthly spend limit, web-only auto-reload, and no API-key support. [Usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans) Max ($100), Ultra ($200), and Team ($20 Standard or $100 Premium per seat, pooled up to $500) include monthly Claude Platform API credits. They stay separate and do not cover interactive Claude Code or usage credits in Claude, Claude Code, or Claude Cowork. [Monthly API credits](https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans)
 
 ## Codex limits and Orbi
 
