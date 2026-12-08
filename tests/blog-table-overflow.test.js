@@ -787,22 +787,24 @@ describe("article comparison matrix on phones (Issue #975)", () => {
   }, 30_000);
 });
 
-// Issue #1235: the Chinese label column is sized from the row title, so the
-// title reads on one line instead of stacking one character per line; the
-// English table keeps the wrapping it had. "The title fits on one line" is
-// measured as the cell being at least as wide as the same title laid out
-// nowrap — a probe built from the cell's own markup and fonts — never a
-// hardcoded pixel width, so the assertion does not depend on this machine's
-// fonts. An inline code that still breaks inside a cell (a `post-code--spaced`
-// code, 8607a4a8, may break at its space) is painted with
-// `box-decoration-break: clone`, so each fragment carries a complete border
-// rather than losing half its frame.
-async function labelColumnAt(route, width) {
+// Issue #1235: a Chinese row title reads on one line instead of stacking one
+// character per line, and Issue #1621 keeps that for a short title while a
+// title that is a whole sentence wraps; the English table keeps the wrapping
+// it had. "The title fits on one line" is measured as the cell being at least
+// as wide as the same title laid out nowrap — a probe built from the cell's own
+// markup and fonts — never a hardcoded pixel width, so the assertion does not
+// depend on this machine's fonts. An inline code that still breaks inside a
+// cell (a `post-code--spaced` code, 8607a4a8, may break at its space) is
+// painted with `box-decoration-break: clone`, so each fragment carries a
+// complete border rather than losing half its frame. `table` selects which
+// article table on the page to read (Issue #1621 measures the guide's status
+// table as well as its step table).
+async function labelColumnAt(route, width, table = 0) {
   const page = await guardedPage(browser, origin, { viewport: { width, height: 900 } });
   try {
     await page.goto(`${origin}${route}`, { waitUntil: "load", timeout: 25_000 });
-    return await page.evaluate(() => {
-      const region = document.querySelector(":is(.post-body, .guide-body) .post-table-scroll");
+    return await page.evaluate((tableIndex) => {
+      const region = document.querySelectorAll(":is(.post-body, .guide-body) .post-table-scroll")[tableIndex];
       const table = region.querySelector("table.table-comparison");
       const padding = (cell) => Number.parseFloat(getComputedStyle(cell).paddingLeft)
         + Number.parseFloat(getComputedStyle(cell).paddingRight);
@@ -846,6 +848,45 @@ async function labelColumnAt(route, width) {
           fragments: code.getClientRects().length,
           decoration: [getComputedStyle(code).boxDecorationBreak, getComputedStyle(code).webkitBoxDecorationBreak],
         })),
+      };
+    }, table);
+  } finally {
+    await page.close();
+  }
+}
+
+// Issue #1621: a Chinese row title that is a whole sentence no longer sets its
+// column's width. /zh/blog/kiro-vs-claude-code/'s first table used to read
+// 570px of the 800px article for that column alone, leaving the third column
+// 60px and scrolling the table at desktop. The assertions below read the layout
+// a reader sees: the table fits the region that would scroll it, and the
+// columns beside a long title keep a readable width.
+async function articleTablesAt(route, width) {
+  const page = await guardedPage(browser, origin, { viewport: { width, height: 900 } });
+  try {
+    await page.goto(`${origin}${route}`, { waitUntil: "load", timeout: 25_000 });
+    return await page.evaluate(() => {
+      const rootFontSize = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+      return {
+        lang: document.documentElement.lang,
+        rootFontSize,
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        tables: [...document.querySelectorAll(":is(.post-body, .guide-body) .post-table-scroll")].map((region, index) => {
+          const table = region.querySelector("table.table-comparison");
+          const rows = [...table.rows];
+          return {
+            index,
+            regionWidth: region.clientWidth,
+            tableWidth: table.getBoundingClientRect().width,
+            scrolls: region.scrollWidth > region.clientWidth,
+            // Column by column, the narrowest cell: that is the width the
+            // reader sees for the column.
+            columns: [...rows[0].cells].map((_, column) => Math.min(...rows
+              .map((row) => row.cells[column])
+              .filter(Boolean)
+              .map((cell) => cell.getBoundingClientRect().width))),
+          };
+        }),
       };
     });
   } finally {
@@ -966,7 +1007,24 @@ describe("Chinese article tables keep their row titles on one line (Issue #1235)
 
   it("applies the label and code rules to every Chinese article table, not to one page", async () => {
     const desktop = await labelColumnAt("/zh/guides/pi-coding-agent/", 1440);
-    expect(desktop.labelWhiteSpace, "/zh/guides/pi-coding-agent/ at 1440px label column").toBe("nowrap");
+    // Issue #1621 removed the desktop `nowrap` this used to assert: a row
+    // title that is a sentence must wrap. What the column still guarantees at
+    // 1440 is #1235's reading for a short title — the guide's step names and
+    // its status labels read complete on one line.
+    expect(desktop.overflow, "/zh/guides/pi-coding-agent/ at 1440px document overflow").toBe(0);
+    const steps = desktop.headers.filter((header) => header.text === "implement" || header.text === "review");
+    expect(steps.map((header) => header.text), "/zh/guides/pi-coding-agent/ at 1440px step titles")
+      .toEqual(["implement", "review"]);
+    for (const header of steps) {
+      expect(header.width, `/zh/guides/pi-coding-agent/ at 1440px: 「${header.text}」 on one line`)
+        .toBeGreaterThanOrEqual(header.oneLineWidth - 1);
+    }
+    const statuses = await labelColumnAt("/zh/guides/pi-coding-agent/", 1440, 1);
+    expect(statuses.headers.length, "/zh/guides/pi-coding-agent/ at 1440px status titles").toBeGreaterThan(4);
+    for (const header of statuses.headers) {
+      expect(header.width, `/zh/guides/pi-coding-agent/ at 1440px: 「${header.text}」 on one line`)
+        .toBeGreaterThanOrEqual(header.oneLineWidth - 1);
+    }
     const mobile = await labelColumnAt("/zh/guides/pi-coding-agent/", 390);
     // On a phone the column keeps #975's cap and wraps past it, so the pinned
     // column cannot eat the article; the cap is 10rem, not the tighter 8.5rem
@@ -1000,6 +1058,46 @@ describe("Chinese article tables keep their row titles on one line (Issue #1235)
       for (const code of result.codes) {
         expect(code.decoration, `${label}: "${code.text}" keeps the default fragment decoration`)
           .not.toContain("clone");
+      }
+    }
+  }, 30_000);
+});
+
+// Issue #1621: the desktop label column used to be pinned onto one line
+// (#1235), so a Chinese row title that is a whole sentence set the column's
+// width to that sentence. At 1440 that scrolled tables sideways and left the
+// other columns strips: /zh/blog/kiro-vs-claude-code/'s first table gave the
+// label column 570px of the 800px article and the third column 60px. The column
+// now keeps a floor instead — a short title still reads on one line (asserted
+// above), a sentence wraps — and the table fits its article.
+describe("a long Chinese row title wraps at desktop width (Issue #1621)", () => {
+  // The three tables the Issue measured as scrolling sideways at 1440.
+  it("keeps every Chinese article table inside its article at 1440", async () => {
+    for (const route of ["/zh/blog/kiro-vs-claude-code/", "/zh/blog/pi-extensions-in-production/", "/zh/blog/claude-md-vs-agents-md/"]) {
+      const result = await articleTablesAt(route, 1440);
+      expect(result.lang, `${route} language`).toBe("zh-CN");
+      expect(result.overflow, `${route} document overflow`).toBe(0);
+      expect(result.tables.length, `${route} article tables`).toBeGreaterThan(0);
+      for (const table of result.tables) {
+        expect(table.tableWidth, `${route} table ${table.index + 1} fits its region`)
+          .toBeLessThanOrEqual(table.regionWidth + 1);
+        expect(table.scrolls, `${route} table ${table.index + 1} needs no horizontal scroll at 1440`)
+          .toBe(false);
+      }
+    }
+  }, 60_000);
+
+  // The Issue's third acceptance item: beside a first column that is a whole
+  // sentence, every other column keeps at least six characters. A Chinese glyph
+  // is one em wide, so six characters is six root font sizes.
+  it("leaves every other column six characters wide beside a long row title", async () => {
+    for (const route of ["/zh/blog/kiro-vs-claude-code/", "/zh/blog/pi-extensions-in-production/"]) {
+      const result = await articleTablesAt(route, 1440);
+      const [first] = result.tables;
+      expect(first.columns.length, `${route} first table columns`).toBeGreaterThan(1);
+      for (const width of first.columns.slice(1)) {
+        expect(width, `${route} first table column beside the row titles`)
+          .toBeGreaterThanOrEqual(6 * result.rootFontSize);
       }
     }
   }, 30_000);
