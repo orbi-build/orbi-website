@@ -1816,6 +1816,33 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1611: openi.cn's submission page asks for a link back to the site
+  // before a listing is submitted, and gives the anchor verbatim — site root,
+  // link text "OpenI AI时代", no rel. Keep it byte-identical and dofollow; the
+  // row renders on the two language homes only (Issue #1466), exactly the page
+  // set the directory verifies.
+  it("carries the OpenI text backlink in the footer badge row, on en and zh (Issue #1611)", () => {
+    const anchor = '<a href="https://openi.cn/" target="_blank">OpenI AI时代</a>';
+    for (const output of ["index.html", "zh/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      const occurrences = footer.split(anchor).length - 1;
+      expect(occurrences, `${output}: the OpenI backlink must ship exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, "https://openi.cn/");
+      // The official snippet carries no rel at all: that is what makes it
+      // dofollow, and it keeps the anchor identical to openi.cn's snippet.
+      expect(tag, `${output}: the OpenI backlink must be dofollow`)
+        .toBe(anchor.slice(0, anchor.indexOf(">") + 1));
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(track, `${output}: the backlink belongs in the badge track`).toContain(anchor);
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no badge-row backlink`)
+        .not.toContain('href="https://openi.cn/"');
+    }
+  });
+
   // Issue #1610: whatsthebigdata.com hands out this badge on its submit page
   // (verified 2026-12-08) and requires it on the listed homepage — snippet
   // verbatim, attributes unchanged, dofollow: no nofollow/ugc/sponsored. The row
