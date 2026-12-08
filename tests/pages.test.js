@@ -1873,6 +1873,34 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1612: ai-findr.com's submit page (verified 2026-12-08) states that the
+  // free submission requires this exact anchor on the website homepage — href,
+  // title and link text verbatim, including the vendor's own "Diresctory"
+  // spelling, and no rel that would make the backlink uncrawlable. The row
+  // renders on the two language homes only (Issue #1466), exactly the page set
+  // the directory verifies.
+  it("carries the AI Findr text backlink in the footer badge row, on en and zh (Issue #1612)", () => {
+    const anchor = '<a href="https://ai-findr.com/" title="AI Findr Tools Directory">AI Findr Tools Diresctory</a>';
+    for (const output of ["index.html", "zh/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      const occurrences = footer.split(anchor).length - 1;
+      expect(occurrences, `${output}: the AI Findr backlink must ship exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, "https://ai-findr.com/");
+      // The official snippet carries no rel at all: that is what makes it
+      // dofollow, and it keeps the anchor identical to ai-findr.com's snippet.
+      expect(tag, `${output}: the AI Findr backlink must be dofollow`)
+        .toBe(anchor.slice(0, anchor.indexOf(">") + 1));
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(track, `${output}: the backlink belongs in the badge track`).toContain(anchor);
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no badge-row backlink`)
+        .not.toContain('href="https://ai-findr.com/"');
+    }
+  });
+
   // Issue #1466: the directory badge row stays on the two language homes, so the
   // remaining pages pay no backlink to any directory. The assertion derives the
   // row's links from the shipped home footers — never a hand-kept page list — and
