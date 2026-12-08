@@ -251,6 +251,10 @@ const LANG = {
     // backlink it holds) is not orphaned. The row keeps every entry's own
     // language tree: /toolpilot/ here, /zh/toolpilot/ on the ZH pages.
     friendsToolpilotLabel: "ToolPilot badge",
+    // Issue #1613: Awesome Tools' free listing needs a dofollow backlink on a
+    // page that links to at most 50 other sites, and the home page's badge row
+    // links that page — one ordinary link, in the home page's own language tree.
+    friendsAwesomeToolsLabel: "Awesome Tools listing",
     langGroupAria: "Language",
     currentLangLabel: "EN",
     otherLangAttr: "zh-CN",
@@ -315,6 +319,7 @@ const LANG = {
     friendsPauseLabel: "暂停",
     friendsPlayLabel: "播放",
     friendsToolpilotLabel: "ToolPilot 徽章",
+    friendsAwesomeToolsLabel: "Awesome Tools 收录页",
     langGroupAria: "语言",
     currentLangLabel: "ZH",
     otherLangAttr: "en",
@@ -467,6 +472,8 @@ export function renderFooter(page) {
     FRIENDS_PLAY_LABEL: t.friendsPlayLabel,
     FRIENDS_TOOLPILOT_HREF: base(`${t.langPrefix}/toolpilot/`),
     FRIENDS_TOOLPILOT_LABEL: t.friendsToolpilotLabel,
+    FRIENDS_AWESOMETOOLS_HREF: base(`${t.langPrefix}/awesome-tools/`),
+    FRIENDS_AWESOMETOOLS_LABEL: t.friendsAwesomeToolsLabel,
   })}`;
 }
 
