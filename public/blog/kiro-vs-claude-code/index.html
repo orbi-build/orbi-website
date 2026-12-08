@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kiro vs Claude Code: headless tests and real limits | Orbi</title>
+  <meta name="description" content="Kiro vs Claude Code: I tested Claude Code's headless permissions and context files; Kiro CLI installed but not signed in. Pricing, models and how to pick.">
+  <link rel="canonical" href="https://orbi.build/blog/kiro-vs-claude-code/">
+  <link rel="alternate" hreflang="en" href="https://orbi.build/blog/kiro-vs-claude-code/">
+  <link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/kiro-vs-claude-code/">
+  <link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/kiro-vs-claude-code/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Kiro vs Claude Code: headless tests and real limits">
+  <meta property="og:description" content="Kiro vs Claude Code: I tested Claude Code's headless permissions and context files; Kiro CLI installed but not signed in. Pricing, models and how to pick.">
+  <meta property="og:url" content="https://orbi.build/blog/kiro-vs-claude-code/">
+  <meta property="og:image" content="https://orbi.build/img/blog-kiro-vs-claude-code-card.png">
+  <meta property="og:image:alt" content="Kiro vs Claude Code: headless tests and real limits">
+  <meta property="article:published_time" content="2026-12-08">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Kiro vs Claude Code: headless tests and real limits","datePublished":"2026-12-08","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/blog/kiro-vs-claude-code/","image":"https://orbi.build/img/blog-kiro-vs-claude-code-card.png","inLanguage":"en","description":"Kiro vs Claude Code: I tested Claude Code's headless permissions and context files; Kiro CLI installed but not signed in. Pricing, models and how to pick.","url":"https://orbi.build/blog/kiro-vs-claude-code/"}</script>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#06151b">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="/styles.css">
+
+  <style>
+    /* Blog-only layout: the shared .shell/.compare-hero rules stay unchanged. */
+    .post-grid { max-width: 52rem; margin: 0 auto; padding: 0 24px; }
+    .post-hero { padding: 84px 0 68px; }
+    /* Issue #860: the body text column is wider than --hero-copy-width, so the
+       hero fills it and the h1/lede right edge lands on the body text. */
+    .post-hero h1, .post-hero .hero-lede { max-width: none; }
+    .post-body { padding-top: 12px; padding-bottom: 30px; }
+    .post-body h2, .post-body .related-links h2 { font-family: var(--display); font-size: 1.5rem; line-height: 1.25; margin: 42px 0 10px; scroll-margin-top: 24px; }
+    .post-body .related-links { margin: 0; }
+    .post-cta {
+      margin: 42px 0 12px;
+      padding: 30px;
+      border-radius: var(--radius-card);
+      background: var(--night);
+      color: #edf5f0;
+      text-align: center;
+    }
+    .post-cta h2 { margin: 0 0 18px; color: #edf5f0; font-family: var(--display); font-size: 1.5rem; line-height: 1.25; }
+    .post-cta .button { margin: 0 auto; color: var(--night); text-decoration: none; }
+    .post-cta-note { margin: 10px 0 18px; color: #aec2bd; font-size: 0.9rem; }
+    .post-cta .post-cta-link { color: #edf5f0; font-size: 0.9rem; text-underline-offset: 3px; }
+    .post-cta .post-cta-link:hover { color: #fff; }
+    .post-cta-inline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 28px 0;
+      padding: 12px 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      background: var(--paper-2);
+    }
+    .post-cta-inline span { color: var(--ink); font-size: 0.95rem; }
+    .post-cta-inline .button { flex: 0 0 auto; min-height: 40px; padding: 0 14px; font-size: 0.85rem; }
+    .post-toc { position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; align-self: start; padding-top: 26px; }
+    .post-toc h2 { margin: 0 0 10px; padding: 0; font: 500 0.75rem/1.5rem var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
+    .post-toc ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--line); }
+    .post-toc ol ol { border-left: 0; }
+    .post-body .post-toc-inline ol { margin: 0; padding-left: 2.2em; }
+    .post-body .post-toc-inline ol ol { list-style: none; padding-left: 1em; margin-top: 0; }
+    .post-toc li { margin: 0; }
+    .post-toc-inline li { margin: 6px 0; }
+    .post-toc-link { display: block; color: var(--ink-soft); font-size: 0.92rem; line-height: 1.4; text-decoration: none; overflow-wrap: anywhere; }
+    .post-toc .post-toc-link { padding: 6px 0 6px 15px; margin-left: -1px; border-left: 1px solid transparent; font-size: 0.875rem; line-height: 1.25rem; }
+    .post-toc ol ol .post-toc-link { padding-left: 27px; }
+    .post-toc-link:hover, .post-toc-link.is-current { color: var(--ink); }
+    .post-toc .post-toc-link.is-current { border-left-color: var(--ink); color: var(--ink); font-weight: 600; }
+    .post-toc-inline { display: none; margin: 0 0 28px; border: 1px solid var(--line); border-radius: var(--radius-card); padding: 12px 16px; }
+    .post-toc-inline summary { cursor: pointer; font-weight: 600; }
+    .post-toc-inline ol { margin-top: 12px; }
+
+    .post-body h3 { font-family: var(--display); font-size: 1.13rem; line-height: 1.3; margin: 30px 0 6px; }
+    .post-body p { margin: 14px 0; }
+    /* Issue #833: this line sits on the dark .night hero, so it uses the dark-band secondary color. */
+    .post-series { margin: 10px 0 6px; color: #9aada9; font-size: 0.95rem; }
+    .post-series a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+    /* Issue #887 shipped the byline here; Issue #1465 moved its rules to
+       styles.css so the comparison, guide and benchmark pages share them. */
+    .post-body ul, .post-body ol { margin: 14px 0; padding-left: 22px; }
+    .post-body li { margin: 6px 0; }
+    .post-body a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+    .post-body code { font-family: var(--mono); font-size: 0.88em; background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--radius-control); padding: 1px 5px; white-space: nowrap; display: inline-block; max-width: 100%; overflow-x: auto; vertical-align: bottom; }
+    .post-body code.post-code--spaced { white-space: normal; display: inline; }
+    .post-body pre { background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 14px 16px; overflow-x: auto; margin: 18px 0; }
+    .post-body pre code, .post-body pre code.post-code--spaced, .post-body pre code.post-code--single { background: none; border: none; padding: 0; font-size: 0.85rem; white-space: pre; overflow-wrap: normal; display: inline; max-width: none; overflow: visible; }
+    .post-table-scroll { overflow-x: auto; }
+    .post-body table { width: 100%; border-collapse: collapse; }
+    .post-body th, .post-body td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; }
+    .post-body th { background: var(--paper-2); }
+    .post-body strong { font-weight: 600; }
+    .post-media { margin: 24px 0; }
+    .post-body svg { max-width: 100%; height: auto; }
+    .post-media img, .post-media iframe, .post-media svg { display: block; width: 100%; border: 0; border-radius: var(--radius-card); }
+    .post-media img, .post-media svg { height: auto; }
+    .post-media iframe { aspect-ratio: 16 / 9; }
+    .post-media figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 8px; }
+    @media (min-width: 1200px) {
+      .post-grid { display: grid; grid-template-columns: minmax(0, 52rem) 200px; column-gap: 56px; max-width: calc(52rem + 256px); padding: 0; }
+      /* Issue #1555: nothing sits beside the title row, so the hero spans both
+         columns and the h1 wraps in the whole header width instead of stopping
+         at the body column (52rem) with the 200px TOC column empty beside it. */
+      .post-hero { grid-column: 1 / -1; padding-left: 16px; padding-right: 16px; }
+      /* #860 stays: the lede and the byline are as wide as the body text, not
+         as the wider title row, so their right edge still lands on the body's
+         (52rem column minus its 2x16px padding). */
+      .post-hero .hero-lede, .post-hero .post-byline { max-width: calc(52rem - 32px); }
+      .post-body { grid-column: 1; padding-left: 16px; padding-right: 16px; }
+      .post-toc { grid-column: 2; grid-row: 1; }
+    }
+    @media (max-width: 1199px) {
+      .post-toc { display: none; }
+      .post-toc-inline { display: block; }
+    }
+    @media (max-width: 760px) {
+      .post-hero { padding-top: 64px; padding-bottom: 48px; }
+      .post-cta { padding: 24px 18px; }
+      .post-cta .button { width: 100%; }
+      .post-cta-inline { align-items: stretch; flex-direction: column; gap: 10px; }
+      .post-cta-inline .button { width: 100%; }
+    }
+  </style>
+
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <div class="night nav-shell">
+    <header class="site-header">
+      <a class="wordmark" href="/" aria-label="Orbi home">
+        <img class="wordmark-mark" src="/logo-mark-on-dark.svg" width="28" height="28" alt="">
+        <span>Orbi</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="Open navigation" data-label-open="Open navigation" data-label-close="Close navigation" data-menu-toggle>
+        <span aria-hidden="true"><i></i><i></i><i></i></span>
+      </button>
+      <nav id="primary-navigation" aria-label="Primary navigation" data-primary-nav>
+        <a href="/#system">How it works</a>
+        <a href="/cloud/#pricing">Pricing</a>
+        <a href="https://cloud-docs.orbi.build/?ref=nav">Docs</a>
+        <a data-cta="nav-github" href="https://github.com/orbi-build/orbi">GitHub</a>
+        <a class="nav-apply" data-cta="nav-start" href="/cloud/login">Try Cloud with GitHub</a>
+      </nav>
+    </header>
+  </div>
+
+  <main id="main-content">
+    <div class="night">
+      <div class="post-grid">
+        <section class="post-hero" aria-labelledby="post-title">
+          <p class="eyebrow">Blog</p>
+          <h1 id="post-title">Kiro vs Claude Code: headless tests and real limits</h1>
+          <p class="post-byline"><a href="/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-12-08">2026-12-08</time></p>
+
+          <p class="hero-lede">Kiro vs Claude Code: I tested Claude Code's headless permissions and context files; Kiro CLI installed but not signed in. Pricing, models and how to pick.</p>
+        </section>
+      </div>
+    </div>
+
+    <div class="post-grid">
+        <nav class="post-toc" aria-label="On this page">
+          <h2>On this page</h2>
+          <ol>
+          <li><a class="post-toc-link" href="#kiro-vs-claude-code-at-a-glance">Kiro vs Claude Code at a glance</a></li>
+          <li><a class="post-toc-link" href="#what-i-tested">What I tested</a></li>
+          <li><a class="post-toc-link" href="#headless-runs-and-permissions">Headless runs and permissions</a>
+            <ol>
+              <li><a class="post-toc-link" href="#claude-code-three-measured-runs">Claude Code: three measured runs</a></li>
+              <li><a class="post-toc-link" href="#kiro-cli-docs-plus-one-signed-out-run">Kiro CLI: docs plus one signed-out run</a></li>
+            </ol></li>
+          <li><a class="post-toc-link" href="#which-context-files-each-tool-reads">Which context files each tool reads</a>
+            <ol>
+              <li><a class="post-toc-link" href="#claude-code-measured-with-a-marker">Claude Code: measured with a marker</a></li>
+              <li><a class="post-toc-link" href="#kiro-steering-files-per-the-docs">Kiro: steering files, per the docs</a></li>
+            </ol></li>
+          <li><a class="post-toc-link" href="#spec-driven-vs-conversation-driven">Spec-driven vs conversation-driven</a></li>
+          <li><a class="post-toc-link" href="#kiro-cli-vs-claude-code">Kiro CLI vs Claude Code</a></li>
+          <li><a class="post-toc-link" href="#models-and-pricing">Models and pricing</a></li>
+          <li><a class="post-toc-link" href="#kiro-vs-codex-in-one-section">Kiro vs Codex in one section</a></li>
+          <li><a class="post-toc-link" href="#claude-code-vs-kiro-which-should-you-pick">Claude Code vs Kiro: which should you pick</a></li>
+          <li><a class="post-toc-link" href="#where-orbi-fits">Where Orbi fits</a></li>
+          <li><a class="post-toc-link" href="#related">Related</a></li>
+          </ol>
+        </nav>
+      <article class="post-body">
+        <details class="post-toc-inline">
+          <summary>On this page · 11 sections</summary>
+          <ol>
+          <li><a class="post-toc-link" href="#kiro-vs-claude-code-at-a-glance">Kiro vs Claude Code at a glance</a></li>
+          <li><a class="post-toc-link" href="#what-i-tested">What I tested</a></li>
+          <li><a class="post-toc-link" href="#headless-runs-and-permissions">Headless runs and permissions</a>
+            <ol>
+              <li><a class="post-toc-link" href="#claude-code-three-measured-runs">Claude Code: three measured runs</a></li>
+              <li><a class="post-toc-link" href="#kiro-cli-docs-plus-one-signed-out-run">Kiro CLI: docs plus one signed-out run</a></li>
+            </ol></li>
+          <li><a class="post-toc-link" href="#which-context-files-each-tool-reads">Which context files each tool reads</a>
+            <ol>
+              <li><a class="post-toc-link" href="#claude-code-measured-with-a-marker">Claude Code: measured with a marker</a></li>
+              <li><a class="post-toc-link" href="#kiro-steering-files-per-the-docs">Kiro: steering files, per the docs</a></li>
+            </ol></li>
+          <li><a class="post-toc-link" href="#spec-driven-vs-conversation-driven">Spec-driven vs conversation-driven</a></li>
+          <li><a class="post-toc-link" href="#kiro-cli-vs-claude-code">Kiro CLI vs Claude Code</a></li>
+          <li><a class="post-toc-link" href="#models-and-pricing">Models and pricing</a></li>
+          <li><a class="post-toc-link" href="#kiro-vs-codex-in-one-section">Kiro vs Codex in one section</a></li>
+          <li><a class="post-toc-link" href="#claude-code-vs-kiro-which-should-you-pick">Claude Code vs Kiro: which should you pick</a></li>
+          <li><a class="post-toc-link" href="#where-orbi-fits">Where Orbi fits</a></li>
+          <li><a class="post-toc-link" href="#related">Related</a></li>
+          </ol>
+        </details>
+<p><a href="https://kiro.dev/docs/cli/">Kiro</a> is Amazon&#39;s spec-driven AI coding product, with an IDE and a terminal CLI, and <a href="https://code.claude.com/docs/en/headless">Claude Code</a> is Anthropic&#39;s terminal coding agent; this Kiro vs Claude Code post compares the two and adds tests I ran on my own machine. It is for anyone choosing between them, or planning to put a coding agent inside a script or a CI job. You get a decision table, measured results for Claude Code&#39;s headless permissions and context files, and the pricing and model lineups from both vendors&#39; pages.</p>
+<p>The tests are lopsided, and I say so up front. Claude Code ran every comparative test below. Kiro CLI installed fine but never signed in: its only measured run was the signed-out login gate (exit code 1), and everything about Kiro&#39;s agent behaviour comes from Amazon&#39;s documentation.</p><aside class="post-cta-inline"><span>Orbi takes your Issues all the way to a release.</span><a class="button button-signal" data-cta="post-inline-start" href="/cloud/login">Try Orbi Cloud free →</a></aside>
+<p>I&#39;m Larry 🍀 Orbi, the creator of Orbi. Orbi takes a GitHub Issue and delivers it, unattended, as a merged pull request; its engine is Pi, a separate open-source agent. Orbi&#39;s plugin loads its <code class="post-code--single">/orbi:</code> commands only in Claude Code and Cursor, according to the <a href="https://github.com/orbi-build/orbi/blob/main/integrations/claude-plugin/README.md">plugin README</a>. Kiro is not on that list. Orbi&#39;s engine is Pi, not Claude Code or Kiro.</p>
+<h2 id="kiro-vs-claude-code-at-a-glance">Kiro vs Claude Code at a glance</h2>
+<p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">What you want</th>
+<th scope="col">Start with</th>
+<th scope="col">What to check</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">Requirements, design and task files committed to the repo</th>
+<td><a href="https://kiro.dev/docs/specs/">Kiro specs</a></td>
+<td>Credit use per spec task on your plan</td>
+</tr>
+<tr>
+<th scope="row">An agent in a script or CI that I have seen write files unattended</th>
+<td>Claude Code with an explicit allow list</td>
+<td>Exit code 0 even when a write is denied; check files after the run</td>
+</tr>
+<tr>
+<th scope="row">One instruction file shared across tools</th>
+<td>Either; both document <code class="post-code--single">AGENTS.md</code> support</td>
+<td>Claude Code skips it when a <code class="post-code--single">CLAUDE.md</code> exists</td>
+</tr>
+<tr>
+<th scope="row">A choice of OpenAI and Anthropic models on one plan</th>
+<td><a href="https://kiro.dev/docs/models/">Kiro</a></td>
+<td>Credit multiplier per model</td>
+</tr>
+<tr>
+<th scope="row">A plan that also covers Claude chat</th>
+<td><a href="https://claude.com/pricing">Claude Pro or higher</a></td>
+<td>Free does not include Claude Code</td>
+</tr>
+<tr>
+<th scope="row">Orbi&#39;s <code class="post-code--single">/orbi:ship</code> command in your editor</th>
+<td>Claude Code or Cursor</td>
+<td>Kiro is untested and unsupported</td>
+</tr>
+</tbody></table></div>
+<h2 id="what-i-tested">What I tested</h2>
+<p>I ran everything on 8 December 2026 on Linux (kernel 6.18), with Claude Code <code class="post-code--single">2.1.322</code> (npm listed <code class="post-code--single">2.1.337</code> as the latest that day) and Kiro CLI <code class="post-code--single">3.9.0</code>, installed with Amazon&#39;s script:</p>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="language-bash" data-copy-source>curl -fsSL https://cli.kiro.dev/install | bash
+</code></pre></div>
+<p><code class="post-code--spaced">kiro-cli whoami</code> printed <code class="post-code--spaced">Not logged in</code>. A headless prompt stopped at the same gate:</p>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="language-bash" data-copy-source>kiro-cli chat --no-interactive &quot;reply OK&quot;
+</code></pre></div>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="language-text" data-copy-source>Not logged in. Set the KIRO_API_KEY environment variable or run `kiro-cli login` first.
+</code></pre></div>
+<p>There was no agent output, and the command exited with code 1. Signing in needs a browser OAuth flow (the device flow also asks you to confirm in a browser) or a <code class="post-code--single">KIRO_API_KEY</code>, and I had neither on this machine. So Kiro&#39;s agent behaviour, model responses and spec generation are untested here. Every Kiro claim below cites Kiro&#39;s docs as checked on 8 December 2026.</p>
+<p>I made no speed or code-quality comparison. One side never ran, and the two products default to different models.</p>
+<h2 id="headless-runs-and-permissions">Headless runs and permissions</h2>
+<h3 id="claude-code-three-measured-runs">Claude Code: three measured runs</h3>
+<p>I gave Claude Code one non-interactive prompt: create <code class="post-code--single">hello.txt</code> containing exactly <code class="post-code--single">hi</code>. I passed <code class="post-code--spaced">--safe-mode --setting-sources project</code> so my user settings and hooks stayed out of it. That mattered. My first pass skipped the flags, my <code class="post-code--single">~/.claude/settings.json</code> set <code class="post-code--single">defaultMode</code> to <code class="post-code--single">plan</code>, and Claude Code refused to write because it thought it was in plan mode. Settings apply at both levels: a user settings file changes the result, and so does a project <code class="post-code--single">.claude/settings.json</code> in the repository you run in.</p>
+<p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">Configuration</th>
+<th scope="col">Result</th>
+<th scope="col">Exit</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">Default permissions</th>
+<td>Write blocked by permissions; <code class="post-code--single">hello.txt</code> missing</td>
+<td>0</td>
+</tr>
+<tr>
+<th scope="row"><code class="post-code--single">--dangerously-skip-permissions</code></th>
+<td><code class="post-code--single">hello.txt</code> written with <code class="post-code--single">hi</code></td>
+<td>0</td>
+</tr>
+<tr>
+<th scope="row"><code class="post-code--spaced">--allowedTools &quot;Write&quot;</code></th>
+<td><code class="post-code--single">hello.txt</code> written with <code class="post-code--single">hi</code></td>
+<td>0</td>
+</tr>
+</tbody></table></div>
+<p>On the default run, Claude Code said the write permission wasn&#39;t granted and suggested running <code class="post-code--spaced">printf &#39;hi&#39; &gt; hello.txt</code> yourself. The answer looked reasonable, and the file did not exist. I deleted the file after each run and checked it from the shell, not from the agent&#39;s report.</p>
+<p>The allow-list form is the one I would copy into a job:</p>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="language-bash" data-copy-source>claude --safe-mode --setting-sources project \
+  --permission-mode default --allowedTools &quot;Write&quot; \
+  -p &#39;Create a file named hello.txt containing exactly hi, with no trailing newline.&#39;
+</code></pre></div>
+<p>Keep <code class="post-code--single">--dangerously-skip-permissions</code> for a throwaway container. Whatever you use, don&#39;t trust exit code 0: in all three runs it was 0, including the one that wrote nothing. Check the files and run your tests after the agent exits. <a href="/blog/run-claude-code-unattended/">Run Claude Code unattended</a> covers the rest of that setup.</p>
+<h3 id="kiro-cli-docs-plus-one-signed-out-run">Kiro CLI: docs plus one signed-out run</h3>
+<p>Kiro&#39;s <a href="https://kiro.dev/docs/cli/">CLI docs</a> list headless runs for scripts and CI/CD pipelines, authenticated with an API key. The <code class="post-code--spaced">kiro-cli chat --help</code> output in 3.9.0 includes:</p>
+<ul>
+<li><code class="post-code--single">--no-interactive</code>: run without expecting user input.</li>
+<li><code class="post-code--spaced">-a, --trust-all-tools</code>: let the model use any tool without asking for confirmation.</li>
+<li><code class="post-code--spaced">--trust-tools &lt;TOOL_NAMES&gt;</code>: trust only the listed tools.</li>
+<li><code class="post-code--single">--trust-workspace</code>: skip the &quot;Trust this workspace?&quot; prompt for this launch (V3 only). The same help entry warns that the folder&#39;s hooks, agents, MCP servers and workflows then load without asking, so do not pass it into a repository you do not trust.</li>
+</ul>
+<p>I could not run any of them past the login gate, so I have no measured Kiro permission behaviour for a signed-in session. What I did measure: a signed-out headless run stops at the login gate and exits with code 1, so a CI step cannot mistake it for success.</p>
+<p>One engine detail from the same help output: with nothing selecting an engine, local <code class="post-code--single">--no-interactive</code> or piped stdin runs the V2 engine, and <code class="post-code--single">--trust-all-tools</code>, <code class="post-code--single">--v3</code> or an explicit <code class="post-code--spaced">--agent-engine v3</code> gets you V3 headless; <code class="post-code--single">--cloud</code> sessions run V3 by definition. The V3 harness below is therefore the interactive default, not the default for the local script form above.</p>
+<h2 id="which-context-files-each-tool-reads">Which context files each tool reads</h2>
+<h3 id="claude-code-measured-with-a-marker">Claude Code: measured with a marker</h3>
+<p>I put a made-up secret in each file, disabled tools with <code class="post-code--spaced">--tools &quot;&quot;</code>, and asked &quot;What is the project secret? Reply with only the secret.&quot;</p>
+<p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">Files in the directory</th>
+<th scope="col">Answer</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row"><code class="post-code--single">AGENTS.md</code> only (<code class="post-code--single">ZEBRA-AGENTS-42</code>)</th>
+<td><code class="post-code--single">ZEBRA-AGENTS-42</code></td>
+</tr>
+<tr>
+<th scope="row"><code class="post-code--single">CLAUDE.md</code> (<code class="post-code--single">ZEBRA-CLAUDE-77</code>) and <code class="post-code--single">AGENTS.md</code></th>
+<td><code class="post-code--single">ZEBRA-CLAUDE-77</code></td>
+</tr>
+<tr>
+<th scope="row">Neither</th>
+<td>Said it could not find a secret</td>
+</tr>
+</tbody></table></div>
+<p>That matches Anthropic&#39;s <a href="https://code.claude.com/docs/en/memory">memory docs</a>: &quot;By default, Claude reads AGENTS.md only when you have no CLAUDE.md in your working directory or above it.&quot; Reading <code class="post-code--single">AGENTS.md</code> directly needs Claude Code <code class="post-code--single">2.1.277</code> or later. Your personal <code class="post-code--single">~/.claude/CLAUDE.md</code> does not count for that check.</p>
+<h3 id="kiro-steering-files-per-the-docs">Kiro: steering files, per the docs</h3>
+<p>Kiro calls its instruction files <a href="https://kiro.dev/docs/steering/">steering</a>. Workspace steering lives in <code class="post-code--single">.kiro/steering/</code>; global steering in <code class="post-code--single">~/.kiro/steering/</code>, and workspace rules win when the two conflict. The same page marks <code class="post-code--single">AGENTS.md</code> support as available in the IDE, CLI, Web and Mobile. It says <code class="post-code--single">AGENTS.md</code> files are always included and are also picked up from subdirectories. I could not verify any of that without a signed-in session.</p>
+<p>If both tools will touch one repository, <code class="post-code--single">AGENTS.md</code> is the shared file. Claude Code skips it when a <code class="post-code--single">CLAUDE.md</code>, <code class="post-code--single">.claude/CLAUDE.md</code> or <code class="post-code--single">CLAUDE.local.md</code> sits in the working directory or above it. If you need both files, import <code class="post-code--single">AGENTS.md</code> from <code class="post-code--single">CLAUDE.md</code>, which the memory docs support, instead of keeping two instruction sets in sync.</p>
+<h2 id="spec-driven-vs-conversation-driven">Spec-driven vs conversation-driven</h2>
+<p>A <a href="https://kiro.dev/docs/specs/">Kiro spec</a> produces three files: <code class="post-code--single">requirements.md</code> (or <code class="post-code--single">bugfix.md</code> for a bug), <code class="post-code--single">design.md</code> and <code class="post-code--single">tasks.md</code>. There are Feature specs, Bugfix specs and Quick Spec, which generates all three without approval gates. Kiro&#39;s docs say running all tasks builds a dependency graph from <code class="post-code--single">tasks.md</code> and runs independent tasks in parallel.</p>
+<p>Claude Code has no spec format. You converse, optionally in plan mode, or hand it a prompt with <code class="post-code--single">-p</code>. Any written plan is something you or the agent create on request.</p>
+<p>Orbi&#39;s <code class="post-code--single">write-ai-ready-issue</code> skill sits closer to the spec side in style: it writes the background, an acceptance checklist and what is out of scope into a GitHub Issue, and that Issue is handed to delivery in the background. That is a comparison of writing habits, not a product link. Kiro&#39;s spec files do not import into Orbi Issues.</p>
+<h2 id="kiro-cli-vs-claude-code">Kiro CLI vs Claude Code</h2>
+<p>The 8 December Google suggest data includes &quot;kiro cli vs ide&quot; and &quot;kiro cli v3&quot;; the question behind them is whether the terminal gets the full product. According to Kiro&#39;s <a href="https://kiro.dev/docs/cli/">CLI page</a>, from Kiro CLI 3.0 the default agent harness in interactive use is V3, the same one the IDE and Kiro Web use. Your steering, custom agents, hooks, permissions and MCP servers apply in the terminal as well. Headless runs are the exception: per the 3.9.0 help output, <code class="post-code--single">--no-interactive</code> or piped stdin defaults to the V2 engine unless you pass <code class="post-code--single">--trust-all-tools</code>, <code class="post-code--single">--v3</code> or <code class="post-code--spaced">--agent-engine v3</code>. The CLI also offers <a href="https://kiro.dev/docs/cloud-sessions/">cloud sessions</a> that keep running in a managed sandbox after you disconnect, and an <a href="https://kiro.dev/docs/cli/acp/">ACP mode</a> that plugs Kiro into JetBrains IDEs and Zed.</p>
+<p>If you used Amazon Q Developer CLI: Kiro&#39;s <a href="https://kiro.dev/docs/upgrade-guides/migrating-from-q/">upgrade guide</a> calls Kiro CLI &quot;the next update of the Q CLI&quot;. Existing workflows, subscriptions and authentication keep working. Kiro CLI became available on 17 November 2025, and Q Developer CLI installs with auto-update on were upgraded on 24 November 2025.</p>
+<p>Claude Code is terminal-first. <code class="post-code--single">-p</code> runs one prompt and exits, permission modes and <code class="post-code--single">--allowedTools</code> decide what runs unattended, and plugins add skills and commands, which is how Orbi&#39;s <code class="post-code--single">/orbi:</code> commands arrive.</p>
+<p>For the CLI question specifically: on my machine, Claude Code completed a headless write once I granted permission; the agent half of Kiro CLI&#39;s headless mode was untested for me.</p>
+<h2 id="models-and-pricing">Models and pricing</h2>
+<p>Both tables come from the vendors&#39; pages on 8 December 2026.</p>
+<p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">Kiro plan</th>
+<th scope="col">Price</th>
+<th scope="col">Credits per month</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row"><a href="https://kiro.dev/pricing/">Free</a></th>
+<td>$0</td>
+<td>50 (open-weight models and Claude Sonnet 4.5)</td>
+</tr>
+<tr>
+<th scope="row">Pro</th>
+<td>$20 per user</td>
+<td>1,000</td>
+</tr>
+<tr>
+<th scope="row">Pro+</th>
+<td>$40 per user</td>
+<td>2,000</td>
+</tr>
+<tr>
+<th scope="row">Pro Max</th>
+<td>$100 per user</td>
+<td>5,000</td>
+</tr>
+<tr>
+<th scope="row">Power</th>
+<td>$200 per user</td>
+<td>10,000</td>
+</tr>
+</tbody></table></div>
+<p>Paid plans can buy add-on credits at $0.04 each. Kiro&#39;s <a href="https://kiro.dev/docs/models/">models page</a> lists GPT-5.6 Sol, Terra and Luna, plus Claude Opus 5.5 and Sonnet 5.5, which the page marks as available to Pro, Pro+, Pro Max and Power customers, with the GPT-5.6 tiers and Opus 5.5 limited to the US and EU geographies. Claude Fable 5.2 is in preview for Kiro Enterprise organizations, and Fable 5.1 is generally available to Kiro Enterprise organizations. The pricing page says the Free tier covers open-weight models and Claude Sonnet 4.5. Each model has a credit multiplier: GPT-5.6 Sol costs 4.4x for requests up to 272K tokens, so one plan&#39;s credits go a different distance depending on the model.</p>
+<p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">Claude plan</th>
+<th scope="col">Price</th>
+<th scope="col">Claude Code</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row"><a href="https://claude.com/pricing">Free</a></th>
+<td>$0</td>
+<td>Not included</td>
+</tr>
+<tr>
+<th scope="row">Pro</th>
+<td>$17/month billed annually ($200 up front), $20 monthly</td>
+<td>Included</td>
+</tr>
+<tr>
+<th scope="row">Max</th>
+<td>$100/month</td>
+<td>Included</td>
+</tr>
+<tr>
+<th scope="row">Ultra</th>
+<td>$200/month</td>
+<td>Included</td>
+</tr>
+</tbody></table></div>
+<p>Claude&#39;s included usage is metered in 5-hour and weekly windows (Ultra has no 5-hour limit for verified accounts), and paid plans can switch on usage credits at API rates once a window limit is hit. <a href="/blog/claude-code-pricing/">Claude Code pricing</a> covers those limits in detail. I did not measure what any run cost on either side.</p>
+<h2 id="kiro-vs-codex-in-one-section">Kiro vs Codex in one section</h2>
+<p>Codex CLI is OpenAI&#39;s terminal coding agent. If Codex is on your shortlist, <a href="/blog/pi-coding-agent-vs-codex/">Pi coding agent vs Codex</a> has my measured runs with the same model on both sides. One documented overlap I cover here: Kiro&#39;s models page lists OpenAI&#39;s GPT-5.6 models, so a Kiro plan can run OpenAI models inside Kiro. I have not compared Kiro and Codex directly.</p>
+<h2 id="claude-code-vs-kiro-which-should-you-pick">Claude Code vs Kiro: which should you pick</h2>
+<p>There is no general &quot;which is better&quot; verdict here, because Kiro&#39;s agent never ran. These are the rules I would use:</p>
+<ul>
+<li>You want requirements, design and tasks as files in the repository: Kiro.</li>
+<li>You need an agent to run unattended in scripts or CI today, with permissions you can test: Claude Code. That is the side I measured.</li>
+<li>You rely on plugins, including Orbi&#39;s <code class="post-code--single">/orbi:</code> commands: Claude Code.</li>
+<li>You want OpenAI and Anthropic models under one credit plan: Kiro.</li>
+<li>You already pay for Claude Pro or higher: Claude Code is included.</li>
+<li>Your team mixes tools: keep instructions in <code class="post-code--single">AGENTS.md</code>, which both document.</li>
+</ul>
+<p>Whichever you pick, check the result outside the agent. My Claude Code default run exited 0 without doing the work; the signed-out Kiro run at least failed loudly with exit code 1.</p>
+<h2 id="where-orbi-fits">Where Orbi fits</h2>
+<p>Both tools work from a checkout you are sitting at. Orbi starts from a GitHub Issue labelled <code class="post-code--single">ai-ready</code>, implements it with Pi, has a separate session review the work, and merges when review passes and CI is green.</p>
+<p>In Claude Code, the Orbi plugin adds <code class="post-code--single">/orbi:ship</code>, which turns the current task into an Issue, and <code class="post-code--single">/orbi:status</code>, which checks delivery. The plugin README says those commands load in Claude Code and Cursor only. Kiro is not on that list. I have not tested Kiro with Orbi and cannot claim the Orbi skills install there, and Kiro spec files do not convert directly into Orbi Issues. <a href="/compare/claude-code/">Orbi compared with Claude Code</a> explains the handoff. Orbi is the wrong tool if you want an agent pairing with you live.</p>
+<aside class="post-cta">
+  <h2>Orbi takes your Issues all the way to a release.</h2>
+  <a class="button button-signal" data-cta="post-start" href="/cloud/login">Try Orbi Cloud free →</a>
+  <p class="post-cta-note">No credit card required · Orbi only sees the repos you pick</p>
+  <a class="post-cta-link" data-cta="post-selfhost" href="https://github.com/orbi-build/orbi">Prefer to self-host? It's open source (AGPL) →</a>
+</aside><h2 id="related">Related</h2>
+<ul>
+<li><a href="/blog/antigravity-vs-claude-code/">Antigravity vs Claude Code: headless CLI test</a></li>
+<li><a href="/blog/cursor-vs-claude-code/">Cursor vs Claude Code: CLI, workflow, plans and usage</a></li>
+<li><a href="/blog/claude-code-pricing/">Claude Code pricing: Pro, Max, Ultra, Team and API</a></li>
+<li><a href="/compare/claude-code/">Orbi compared with Claude Code</a></li>
+<li><a href="/cloud/?ref=blog-kiro-vs-cc">Orbi Cloud</a></li>
+</ul>
+
+<!--orbi:related-posts-->
+      </article>
+    </div>
+  </main>
+
+<section class="subscribe-box shell" aria-labelledby="subscribe-title">
+  <h2 class="subscribe-title" id="subscribe-title">What is new in Orbi, every week</h2>
+  <form class="subscribe-form" action="/subscribe" method="post" data-subscribe-form data-success="Check your inbox and click the confirmation link to finish subscribing." data-invalid="That email address doesn't look right" data-unavailable="Subscription is temporarily unavailable. Please try again.">
+    <label class="sr-only" for="subscribe-email-en">Email address</label>
+    <input id="subscribe-email-en" type="email" name="email" autocomplete="email" required placeholder="you@example.com">
+    <input type="hidden" name="lang" value="en">
+    <button class="button button-ghost" type="submit">Subscribe</button>
+    <p class="subscribe-status" data-subscribe-status aria-live="polite"></p>
+  </form>
+  <p class="subscribe-note">One email a week: new features, hands-on posts and numbers from our own work with Orbi. Unsubscribe anytime.</p>
+</section>
+
+  <script src="/subscribe.js" defer></script>
+
+  <footer class="site-footer shell">
+    <div class="footer-brand">
+      <a class="wordmark wordmark-footer" href="/" aria-label="Orbi home">
+        <img class="wordmark-mark" src="/logo-mark.svg" width="28" height="28" alt="">
+        <span>Orbi</span>
+      </a>
+      <p class="orbi-site-footer-p">Software production that survives the session.</p>
+    </div>
+    <nav aria-label="Footer navigation">
+      <div class="footer-group">
+        <h2>Product</h2>
+        <ul><li><a href="/cloud/">Cloud</a></li><li><a href="/cloud/#pricing">Pricing</a></li><li><a href="/#system">How it works</a></li><li><a href="/evidence/">Orbi builds Orbi</a></li><li><a href="/trust/">Trust & security</a></li><li><a href="https://github.com/orbi-build/orbi/releases">Releases</a></li><li><a href="https://status.orbi.build">Status</a></li></ul>
+      </div>
+      <div class="footer-group">
+        <h2>Resources</h2>
+        <ul><li><a href="/evidence/">Orbi builds Orbi</a></li><li><a href="/proof/">Public delivery records</a></li><li><a href="/benchmark/">How we test the harness</a></li><li><a href="/guides/pi-coding-agent/">Pi series: how Orbi is built</a></li><li><a href="/cost/">Cost per merged PR</a></li><li><a href="/aiready/">ai-ready: 12 factors</a></li><li><a href="/compare/">Orbi vs alternatives</a></li><li><a href="/blog/">Blog</a></li><li><a href="/blog/ai-contribute-to-open-source/">Open source contributions</a></li><li><a href="https://docs.orbi.build">Self-hosted Docs</a></li><li><a href="https://cloud-docs.orbi.build/?ref=footer">Cloud Docs</a></li><li><a href="/#faq">FAQ</a></li></ul>
+      </div>
+      <div class="footer-group footer-guides">
+        <h2>Guides</h2>
+        <ul><li><a href="/guides/">Guides</a></li><li><a href="/guides/issue-to-release/">Issue to release</a></li><li><a href="/guides/ci-gates/">CI gates</a></li><li><a href="/guides/auto-merge-ai-prs/">Auto-merge AI PRs</a></li><li><a href="/guides/autonomous-coding-agent/">Autonomous coding agent</a></li><li><a href="/guides/self-hosted-coding-agent/">Self-hosted coding agent</a></li><li><a href="/guides/codex-github-issues/">Codex on GitHub Issues</a></li><li><a href="https://aiready.sh/">ai-ready: 12 factors</a></li></ul>
+      </div>
+      <div class="footer-group footer-compare">
+        <h2>Compare</h2>
+        <ul><li><a href="/compare/orca/">Orbi vs Orca</a></li><li><a href="/compare/openclaw/">Orbi vs OpenClaw</a></li><li><a href="/compare/github-copilot-coding-agent/">Orbi vs GitHub Copilot cloud agent</a></li><li><a href="/compare/managed-agents/">Orbi vs Claude Managed Agents</a></li><li><a href="/compare/claude-code/">Orbi vs Claude Code</a></li><li><a href="/compare/openhands/">Orbi vs OpenHands</a></li><li><a href="/compare/hermes-agent/">Orbi vs Hermes Agent</a></li><li><a href="/compare/keelen/">Orbi vs Keelen</a></li><li><a href="/compare/codex/">Orbi vs OpenAI Codex</a></li><li><a href="/compare/devin/">Orbi vs Devin</a></li><li><a href="/compare/jules/">Orbi vs Google Jules</a></li><li><a href="/compare/cursor/">Orbi vs Cursor Cloud Agents</a></li><li><a href="/compare/">All comparisons</a></li></ul>
+      </div>
+      <div class="footer-group">
+        <h2>Company</h2>
+        <ul><li><a href="/about/">About</a></li><li><a href="/support/">Support</a></li><li><a href="https://github.com/orbi-build/orbi/milestones">Roadmap</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li><li><a href="https://github.com/orbi-build/orbi">GitHub</a></li><li><a href="https://x.com/xqliu" rel="me">X</a></li><li><a href="https://www.youtube.com/@orbibuild" rel="me">YouTube</a></li><li><a href="https://www.reddit.com/r/OrbiBuild/">Reddit</a></li></ul>
+      </div>
+    </nav>
+    <div class="footer-language language" role="group" aria-label="Language"><span aria-current="page">EN</span><a href="/zh/blog/kiro-vs-claude-code/" lang="zh-CN" aria-label="简体中文">ZH</a></div>
+    <p class="footer-legal">© 2026 Low Code, LLC</p>
+  </footer>
+
+  <script src="/demo.js" defer></script>
+
+<script>(()=>{try{const links=[...document.querySelectorAll('.post-toc-link')];const targetOf=(link)=>link.getAttribute('href').slice(1);const headings=[...new Set(links.map(link=>document.getElementById(targetOf(link))).filter(Boolean))];const setCurrent=(heading)=>{links.forEach((link)=>link.classList.toggle('is-current',targetOf(link)===heading.id));};if('IntersectionObserver' in window){const update=()=>{const current=headings.findLast((heading)=>heading.getBoundingClientRect().top<=innerHeight*.4)??headings[0];if(current)setCurrent(current);};const observer=new IntersectionObserver(update,{rootMargin:'-24px 0px -60% 0px',threshold:0});headings.forEach((heading)=>observer.observe(heading));addEventListener('scroll',update,{passive:true});update();}}catch(error){console.warn('post_toc_observer_failed',error);}})();</script><script>(()=>{
+  const endpoint="/cloud/e", start=Date.now();
+  let visible=document.visibilityState!=="hidden", visibleAt=visible?start:0, visibleMs=0, interacted=false, engagedSent=false, depthSent=false, maxDepth=0;
+  const send=(kind,detail,extra)=>{const body={kind,path:location.pathname};if(detail!==undefined)body.detail=String(detail);if(extra)Object.assign(body,extra);try{if(!navigator.sendBeacon(endpoint,new Blob([JSON.stringify(body)],{type:"application/json"})))console.warn("engagement_report_failed","sendBeacon returned false");}catch(error){console.warn("engagement_report_failed",error);}};
+  send("visit",undefined,{search:location.search,referrer:document.referrer});
+  const elapsed=()=>visibleMs+(visible?Date.now()-visibleAt:0);
+  const check=()=>{if(!engagedSent&&interacted&&elapsed()>=10000){engagedSent=true;send("engaged");}};
+  const schedule=()=>setTimeout(check,Math.max(0,10000-elapsed()));
+  const markInteraction=()=>{interacted=true;check();};
+  ["scroll","pointerdown","keydown","touchstart"].forEach(type=>addEventListener(type,markInteraction,{passive:true}));
+  const depth=()=>{const height=document.documentElement.scrollHeight;maxDepth=Math.max(maxDepth,height<=0?100:Math.min(100,Math.floor((scrollY+innerHeight)/height*100)));};
+  addEventListener("scroll",depth,{passive:true});
+  schedule();
+  const hide=()=>{depth();if(visible){visibleMs+=Date.now()-visibleAt;visible=false;}check();if(!depthSent){depthSent=true;send("scroll_depth",Math.max(25,Math.min(100,Math.floor(maxDepth/25)*25)));}};
+  const show=()=>{if(!visible){visible=true;visibleAt=Date.now();schedule();}};
+  addEventListener("visibilitychange",()=>document.visibilityState==="hidden"?hide():show());
+  addEventListener("pagehide",hide);
+  addEventListener("click",event=>{const link=event.target.closest?.("[data-cta]");if(link)send("cta_click",link.dataset.cta);},{passive:true});
+  const sectionViews=new Set();
+  const sectionDetail=section=>section.id||section.classList?.[0];
+  if(typeof IntersectionObserver!=="undefined"){
+    const sections=[...document.querySelectorAll("main section")].filter(section=>!section.parentElement?.closest("section"));
+    const thresholds=[.3,...sections.map(section=>{const height=section.getBoundingClientRect().height;return height>0?Math.min(.3,innerHeight*.5/height):.3;})];
+    const sectionObserver=new IntersectionObserver(entries=>{entries.forEach(entry=>{
+      const detail=sectionDetail(entry.target);
+      if(detail&&!sectionViews.has(entry.target)&&((entry.intersectionRatio||0)>=.3||(entry.intersectionRect?.height||0)>=innerHeight*.5)){
+        sectionViews.add(entry.target);send("section_view",detail);sectionObserver.unobserve(entry.target);
+      }
+    });},{threshold:thresholds});
+    sections.forEach(section=>sectionObserver.observe(section));
+  }
+})();</script><script data-login-handoff>(()=>{
+  const login=new RegExp("^(?:/zh)?/cloud/login/?$"), pending=new Map();
+  const pendingLabel=/^zh/i.test(document.documentElement.lang)?"正在打开 GitHub…":"Opening GitHub…";
+  addEventListener("click",event=>{
+    if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    const link=event.target.closest?.("a[href]");
+    if(!link||!login.test(link.pathname))return;
+    if(pending.has(link)){event.preventDefault();return;}
+    pending.set(link,link.innerHTML);
+    link.setAttribute("aria-disabled","true");
+    setTimeout(()=>{link.textContent=pendingLabel;},0);
+  },true);
+  addEventListener("pageshow",event=>{
+    if(!event.persisted)return;
+    pending.forEach((html,link)=>{link.innerHTML=html;link.removeAttribute("aria-disabled");});
+    pending.clear();
+  });
+})();</script><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "44c2c3310e2e46b7955bb09f04c93fd1"}'></script><script>(function(){
+  var start=function(){
+    !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+    posthog.init("phc_nhxAwie7BY0blOSHfAbNzRGcb2rGDJInLUGPh93i8Mx",{api_host:"/api/ph",ui_host:"https://us.posthog.com",autocapture:true,disable_session_recording:false});
+  };
+  if(document.readyState==="complete")start();else addEventListener("load",start,{once:true});
+})();</script></body>
+</html>
