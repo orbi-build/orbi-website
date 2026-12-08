@@ -399,6 +399,15 @@
   </url>
   <url>
     <loc>https://orbi.build/blog/kiro-vs-claude-code/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/kiro-vs-claude-code/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/kiro-vs-claude-code/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/kiro-vs-claude-code/"/>
+  </url>
+  <url>
+    <loc>https://orbi.build/zh/blog/kiro-vs-claude-code/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/kiro-vs-claude-code/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/kiro-vs-claude-code/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/kiro-vs-claude-code/"/>
   </url>
   <url>
     <loc>https://orbi.build/blog/orbi-weekly-9/</loc>

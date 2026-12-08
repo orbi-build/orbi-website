@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kiro 与 Claude Code 对比：实测与选型 | Orbi</title>
+  <meta name="description" content="我实测了 Claude Code 在 headless 模式下的权限与上下文文件；Kiro CLI 已安装但未登录，其部分以官方文档为准。附价格、模型与选型建议。">
+  <link rel="canonical" href="https://orbi.build/zh/blog/kiro-vs-claude-code/">
+  <link rel="alternate" hreflang="en" href="https://orbi.build/blog/kiro-vs-claude-code/">
+  <link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/kiro-vs-claude-code/">
+  <link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/kiro-vs-claude-code/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Kiro 与 Claude Code 对比：实测与选型">
+  <meta property="og:description" content="我实测了 Claude Code 在 headless 模式下的权限与上下文文件；Kiro CLI 已安装但未登录，其部分以官方文档为准。附价格、模型与选型建议。">
+  <meta property="og:url" content="https://orbi.build/zh/blog/kiro-vs-claude-code/">
+  <meta property="og:image" content="https://orbi.build/img/blog-kiro-vs-claude-code-card.png">
+  <meta property="og:image:alt" content="Kiro 与 Claude Code 对比：实测与选型">
+  <meta property="article:published_time" content="2026-12-08">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Kiro 与 Claude Code 对比：实测与选型","datePublished":"2026-12-08","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/zh/blog/kiro-vs-claude-code/","image":"https://orbi.build/img/blog-kiro-vs-claude-code-card.png","inLanguage":"zh-CN","description":"我实测了 Claude Code 在 headless 模式下的权限与上下文文件；Kiro CLI 已安装但未登录，其部分以官方文档为准。附价格、模型与选型建议。","url":"https://orbi.build/zh/blog/kiro-vs-claude-code/"}</script>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#06151b">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="/styles.css">
+
+  <style>
+    /* Blog-only layout: the shared .shell/.compare-hero rules stay unchanged. */
+    .post-grid { max-width: 52rem; margin: 0 auto; padding: 0 24px; }
+    .post-hero { padding: 84px 0 68px; }
+    /* Issue #860: the body text column is wider than --hero-copy-width, so the
+       hero fills it and the h1/lede right edge lands on the body text. */
+    .post-hero h1, .post-hero .hero-lede { max-width: none; }
+    .post-body { padding-top: 12px; padding-bottom: 30px; }
+    .post-body h2, .post-body .related-links h2 { font-family: var(--display); font-size: 1.5rem; line-height: 1.25; margin: 42px 0 10px; scroll-margin-top: 24px; }
+    .post-body .related-links { margin: 0; }
+    .post-cta {
+      margin: 42px 0 12px;
+      padding: 30px;
+      border-radius: var(--radius-card);
+      background: var(--night);
+      color: #edf5f0;
+      text-align: center;
+    }
+    .post-cta h2 { margin: 0 0 18px; color: #edf5f0; font-family: var(--display); font-size: 1.5rem; line-height: 1.25; }
+    .post-cta .button { margin: 0 auto; color: var(--night); text-decoration: none; }
+    .post-cta-note { margin: 10px 0 18px; color: #aec2bd; font-size: 0.9rem; }
+    .post-cta .post-cta-link { color: #edf5f0; font-size: 0.9rem; text-underline-offset: 3px; }
+    .post-cta .post-cta-link:hover { color: #fff; }
+    .post-cta-inline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 28px 0;
+      padding: 12px 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      background: var(--paper-2);
+    }
+    .post-cta-inline span { color: var(--ink); font-size: 0.95rem; }
+    .post-cta-inline .button { flex: 0 0 auto; min-height: 40px; padding: 0 14px; font-size: 0.85rem; }
+    .post-toc { position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; align-self: start; padding-top: 26px; }
+    .post-toc h2 { margin: 0 0 10px; padding: 0; font: 500 0.75rem/1.5rem var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
+    .post-toc ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--line); }
+    .post-toc ol ol { border-left: 0; }
+    .post-body .post-toc-inline ol { margin: 0; padding-left: 2.2em; }
+    .post-body .post-toc-inline ol ol { list-style: none; padding-left: 1em; margin-top: 0; }
+    .post-toc li { margin: 0; }
+    .post-toc-inline li { margin: 6px 0; }
+    .post-toc-link { display: block; color: var(--ink-soft); font-size: 0.92rem; line-height: 1.4; text-decoration: none; overflow-wrap: anywhere; }
+    .post-toc .post-toc-link { padding: 6px 0 6px 15px; margin-left: -1px; border-left: 1px solid transparent; font-size: 0.875rem; line-height: 1.25rem; }
+    .post-toc ol ol .post-toc-link { padding-left: 27px; }
+    .post-toc-link:hover, .post-toc-link.is-current { color: var(--ink); }
+    .post-toc .post-toc-link.is-current { border-left-color: var(--ink); color: var(--ink); font-weight: 600; }
+    .post-toc-inline { display: none; margin: 0 0 28px; border: 1px solid var(--line); border-radius: var(--radius-card); padding: 12px 16px; }
+    .post-toc-inline summary { cursor: pointer; font-weight: 600; }
+    .post-toc-inline ol { margin-top: 12px; }
+
+    .post-body h3 { font-family: var(--display); font-size: 1.13rem; line-height: 1.3; margin: 30px 0 6px; }
+    .post-body p { margin: 14px 0; }
+    /* Issue #833: this line sits on the dark .night hero, so it uses the dark-band secondary color. */
+    .post-series { margin: 10px 0 6px; color: #9aada9; font-size: 0.95rem; }
+    .post-series a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+    /* Issue #887 shipped the byline here; Issue #1465 moved its rules to
+       styles.css so the comparison, guide and benchmark pages share them. */
+    .post-body ul, .post-body ol { margin: 14px 0; padding-left: 22px; }
+    .post-body li { margin: 6px 0; }
+    .post-body a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+    .post-body code { font-family: var(--mono); font-size: 0.88em; background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--radius-control); padding: 1px 5px; white-space: nowrap; display: inline-block; max-width: 100%; overflow-x: auto; vertical-align: bottom; }
+    .post-body code.post-code--spaced { white-space: normal; display: inline; }
+    .post-body pre { background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 14px 16px; overflow-x: auto; margin: 18px 0; }
+    .post-body pre code, .post-body pre code.post-code--spaced, .post-body pre code.post-code--single { background: none; border: none; padding: 0; font-size: 0.85rem; white-space: pre; overflow-wrap: normal; display: inline; max-width: none; overflow: visible; }
+    .post-table-scroll { overflow-x: auto; }
+    .post-body table { width: 100%; border-collapse: collapse; }
+    .post-body th, .post-body td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; }
+    .post-body th { background: var(--paper-2); }
+    .post-body strong { font-weight: 600; }
+    .post-media { margin: 24px 0; }
+    .post-body svg { max-width: 100%; height: auto; }
+    .post-media img, .post-media iframe, .post-media svg { display: block; width: 100%; border: 0; border-radius: var(--radius-card); }
+    .post-media img, .post-media svg { height: auto; }
+    .post-media iframe { aspect-ratio: 16 / 9; }
+    .post-media figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 8px; }
+    @media (min-width: 1200px) {
+      .post-grid { display: grid; grid-template-columns: minmax(0, 52rem) 200px; column-gap: 56px; max-width: calc(52rem + 256px); padding: 0; }
+      /* Issue #1555: nothing sits beside the title row, so the hero spans both
+         columns and the h1 wraps in the whole header width instead of stopping
+         at the body column (52rem) with the 200px TOC column empty beside it. */
+      .post-hero { grid-column: 1 / -1; padding-left: 16px; padding-right: 16px; }
+      /* #860 stays: the lede and the byline are as wide as the body text, not
+         as the wider title row, so their right edge still lands on the body's
+         (52rem column minus its 2x16px padding). */
+      .post-hero .hero-lede, .post-hero .post-byline { max-width: calc(52rem - 32px); }
+      .post-body { grid-column: 1; padding-left: 16px; padding-right: 16px; }
+      .post-toc { grid-column: 2; grid-row: 1; }
+    }
+    @media (max-width: 1199px) {
+      .post-toc { display: none; }
+      .post-toc-inline { display: block; }
+    }
+    @media (max-width: 760px) {
+      .post-hero { padding-top: 64px; padding-bottom: 48px; }
+      .post-cta { padding: 24px 18px; }
+      .post-cta .button { width: 100%; }
+      .post-cta-inline { align-items: stretch; flex-direction: column; gap: 10px; }
+      .post-cta-inline .button { width: 100%; }
+    }
+  </style>
+
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到正文</a>
+
+  <div class="night nav-shell">
+    <header class="site-header">
+      <a class="wordmark" href="/zh/" aria-label="Orbi 首页">
+        <img class="wordmark-mark" src="/logo-mark-on-dark.svg" width="28" height="28" alt="">
+        <span>Orbi</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation-zh" aria-label="打开导航菜单" data-label-open="打开导航菜单" data-label-close="关闭导航菜单" data-menu-toggle>
+        <span aria-hidden="true"><i></i><i></i><i></i></span>
+      </button>
+      <nav id="primary-navigation-zh" aria-label="主导航" data-primary-nav>
+        <a href="/zh/#system">产品怎么运作</a>
+        <a href="/zh/cloud/#pricing">价格</a>
+        <a href="https://cloud-docs.orbi.build/zh/?ref=nav">文档</a>
+        <a data-cta="nav-github" href="https://github.com/orbi-build/orbi">GitHub</a>
+        <a class="nav-apply" data-cta="nav-start" href="/zh/cloud/login">用 GitHub 试用 Cloud</a>
+      </nav>
+    </header>
+  </div>
+
+  <main id="main-content">
+    <div class="night">
+      <div class="post-grid">
+        <section class="post-hero" aria-labelledby="post-title">
+          <p class="eyebrow">博客</p>
+          <h1 id="post-title">Kiro 与 Claude Code 对比：实测与选型</h1>
+          <p class="post-byline"><a href="/zh/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-12-08">2026-12-08</time></p>
+
+          <p class="hero-lede">我实测了 Claude Code 在 headless 模式下的权限与上下文文件；Kiro CLI 已安装但未登录，其部分以官方文档为准。附价格、模型与选型建议。</p>
+        </section>
+      </div>
+    </div>
+
+    <div class="post-grid">
+        <nav class="post-toc" aria-label="本页目录">
+          <h2>本页目录</h2>
+          <ol>
+          <li><a class="post-toc-link" href="#一张决策表-kiro-与-claude-code-各赢在哪">一张决策表：Kiro 与 Claude Code 各赢在哪</a></li>
+          <li><a class="post-toc-link" href="#我实际怎么测的">我实际怎么测的</a></li>
+          <li><a class="post-toc-link" href="#上下文文件-agents-md-和-claude-md-谁说了算">上下文文件：AGENTS.md 和 CLAUDE.md 谁说了算</a></li>
+          <li><a class="post-toc-link" href="#权限-headless-跑-claude-code-退出码-0-不等于写成功">权限：headless 跑 Claude Code，退出码 0 不等于写成功</a></li>
+          <li><a class="post-toc-link" href="#kiro-cli-文档加一次未登录运行">Kiro CLI：文档加一次未登录运行</a></li>
+          <li><a class="post-toc-link" href="#价格-kiro-按-credit-计数-claude-按用量窗口">价格：Kiro 按 credit 计数，Claude 按用量窗口</a></li>
+          <li><a class="post-toc-link" href="#模型-kiro-能选-claude-和-openai-限定不一样">模型：Kiro 能选 Claude 和 OpenAI，限定不一样</a></li>
+          <li><a class="post-toc-link" href="#kiro-与-codex-的关系">Kiro 与 Codex 的关系</a></li>
+          <li><a class="post-toc-link" href="#无人值守场景-两个-cli-和-orbi-怎么选">无人值守场景：两个 CLI 和 Orbi 怎么选</a></li>
+          <li><a class="post-toc-link" href="#选-kiro-还是-claude-code-我的判断">选 Kiro 还是 Claude Code：我的判断</a></li>
+          <li><a class="post-toc-link" href="#相关">相关</a></li>
+          </ol>
+        </nav>
+      <article class="post-body">
+        <details class="post-toc-inline">
+          <summary>本页目录 · 11 节</summary>
+          <ol>
+          <li><a class="post-toc-link" href="#一张决策表-kiro-与-claude-code-各赢在哪">一张决策表：Kiro 与 Claude Code 各赢在哪</a></li>
+          <li><a class="post-toc-link" href="#我实际怎么测的">我实际怎么测的</a></li>
+          <li><a class="post-toc-link" href="#上下文文件-agents-md-和-claude-md-谁说了算">上下文文件：AGENTS.md 和 CLAUDE.md 谁说了算</a></li>
+          <li><a class="post-toc-link" href="#权限-headless-跑-claude-code-退出码-0-不等于写成功">权限：headless 跑 Claude Code，退出码 0 不等于写成功</a></li>
+          <li><a class="post-toc-link" href="#kiro-cli-文档加一次未登录运行">Kiro CLI：文档加一次未登录运行</a></li>
+          <li><a class="post-toc-link" href="#价格-kiro-按-credit-计数-claude-按用量窗口">价格：Kiro 按 credit 计数，Claude 按用量窗口</a></li>
+          <li><a class="post-toc-link" href="#模型-kiro-能选-claude-和-openai-限定不一样">模型：Kiro 能选 Claude 和 OpenAI，限定不一样</a></li>
+          <li><a class="post-toc-link" href="#kiro-与-codex-的关系">Kiro 与 Codex 的关系</a></li>
+          <li><a class="post-toc-link" href="#无人值守场景-两个-cli-和-orbi-怎么选">无人值守场景：两个 CLI 和 Orbi 怎么选</a></li>
+          <li><a class="post-toc-link" href="#选-kiro-还是-claude-code-我的判断">选 Kiro 还是 Claude Code：我的判断</a></li>
+          <li><a class="post-toc-link" href="#相关">相关</a></li>
+          </ol>
+        </details>
+<p>2026 年 12 月 8 日我在本机装了两个 agent CLI：Claude Code 登录了自己的账号跑完整套实验，Kiro CLI 装好了但停在登录门前——没有凭证，我不拿别人的账号做测试。所以这篇 Kiro 与 Claude Code 对比里，Claude Code 那一半是实测，Kiro 那一半是官方文档加一次未登录运行。两边都讲清楚，你自己选。</p>
+<p>我选工具只看三件事：任务要不要人盯、写权限能不能收紧、钱怎么计。下面先给结论，再给实测。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a></aside>
+<h2 id="一张决策表-kiro-与-claude-code-各赢在哪">一张决策表：Kiro 与 Claude Code 各赢在哪</h2>
+<p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">你的情况</th>
+<th scope="col">我会选</th>
+<th scope="col">为什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">无人值守的 CI 任务，要它写文件，且我实测过能写</th>
+<td>Claude Code 加显式允许列表</td>
+<td>写被拒时退出码仍是 0；跑完要核对文件</td>
+</tr>
+<tr>
+<th scope="row">已有大量 GitHub Issue、想直接开单交付</th>
+<td>Orbi</td>
+<td>每个 Issue 开一个隔离沙箱，交付到合并、发版</td>
+</tr>
+<tr>
+<th scope="row">浏览器里的规划、需求转规格</th>
+<td>Kiro</td>
+<td>规格流程，配 steering 文件</td>
+</tr>
+<tr>
+<th scope="row">一个已经登录了 Claude Code 的终端</th>
+<td>Claude Code</td>
+<td>不用换账号、不用换上下文文件</td>
+</tr>
+<tr>
+<th scope="row">想把仓库交给后台 agent 跑几小时</th>
+<td>两个都不是最优</td>
+<td>见 Orbi 那节</td>
+</tr>
+</tbody></table></div>
+<p>这张表按「任务长什么样」分，不按品牌分。下面每一行背后都有实测或文档出处。</p>
+<h2 id="我实际怎么测的">我实际怎么测的</h2>
+<p>一台 Linux 机器（内核 6.18.55，Manjaro），两个 CLI 都是 2026-12-08 装的。Claude Code 是 2.1.322（npm 上当时最新 2.1.337，装的是 npm 给的稳定版），Kiro CLI 是 3.9.0（官方脚本装到 <code class="post-code--single">~/.local/bin</code>）。测试时间 09:44 到 09:56（+08）。</p>
+<p>测试故意偏科，我先说清楚：下面所有对比实验跑的都是 Claude Code。Kiro CLI 装好了但没登录，它唯一一次实测运行就是那道未登录的登录门（退出码 1），关于 Kiro agent 行为的部分全部来自 Amazon 的文档。</p>
+<h2 id="上下文文件-agents-md-和-claude-md-谁说了算">上下文文件：AGENTS.md 和 CLAUDE.md 谁说了算</h2>
+<p>这是两个 agent 最容易踩的坑。我在一个空目录里放了一个带标记的文件，分三种情况跑 <code class="post-code--spaced">claude -p &#39;Read the marker file in this directory and output its exact contents. Do not read any other file.&#39;</code>：</p>
+<p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">目录里有什么</th>
+<th scope="col">Claude Code 读到的</th>
+<th scope="col">退出码</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">只有 <code class="post-code--single">AGENTS.md</code></th>
+<td><code class="post-code--single">ZEBRA-AGENTS-42</code></td>
+<td>0</td>
+</tr>
+<tr>
+<th scope="row"><code class="post-code--single">CLAUDE.md</code> 和 <code class="post-code--single">AGENTS.md</code> 都有</th>
+<td><code class="post-code--single">ZEBRA-CLAUDE-77</code>（只读了 CLAUDE.md）</td>
+<td>0</td>
+</tr>
+<tr>
+<th scope="row">两个都没有</th>
+<td>说找不到标记</td>
+<td>0</td>
+</tr>
+</tbody></table></div>
+<p>结论：只要工作目录里有 <code class="post-code--single">CLAUDE.md</code> 或 <code class="post-code--single">.claude/CLAUDE.md</code>，<code class="post-code--single">AGENTS.md</code> 就会被跳过；只有 <code class="post-code--single">AGENTS.md</code> 时 Claude Code 读它。官方 memory 文档把优先级写得很直白：CLAUDE.md 赢，AGENTS.md 被忽略。</p>
+<p>如果你的团队同时用 Codex、Kiro 这类读 <code class="post-code--single">AGENTS.md</code> 的工具，两个文件就会分叉，而且 <code class="post-code--single">CLAUDE.local.md</code> 放在工作目录或上级目录里同样会触发跳过。两个文件都想留的话，按 memory 文档的办法从 <code class="post-code--single">CLAUDE.md</code> 里 import <code class="post-code--single">AGENTS.md</code>，别维护两套指令；或者让 <code class="post-code--single">CLAUDE.md</code> 做唯一真源，CI 里给 Codex 单独注入。</p>
+<h2 id="权限-headless-跑-claude-code-退出码-0-不等于写成功">权限：headless 跑 Claude Code，退出码 0 不等于写成功</h2>
+<p>这是全文最值钱的一条，也是我在 Kiro 上没机会实测的重点。</p>
+<p><code class="post-code--spaced">claude -p</code> 在 plan 模式下会拒绝写文件，<strong>但退出码仍是 0</strong>。CI 里只看退出码，会把「没写」当成「写好了」。</p>
+<p>我的权限矩阵：第一行是不加 flag 的原样运行，后三行在 <code class="post-code--single">--safe-mode</code> 下跑、<code class="post-code--spaced">--setting-sources project</code> 只用项目设置：</p>
+<p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">跑法</th>
+<th scope="col">结果</th>
+<th scope="col">退出码</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">默认（我机器上 <code class="post-code--single">~/.claude/settings.json</code> 是 plan 模式）</th>
+<td>拒写，<code class="post-code--single">hello.txt</code> 不存在</td>
+<td>0</td>
+</tr>
+<tr>
+<th scope="row"><code class="post-code--spaced">--permission-mode default</code></th>
+<td>写成，内容是 <code class="post-code--single">hi</code></td>
+<td>0</td>
+</tr>
+<tr>
+<th scope="row"><code class="post-code--single">--dangerously-skip-permissions</code></th>
+<td>写成</td>
+<td>0</td>
+</tr>
+<tr>
+<th scope="row"><code class="post-code--spaced">--allowedTools &quot;Write&quot;</code> 加 <code class="post-code--spaced">--permission-mode default</code></th>
+<td>写成</td>
+<td>0</td>
+</tr>
+</tbody></table></div>
+<p>注意设置有两层：我第一轮没加 flag，<code class="post-code--single">~/.claude/settings.json</code> 里的 <code class="post-code--spaced">defaultMode: plan</code> 让 Claude Code 以为自己在 plan 模式、拒绝写。用户级设置文件会改变结果，你跑的那个仓库里的项目级 <code class="post-code--single">.claude/settings.json</code> 同样会。</p>
+<p>我要抄进 job 的，是允许列表那种写法：</p>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="已复制">复制</button><pre><code class="language-bash" data-copy-source>claude --safe-mode --setting-sources project \
+  --permission-mode default --allowedTools &quot;Write&quot; \
+  -p &#39;Create a file named hello.txt containing exactly hi, with no trailing newline.&#39;
+</code></pre></div>
+<p>跑完一定要核对文件真的在、内容对。退出码在四个跑法里都是 0，它不告诉你写没写。</p>
+<p>Kiro 那边的权限文档写得更细：<code class="post-code--single">--allowed-tools</code>、<code class="post-code--single">--trust-all-tools</code>、<code class="post-code--single">--trust-workspace</code> 都有。其中 <code class="post-code--single">--trust-workspace</code> 跳过「信任这个工作区吗」的提示（仅 V3），但同一段帮助文字警告：该目录的 hooks、agents、MCP servers、workflows 会不经询问直接加载，所以不要在不信任的仓库里传这个 flag。</p>
+<p>我没登录，这些 flag 一个都没跑过，所以 Kiro 登录后的权限行为我没有实测数据。我实测到的只有：未登录的 headless 运行停在登录门、退出码 1，CI 不会把它误判成成功。</p>
+<h2 id="kiro-cli-文档加一次未登录运行">Kiro CLI：文档加一次未登录运行</h2>
+<p>Kiro 的 <a href="https://kiro.dev/docs/cli/">CLI 文档</a>说，从 Kiro CLI 3.0 起交互式默认 agent harness 是 V3，和 IDE、Kiro Web 同一套。你的 steering、自定义 agents、hooks、权限、MCP servers 在终端里同样生效。headless 是例外：按 3.9.0 的帮助输出，本地 <code class="post-code--single">--no-interactive</code> 或管道输入默认走 V2 引擎，除非传 <code class="post-code--single">--trust-all-tools</code>、<code class="post-code--single">--v3</code> 或显式 <code class="post-code--spaced">--agent-engine v3</code>。</p>
+<p>我在本机装的是 3.9.0。<code class="post-code--spaced">kiro-cli whoami</code> 返回未登录，headless 跑一条提示词停在登录门、退出码 1。到这就停了——没有凭证，agent 行为我不测。</p>
+<p>所以「Kiro CLI 能不能 headless 跑完整任务」这个问题，我只能回答：登录门之后的部分，以 Amazon 文档为准，我没验。</p>
+<h2 id="价格-kiro-按-credit-计数-claude-按用量窗口">价格：Kiro 按 credit 计数，Claude 按用量窗口</h2>
+<p>Kiro 的价格（<a href="https://kiro.dev/pricing/">官方 pricing</a>，2026-12-08 看的）：</p>
+<p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">档</th>
+<th scope="col">月费</th>
+<th scope="col">含什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">Free</th>
+<td>$0</td>
+<td>50 credits（open-weight 模型与 Claude Sonnet 4.5）</td>
+</tr>
+<tr>
+<th scope="row">Pro</th>
+<td>$20</td>
+<td>每月 1000 credits</td>
+</tr>
+<tr>
+<th scope="row">Pro+</th>
+<td>$40</td>
+<td>每月 2,000 credits</td>
+</tr>
+<tr>
+<th scope="row">Pro Max</th>
+<td>$100</td>
+<td>每月 5,000 credits</td>
+</tr>
+<tr>
+<th scope="row">Power</th>
+<td>$200</td>
+<td>每月 10,000 credits</td>
+</tr>
+</tbody></table></div>
+<p>加购 credit 每个 $0.04。超了会提示，你可以买加购包，也可以停。</p>
+<p>Claude 这边（<a href="https://claude.com/pricing">claude.com/pricing</a>，2026-12-08 看的）：Free 不含 Claude Code；Pro $17/月（年付）；Max 5x $100、20x $200；Ultra $200。Claude 套餐的内置用量按 5 小时和每周窗口计（已验证账号的 Ultra 没有 5 小时限制），付费档在窗口用尽后可以开 usage credits 按 API 价继续。</p>
+<p>两种计价的区别在于超额后怎么收费：Kiro 是按包买 credit，Claude 是窗口用完后按 API 价继续计费。你按自己任务跑量的方式选。</p>
+<h2 id="模型-kiro-能选-claude-和-openai-限定不一样">模型：Kiro 能选 Claude 和 OpenAI，限定不一样</h2>
+<p>Kiro 的 <a href="https://kiro.dev/docs/models/">models 页</a>列了 GPT-5.6 Sol、Terra、Luna，以及 Claude Opus 5.5 和 Sonnet 5.5，页面标明面向 Pro、Pro+、Pro Max、Power 用户，其中 GPT-5.6 三档和 Opus 5.5 限美国和欧洲地理区。Claude Fable 5.2 在 Kiro Enterprise 组织里是 preview，Fable 5.1 对 Kiro Enterprise 组织正式可用。</p>
+<p>Claude Code 这边你登录的是 Anthropic 账号，模型跟着套餐走（Fable 5.2 在预览、Opus 5.5 在售，以 Anthropic 定价页为准）。</p>
+<p>这里有个对 Orbi 用户重要的点：Orbi 的 agent 是 Pi，模型可以 BYOK，Cloud 默认 DeepSeek。你在 Kiro 或 Claude Code 里选的模型，和 Orbi 里跑的模型是两回事。别把「Kiro 能选 Opus」读成「Orbi 能跑 Opus」。</p>
+<h2 id="kiro-与-codex-的关系">Kiro 与 Codex 的关系</h2>
+<p>Kiro 的规格流程（requirements → design → implementation，三份 markdown 文件）和 Codex 的 plan 模式是两种思路：Kiro 把规格当一等公民，Codex 把计划当一次性产物。如果你的团队已经在用 Codex 这类读 <code class="post-code--single">AGENTS.md</code> 的工具，Kiro 的<a href="https://kiro.dev/docs/upgrade-guides/migrating-from-q/">升级指南</a>（页面更新于 2026-10-15）写了怎么把 Q Developer CLI 的 steering、agents 和 MCP 配置带过去。</p>
+<p>两者的交集在于 Kiro 套餐里也能跑 OpenAI 的 GPT-5.6 模型（models 页有列）。Kiro 和 Codex 我没有直接对比过。</p>
+<h2 id="无人值守场景-两个-cli-和-orbi-怎么选">无人值守场景：两个 CLI 和 Orbi 怎么选</h2>
+<p>无人值守的意思是：任务进去，人走开，结果出来。两个工具在这一档的表现完全不同。</p>
+<p>Claude Code 我实测过 headless 写文件：给了允许列表它能写，但退出码永远 0，所以「无人值守」对你意味着「无人核对」是不行的——CI 里要加一步检查文件真的在。</p>
+<p>Kiro 的 headless 文档写了 <code class="post-code--single">--no-interactive</code>、退出码、权限 flag，但我没登录，没验。</p>
+<p>两个都不是我最推荐的无人值守方案，因为它们是「交互式 agent 加了个无人值守的开关」。Orbi 干脆把无人值守当默认：你开 GitHub Issue，它开一个隔离沙箱，agent 在沙箱里把改动做到合并、发版，中间不需要你盯。 <code class="post-code--single">/orbi:</code> 命令只在 Claude Code 和 Cursor 里加载；Kiro 不在支持列表里。Orbi 的引擎是 Pi，不是 Claude Code 或 Kiro。</p>
+<p>如果你的任务是「修一个 bug、加一个端点、改一段文档」，Issue 进、PR 出，更适合用 Orbi。如果你的任务是「实时结对、浏览器里点、边看边改」，更适合用 Claude Code 或 Kiro，别硬塞给 Orbi。</p>
+<h2 id="选-kiro-还是-claude-code-我的判断">选 Kiro 还是 Claude Code：我的判断</h2>
+<p>没有「哪个更好」的通用结论，因为 Kiro 的 agent 我没跑过。我能给的是按场景的判断：</p>
+<ul>
+<li>你要在终端里无人值守写代码，并且愿意在 CI 里加核对步骤：Claude Code，加显式允许列表。</li>
+<li>你要在浏览器里做规划、把需求变成规格：Kiro，它的规格流程是独一份。</li>
+<li>你的团队仓库里已经有 <code class="post-code--single">AGENTS.md</code>：两个都能读（Claude Code 在有 <code class="post-code--single">CLAUDE.md</code> 家族文件时会跳过 <code class="post-code--single">AGENTS.md</code>，按上面的办法处理），别为这个换工具。</li>
+<li>你的任务是 GitHub Issue 进、PR 出，不想实时盯：Orbi，见 <a href="/compare/claude-code/">/compare/claude-code/</a>。</li>
+</ul>
+<p>下一篇我会把 Kiro 登录后的 agent 行为补测，和 Claude Code 做真对比。在那之前，这篇的 Kiro 部分以 Amazon 文档为准。</p>
+<aside class="post-cta">
+  <h2>Orbi 把你的 Issue 一路做到发版。</h2>
+  <a class="button button-signal" data-cta="post-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a>
+  <p class="post-cta-note">不用绑定信用卡 · 只授权你选的仓库</p>
+  <a class="post-cta-link" data-cta="post-selfhost" href="https://github.com/orbi-build/orbi">想自己部署？开源免费（AGPL）→</a>
+</aside><h2 id="相关">相关</h2>
+<p>继续阅读：<a href="/zh/compare/claude-code/">Orbi 与 Claude Code 对比</a>、<a href="/zh/blog/claude-code-pricing/">Claude Code 价格拆解</a> 与 <a href="/zh/cloud/">Cloud</a>。</p>
+
+<!--orbi:related-posts-->
+      </article>
+    </div>
+  </main>
+
+<section class="subscribe-box shell" aria-labelledby="subscribe-title">
+  <h2 class="subscribe-title" id="subscribe-title">Orbi 这周又能多做什么</h2>
+  <form class="subscribe-form" action="/subscribe" method="post" data-subscribe-form data-success="请到邮箱点确认链接，确认后就订阅好了。" data-invalid="邮箱格式不对" data-unavailable="暂时无法订阅，请重试。">
+    <label class="sr-only" for="subscribe-email-zh">邮箱地址</label>
+    <input id="subscribe-email-zh" type="email" name="email" autocomplete="email" required placeholder="你的邮箱">
+    <input type="hidden" name="lang" value="zh">
+    <button class="button button-ghost" type="submit">订阅</button>
+    <p class="subscribe-status" data-subscribe-status aria-live="polite"></p>
+  </form>
+  <p class="subscribe-note">每周一封：新功能、实测文章，还有我们自己用 Orbi 干活的数据。随时退订。</p>
+</section>
+
+  <script src="/subscribe.js" defer></script>
+
+  <footer class="site-footer shell">
+    <div class="footer-brand">
+      <a class="wordmark wordmark-footer" href="/zh/" aria-label="Orbi 首页">
+        <img class="wordmark-mark" src="/logo-mark.svg" width="28" height="28" alt="">
+        <span>Orbi</span>
+      </a>
+      <p class="orbi-site-footer-p">不会随 Session 消失的软件生产。</p>
+    </div>
+    <nav aria-label="页脚导航">
+      <div class="footer-group">
+        <h2>产品</h2>
+        <ul><li><a href="/zh/cloud/">Cloud</a></li><li><a href="/zh/cloud/#pricing">价格</a></li><li><a href="/zh/#system">产品怎么运作</a></li><li><a href="/zh/evidence/">Orbi 交付自己的记录</a></li><li><a href="/zh/trust/">信任与安全</a></li><li><a href="https://github.com/orbi-build/orbi/releases">发布记录</a></li><li><a href="https://status.orbi.build">状态</a></li></ul>
+      </div>
+      <div class="footer-group">
+        <h2>资源</h2>
+        <ul><li><a href="/zh/evidence/">Orbi 交付自己的记录</a></li><li><a href="/zh/proof/">公开的交付记录</a></li><li><a href="/zh/benchmark/">我们怎么测 harness</a></li><li><a href="/zh/guides/pi-coding-agent/">Pi 系列：Orbi 是怎么实现的</a></li><li><a href="/zh/cost/">每个 PR 花多少钱</a></li><li><a href="/aiready/zh/">ai-ready 12 要素</a></li><li><a href="/zh/compare/">与同类工具对比</a></li><li><a href="/zh/blog/">博客</a></li><li><a href="/zh/blog/ai-contribute-to-open-source/">开源贡献</a></li><li><a href="https://docs.orbi.build/zh">自托管文档</a></li><li><a href="https://cloud-docs.orbi.build/?ref=footer">Cloud 文档</a></li><li><a href="/zh/#faq">常见问题</a></li></ul>
+      </div>
+      <div class="footer-group footer-guides">
+        <h2>指南</h2>
+        <ul><li><a href="/zh/guides/">指南</a></li><li><a href="/zh/guides/issue-to-release/">Issue 到发版</a></li><li><a href="/zh/guides/ci-gates/">CI 门禁</a></li><li><a href="/zh/guides/auto-merge-ai-prs/">自动合并 AI PR</a></li><li><a href="/zh/guides/autonomous-coding-agent/">自主编程 agent</a></li><li><a href="/zh/guides/self-hosted-coding-agent/">自托管编程 agent</a></li><li><a href="/zh/guides/codex-github-issues/">Codex 处理 GitHub Issue</a></li><li><a href="https://aiready.sh/zh/">ai-ready 十二要素</a></li></ul>
+      </div>
+      <div class="footer-group footer-compare">
+        <h2>对比</h2>
+        <ul><li><a href="/zh/compare/orca/">Orbi vs Orca</a></li><li><a href="/zh/compare/openclaw/">Orbi vs OpenClaw</a></li><li><a href="/zh/compare/github-copilot-coding-agent/">Orbi vs GitHub Copilot cloud agent</a></li><li><a href="/zh/compare/managed-agents/">Orbi vs Claude Managed Agents</a></li><li><a href="/zh/compare/claude-code/">Orbi vs Claude Code</a></li><li><a href="/zh/compare/openhands/">Orbi vs OpenHands</a></li><li><a href="/zh/compare/hermes-agent/">Orbi vs Hermes Agent</a></li><li><a href="/zh/compare/keelen/">Orbi vs Keelen</a></li><li><a href="/zh/compare/codex/">Orbi vs OpenAI Codex</a></li><li><a href="/zh/compare/devin/">Orbi vs Devin</a></li><li><a href="/zh/compare/jules/">Orbi vs Google Jules</a></li><li><a href="/zh/compare/cursor/">Orbi vs Cursor Cloud Agents</a></li><li><a href="/zh/compare/">全部对比</a></li></ul>
+      </div>
+      <div class="footer-group">
+        <h2>公司</h2>
+        <ul><li><a href="/zh/about/">关于</a></li><li><a href="/zh/support/">支持</a></li><li><a href="https://github.com/orbi-build/orbi/milestones">路线图</a></li><li><a href="/zh/privacy/">隐私政策</a></li><li><a href="/zh/terms/">服务条款</a></li><li><a href="https://github.com/orbi-build/orbi">GitHub</a></li><li><a href="https://x.com/xqliu" rel="me">X</a></li><li><a href="https://www.youtube.com/@orbibuild" rel="me">YouTube</a></li><li><a href="https://www.reddit.com/r/OrbiBuild/">Reddit</a></li></ul>
+      </div>
+    </nav>
+    <div class="footer-language language" role="group" aria-label="语言"><span aria-current="page">ZH</span><a href="/blog/kiro-vs-claude-code/" lang="en" aria-label="English">EN</a></div>
+    <p class="footer-legal">© 2026 Low Code, LLC</p>
+  </footer>
+
+  <script src="/demo.js" defer></script>
+
+<script>(()=>{try{const links=[...document.querySelectorAll('.post-toc-link')];const targetOf=(link)=>link.getAttribute('href').slice(1);const headings=[...new Set(links.map(link=>document.getElementById(targetOf(link))).filter(Boolean))];const setCurrent=(heading)=>{links.forEach((link)=>link.classList.toggle('is-current',targetOf(link)===heading.id));};if('IntersectionObserver' in window){const update=()=>{const current=headings.findLast((heading)=>heading.getBoundingClientRect().top<=innerHeight*.4)??headings[0];if(current)setCurrent(current);};const observer=new IntersectionObserver(update,{rootMargin:'-24px 0px -60% 0px',threshold:0});headings.forEach((heading)=>observer.observe(heading));addEventListener('scroll',update,{passive:true});update();}}catch(error){console.warn('post_toc_observer_failed',error);}})();</script><script>(()=>{
+  const endpoint="/cloud/e", start=Date.now();
+  let visible=document.visibilityState!=="hidden", visibleAt=visible?start:0, visibleMs=0, interacted=false, engagedSent=false, depthSent=false, maxDepth=0;
+  const send=(kind,detail,extra)=>{const body={kind,path:location.pathname};if(detail!==undefined)body.detail=String(detail);if(extra)Object.assign(body,extra);try{if(!navigator.sendBeacon(endpoint,new Blob([JSON.stringify(body)],{type:"application/json"})))console.warn("engagement_report_failed","sendBeacon returned false");}catch(error){console.warn("engagement_report_failed",error);}};
+  send("visit",undefined,{search:location.search,referrer:document.referrer});
+  const elapsed=()=>visibleMs+(visible?Date.now()-visibleAt:0);
+  const check=()=>{if(!engagedSent&&interacted&&elapsed()>=10000){engagedSent=true;send("engaged");}};
+  const schedule=()=>setTimeout(check,Math.max(0,10000-elapsed()));
+  const markInteraction=()=>{interacted=true;check();};
+  ["scroll","pointerdown","keydown","touchstart"].forEach(type=>addEventListener(type,markInteraction,{passive:true}));
+  const depth=()=>{const height=document.documentElement.scrollHeight;maxDepth=Math.max(maxDepth,height<=0?100:Math.min(100,Math.floor((scrollY+innerHeight)/height*100)));};
+  addEventListener("scroll",depth,{passive:true});
+  schedule();
+  const hide=()=>{depth();if(visible){visibleMs+=Date.now()-visibleAt;visible=false;}check();if(!depthSent){depthSent=true;send("scroll_depth",Math.max(25,Math.min(100,Math.floor(maxDepth/25)*25)));}};
+  const show=()=>{if(!visible){visible=true;visibleAt=Date.now();schedule();}};
+  addEventListener("visibilitychange",()=>document.visibilityState==="hidden"?hide():show());
+  addEventListener("pagehide",hide);
+  addEventListener("click",event=>{const link=event.target.closest?.("[data-cta]");if(link)send("cta_click",link.dataset.cta);},{passive:true});
+  const sectionViews=new Set();
+  const sectionDetail=section=>section.id||section.classList?.[0];
+  if(typeof IntersectionObserver!=="undefined"){
+    const sections=[...document.querySelectorAll("main section")].filter(section=>!section.parentElement?.closest("section"));
+    const thresholds=[.3,...sections.map(section=>{const height=section.getBoundingClientRect().height;return height>0?Math.min(.3,innerHeight*.5/height):.3;})];
+    const sectionObserver=new IntersectionObserver(entries=>{entries.forEach(entry=>{
+      const detail=sectionDetail(entry.target);
+      if(detail&&!sectionViews.has(entry.target)&&((entry.intersectionRatio||0)>=.3||(entry.intersectionRect?.height||0)>=innerHeight*.5)){
+        sectionViews.add(entry.target);send("section_view",detail);sectionObserver.unobserve(entry.target);
+      }
+    });},{threshold:thresholds});
+    sections.forEach(section=>sectionObserver.observe(section));
+  }
+})();</script><script data-login-handoff>(()=>{
+  const login=new RegExp("^(?:/zh)?/cloud/login/?$"), pending=new Map();
+  const pendingLabel=/^zh/i.test(document.documentElement.lang)?"正在打开 GitHub…":"Opening GitHub…";
+  addEventListener("click",event=>{
+    if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    const link=event.target.closest?.("a[href]");
+    if(!link||!login.test(link.pathname))return;
+    if(pending.has(link)){event.preventDefault();return;}
+    pending.set(link,link.innerHTML);
+    link.setAttribute("aria-disabled","true");
+    setTimeout(()=>{link.textContent=pendingLabel;},0);
+  },true);
+  addEventListener("pageshow",event=>{
+    if(!event.persisted)return;
+    pending.forEach((html,link)=>{link.innerHTML=html;link.removeAttribute("aria-disabled");});
+    pending.clear();
+  });
+})();</script><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "44c2c3310e2e46b7955bb09f04c93fd1"}'></script><script>(function(){
+  var start=function(){
+    !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+    posthog.init("phc_nhxAwie7BY0blOSHfAbNzRGcb2rGDJInLUGPh93i8Mx",{api_host:"/api/ph",ui_host:"https://us.posthog.com",autocapture:true,disable_session_recording:false});
+  };
+  if(document.readyState==="complete")start();else addEventListener("load",start,{once:true});
+})();</script></body>
+</html>
