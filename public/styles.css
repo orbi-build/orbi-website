@@ -2134,6 +2134,16 @@ h2 {
   width: 150px;
   height: auto;
 }
+/* Issue #1610: whatsthebigdata.com's official snippet carries
+   style="max-width:100%;height:auto" on a 1024x334 PNG, and an inline style
+   beats the 28px mark above — measured 1024x334 in the row, twelve times the
+   height of every other badge. The snippet is pinned verbatim by the
+   directory, so the anchor cannot carry a class (see #1173); the mark is
+   restored here, scoped to that one source, and !important is what the
+   inline declaration leaves. */
+.site-footer .footer-badges img[src="https://whatsthebigdata.com/badges/featured-on-whatsthebigdata-color.png"] {
+  height: 28px !important;
+}
 /* Issue #1173: the text-only directory links become 28px tiles — the height of
    the image badges beside them — so a bare word no longer needs a row of its
    own. :has(img) is how the image badges are told apart: their anchors are
