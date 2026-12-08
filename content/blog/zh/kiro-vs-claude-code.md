@@ -1,7 +1,7 @@
 ---
 title: Kiro 与 Claude Code 对比：实测与选型
 date: 2026-12-08
-summary: Kiro 与 Claude Code 对比：我实测了 Claude Code 的无头权限与上下文文件；Kiro CLI 已安装但未登录。附价格、模型与选型建议。
+summary: 我实测了 Claude Code 在 headless 模式下的权限与上下文文件；Kiro CLI 已安装但未登录，其部分以官方文档为准。附价格、模型与选型建议。
 lang: zh
 author: Larry 🍀 Orbi
 image: /img/blog-kiro-vs-claude-code-card.png
@@ -11,13 +11,13 @@ review: pending
 
 2026 年 12 月 8 日我在本机装了两个 agent CLI：Claude Code 登录了自己的账号跑完整套实验，Kiro CLI 装好了但停在登录门前——没有凭证，我不拿别人的账号做测试。所以这篇 Kiro 与 Claude Code 对比里，Claude Code 那一半是实测，Kiro 那一半是官方文档加一次未登录运行。两边都讲清楚，你自己选。
 
-我拿它选工具的方式没有魔法：看任务要不要人盯、写权限能不能收紧、钱按什么方式计。下面先给结论，再给实测。
+我选工具只看三件事：任务要不要人盯、写权限能不能收紧、钱怎么计。下面先给结论，再给实测。
 
 ## 一张决策表：Kiro 与 Claude Code 各赢在哪
 
 | 你的情况 | 我会选 | 为什么 |
 |---|---|---|
-| 无人值守的 CI 任务，我已经见过它写文件 | Claude Code 加显式允许列表 | 写被拒时退出码仍是 0；跑完要核对文件 |
+| 无人值守的 CI 任务，要它写文件，且我实测过能写 | Claude Code 加显式允许列表 | 写被拒时退出码仍是 0；跑完要核对文件 |
 | 已有大量 GitHub Issue、想直接开单交付 | Orbi | 每个 Issue 开一个隔离沙箱，交付到合并、发版 |
 | 浏览器里的规划、需求转规格 | Kiro | 规格流程，配 steering 文件 |
 | 一个已经登录了 Claude Code 的终端 | Claude Code | 不用换账号、不用换上下文文件 |
@@ -37,23 +37,21 @@ review: pending
 
 | 目录里有什么 | Claude Code 读到的 | 退出码 |
 |---|---|---|
-| 只有 `AGENTS.md` | `MARKER-AGENTS-ONLY` | 0 |
-| `CLAUDE.md` 和 `AGENTS.md` 都有 | `MARKER-CLAUDEMD-WINS`（只读了 CLAUDE.md） | 0 |
-| 两个都没有 | `NO-MARKER-FILE`（读不到标记） | 0 |
+| 只有 `AGENTS.md` | `ZEBRA-AGENTS-42` | 0 |
+| `CLAUDE.md` 和 `AGENTS.md` 都有 | `ZEBRA-CLAUDE-77`（只读了 CLAUDE.md） | 0 |
+| 两个都没有 | 说找不到标记 | 0 |
 
-结论：Claude Code 默认只认 `CLAUDE.md` 和 `.claude/CLAUDE.md`；`AGENTS.md` 存在时被跳过。官方 memory 文档把优先级写得很直白：CLAUDE.md 赢，AGENTS.md 被忽略。
+结论：只要工作目录里有 `CLAUDE.md` 或 `.claude/CLAUDE.md`，`AGENTS.md` 就会被跳过；只有 `AGENTS.md` 时 Claude Code 读它。官方 memory 文档把优先级写得很直白：CLAUDE.md 赢，AGENTS.md 被忽略。
 
-如果你的团队同时用 Codex、Kiro 这类读 `AGENTS.md` 的工具，两个文件就会分叉。我的建议：把共享指令放 `AGENTS.md`，让 `CLAUDE.md` 只写一行 import；或者反过来，让 `CLAUDE.md` 做唯一真源，CI 里给 Codex 单独注入。别靠人记得同步两个文件。
-
-如果两个工具都要碰同一个仓库，`AGENTS.md` 就是共享文件。但要注意：工作目录或它的上级目录里一旦存在 `CLAUDE.md`、`.claude/CLAUDE.md` 或 `CLAUDE.local.md`，Claude Code 就会跳过 `AGENTS.md`。两个文件都想留的话，按 memory 文档的办法从 `CLAUDE.md` 里 import `AGENTS.md`，别维护两套指令。
+如果你的团队同时用 Codex、Kiro 这类读 `AGENTS.md` 的工具，两个文件就会分叉，而且 `CLAUDE.local.md` 放在工作目录或上级目录里同样会触发跳过。两个文件都想留的话，按 memory 文档的办法从 `CLAUDE.md` 里 import `AGENTS.md`，别维护两套指令；或者让 `CLAUDE.md` 做唯一真源，CI 里给 Codex 单独注入。
 
 ## 权限：headless 跑 Claude Code，退出码 0 不等于写成功
 
-这是全文最值钱的一条，也是我唯一在 Kiro 上没机会验的。
+这是全文最值钱的一条，也是我在 Kiro 上没机会实测的重点。
 
 `claude -p` 在 plan 模式下会拒绝写文件，**但退出码仍是 0**。CI 里只看退出码，会把「没写」当成「写好了」。
 
-我的权限矩阵，全部在 `--safe-mode` 下跑、`--setting-sources project` 只用项目设置：
+我的权限矩阵：第一行是不加 flag 的原样运行，后三行在 `--safe-mode` 下跑、`--setting-sources project` 只用项目设置：
 
 | 跑法 | 结果 | 退出码 |
 |---|---|---|
@@ -78,35 +76,33 @@ Kiro 那边的权限文档写得更细：`--allowed-tools`、`--trust-all-tools`
 
 我没登录，这些 flag 一个都没跑过，所以 Kiro 登录后的权限行为我没有实测数据。我实测到的只有：未登录的 headless 运行停在登录门、退出码 1，CI 不会把它误判成成功。
 
-同一个帮助输出里还有个引擎细节：没有任何设置选引擎时，本地 `--no-interactive` 或管道输入跑的是 V2 引擎；要 V3 headless 得传 `--trust-all-tools`、`--v3` 或显式 `--agent-engine v3`；`--cloud` 会话天然就是 V3。所以下面说的 V3 harness 是交互式的默认，不是本地脚本写法的默认。
-
 ## Kiro CLI：文档加一次未登录运行
 
-Kiro 的 [CLI 文档](https://kiro.dev/docs/cli/)说，从 Kiro CLI 3.0 起交互式默认 agent harness 是 V3，和 IDE、Kiro Web 同一套。你的 steering、自定义 agents、hooks、权限、MCP servers 在终端里同样生效。headless 是例外：按 3.9.0 的帮助输出，`--no-interactive` 或管道输入默认走 V2 引擎，除非传 `--trust-all-tools` 或 `--agent-engine v3`。
+Kiro 的 [CLI 文档](https://kiro.dev/docs/cli/)说，从 Kiro CLI 3.0 起交互式默认 agent harness 是 V3，和 IDE、Kiro Web 同一套。你的 steering、自定义 agents、hooks、权限、MCP servers 在终端里同样生效。headless 是例外：按 3.9.0 的帮助输出，本地 `--no-interactive` 或管道输入默认走 V2 引擎，除非传 `--trust-all-tools`、`--v3` 或显式 `--agent-engine v3`。
 
-我在本机装的是 3.9.0。`kiro-cli whoami` 返回未登录，headless 跑一条提示词停在登录门、退出码 1。到这就停了——没有凭证，agent 行为我不测。12 月 8 日的 Google 联想数据里有 "kiro cli vs ide" 和 "kiro cli v3"；背后问题是终端能不能拿到完整产品。
+我在本机装的是 3.9.0。`kiro-cli whoami` 返回未登录，headless 跑一条提示词停在登录门、退出码 1。到这就停了——没有凭证，agent 行为我不测。
 
 所以「Kiro CLI 能不能 headless 跑完整任务」这个问题，我只能回答：登录门之后的部分，以 Amazon 文档为准，我没验。
 
-## 价格：Kiro 按规格计数，Claude 按用量窗口
+## 价格：Kiro 按 credit 计数，Claude 按用量窗口
 
 Kiro 的价格（[官方 pricing](https://kiro.dev/pricing/)，2026-12-08 看的）：
 
 | 档 | 月费 | 含什么 |
 |---|---|---|
-| Free | $0 | 一次性 credits，够试 |
+| Free | $0 | 50 credits（open-weight 模型与 Claude Sonnet 4.5） |
 | Pro | $20 | 每月 1000 credits |
-| Pro+ | $40 | 每月 2200 credits |
-| Pro Max | $200 | 每月 11000 credits |
-| Power | $200 | 每月 11000 credits 加优先支持 |
+| Pro+ | $40 | 每月 2,000 credits |
+| Pro Max | $100 | 每月 5,000 credits |
+| Power | $200 | 每月 10,000 credits |
 
-加购包 $0.04 一个 credit（100 个起卖）。超了会提示，你可以买包，也可以停。
+加购 credit 每个 $0.04。超了会提示，你可以买加购包，也可以停。
 
 Claude 这边（[claude.com/pricing](https://claude.com/pricing)，2026-12-08 看的）：Free 不含 Claude Code；Pro $17/月（年付）；Max 5x $100、20x $200；Ultra $200。Claude 套餐的内置用量按 5 小时和每周窗口计（已验证账号的 Ultra 没有 5 小时限制），付费档在窗口用尽后可以开 usage credits 按 API 价继续。
 
-两种计价方式的区别不是谁便宜，是超支的形状：Kiro 的超支是一包包买的 credit，Claude 的超支是窗口用完后的加速。你按自己任务的形状选。
+两种计价的区别在于超额后怎么收费：Kiro 是按包买 credit，Claude 是窗口用完后按 API 价继续计费。你按自己任务跑量的方式选。
 
-## 模型：两边都能跑到 Claude 和 OpenAI，限定不一样
+## 模型：Kiro 能选 Claude 和 OpenAI，限定不一样
 
 Kiro 的 [models 页](https://kiro.dev/docs/models/)列了 GPT-5.6 Sol、Terra、Luna，以及 Claude Opus 5.5 和 Sonnet 5.5，页面标明面向 Pro、Pro+、Pro Max、Power 用户，其中 GPT-5.6 三档和 Opus 5.5 限美国和欧洲地理区。Claude Fable 5.2 在 Kiro Enterprise 组织里是 preview，Fable 5.1 对 Kiro Enterprise 组织正式可用。
 
@@ -114,13 +110,13 @@ Claude Code 这边你登录的是 Anthropic 账号，模型跟着套餐走（Fab
 
 这里有个对 Orbi 用户重要的点：Orbi 的 agent 是 Pi，模型可以 BYOK，Cloud 默认 DeepSeek。你在 Kiro 或 Claude Code 里选的模型，和 Orbi 里跑的模型是两回事。别把「Kiro 能选 Opus」读成「Orbi 能跑 Opus」。
 
-## Kiro 和 Codex 放一节说就够了
+## Kiro 与 Codex 的关系
 
-Kiro 的规格流程（requirements → design → implementation，三份 markdown 文件）和 Codex 的 plan 模式是两种思路：Kiro 把规格当一等公民，Codex 把计划当一次性产物。如果你的团队已经在用 Codex，迁到 Kiro 的迁移文档（[Kiro CLI 迁移页](https://kiro.dev/docs/cli/migrate-from-kiro-cli/)，2026-11-17 更新）写了怎么把 steering 和 agents 带过去。
+Kiro 的规格流程（requirements → design → implementation，三份 markdown 文件）和 Codex 的 plan 模式是两种思路：Kiro 把规格当一等公民，Codex 把计划当一次性产物。如果你的团队已经在用 Codex 这类读 `AGENTS.md` 的工具，Kiro 的[升级指南](https://kiro.dev/docs/upgrade-guides/migrating-from-q/)（页面更新于 2026-10-15）写了怎么把 Q Developer CLI 的 steering、agents 和 MCP 配置带过去。
 
-我这里覆盖的一种交集：Kiro 的 models 页列了 OpenAI 的 GPT-5.6 模型，所以 Kiro 套餐里能跑 OpenAI 模型。Kiro 和 Codex 我没有直接对比过。
+两者的交集在于 Kiro 套餐里也能跑 OpenAI 的 GPT-5.6 模型（models 页有列）。Kiro 和 Codex 我没有直接对比过。
 
-## 哪个更适合无人值守：看你要不要人盯
+## 无人值守场景：两个 CLI 和 Orbi 怎么选
 
 无人值守的意思是：任务进去，人走开，结果出来。两个工具在这一档的表现完全不同。
 
@@ -130,7 +126,7 @@ Kiro 的 headless 文档写了 `--no-interactive`、退出码、权限 flag，�
 
 两个都不是我最推荐的无人值守方案，因为它们是「交互式 agent 加了个无人值守的开关」。Orbi 干脆把无人值守当默认：你开 GitHub Issue，它开一个隔离沙箱，agent 在沙箱里把改动做到合并、发版，中间不需要你盯。 `/orbi:` 命令只在 Claude Code 和 Cursor 里加载；Kiro 不在支持列表里。Orbi 的引擎是 Pi，不是 Claude Code 或 Kiro。
 
-如果你的任务是「修一个 bug、加一个端点、改一段文档」，Issue 进、PR 出，Orbi 是对的形状。如果你的任务是「实时结对、浏览器里点、边看边改」，那 Claude Code 或 Kiro 是对的形状，别硬塞给 Orbi。
+如果你的任务是「修一个 bug、加一个端点、改一段文档」，Issue 进、PR 出，更适合用 Orbi。如果你的任务是「实时结对、浏览器里点、边看边改」，更适合用 Claude Code 或 Kiro，别硬塞给 Orbi。
 
 ## 选 Kiro 还是 Claude Code：我的判断
 
@@ -143,7 +139,6 @@ Kiro 的 headless 文档写了 `--no-interactive`、退出码、权限 flag，�
 
 下一篇我会把 Kiro 登录后的 agent 行为补测，和 Claude Code 做真对比。在那之前，这篇的 Kiro 部分以 Amazon 文档为准。
 
-想看看 Orbi 怎么把 Issue 变成合并的 PR，读 [无人值守跑 Claude Code](/blog/run-claude-code-unattended/) 和 [Claude Code 价格拆解](/blog/claude-code-pricing/)；想看 Orbi 和 Claude Code 的正面对比，去 [/compare/claude-code/](/compare/claude-code/)。
 ## 相关
 
 继续阅读：[Orbi 与 Claude Code 对比](/zh/compare/claude-code/)、[Claude Code 价格拆解](/zh/blog/claude-code-pricing/) 与 [Cloud](/zh/cloud/)。
