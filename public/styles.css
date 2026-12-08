@@ -2698,18 +2698,26 @@ h2 {
   letter-spacing: 0.02em;
 }
 
-/* Issue #1235: a Chinese row title must not be squeezed to one character per
-   line. Chinese may break between any two characters, so the label cell's
+/* Issue #1235/#1621: a Chinese row title must not be squeezed to one character
+   per line, and a row title that is a whole sentence must not set its column's
+   width. Chinese may break between any two characters, so the label cell's
    narrowest form is a single character — #526's break-word keeps a Latin word
    whole and cannot stop that — and with the other columns holding long code and
    prose the auto layout hands the label column what is left over: 52px of an
-   800px table, 「跑的是什么」 stacked five rows deep. A row title is one line of
-   text, so the Chinese article table sizes its label column from the title.
-   English keeps the default: a Latin title's narrowest form is its longest
-   word, which never collapses to one character, and the English table is
-   unchanged by this Issue. */
+   800px table, 「跑的是什么」 stacked five rows deep. #1235 answered with
+   nowrap, which sized the column from its longest title; on a comparison row
+   that title is a sentence, so /zh/blog/kiro-vs-claude-code/'s first table gave
+   the label column 570px of its 800px article and the third column 60px, and
+   the table scrolled sideways on a desktop. The column now has a floor instead:
+   9em is 153px in the article's 17px cell type — 133px of text beside the cell's
+   two 10px paddings — so a seven-character title (「进程死了谁重启」 measures
+   139px) sits on one line, an eight-character one wraps, and a sentence wraps
+   inside the column. English keeps the default:
+   a Latin title's narrowest form is its longest word, which never collapses to
+   one character, and the English table is unchanged by either Issue. */
 :lang(zh) :is(.post-body, .guide-body) .table-comparison tbody th {
-  white-space: nowrap;
+  white-space: normal;
+  min-width: 9em;
 }
 
 /* Issue #1235: an inline code that wraps inside a cell keeps a complete box on
@@ -2845,10 +2853,13 @@ h2 {
      two. 10rem holds a seven-character title plus the cell padding (a title
      that fits it sits on one line) and stays under the 60% of the article that
      #975 leaves to the result columns, measured at the narrowest phone the
-     suites cover; the table scrolls in its own region as before. */
+     suites cover; the table scrolls in its own region as before. #1621's
+     desktop floor is dropped here: the cap already sizes this column, and the
+     floor's 153px would widen a phone label column the cap leaves narrower. */
   :lang(zh) :is(.post-body, .guide-body) .table-comparison thead th:first-child,
   :lang(zh) :is(.post-body, .guide-body) .table-comparison tbody th {
     white-space: normal;
+    min-width: 0;
     max-width: 10rem;
   }
 
