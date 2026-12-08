@@ -1,7 +1,7 @@
 ---
 title: Codex 额度怎么查、何时重置、用完了怎么办
 date: 2026-10-17
-updated: 2026-11-23
+updated: 2026-12-07
 summary: Codex 用量限制按套餐分 5 小时窗口和每周窗口。在 Usage 页面和 /status 查剩余额度，弄清额度何时重置，长时间无人值守跑 Codex 时也不被额度卡住。
 lang: zh
 author: Larry 🍀 Orbi
@@ -161,9 +161,74 @@ Codex 也可以完全不走 OpenAI 计费：在 `config.toml` 的 `model_provide
 
 花费提醒（spend alert）只发通知，API 请求照常进行。要在月度上限处停下，在 OpenAI Platform 后台打开 Organization limits（或 Project settings → Limits），点 Edit spend limit，填金额，打开「Enforce a hard limit」，保存。超过上限的请求会返回 429 错误，错误码是 `organization_spend_limit_exceeded` 或 `project_spend_limit_exceeded`。上限不是即时生效的，记录的花费可能略超一点。API 的速率限制和预付余额也照样适用。[OpenAI 花费上限](https://developers.openai.com/api/docs/guides/spend-limits)
 
-## Codex 额度和 Orbi
+## Codex 和 Claude Code 用量限制对比
 
-Orbi 是一个开源 runner，把 GitHub Issue 一路做到审查、合并、打 tag 发版，中间不需要人盯着。它的 agent 是开源编程 agent Pi，不是 Codex CLI，所以上面的 Codex 登录步骤不会配置到 Orbi。自托管 Orbi 可以用任何 OpenAI 兼容 API 和你自己的 key，花费记在那个服务商账上，不占 Codex 套餐额度。如果你让 Pi 用 ChatGPT/Codex 订阅登录，它花的就是上面说的同一份额度。API key 的配置见[自托管指南](/zh/guides/self-hosted-coding-agent/?ref=blog-codex-usage)，让 Pi 用 ChatGPT/Codex 订阅登录的步骤见 [Codex 指南](/zh/guides/codex-github-issues/?ref=blog-codex-usage)。[成本页](/zh/cost/?ref=blog-codex-usage)列出了 169 次 Orbi 交付（每次把一个 Issue 做到 PR 合并）在 DeepSeek 上的花费，也写明了这份样本的局限。那是 DeepSeek 的价格，不能拿来估 OpenAI API 的花费。
+Codex 和 Claude Code 的付费套餐都用 5 小时窗口和每周窗口计量，具体哪个档位有哪些窗口见下表；两家都不公布每个套餐的固定消息条数。查剩余额度都看各自的 Settings → Usage 页面或 CLI 命令；撞上限额后，出路也相近：等重置、升级套餐、花另一份付费余额，或切到 API key 按量计费。下文涉及 Claude Code 用量限制的事实均来自 Anthropic 官方页面，于 2026 年 12 月 7 日核对。
+
+| 对比项 | Codex | Claude Code |
+|---|---|---|
+| 窗口规则 | 按套餐设 5 小时和/或每周窗口；Pro 没有 5 小时窗口（见 [Codex 用量限制怎么算](#codex-用量限制怎么算)） | Pro/Max：5 小时 + 每周；Ultra：每周限额；verified（已通过验证）的 Ultra 账户没有 5 小时窗口；Team/Enterprise 席位：滚动 5 小时 + 每周，与 Claude 聊天和 Cowork 共用；Max/Ultra 另有 Fable 系列模型的独立每周限额（[用量限制](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work)、[付费套餐](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan)、[成本管理](https://code.claude.com/docs/en/costs#claude-for-teams-and-enterprise)） |
+| 共享额度 | Codex 已与 ChatGPT Work 共用同一份额度；OpenAI 表示，2026 年 12 月的调整将把共享、按 token 计量的余额扩展到 Plus/Pro/Business 上的 ChatGPT 和 Codex（2026 年 12 月 7 日再次核对；见 [Codex 用量限制怎么算](#codex-用量限制怎么算)） | claude.ai、Claude Code 和 Claude Desktop 共用同一份限额（[用量限制](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work)） |
+| 查用量 | Settings → Usage；CLI 输入 `/status`、`/usage`（见 [怎么查 Codex 剩余额度](#怎么查-codex-剩余额度)） | claude.ai 的 Settings → Usage；CLI 输入 `/usage`、`/usage-credits`（[成本管理](https://code.claude.com/docs/en/costs)） |
+| 撞限后 | 进行中的这一轮可继续完成（受公平使用限制约束）；之后等重置、用 banked/即时重置、花 credits、升级套餐，或切到 API key（见 [Codex 额度怎么重置](#codex-额度怎么重置)、[把任务挪到 API 按量计费](#把任务挪到-api-按量计费)） | 撞上 5 小时上限时，可能短暂收尾当前步骤（「wrapping up」收尾宽限：Pro 每个每周额度周期最多一次，Max 每次撞上 5 小时限额都可能出现）；之后等重置（v2.1.234 起支持自动恢复）、升级套餐、用 usage credits，或切到 API key（[付费套餐](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan)、[错误说明](https://code.claude.com/docs/en/errors#youve-hit-your-session-limit)） |
+| 额外余额 | 购买的 credits，12 个月过期，不是 API 额度（见 [Codex credits 能用多久](#codex-credits-能用多久)） | usage credits（原称 extra usage），与每月附带的 API credits 分开计算（[月度 API credits](https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans)） |
+
+Claude Code 的 5 小时窗口从你发出的第一条消息开始算，5 小时后重置；每周限额按账户固定的星期几和时间点重置，不管什么时候开始用。[用量限制](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work) 在 claude.ai 的 Settings → Usage 里可以看到会话用量和每周重置时间。在 Claude Code 里，`/usage` 显示套餐进度条、会话 token 和活动明细（覆盖 Pro、Max、Ultra、Team 和 Enterprise）；`/usage-credits` 用来管理超额用的 credits，但用 API key 登录时这个命令不可用。[成本管理](https://code.claude.com/docs/en/costs)
+
+撞上限额时，Claude Code 会提示「You've hit your session limit」或「You've hit your weekly limit」，并标出重置时间。[错误说明](https://code.claude.com/docs/en/errors#youve-hit-your-session-limit) 用 `/model` 切模型救不回按席位算的会话或每周窗口；但如果撞的是单个模型家族的上限（比如 Opus 或 Sonnet 限额），用 `/model` 切到该家族之外的模型就能继续。[成本管理](https://code.claude.com/docs/en/costs#when-a-developer-asks-about-a-limit) 从 v2.1.234 起，只要会话还开着，被中断的任务可以等待并在重置后恢复：你在 `/rate-limit-options` 里选择等待，组织则通过托管设置 `autoContinueAtUsageLimit` 控制是否允许自动继续。[成本管理](https://code.claude.com/docs/en/costs#when-a-developer-asks-about-a-limit) Console、Bedrock、Vertex 和 Microsoft Foundry 的 API key 都是按量计费，没有订阅套餐的用量窗口上限；除非你在 Console 或云账单后台设好花费上限，否则费用会一直累计（会话里用 `/cost` 盯着花费）。[模型与限制](https://support.claude.com/en/articles/14552983-models-usage-and-limits-in-claude-code)
+
+两家各自还有第二份余额，但扣费方式不一样。Codex 只在套餐自带额度用完后才扣购买的 credits（见 [Codex credits 能用多久](#codex-credits-能用多久)）。Claude 这边，在 Settings → Usage 打开 usage credits 并保持余额有钱，撞限后的请求会按标准 API 费率继续跑（提示「Now using credits」），单独计费；月度花费上限可设可不设，不设就不封顶；usage credits 的自动充值只在网页端提供。[usage credits 说明](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans) 另外，Max、Ultra 和 Team 套餐还包含每月的 Claude Platform API credits：Max $100、Ultra $200，Team 每席位 $20（Standard）或 $100（Premium），Team 内合并计算、每月上限 $500。这笔钱单走账，不能用来抵扣交互式 Claude Code，也不能付 Claude、Claude Code 或 Claude Cowork 里的 usage credits。[月度 API credits](https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans)
+
+## 让 Orbi 用你的 Codex 订阅
+
+Orbi 是一个开源 runner，把 GitHub Issue 一路做到审查、合并、打 tag 发版，中间不需要人盯着。它的 agent 是开源编程 agent Pi，不是 Codex CLI，所以上面的 Codex 登录步骤不会配置到 Orbi。Pi 自己能用 ChatGPT/Codex 订阅登录，走的是它内置的 `openai-codex` provider。Pi 登录好以后，自托管的 Orbi 在配置里设两项就能跑在这份订阅上。下面的 Pi 命令，我在 2026 年 12 月 7 日用 Pi 1.7.0 实际跑过。
+
+### 让 Pi 登录 Codex 订阅
+
+1. 在跑 Orbi 的那台机器上装 Pi，并且用跑 Orbi 服务的那个系统用户登录。不写 `pi_providers` 时，Orbi 直接让 Pi 用这个用户自己的 `~/.pi/agent` 目录，读的就是里面 `auth.json` 存的登录（[源码](https://github.com/orbi-build/orbi/blob/main/src/orbi/pi_session.py)）。换一个系统用户登录，Orbi 看不到。
+2. 登录。下面这条命令会在浏览器里打开 ChatGPT 登录页：
+
+   ```bash
+   pi auth login openai-codex
+   ```
+
+   服务器上没有浏览器就加 `--no-browser`，按 Pi 的帮助说明，这时会改用别的登录方式，比如设备码。在交互式 Pi 会话里输入 `/login codex` 效果一样。
+3. 检查登录状态：
+
+   ```bash
+   pi auth check --provider openai-codex --model gpt-6-luna --json
+   ```
+
+   我这里输出 `{"status":"ready","provider":"openai-codex","authType":"oauth"}`，退出码 0。`"authType":"oauth"` 说明 Pi 用的是订阅登录，不是 API key。在别人看得到的终端里别加 `--credentials`，它会把令牌打出来。
+4. 发一次真实请求，会用掉一点点额度：
+
+   ```bash
+   pi -p --provider openai-codex --model gpt-6-luna --no-tools "Reply with exactly: OK"
+   ```
+
+   我这里回的是 `OK`。这一步不通，Orbi 跑起来也会以同样的方式失败，先在这里修好。
+
+### 让 Orbi 用上它
+
+在 `<deploy_home>/orbi.toml` 里选好 provider 和模型，不要写 `pi_providers`。`openai-codex` 是 Pi 内置的，不需要 provider 文件，也不需要 `OPENAI_API_KEY`：
+
+```toml
+# 不写 pi_providers = ... 这一行
+pi_provider = "openai-codex"
+pi_model = "gpt-6-luna"
+max_concurrency = 1   # 可不写，默认就是 1
+```
+
+`pi --list-models` 会列出 Pi 认识的 `openai-codex` 模型 ID。12 月 7 日 Pi 1.7.0 列出的有 `gpt-6-luna`、`gpt-6-sol`、`gpt-6.1-sol` 等，选你的套餐能用的那个。Orbi 的审查步骤默认用同一个 provider 和模型，除非你另外设了 `review_pi_provider` 和 `review_pi_model`（[配置说明](https://docs.orbi.build/zh/configuration)）。Orbi 的 [provider 指南](https://docs.orbi.build/zh/providers)记录了一次用这个 provider（当时的模型是更早的 `gpt-5.6-luna`）的真实运行：2026 年 9 月 7 日，4 分 6 秒开出了 [orbi-build/orbi#487](https://github.com/orbi-build/orbi/pull/487)。
+
+### 花的是什么额度，什么时候会停
+
+- Orbi 每一次运行，写代码也好、审查也好，扣的都是你自己用 Codex 时的同一组窗口。无人值守的队列可能把你本来留给自己干活的 5 小时或每周窗口用光，所以先设 `max_concurrency = 1`，头几个 Issue 跑的时候盯一下 Settings → Usage。
+- OpenAI 因为额度用完拒绝请求时，Pi 会话会带着这个错误失败。Orbi 不会自己改用 API 计费，也不会自己换 provider。要么等重置，要么把 `pi_provider` 和 `pi_model` 换成按 API key 计费的 provider（见[自托管指南](/zh/guides/self-hosted-coding-agent/?ref=blog-codex-usage)）。
+- 登录过期，或者你在 ChatGPT 里断开了这个应用，就重新跑一次 `pi auth login openai-codex`。换 provider 修不好登录。
+- `auth.json` 不要进仓库、Issue、PR 正文或日志。
+
+Pi 还有另一种订阅登录：通过 `openai` provider 的 Sign in with ChatGPT。[provider 指南](https://docs.orbi.build/zh/providers)建议新装的 Orbi 用这一种，已经配好 Codex 的继续用 `openai-codex`。两种花的都是套餐额度，不是 API 余额。从给 Issue 打一个标签到打 tag 发版的完整流程，见 [Codex 指南](/zh/guides/codex-github-issues/?ref=blog-codex-usage)。[成本页](/zh/cost/?ref=blog-codex-usage)列出了截至 2026 年 11 月 24 日 1511 次 Orbi 交付（每次把一个 Issue 做到 PR 合并）在 DeepSeek 上的花费（非高峰中位 $0.081），也写明了这份样本的局限。那是 DeepSeek 的价格，不能拿来估 OpenAI API 的花费。
 
 ## 相关
 

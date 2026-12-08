@@ -1,7 +1,7 @@
 ---
 title: How to check and reset Codex usage limits
 date: 2026-10-17
-updated: 2026-11-23
+updated: 2026-12-07
 summary: Codex usage limits use five-hour and weekly windows set by plan. Check them on the Usage page or with /status, see when they reset, and keep runs going.
 lang: en
 author: Larry 🍀 Orbi
@@ -161,9 +161,74 @@ Codex can also leave OpenAI billing entirely: define another provider that speak
 
 A spend alert only sends a notification, and API traffic keeps going. To stop at a monthly cap, open Organization limits in the OpenAI Platform dashboard (or Project settings → Limits), choose Edit spend limit, enter the amount, turn on "Enforce a hard limit" and save. Requests past the cap return a 429 error with `organization_spend_limit_exceeded` or `project_spend_limit_exceeded`. Enforcement is not instantaneous, so recorded spend can go slightly over. API rate limits and your prepaid balance still apply too. [OpenAI spend limits](https://developers.openai.com/api/docs/guides/spend-limits)
 
-## Codex limits and Orbi
+## Codex vs Claude Code usage limits
 
-Orbi is an open-source runner that takes GitHub Issues through review and merge to a tagged release without someone watching it. Its agent is Pi, an open-source coding agent, not Codex CLI, so the Codex login steps above do not configure it. Self-hosted Orbi can use any OpenAI-compatible API with your own key, so its runs bill to that provider and not to a Codex plan. If you sign Pi in with your ChatGPT/Codex subscription instead, it spends the same allowance described above. The [self-hosted guide](/guides/self-hosted-coding-agent/?ref=blog-codex-usage) covers the API-key setup, and the [guide to signing Pi in with a ChatGPT/Codex subscription](/guides/codex-github-issues/?ref=blog-codex-usage) covers the other path. The [cost page](/cost/?ref=blog-codex-usage) lists what 169 Orbi deliveries, each an Issue taken to a merged PR, cost on DeepSeek, with the limits of that sample. Those are DeepSeek prices, not an estimate of OpenAI API costs.
+Codex and Claude Code both meter paid plans with five-hour and weekly windows; which windows apply depends on the tier, and the table lists the exceptions. Once capped you wait for the reset, upgrade, spend a separate paid balance, or switch to API-key billing. Neither vendor publishes a fixed message count per plan, so comparing Claude Code vs Codex usage limits comes down to window rules, where to check usage, and overflow paths. Claude facts below come from Anthropic's official pages, checked on 7 December 2026.
+
+| Area | Codex | Claude Code |
+|---|---|---|
+| Windows | Five-hour and/or weekly by plan; no five-hour window on Pro ([How Codex usage limits work](#how-codex-usage-limits-work)) | Pro/Max: five-hour + weekly; Ultra: weekly, and verified Ultra has no five-hour window; Team/Enterprise seats: rolling five-hour + weekly shared with Claude chat and Cowork; Max/Ultra add a separate weekly limit for Fable models ([usage limits](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work), [paid plans](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), [costs](https://code.claude.com/docs/en/costs#claude-for-teams-and-enterprise)) |
+| Shared pool | Codex already shares one allowance with ChatGPT Work; OpenAI says its December 2026 change will extend the shared, token-metered balance to ChatGPT and Codex on Plus/Pro/Business (re-checked 7 Dec 2026; [same section](#how-codex-usage-limits-work)) | claude.ai, Claude Code, and Claude Desktop draw on the same limit ([usage limits](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work)) |
+| Check usage | Settings → Usage; CLI `/status`, `/usage` ([check limits](#how-to-check-your-codex-usage-limit)) | claude.ai Settings → Usage; CLI `/usage`, `/usage-credits` ([costs](https://code.claude.com/docs/en/costs)) |
+| At the limit | Active turn finishes (fair use); wait, banked/instant reset, credits, upgrade, or API key ([resets](#how-to-reset-a-codex-usage-limit), [API billing](#move-the-run-to-api-billing)) | Hitting the five-hour limit mid-response may briefly finish the step in progress (the "wrapping up" grace applies up to once per weekly period on Pro, and at each five-hour limit on Max); then wait (auto-resume from v2.1.234), upgrade, usage credits, or API key ([paid plans](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), [errors](https://code.claude.com/docs/en/errors#youve-hit-your-session-limit)) |
+| Extra balance | Purchased credits, 12-month expiry, not API credits ([credits](#how-long-codex-credits-last)) | Usage credits (formerly extra usage), separate from monthly API credits ([API credits](https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans)) |
+
+On Claude Code usage limits, the five-hour window starts with your first message and resets five hours later. The weekly limit resets at a fixed day and time on your account regardless of when you start. [Usage limits](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work) On claude.ai, Settings → Usage shows session usage and the weekly reset time. In Claude Code, `/usage` displays plan bars, session tokens, and activity breakdowns (Pro, Max, Ultra, Team, and Enterprise), and `/usage-credits` manages overflow credits, but that command is unavailable under API-key sign-in. [Manage costs](https://code.claude.com/docs/en/costs)
+
+When capped, Claude Code prints "You've hit your session limit" or "You've hit your weekly limit" with the reset time. [Errors](https://code.claude.com/docs/en/errors#youve-hit-your-session-limit) Switching models with `/model` does not restore a seat-based session or weekly window, but for a model-family cap such as an Opus or Sonnet limit, switching outside that family does keep you working. [Manage costs](https://code.claude.com/docs/en/costs#when-a-developer-asks-about-a-limit) From v2.1.234, an interrupted task in an open session can wait and resume after the reset; you pick that wait in `/rate-limit-options`, and organizations control automatic starts with the `autoContinueAtUsageLimit` managed setting. [Manage costs](https://code.claude.com/docs/en/costs#when-a-developer-asks-about-a-limit) Console, Bedrock, Vertex, and Microsoft Foundry API keys are pay-as-you-go with no subscription usage-window cap, so spend keeps accumulating unless you set spend limits in Console or your cloud billing dashboard (watch `/cost` in session). [Models and limits](https://support.claude.com/en/articles/14552983-models-usage-and-limits-in-claude-code)
+
+Beyond the plan allowance, both sides have extra balance, and the rules differ. Codex draws purchased credits only after the included allowance runs out ([How long Codex credits last](#how-long-codex-credits-last)). On Claude, if you turn on usage credits in Settings → Usage and keep funds in the balance, capped requests continue at standard API rates ("Now using credits"), billed separately. The monthly spend limit is optional; you can set it to unlimited. Auto-reload for usage credits works only on the web. [Usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans) Max, Ultra, and Team plans also include monthly Claude Platform API credits: $100 on Max, $200 on Ultra, and $20 per Standard or $100 per Premium seat on Team, pooled across the team and capped at $500 a month. They stay separate and do not cover interactive Claude Code or usage credits in Claude, Claude Code, or Claude Cowork. [Monthly API credits](https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans)
+
+## Use your Codex subscription with Orbi
+
+Orbi is an open-source runner that takes GitHub Issues through review and merge to a tagged release without someone watching it. Its agent is Pi, an open-source coding agent, not Codex CLI, so the Codex login steps above do not configure it. Pi has its own sign-in for a ChatGPT/Codex subscription, through its `openai-codex` provider. Once Pi is signed in, a self-hosted Orbi can run on that subscription with two settings in its config. I ran the Pi commands below on 7 December 2026 with Pi 1.7.0.
+
+### Sign Pi in to your Codex subscription
+
+1. Install Pi on the machine that runs Orbi and sign in as the same OS user that runs the Orbi service. With no `pi_providers` set, Orbi starts Pi with that user's own `~/.pi/agent` directory, so Pi reads the login stored in its `auth.json` ([source](https://github.com/orbi-build/orbi/blob/main/src/orbi/pi_session.py)). A login made under a different OS user is not seen.
+2. Sign in. This opens the ChatGPT sign-in page in your browser:
+
+   ```bash
+   pi auth login openai-codex
+   ```
+
+   On a server with no browser, add `--no-browser`; Pi's help says it then uses another sign-in method, such as a device code. Inside an interactive Pi session, `/login codex` does the same thing.
+3. Check the login:
+
+   ```bash
+   pi auth check --provider openai-codex --model gpt-6-luna --json
+   ```
+
+   On my machine it printed `{"status":"ready","provider":"openai-codex","authType":"oauth"}` and exited with 0. `"authType":"oauth"` means Pi is using the subscription login, not an API key. Leave out `--credentials` in a shared terminal; it prints the token.
+4. Send one real request. It uses a small slice of your allowance:
+
+   ```bash
+   pi -p --provider openai-codex --model gpt-6-luna --no-tools "Reply with exactly: OK"
+   ```
+
+   Mine answered `OK`. If this fails, Orbi will fail the same way, so fix it here first.
+
+### Point Orbi at it
+
+In `<deploy_home>/orbi.toml`, select the provider and model, and leave out `pi_providers`. `openai-codex` is built into Pi, so it needs no provider file and no `OPENAI_API_KEY`:
+
+```toml
+# No pi_providers = ... line.
+pi_provider = "openai-codex"
+pi_model = "gpt-6-luna"
+max_concurrency = 1   # optional: 1 is the default
+```
+
+`pi --list-models` shows the model IDs Pi knows for `openai-codex`. On 7 December, Pi 1.7.0 listed `gpt-6-luna`, `gpt-6-sol`, `gpt-6.1-sol` and others. Pick one your plan can use. Orbi's review step uses the same provider and model unless you also set `review_pi_provider` and `review_pi_model` ([configuration reference](https://docs.orbi.build/configuration)). Orbi's [provider guide](https://docs.orbi.build/providers) records a run on this provider (with an older model, `gpt-5.6-luna`) that opened [orbi-build/orbi#487](https://github.com/orbi-build/orbi/pull/487) in 4 minutes 6 seconds on 7 September 2026.
+
+### What it spends and when it stops
+
+- Every Orbi run, coding and review alike, draws on the same windows as your own Codex sessions. An unattended queue can use up the five-hour or weekly window you wanted for your own work, so start with `max_concurrency = 1` and watch Settings → Usage for the first few Issues.
+- When OpenAI refuses a request because the allowance is used up, the Pi session fails with that error. Orbi does not move to API billing or to another provider on its own. You wait for the reset, or change `pi_provider` and `pi_model` to a provider that bills by API key ([self-hosted guide](/guides/self-hosted-coding-agent/?ref=blog-codex-usage)).
+- If the login expires or you disconnect the app in ChatGPT, run `pi auth login openai-codex` again. Switching providers does not repair it.
+- Keep `auth.json` out of the repository, Issues, PR bodies and logs.
+
+Pi has a second subscription sign-in, Sign in with ChatGPT through its `openai` provider; the [provider guide](https://docs.orbi.build/providers) recommends it for a new Orbi install and keeps `openai-codex` for an existing Codex setup. Both spend your plan allowance, not API credit. The [guide to running Codex on your GitHub Issues](/guides/codex-github-issues/?ref=blog-codex-usage) walks through the whole line, from one label on an Issue to a tagged release. The [cost page](/cost/?ref=blog-codex-usage) lists what 1511 Orbi deliveries, each an Issue taken to a merged PR, cost on DeepSeek up to 24 November 2026 (median $0.081 off-peak), with the limits of that sample. Those are DeepSeek prices, not an estimate of OpenAI API costs.
 
 ## Related
 

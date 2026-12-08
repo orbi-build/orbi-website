@@ -1703,7 +1703,11 @@ describe("one unified footer on every content page", () => {
     }
     for (const [output, html] of shipped) {
       if (output === "index.html" || output === "zh/index.html") continue;
-      expect(html, `${output}: an inner page carries no badge-row backlink`)
+      // Issue #1613: /awesome-tools/ carries the same snippet in its content —
+      // it is the page the home page links to for the listing — but the badge
+      // row itself still renders on the two language homes only (Issue #1466),
+      // so no inner page's footer gets a directory link.
+      expect(footerRegion(html), `${output}: an inner page carries no badge-row backlink`)
         .not.toContain('href="https://awesome.tools"');
     }
   });
@@ -1813,6 +1817,91 @@ describe("one unified footer on every content page", () => {
       if (output === "index.html" || output === "zh/index.html") continue;
       expect(html, `${output}: an inner page carries no badge-row backlink`)
         .not.toMatch(/kitoolsheute\.com|theaitoolsindex\.com|launchelion\.com/);
+    }
+  });
+
+  // Issue #1611: openi.cn's submission page asks for a link back to the site
+  // before a listing is submitted, and gives the anchor verbatim — site root,
+  // link text "OpenI AI时代", no rel. Keep it byte-identical and dofollow; the
+  // row renders on the two language homes only (Issue #1466), exactly the page
+  // set the directory verifies.
+  it("carries the OpenI text backlink in the footer badge row, on en and zh (Issue #1611)", () => {
+    const anchor = '<a href="https://openi.cn/" target="_blank">OpenI AI时代</a>';
+    for (const output of ["index.html", "zh/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      const occurrences = footer.split(anchor).length - 1;
+      expect(occurrences, `${output}: the OpenI backlink must ship exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, "https://openi.cn/");
+      // The official snippet carries no rel at all: that is what makes it
+      // dofollow, and it keeps the anchor identical to openi.cn's snippet.
+      expect(tag, `${output}: the OpenI backlink must be dofollow`)
+        .toBe(anchor.slice(0, anchor.indexOf(">") + 1));
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(track, `${output}: the backlink belongs in the badge track`).toContain(anchor);
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no badge-row backlink`)
+        .not.toContain('href="https://openi.cn/"');
+    }
+  });
+
+  // Issue #1610: whatsthebigdata.com hands out this badge on its submit page
+  // (verified 2026-12-08) and requires it on the listed homepage — snippet
+  // verbatim, attributes unchanged, dofollow: no nofollow/ugc/sponsored. The row
+  // renders on the two language homes only (Issue #1466), which is exactly the
+  // page set the directory checks.
+  it("carries the Whatsthebigdata badge in the footer badge row, on en and zh (Issue #1610)", () => {
+    const badgeHref = "https://whatsthebigdata.com/ai-tools/";
+    const badge = '<a href="https://whatsthebigdata.com/ai-tools/" target="_blank" rel="noopener" title="Whatsthebigdata AI Tools Directory"><img src="https://whatsthebigdata.com/badges/featured-on-whatsthebigdata-color.png" alt="Whatsthebigdata AI Tools Directory" width="240" style="max-width:100%;height:auto" /></a>';
+    for (const output of ["index.html", "zh/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      const occurrences = footer.split(badge).length - 1;
+      expect(occurrences, `${output}: the Whatsthebigdata badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, badgeHref);
+      // The official snippet carries none of the uncrawlable rel values; adding
+      // one would break the badge's purpose for the listing.
+      expect(tag, `${output}: the Whatsthebigdata backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the badge must keep the official anchor attributes`)
+        .toBe(badge.slice(0, badge.indexOf(">") + 1));
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(track, `${output}: the Whatsthebigdata badge belongs in the badge track`).toContain(badge);
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no badge-row backlink`)
+        .not.toContain("whatsthebigdata.com");
+    }
+  });
+
+  // Issue #1612: ai-findr.com's submit page (verified 2026-12-08) states that the
+  // free submission requires this exact anchor on the website homepage — href,
+  // title and link text verbatim, including the vendor's own "Diresctory"
+  // spelling, and no rel that would make the backlink uncrawlable. The row
+  // renders on the two language homes only (Issue #1466), exactly the page set
+  // the directory verifies.
+  it("carries the AI Findr text backlink in the footer badge row, on en and zh (Issue #1612)", () => {
+    const anchor = '<a href="https://ai-findr.com/" title="AI Findr Tools Directory">AI Findr Tools Diresctory</a>';
+    for (const output of ["index.html", "zh/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      const occurrences = footer.split(anchor).length - 1;
+      expect(occurrences, `${output}: the AI Findr backlink must ship exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, "https://ai-findr.com/");
+      // The official snippet carries no rel at all: that is what makes it
+      // dofollow, and it keeps the anchor identical to ai-findr.com's snippet.
+      expect(tag, `${output}: the AI Findr backlink must be dofollow`)
+        .toBe(anchor.slice(0, anchor.indexOf(">") + 1));
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(track, `${output}: the backlink belongs in the badge track`).toContain(anchor);
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no badge-row backlink`)
+        .not.toContain('href="https://ai-findr.com/"');
     }
   });
 
@@ -5065,5 +5154,62 @@ describe("ToolPilot badge page (Issue #1439)", () => {
       expect(footer, `${output}: the footer badge row links the badge page`).toContain(ownTree);
       expect(footer, `${output}: the footer stays in its own language tree`).not.toContain(otherTree);
     }
+  });
+});
+
+// Issue #1613: Awesome Tools' free listing needs a visible, dofollow backlink
+// to https://awesome.tools on the homepage — or on a first-party page the
+// homepage links to — and that page must link to at most 50 other sites in
+// total. The homepage carries ~184 external hosts, so the backlink needs a page
+// of its own to satisfy the limit, exactly like the ToolPilot page (#1439).
+// #1570's verbatim footer link on / stays where it is.
+describe("Awesome Tools listing page (Issue #1613)", () => {
+  const OUTPUTS = ["awesome-tools/index.html", "zh/awesome-tools/index.html"];
+  // The snippet Awesome Tools serves in listingOptions.free.backlinkHtml; the
+  // vendor re-checks this exact anchor, so it ships verbatim in both languages.
+  const SNIPPET = '<a href="https://awesome.tools">Listed on Awesome Tools</a>';
+  const backlinkTags = (html) =>
+    [...html.matchAll(/<a\b[^>]*\shref="https:\/\/awesome\.tools"[^>]*>/g)].map((match) => match[0]);
+  const outboundAnchors = (html) =>
+    [...html.matchAll(/<a\b[^>]*\shref="(https?:\/\/[^"]+)"/g)].map((match) => match[1]);
+
+  it("ships the verbatim Awesome Tools backlink on its own page, in both languages", () => {
+    for (const output of OUTPUTS) {
+      const html = shipped.get(output);
+      expect(html, output + ": the Awesome Tools page must ship").toBeTruthy();
+      const anchors = backlinkTags(html);
+      expect(anchors, output + ": exactly one backlink to Awesome Tools").toHaveLength(1);
+      expect(anchors[0], output + ": the backlink is dofollow").not.toMatch(/\brel=/);
+      expect(html, output + ": the snippet ships verbatim").toContain(SNIPPET);
+      expect(html, output + ": the listing page stays indexable").not.toMatch(/<meta name="robots"[^>]*noindex/i);
+    }
+  });
+
+  it("holds at most 50 outbound links to other sites", () => {
+    for (const output of OUTPUTS) {
+      const outbound = outboundAnchors(shipped.get(output));
+      expect(outbound.length, output + ": outbound anchors " + outbound.join(" ")).toBeLessThanOrEqual(50);
+    }
+  });
+
+  it("lists both language pages in the sitemap", () => {
+    for (const href of ["/awesome-tools/", "/zh/awesome-tools/"]) {
+      expect(shippedSitemap, href + ": sitemap entry").toContain('<loc>https://orbi.build' + href + '</loc>');
+    }
+  });
+
+  it("links the page from the home page footer, in each home page's own language tree", () => {
+    const expected = {
+      "index.html": ['<a href="/awesome-tools/">', '<a href="/zh/awesome-tools/">'],
+      "zh/index.html": ['<a href="/zh/awesome-tools/">', '<a href="/awesome-tools/">'],
+    };
+    for (const [output, [ownTree, otherTree]] of Object.entries(expected)) {
+      const footer = footerRegion(shipped.get(output));
+      expect(footer, output + ": the footer links the listing page").toContain(ownTree);
+      expect(footer, output + ": the footer link stays in its own language tree").not.toContain(otherTree);
+    }
+    // Issue #1613 leaves #1570's verbatim home-page backlink alone.
+    expect(footerRegion(shipped.get("index.html")), "index.html: the #1570 Awesome Tools link stays")
+      .toContain('<a href="https://awesome.tools">Awesome Tools</a>');
   });
 });

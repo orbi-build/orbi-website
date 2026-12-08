@@ -16,7 +16,7 @@
   <meta property="og:image" content="https://orbi.build/img/blog-codex-usage-card.png">
   <meta property="og:image:alt" content="How to check and reset Codex usage limits">
   <meta property="article:published_time" content="2026-10-17">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How to check and reset Codex usage limits","datePublished":"2026-10-17","dateModified":"2026-11-23","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/blog/codex-usage-limits/","image":"https://orbi.build/img/blog-codex-usage-card.png","inLanguage":"en","description":"Codex usage limits use five-hour and weekly windows set by plan. Check them on the Usage page or with /status, see when they reset, and keep runs going.","url":"https://orbi.build/blog/codex-usage-limits/"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How to check and reset Codex usage limits","datePublished":"2026-10-17","dateModified":"2026-12-07","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/blog/codex-usage-limits/","image":"https://orbi.build/img/blog-codex-usage-card.png","inLanguage":"en","description":"Codex usage limits use five-hour and weekly windows set by plan. Check them on the Usage page or with /status, see when they reset, and keep runs going.","url":"https://orbi.build/blog/codex-usage-limits/"}</script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#06151b">
 
@@ -157,7 +157,7 @@
         <section class="post-hero" aria-labelledby="post-title">
           <p class="eyebrow">Blog</p>
           <h1 id="post-title">How to check and reset Codex usage limits</h1>
-          <p class="post-byline"><a href="/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-10-17">2026-10-17</time> · <time class="post-updated" datetime="2026-11-23">Updated 23 Nov 2026</time></p>
+          <p class="post-byline"><a href="/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-10-17">2026-10-17</time> · <time class="post-updated" datetime="2026-12-07">Updated 7 Dec 2026</time></p>
 
           <p class="hero-lede">Codex usage limits use five-hour and weekly windows set by plan. Check them on the Usage page or with /status, see when they reset, and keep runs going.</p>
         </section>
@@ -186,13 +186,19 @@
               <li><a class="post-toc-link" href="#move-the-run-to-api-billing">Move the run to API billing</a></li>
               <li><a class="post-toc-link" href="#put-a-hard-cap-on-api-spend">Put a hard cap on API spend</a></li>
             </ol></li>
-          <li><a class="post-toc-link" href="#codex-limits-and-orbi">Codex limits and Orbi</a></li>
+          <li><a class="post-toc-link" href="#codex-vs-claude-code-usage-limits">Codex vs Claude Code usage limits</a></li>
+          <li><a class="post-toc-link" href="#use-your-codex-subscription-with-orbi">Use your Codex subscription with Orbi</a>
+            <ol>
+              <li><a class="post-toc-link" href="#sign-pi-in-to-your-codex-subscription">Sign Pi in to your Codex subscription</a></li>
+              <li><a class="post-toc-link" href="#point-orbi-at-it">Point Orbi at it</a></li>
+              <li><a class="post-toc-link" href="#what-it-spends-and-when-it-stops">What it spends and when it stops</a></li>
+            </ol></li>
           <li><a class="post-toc-link" href="#related">Related</a></li>
           </ol>
         </nav>
       <article class="post-body">
         <details class="post-toc-inline">
-          <summary>On this page · 8 sections</summary>
+          <summary>On this page · 9 sections</summary>
           <ol>
           <li><a class="post-toc-link" href="#how-codex-usage-limits-work">How Codex usage limits work</a></li>
           <li><a class="post-toc-link" href="#how-to-check-your-codex-usage-limit">How to check your Codex usage limit</a></li>
@@ -212,7 +218,13 @@
               <li><a class="post-toc-link" href="#move-the-run-to-api-billing">Move the run to API billing</a></li>
               <li><a class="post-toc-link" href="#put-a-hard-cap-on-api-spend">Put a hard cap on API spend</a></li>
             </ol></li>
-          <li><a class="post-toc-link" href="#codex-limits-and-orbi">Codex limits and Orbi</a></li>
+          <li><a class="post-toc-link" href="#codex-vs-claude-code-usage-limits">Codex vs Claude Code usage limits</a></li>
+          <li><a class="post-toc-link" href="#use-your-codex-subscription-with-orbi">Use your Codex subscription with Orbi</a>
+            <ol>
+              <li><a class="post-toc-link" href="#sign-pi-in-to-your-codex-subscription">Sign Pi in to your Codex subscription</a></li>
+              <li><a class="post-toc-link" href="#point-orbi-at-it">Point Orbi at it</a></li>
+              <li><a class="post-toc-link" href="#what-it-spends-and-when-it-stops">What it spends and when it stops</a></li>
+            </ol></li>
           <li><a class="post-toc-link" href="#related">Related</a></li>
           </ol>
         </details>
@@ -380,8 +392,83 @@ codex exec --skip-git-repo-check -m gpt-6-luna &quot;Reply with the single word 
 <p>Codex can also leave OpenAI billing entirely: define another provider that speaks the Responses API under <code class="post-code--single">model_providers.&lt;id&gt;</code> in <code class="post-code--single">config.toml</code> and select it with <code class="post-code--single">model_provider</code>, or use <code class="post-code--single">--oss</code> to run a local model through Ollama or LM Studio. <a href="https://learn.chatgpt.com/docs/config-file/config-reference">Configuration reference</a></p>
 <h3 id="put-a-hard-cap-on-api-spend">Put a hard cap on API spend</h3>
 <p>A spend alert only sends a notification, and API traffic keeps going. To stop at a monthly cap, open Organization limits in the OpenAI Platform dashboard (or Project settings → Limits), choose Edit spend limit, enter the amount, turn on &quot;Enforce a hard limit&quot; and save. Requests past the cap return a 429 error with <code class="post-code--single">organization_spend_limit_exceeded</code> or <code class="post-code--single">project_spend_limit_exceeded</code>. Enforcement is not instantaneous, so recorded spend can go slightly over. API rate limits and your prepaid balance still apply too. <a href="https://developers.openai.com/api/docs/guides/spend-limits">OpenAI spend limits</a></p>
-<h2 id="codex-limits-and-orbi">Codex limits and Orbi</h2>
-<p>Orbi is an open-source runner that takes GitHub Issues through review and merge to a tagged release without someone watching it. Its agent is Pi, an open-source coding agent, not Codex CLI, so the Codex login steps above do not configure it. Self-hosted Orbi can use any OpenAI-compatible API with your own key, so its runs bill to that provider and not to a Codex plan. If you sign Pi in with your ChatGPT/Codex subscription instead, it spends the same allowance described above. The <a href="/guides/self-hosted-coding-agent/?ref=blog-codex-usage">self-hosted guide</a> covers the API-key setup, and the <a href="/guides/codex-github-issues/?ref=blog-codex-usage">guide to signing Pi in with a ChatGPT/Codex subscription</a> covers the other path. The <a href="/cost/?ref=blog-codex-usage">cost page</a> lists what 169 Orbi deliveries, each an Issue taken to a merged PR, cost on DeepSeek, with the limits of that sample. Those are DeepSeek prices, not an estimate of OpenAI API costs.</p>
+<h2 id="codex-vs-claude-code-usage-limits">Codex vs Claude Code usage limits</h2>
+<p>Codex and Claude Code both meter paid plans with five-hour and weekly windows; which windows apply depends on the tier, and the table lists the exceptions. Once capped you wait for the reset, upgrade, spend a separate paid balance, or switch to API-key billing. Neither vendor publishes a fixed message count per plan, so comparing Claude Code vs Codex usage limits comes down to window rules, where to check usage, and overflow paths. Claude facts below come from Anthropic&#39;s official pages, checked on 7 December 2026.</p>
+<p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">Area</th>
+<th scope="col">Codex</th>
+<th scope="col">Claude Code</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">Windows</th>
+<td>Five-hour and/or weekly by plan; no five-hour window on Pro (<a href="#how-codex-usage-limits-work">How Codex usage limits work</a>)</td>
+<td>Pro/Max: five-hour + weekly; Ultra: weekly, and verified Ultra has no five-hour window; Team/Enterprise seats: rolling five-hour + weekly shared with Claude chat and Cowork; Max/Ultra add a separate weekly limit for Fable models (<a href="https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work">usage limits</a>, <a href="https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan">paid plans</a>, <a href="https://code.claude.com/docs/en/costs#claude-for-teams-and-enterprise">costs</a>)</td>
+</tr>
+<tr>
+<th scope="row">Shared pool</th>
+<td>Codex already shares one allowance with ChatGPT Work; OpenAI says its December 2026 change will extend the shared, token-metered balance to ChatGPT and Codex on Plus/Pro/Business (re-checked 7 Dec 2026; <a href="#how-codex-usage-limits-work">same section</a>)</td>
+<td>claude.ai, Claude Code, and Claude Desktop draw on the same limit (<a href="https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work">usage limits</a>)</td>
+</tr>
+<tr>
+<th scope="row">Check usage</th>
+<td>Settings → Usage; CLI <code class="post-code--single">/status</code>, <code class="post-code--single">/usage</code> (<a href="#how-to-check-your-codex-usage-limit">check limits</a>)</td>
+<td>claude.ai Settings → Usage; CLI <code class="post-code--single">/usage</code>, <code class="post-code--single">/usage-credits</code> (<a href="https://code.claude.com/docs/en/costs">costs</a>)</td>
+</tr>
+<tr>
+<th scope="row">At the limit</th>
+<td>Active turn finishes (fair use); wait, banked/instant reset, credits, upgrade, or API key (<a href="#how-to-reset-a-codex-usage-limit">resets</a>, <a href="#move-the-run-to-api-billing">API billing</a>)</td>
+<td>Hitting the five-hour limit mid-response may briefly finish the step in progress (the &quot;wrapping up&quot; grace applies up to once per weekly period on Pro, and at each five-hour limit on Max); then wait (auto-resume from v2.1.234), upgrade, usage credits, or API key (<a href="https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan">paid plans</a>, <a href="https://code.claude.com/docs/en/errors#youve-hit-your-session-limit">errors</a>)</td>
+</tr>
+<tr>
+<th scope="row">Extra balance</th>
+<td>Purchased credits, 12-month expiry, not API credits (<a href="#how-long-codex-credits-last">credits</a>)</td>
+<td>Usage credits (formerly extra usage), separate from monthly API credits (<a href="https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans">API credits</a>)</td>
+</tr>
+</tbody></table></div>
+<p>On Claude Code usage limits, the five-hour window starts with your first message and resets five hours later. The weekly limit resets at a fixed day and time on your account regardless of when you start. <a href="https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work">Usage limits</a> On claude.ai, Settings → Usage shows session usage and the weekly reset time. In Claude Code, <code class="post-code--single">/usage</code> displays plan bars, session tokens, and activity breakdowns (Pro, Max, Ultra, Team, and Enterprise), and <code class="post-code--single">/usage-credits</code> manages overflow credits, but that command is unavailable under API-key sign-in. <a href="https://code.claude.com/docs/en/costs">Manage costs</a></p>
+<p>When capped, Claude Code prints &quot;You&#39;ve hit your session limit&quot; or &quot;You&#39;ve hit your weekly limit&quot; with the reset time. <a href="https://code.claude.com/docs/en/errors#youve-hit-your-session-limit">Errors</a> Switching models with <code class="post-code--single">/model</code> does not restore a seat-based session or weekly window, but for a model-family cap such as an Opus or Sonnet limit, switching outside that family does keep you working. <a href="https://code.claude.com/docs/en/costs#when-a-developer-asks-about-a-limit">Manage costs</a> From v2.1.234, an interrupted task in an open session can wait and resume after the reset; you pick that wait in <code class="post-code--single">/rate-limit-options</code>, and organizations control automatic starts with the <code class="post-code--single">autoContinueAtUsageLimit</code> managed setting. <a href="https://code.claude.com/docs/en/costs#when-a-developer-asks-about-a-limit">Manage costs</a> Console, Bedrock, Vertex, and Microsoft Foundry API keys are pay-as-you-go with no subscription usage-window cap, so spend keeps accumulating unless you set spend limits in Console or your cloud billing dashboard (watch <code class="post-code--single">/cost</code> in session). <a href="https://support.claude.com/en/articles/14552983-models-usage-and-limits-in-claude-code">Models and limits</a></p>
+<p>Beyond the plan allowance, both sides have extra balance, and the rules differ. Codex draws purchased credits only after the included allowance runs out (<a href="#how-long-codex-credits-last">How long Codex credits last</a>). On Claude, if you turn on usage credits in Settings → Usage and keep funds in the balance, capped requests continue at standard API rates (&quot;Now using credits&quot;), billed separately. The monthly spend limit is optional; you can set it to unlimited. Auto-reload for usage credits works only on the web. <a href="https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans">Usage credits</a> Max, Ultra, and Team plans also include monthly Claude Platform API credits: $100 on Max, $200 on Ultra, and $20 per Standard or $100 per Premium seat on Team, pooled across the team and capped at $500 a month. They stay separate and do not cover interactive Claude Code or usage credits in Claude, Claude Code, or Claude Cowork. <a href="https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans">Monthly API credits</a></p>
+<h2 id="use-your-codex-subscription-with-orbi">Use your Codex subscription with Orbi</h2>
+<p>Orbi is an open-source runner that takes GitHub Issues through review and merge to a tagged release without someone watching it. Its agent is Pi, an open-source coding agent, not Codex CLI, so the Codex login steps above do not configure it. Pi has its own sign-in for a ChatGPT/Codex subscription, through its <code class="post-code--single">openai-codex</code> provider. Once Pi is signed in, a self-hosted Orbi can run on that subscription with two settings in its config. I ran the Pi commands below on 7 December 2026 with Pi 1.7.0.</p>
+<h3 id="sign-pi-in-to-your-codex-subscription">Sign Pi in to your Codex subscription</h3>
+<ol>
+<li><p>Install Pi on the machine that runs Orbi and sign in as the same OS user that runs the Orbi service. With no <code class="post-code--single">pi_providers</code> set, Orbi starts Pi with that user&#39;s own <code class="post-code--single">~/.pi/agent</code> directory, so Pi reads the login stored in its <code class="post-code--single">auth.json</code> (<a href="https://github.com/orbi-build/orbi/blob/main/src/orbi/pi_session.py">source</a>). A login made under a different OS user is not seen.</p>
+</li>
+<li><p>Sign in. This opens the ChatGPT sign-in page in your browser:</p>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="language-bash" data-copy-source>pi auth login openai-codex
+</code></pre></div>
+<p>On a server with no browser, add <code class="post-code--single">--no-browser</code>; Pi&#39;s help says it then uses another sign-in method, such as a device code. Inside an interactive Pi session, <code class="post-code--spaced">/login codex</code> does the same thing.</p>
+</li>
+<li><p>Check the login:</p>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="language-bash" data-copy-source>pi auth check --provider openai-codex --model gpt-6-luna --json
+</code></pre></div>
+<p>On my machine it printed <code class="post-code--single">{&quot;status&quot;:&quot;ready&quot;,&quot;provider&quot;:&quot;openai-codex&quot;,&quot;authType&quot;:&quot;oauth&quot;}</code> and exited with 0. <code class="post-code--single">&quot;authType&quot;:&quot;oauth&quot;</code> means Pi is using the subscription login, not an API key. Leave out <code class="post-code--single">--credentials</code> in a shared terminal; it prints the token.</p>
+</li>
+<li><p>Send one real request. It uses a small slice of your allowance:</p>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="language-bash" data-copy-source>pi -p --provider openai-codex --model gpt-6-luna --no-tools &quot;Reply with exactly: OK&quot;
+</code></pre></div>
+<p>Mine answered <code class="post-code--single">OK</code>. If this fails, Orbi will fail the same way, so fix it here first.</p>
+</li>
+</ol>
+<h3 id="point-orbi-at-it">Point Orbi at it</h3>
+<p>In <code class="post-code--single">&lt;deploy_home&gt;/orbi.toml</code>, select the provider and model, and leave out <code class="post-code--single">pi_providers</code>. <code class="post-code--single">openai-codex</code> is built into Pi, so it needs no provider file and no <code class="post-code--single">OPENAI_API_KEY</code>:</p>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="language-toml" data-copy-source># No pi_providers = ... line.
+pi_provider = &quot;openai-codex&quot;
+pi_model = &quot;gpt-6-luna&quot;
+max_concurrency = 1   # optional: 1 is the default
+</code></pre></div>
+<p><code class="post-code--spaced">pi --list-models</code> shows the model IDs Pi knows for <code class="post-code--single">openai-codex</code>. On 7 December, Pi 1.7.0 listed <code class="post-code--single">gpt-6-luna</code>, <code class="post-code--single">gpt-6-sol</code>, <code class="post-code--single">gpt-6.1-sol</code> and others. Pick one your plan can use. Orbi&#39;s review step uses the same provider and model unless you also set <code class="post-code--single">review_pi_provider</code> and <code class="post-code--single">review_pi_model</code> (<a href="https://docs.orbi.build/configuration">configuration reference</a>). Orbi&#39;s <a href="https://docs.orbi.build/providers">provider guide</a> records a run on this provider (with an older model, <code class="post-code--single">gpt-5.6-luna</code>) that opened <a href="https://github.com/orbi-build/orbi/pull/487">orbi-build/orbi#487</a> in 4 minutes 6 seconds on 7 September 2026.</p>
+<h3 id="what-it-spends-and-when-it-stops">What it spends and when it stops</h3>
+<ul>
+<li>Every Orbi run, coding and review alike, draws on the same windows as your own Codex sessions. An unattended queue can use up the five-hour or weekly window you wanted for your own work, so start with <code class="post-code--spaced">max_concurrency = 1</code> and watch Settings → Usage for the first few Issues.</li>
+<li>When OpenAI refuses a request because the allowance is used up, the Pi session fails with that error. Orbi does not move to API billing or to another provider on its own. You wait for the reset, or change <code class="post-code--single">pi_provider</code> and <code class="post-code--single">pi_model</code> to a provider that bills by API key (<a href="/guides/self-hosted-coding-agent/?ref=blog-codex-usage">self-hosted guide</a>).</li>
+<li>If the login expires or you disconnect the app in ChatGPT, run <code class="post-code--spaced">pi auth login openai-codex</code> again. Switching providers does not repair it.</li>
+<li>Keep <code class="post-code--single">auth.json</code> out of the repository, Issues, PR bodies and logs.</li>
+</ul>
+<p>Pi has a second subscription sign-in, Sign in with ChatGPT through its <code class="post-code--single">openai</code> provider; the <a href="https://docs.orbi.build/providers">provider guide</a> recommends it for a new Orbi install and keeps <code class="post-code--single">openai-codex</code> for an existing Codex setup. Both spend your plan allowance, not API credit. The <a href="/guides/codex-github-issues/?ref=blog-codex-usage">guide to running Codex on your GitHub Issues</a> walks through the whole line, from one label on an Issue to a tagged release. The <a href="/cost/?ref=blog-codex-usage">cost page</a> lists what 1511 Orbi deliveries, each an Issue taken to a merged PR, cost on DeepSeek up to 24 November 2026 (median $0.081 off-peak), with the limits of that sample. Those are DeepSeek prices, not an estimate of OpenAI API costs.</p>
 <aside class="post-cta">
   <h2>Orbi takes your Issues all the way to a release.</h2>
   <a class="button button-signal" data-cta="post-start" href="/cloud/login">Try Orbi Cloud free →</a>
