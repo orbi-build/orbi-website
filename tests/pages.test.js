@@ -1843,6 +1843,36 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1610: whatsthebigdata.com hands out this badge on its submit page
+  // (verified 2026-12-08) and requires it on the listed homepage — snippet
+  // verbatim, attributes unchanged, dofollow: no nofollow/ugc/sponsored. The row
+  // renders on the two language homes only (Issue #1466), which is exactly the
+  // page set the directory checks.
+  it("carries the Whatsthebigdata badge in the footer badge row, on en and zh (Issue #1610)", () => {
+    const badgeHref = "https://whatsthebigdata.com/ai-tools/";
+    const badge = '<a href="https://whatsthebigdata.com/ai-tools/" target="_blank" rel="noopener" title="Whatsthebigdata AI Tools Directory"><img src="https://whatsthebigdata.com/badges/featured-on-whatsthebigdata-color.png" alt="Whatsthebigdata AI Tools Directory" width="240" style="max-width:100%;height:auto" /></a>';
+    for (const output of ["index.html", "zh/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      const occurrences = footer.split(badge).length - 1;
+      expect(occurrences, `${output}: the Whatsthebigdata badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, badgeHref);
+      // The official snippet carries none of the uncrawlable rel values; adding
+      // one would break the badge's purpose for the listing.
+      expect(tag, `${output}: the Whatsthebigdata backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the badge must keep the official anchor attributes`)
+        .toBe(badge.slice(0, badge.indexOf(">") + 1));
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(track, `${output}: the Whatsthebigdata badge belongs in the badge track`).toContain(badge);
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no badge-row backlink`)
+        .not.toContain("whatsthebigdata.com");
+    }
+  });
+
   // Issue #1466: the directory badge row stays on the two language homes, so the
   // remaining pages pay no backlink to any directory. The assertion derives the
   // row's links from the shipped home footers — never a hand-kept page list — and
