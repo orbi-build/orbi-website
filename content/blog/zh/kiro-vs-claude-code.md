@@ -19,7 +19,7 @@ review: pending
 
 | 你想要的 | 先用 | 要留意 |
 |---|---|---|
-| **把任务交出去，不用盯，直接拿到合并好的 PR** | **[Orbi Cloud](/zh/cloud/?ref=blog-kiro-vs-cc)** | **一句话说需求，Orbi 起草 Issue、评审改动，CI 通过就合并。试用 14 天，不用绑卡** |
+| **一句话说需求，Orbi 起草 Issue、评审改动，CI 通过就合并，不用你盯** | **[Orbi Cloud](/zh/cloud/?ref=blog-kiro-vs-cc)** | **试用 14 天，不用绑卡** |
 | 需求、设计、任务三份文件提交进仓库 | [Kiro specs](https://kiro.dev/docs/specs/) | 每个规格任务在你的套餐里扣多少 credit |
 | 在脚本或 CI 里无人值守写文件，而且我亲眼看它写成过 | Claude Code 加显式允许列表 | 写被拒时退出码也是 0，跑完要核对文件 |
 | 多个工具共用一份指令文件 | 两个都行，文档里都写了支持 `AGENTS.md` | 有 `CLAUDE.md` 时 Claude Code 会跳过它 |
