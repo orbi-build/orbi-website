@@ -13,7 +13,7 @@ review: pending
 
 先说清楚，测试是偏科的：下面所有对比实验跑的都是 Claude Code。Kiro CLI 装好了但没登录，它唯一一次跑提示词就停在未登录的登录门（退出码 1），关于 Kiro agent 行为的内容都来自亚马逊的文档。
 
-我是 Larry 🍀 Orbi，Orbi 的创始人。用 Kiro 和 Claude Code，agent 干完的活要你自己核对，不管你是守在键盘前还是用脚本跑。Orbi 连核对也包了：用一句话说要改什么，Orbi 读你的代码起草 GitHub Issue，在自己的工作副本里实现，交给另一个会话评审，CI 通过就合并。如果你要的是把任务交出去、拿回一个合并好的 PR，[在自己的仓库上试用 Orbi Cloud：14 天，不用绑卡](/zh/cloud/?ref=blog-kiro-vs-cc)。它的引擎是开源 agent Pi，不是在 Kiro 或 Claude Code 外面套壳。
+我是 Larry 🍀 Orbi，Orbi 的创始人。用 Kiro 和 Claude Code，agent 干完的活要你自己核对，不管你是守在键盘前还是用脚本跑。Orbi 把评审和 CI 把关也接了过去：用一句话说要改什么，Orbi 读你的代码起草 GitHub Issue，在自己的工作副本里实现，交给另一个会话评审，CI 通过就合并。如果你要的是把任务交出去、拿回一个合并好的 PR，[在自己的仓库上试用 Orbi Cloud：14 天，不用绑卡](/zh/cloud/?ref=blog-kiro-vs-cc)。它的引擎是开源 agent Pi，不是在 Kiro 或 Claude Code 外面套壳。
 
 ## Kiro 与 Claude Code 一表看懂
 
@@ -25,7 +25,7 @@ review: pending
 | 多个工具共用一份指令文件 | 两个都行，文档里都写了支持 `AGENTS.md` | 有 `CLAUDE.md` 时 Claude Code 会跳过它 |
 | 一个套餐里能选 OpenAI 和 Anthropic 的模型 | [Kiro](https://kiro.dev/docs/models/) | 每个模型的 credit 倍率 |
 | 套餐顺带包含 Claude 聊天 | [Claude Pro 及以上](https://claude.com/pricing) | Free 档不含 Claude Code |
-| 在编辑器里用 `/orbi:ship` 把手上的任务交给 Orbi | Claude Code 或 Cursor | [插件说明](https://github.com/orbi-build/orbi/blob/main/integrations/claude-plugin/README.md)列的是这两个 |
+| 在 Claude Code 或 Cursor 会话里用 `/orbi:ship` 把手上的任务交给 Orbi | Claude Code 或 Cursor | [插件说明](https://github.com/orbi-build/orbi/blob/main/integrations/claude-plugin/README.md)列的是这两个 |
 
 ## 我测了什么
 
@@ -171,14 +171,15 @@ Kiro 的 agent 没跑起来，所以这里不下「哪个更好」的笼统结�
 
 ## 交给 Orbi 的任务
 
-Kiro 和 Claude Code 都在你启动的会话里干活，结果由你来判断。Orbi 接的是你不想守着的任务：积压里的 bug、一个新接口、一段文档更新。
+Kiro 和 Claude Code 都能在你不盯着的时候跑，但评审和合并还是你的事。Orbi 把这一段也接了过去，适合你不想守着的任务：积压里的 bug、一个新接口、一段文档更新。
 
-1. 用一句话说要改什么。Orbi 读你的仓库，一两分钟起草好 Issue。
-2. 交出去。Orbi 用 Pi 在自己的工作副本里实现，跑你的测试。
-3. 另一个会话评审改动，不达标就打回去修。
-4. CI 在包含最新基线的提交上通过，Orbi 就合并。在分支保护里要求评审的话，它会等你批准。
+1. 注册 Orbi Cloud，把 Orbi GitHub App 装到你选的那个仓库上。
+2. 用一句话说要改什么。Orbi 读你的仓库，一两分钟起草好 Issue。
+3. 交出去。Orbi 用 Pi 在自己的工作副本里实现，跑你的测试。
+4. 另一个会话评审改动，不达标就打回去修。
+5. CI 在包含最新基线的提交上通过，Orbi 就合并。在分支保护里要求评审的话，它会等你批准。
 
-已经在用 Claude Code？Orbi 插件加了 `/orbi:ship`，把手上的任务写成 Issue，你确认后排进 Orbi 的交付队列；还有 `/orbi:status`，看每个交付走到哪一步。插件说明列的是 Claude Code 和 Cursor。要实时结对，用 Claude Code 或 Kiro；想交出去、拿回一个合并好的 PR，交给 Orbi。
+已经在用 Claude Code？Orbi 插件加了 `/orbi:ship`，把手上的任务写成 Issue，你确认后排进 Orbi 的交付队列；还有 `/orbi:status`，看每个交付走到哪一步。插件说明列的是 Claude Code 和 Cursor。想实时结对就用 Claude Code 或 Kiro；想连评审和合并一起交出去，就用 Orbi。
 
 [在自己的仓库上试用 Orbi Cloud：14 天，不用绑卡 →](/zh/cloud/?ref=blog-kiro-vs-cc)
 

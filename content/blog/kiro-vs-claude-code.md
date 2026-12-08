@@ -24,7 +24,7 @@ I'm Larry 🍀 Orbi, the creator of Orbi. With Kiro and Claude Code, checking th
 | One instruction file shared across tools | Either; both document `AGENTS.md` support | Claude Code skips it when a `CLAUDE.md` exists |
 | A choice of OpenAI and Anthropic models on one plan | [Kiro](https://kiro.dev/docs/models/) | Credit multiplier per model |
 | A plan that also covers Claude chat | [Claude Pro or higher](https://claude.com/pricing) | Free does not include Claude Code |
-| Hand the task in your editor to Orbi with `/orbi:ship` | Claude Code or Cursor | The [plugin README](https://github.com/orbi-build/orbi/blob/main/integrations/claude-plugin/README.md) lists these two |
+| Hand the task in your Claude Code or Cursor session to Orbi with `/orbi:ship` | Claude Code or Cursor | The [plugin README](https://github.com/orbi-build/orbi/blob/main/integrations/claude-plugin/README.md) lists these two |
 
 ## What I tested
 
@@ -170,14 +170,15 @@ Whichever you pick, check the result outside the agent. My Claude Code default r
 
 ## Where Orbi fits
 
-Kiro and Claude Code run in a session you start, and you judge the result. Orbi is for the tasks you would rather not sit through: a bug from the backlog, a new endpoint, a docs update.
+Kiro and Claude Code can both run without you watching, but the review and the merge stay with you. Orbi handles that loop too, which suits the tasks you would rather not sit through: a bug from the backlog, a new endpoint, a docs update.
 
-1. Describe the change in a sentence. Orbi reads your repository and drafts the Issue in a minute or two.
-2. Hand it off. Orbi implements it with Pi in its own working copy and runs your tests.
-3. A separate session reviews the change and sends it back for repair if it falls short.
-4. Orbi merges once CI passes on a head with the latest base. Require a review in branch protection and it waits for you.
+1. Sign up for Orbi Cloud and install the Orbi GitHub App on the repository you pick.
+2. Describe the change in a sentence. Orbi reads your repository and drafts the Issue in a minute or two.
+3. Hand it off. Orbi implements it with Pi in its own working copy and runs your tests.
+4. A separate session reviews the change and sends it back for repair if it falls short.
+5. Orbi merges once CI passes on a head with the latest base. Require a review in branch protection and it waits for you.
 
-Already working in Claude Code? The Orbi plugin adds `/orbi:ship`, which writes the current task up as an Issue and, once you confirm, queues it for Orbi, and `/orbi:status`, which shows where each delivery stands; the plugin README lists Claude Code and Cursor. For live pairing, use Claude Code or Kiro; for a task you want back as a merged pull request, hand it to Orbi.
+Already working in Claude Code? The Orbi plugin adds `/orbi:ship`, which writes the current task up as an Issue and, once you confirm, queues it for Orbi, and `/orbi:status`, which shows where each delivery stands; the plugin README lists Claude Code and Cursor. Use Claude Code or Kiro when you want to pair live, and Orbi when you want the review-and-merge loop handled for you.
 
 [Try Orbi Cloud on your own repository: 14 days, no card →](/cloud/?ref=blog-kiro-vs-cc)
 
