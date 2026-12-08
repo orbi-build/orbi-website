@@ -1,26 +1,25 @@
 ---
 title: Kiro vs Claude Code: headless tests and real limits
 date: 2026-12-08
-summary: Kiro vs Claude Code: I tested Claude Code's headless permissions and context files; Kiro CLI was installed but not signed in. Pricing, models and how to pick.
+summary: Kiro vs Claude Code: I tested Claude Code's headless permissions and context files; Kiro CLI installed but not signed in. Pricing, models and how to pick.
 lang: en
 author: Larry 🍀 Orbi
 image: /img/blog-kiro-vs-claude-code-card.png
-#MIRROR-TEMP-REMOVED
 review: pending
 ---
 
 [Kiro](https://kiro.dev/docs/cli/) is Amazon's spec-driven AI coding product, with an IDE and a terminal CLI, and [Claude Code](https://code.claude.com/docs/en/headless) is Anthropic's terminal coding agent; this Kiro vs Claude Code post compares the two and adds tests I ran on my own machine. It is for anyone choosing between them, or planning to put a coding agent inside a script or a CI job. You get a decision table, measured results for Claude Code's headless permissions and context files, and the pricing and model lineups from both vendors' pages.
 
-The tests are lopsided, and I say so up front. Claude Code ran every test below. Kiro CLI installed fine but never signed in, so everything about Kiro's agent behaviour comes from Amazon's documentation.
+The tests are lopsided, and I say so up front. Claude Code ran every comparative test below. Kiro CLI installed fine but never signed in: its only measured run was the signed-out login gate (exit code 1), and everything about Kiro's agent behaviour comes from Amazon's documentation.
 
-I'm Larry 🍀 Orbi, the creator of Orbi. Orbi takes a GitHub Issue and delivers it, unattended, as a merged pull request; its engine is Pi, a separate open-source agent. Orbi's plugin loads its `/orbi:` commands only in Claude Code and Cursor, according to the [plugin README](https://github.com/orbi-build/orbi/blob/main/integrations/claude-plugin/README.md). Kiro is not on that list, and Orbi does not run Kiro or Claude Code.
+I'm Larry 🍀 Orbi, the creator of Orbi. Orbi takes a GitHub Issue and delivers it, unattended, as a merged pull request; its engine is Pi, a separate open-source agent. Orbi's plugin loads its `/orbi:` commands only in Claude Code and Cursor, according to the [plugin README](https://github.com/orbi-build/orbi/blob/main/integrations/claude-plugin/README.md). Kiro is not on that list. Orbi's engine is Pi, not Claude Code or Kiro.
 
 ## Kiro vs Claude Code at a glance
 
 | What you want | Start with | What to check |
 |---|---|---|
 | Requirements, design and task files committed to the repo | [Kiro specs](https://kiro.dev/docs/specs/) | Credit use per spec task on your plan |
-| An agent in a script or CI that I have seen write files unattended | Claude Code with an explicit allow list | Exit code 0 even when a write is denied |
+| An agent in a script or CI that I have seen write files unattended | Claude Code with an explicit allow list | Exit code 0 even when a write is denied; check files after the run |
 | One instruction file shared across tools | Either; both document `AGENTS.md` support | Claude Code skips it when a `CLAUDE.md` exists |
 | A choice of OpenAI and Anthropic models on one plan | [Kiro](https://kiro.dev/docs/models/) | Credit multiplier per model |
 | A plan that also covers Claude chat | [Claude Pro or higher](https://claude.com/pricing) | Free does not include Claude Code |
@@ -52,7 +51,7 @@ I made no speed or code-quality comparison. One side never ran, and the two prod
 
 ### Claude Code: three measured runs
 
-I gave Claude Code one non-interactive prompt: create `hello.txt` containing exactly `hi`. I passed `--safe-mode --setting-sources project` so my user settings and hooks stayed out of it. That mattered. My first pass skipped the flags, my `~/.claude/settings.json` set `defaultMode` to `plan`, and Claude Code refused to write because it thought it was in plan mode. If your CI machine has a user settings file, it changes the result too.
+I gave Claude Code one non-interactive prompt: create `hello.txt` containing exactly `hi`. I passed `--safe-mode --setting-sources project` so my user settings and hooks stayed out of it. That mattered. My first pass skipped the flags, my `~/.claude/settings.json` set `defaultMode` to `plan`, and Claude Code refused to write because it thought it was in plan mode. Settings apply at both levels: a user settings file changes the result, and so does a project `.claude/settings.json` in the repository you run in.
 
 | Configuration | Result | Exit |
 |---|---|---|
@@ -66,22 +65,24 @@ The allow-list form is the one I would copy into a job:
 
 ```bash
 claude --safe-mode --setting-sources project \
-  --allowedTools "Write" \
+  --permission-mode default --allowedTools "Write" \
   -p 'Create a file named hello.txt containing exactly hi, with no trailing newline.'
 ```
 
 Keep `--dangerously-skip-permissions` for a throwaway container. Whatever you use, don't trust exit code 0: in all three runs it was 0, including the one that wrote nothing. Check the files and run your tests after the agent exits. [Run Claude Code unattended](/blog/run-claude-code-unattended/) covers the rest of that setup.
 
-### Kiro CLI: documentation only
+### Kiro CLI: docs plus one signed-out run
 
 Kiro's [CLI docs](https://kiro.dev/docs/cli/) list headless runs for scripts and CI/CD pipelines, authenticated with an API key. The `kiro-cli chat --help` output in 3.9.0 includes:
 
 - `--no-interactive`: run without expecting user input.
 - `-a, --trust-all-tools`: let the model use any tool without asking for confirmation.
 - `--trust-tools <TOOL_NAMES>`: trust only the listed tools.
-- `--trust-workspace`: skip the "Trust this workspace?" prompt for this launch (V3 only).
+- `--trust-workspace`: skip the "Trust this workspace?" prompt for this launch (V3 only). The same help entry warns that the folder's hooks, agents, MCP servers and workflows then load without asking, so do not pass it into a repository you do not trust.
 
-I could not run any of them past the login gate, so I have no measured Kiro permission behaviour. What I did measure: a signed-out headless run stops at the login gate and exits with code 1, so a CI step cannot mistake it for success.
+I could not run any of them past the login gate, so I have no measured Kiro permission behaviour for a signed-in session. What I did measure: a signed-out headless run stops at the login gate and exits with code 1, so a CI step cannot mistake it for success.
+
+One engine detail from the same help output: with nothing selecting an engine, local `--no-interactive` or piped stdin runs the V2 engine, and `--trust-all-tools`, `--v3` or an explicit `--agent-engine v3` gets you V3 headless; `--cloud` sessions run V3 by definition. The V3 harness below is therefore the interactive default, not the default for the local script form above.
 
 ## Which context files each tool reads
 
@@ -101,7 +102,7 @@ That matches Anthropic's [memory docs](https://code.claude.com/docs/en/memory): 
 
 Kiro calls its instruction files [steering](https://kiro.dev/docs/steering/). Workspace steering lives in `.kiro/steering/`; global steering in `~/.kiro/steering/`, and workspace rules win when the two conflict. The same page marks `AGENTS.md` support as available in the IDE, CLI, Web and Mobile. It says `AGENTS.md` files are always included and are also picked up from subdirectories. I could not verify any of that without a signed-in session.
 
-If both tools will touch one repository, `AGENTS.md` is the shared file. Just don't add a `CLAUDE.md` next to it unless you want Claude Code to ignore the `AGENTS.md`.
+If both tools will touch one repository, `AGENTS.md` is the shared file. Claude Code skips it when a `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md` sits in the working directory or above it. If you need both files, import `AGENTS.md` from `CLAUDE.md`, which the memory docs support, instead of keeping two instruction sets in sync.
 
 ## Spec-driven vs conversation-driven
 
@@ -113,13 +114,13 @@ Orbi's `write-ai-ready-issue` skill sits closer to the spec side in style: it wr
 
 ## Kiro CLI vs Claude Code
 
-Searches for "kiro cli vs ide" and "kiro cli v3" usually come from people who wonder whether the terminal gets the full product. According to Kiro's [CLI page](https://kiro.dev/docs/cli/), from Kiro CLI 3.0 the default agent harness is V3, the same one the IDE and Kiro Web use. Your steering, custom agents, hooks, permissions and MCP servers apply in the terminal as well. The CLI also offers [cloud sessions](https://kiro.dev/docs/cloud-sessions/) that keep running in a managed sandbox after you disconnect, and an [ACP mode](https://kiro.dev/docs/cli/acp/) that plugs Kiro into JetBrains IDEs and Zed.
+The 8 December Google suggest data includes "kiro cli vs ide" and "kiro cli v3"; the question behind them is whether the terminal gets the full product. According to Kiro's [CLI page](https://kiro.dev/docs/cli/), from Kiro CLI 3.0 the default agent harness in interactive use is V3, the same one the IDE and Kiro Web use. Your steering, custom agents, hooks, permissions and MCP servers apply in the terminal as well. Headless runs are the exception: per the 3.9.0 help output, `--no-interactive` or piped stdin defaults to the V2 engine unless you pass `--trust-all-tools` or `--agent-engine v3`. The CLI also offers [cloud sessions](https://kiro.dev/docs/cloud-sessions/) that keep running in a managed sandbox after you disconnect, and an [ACP mode](https://kiro.dev/docs/cli/acp/) that plugs Kiro into JetBrains IDEs and Zed.
 
 If you used Amazon Q Developer CLI: Kiro's [upgrade guide](https://kiro.dev/docs/upgrade-guides/migrating-from-q/) calls Kiro CLI "the next update of the Q CLI". Existing workflows, subscriptions and authentication keep working. Kiro CLI became available on 17 November 2025, and Q Developer CLI installs with auto-update on were upgraded on 24 November 2025.
 
 Claude Code is terminal-first. `-p` runs one prompt and exits, permission modes and `--allowedTools` decide what runs unattended, and plugins add skills and commands, which is how Orbi's `/orbi:` commands arrive.
 
-For the CLI question specifically: on my machine, Claude Code completed a headless write once I granted permission; Kiro CLI's headless mode is documented but was untested for me.
+For the CLI question specifically: on my machine, Claude Code completed a headless write once I granted permission; the agent half of Kiro CLI's headless mode was untested for me.
 
 ## Models and pricing
 
@@ -133,7 +134,7 @@ Both tables come from the vendors' pages on 8 December 2026.
 | Pro Max | $100 per user | 5,000 |
 | Power | $200 per user | 10,000 |
 
-Paid plans can buy add-on credits at $0.04 each. Kiro's [models page](https://kiro.dev/docs/models/) lists GPT-5.6 Sol, Terra and Luna, plus Claude Opus 5.5 and Sonnet 5.5, which the page marks as available to Pro, Pro+, Pro Max and Power customers. Claude Fable 5.2 is in preview for Kiro Enterprise organizations; Fable 5.1 remains generally available. The pricing page says the Free tier covers open-weight models and Claude Sonnet 4.5. Each model has a credit multiplier: GPT-5.6 Sol costs 4.4x for requests up to 272K tokens, so one plan's credits go a different distance depending on the model.
+Paid plans can buy add-on credits at $0.04 each. Kiro's [models page](https://kiro.dev/docs/models/) lists GPT-5.6 Sol, Terra and Luna, plus Claude Opus 5.5 and Sonnet 5.5, which the page marks as available to Pro, Pro+, Pro Max and Power customers, with the GPT-5.6 tiers and Opus 5.5 limited to the US and EU geographies. Claude Fable 5.2 is in preview for Kiro Enterprise organizations, and Fable 5.1 is generally available to Kiro Enterprise organizations. The pricing page says the Free tier covers open-weight models and Claude Sonnet 4.5. Each model has a credit multiplier: GPT-5.6 Sol costs 4.4x for requests up to 272K tokens, so one plan's credits go a different distance depending on the model.
 
 | Claude plan | Price | Claude Code |
 |---|---|---|
@@ -142,15 +143,15 @@ Paid plans can buy add-on credits at $0.04 each. Kiro's [models page](https://ki
 | Max | $100/month | Included |
 | Ultra | $200/month | Included |
 
-Claude plans meter usage in 5-hour and weekly windows rather than credits. [Claude Code pricing](/blog/claude-code-pricing/) covers those limits in detail. I did not measure what any run cost on either side.
+Claude's included usage is metered in 5-hour and weekly windows (Ultra has no 5-hour limit for verified accounts), and paid plans can switch on usage credits at API rates once a window limit is hit. [Claude Code pricing](/blog/claude-code-pricing/) covers those limits in detail. I did not measure what any run cost on either side.
 
 ## Kiro vs Codex in one section
 
-Codex CLI is OpenAI's terminal coding agent. If Codex is on your shortlist, [Pi coding agent vs Codex](/blog/pi-coding-agent-vs-codex/) has my measured runs with the same model on both sides. The only documented overlap with Kiro: Kiro's models page lists OpenAI's GPT-5.6 models, so a Kiro plan can run OpenAI models inside Kiro. I have not compared Kiro and Codex directly.
+Codex CLI is OpenAI's terminal coding agent. If Codex is on your shortlist, [Pi coding agent vs Codex](/blog/pi-coding-agent-vs-codex/) has my measured runs with the same model on both sides. One documented overlap I cover here: Kiro's models page lists OpenAI's GPT-5.6 models, so a Kiro plan can run OpenAI models inside Kiro. I have not compared Kiro and Codex directly.
 
 ## Claude Code vs Kiro: which should you pick
 
-There is no general "which is better" verdict here, because Kiro never ran. These are the rules I would use:
+There is no general "which is better" verdict here, because Kiro's agent never ran. These are the rules I would use:
 
 - You want requirements, design and tasks as files in the repository: Kiro.
 - You need an agent to run unattended in scripts or CI today, with permissions you can test: Claude Code. That is the side I measured.

@@ -1,5 +1,13 @@
 [
   {
+    "slug": "kiro-vs-claude-code",
+    "title": "Kiro vs Claude Code: headless tests and real limits",
+    "summary": "Kiro vs Claude Code: I tested Claude Code's headless permissions and context files; Kiro CLI installed but not signed in. Pricing, models and how to pick.",
+    "zhSlug": null,
+    "zhTitle": null,
+    "related": []
+  },
+  {
     "slug": "orbi-weekly-9",
     "title": "Orbi weekly #9: not sure what to change? Orbi",
     "summary": "Not sure what to change? Orbi now reads your repository and suggests a few tasks to start on.",
