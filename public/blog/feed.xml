@@ -6,6 +6,13 @@
     <description>Notes from shipping Orbi in the open: delivery runs, failures, fixes, and measurements.</description>
     <language>en</language>
     <item>
+      <title>Kiro vs Claude Code: headless tests and real limits</title>
+      <link>https://orbi.build/blog/kiro-vs-claude-code/</link>
+      <guid isPermaLink="true">https://orbi.build/blog/kiro-vs-claude-code/</guid>
+      <pubDate>Tue, 08 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Kiro vs Claude Code: I tested Claude Code's headless permissions and context files; Kiro CLI installed but not signed in. Pricing, models and how to pick.</description>
+    </item>
+    <item>
       <title>Orbi weekly #9: not sure what to change? Orbi</title>
       <link>https://orbi.build/blog/orbi-weekly-9/</link>
       <guid isPermaLink="true">https://orbi.build/blog/orbi-weekly-9/</guid>
