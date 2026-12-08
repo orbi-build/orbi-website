@@ -2709,9 +2709,10 @@ h2 {
    that title is a sentence, so /zh/blog/kiro-vs-claude-code/'s first table gave
    the label column 570px of its 800px article and the third column 60px, and
    the table scrolled sideways on a desktop. The column now has a floor instead:
-   9em is the cell's two 12px paddings plus 120px, and a seven-character title
-   (「进程死了谁重启」 needs 115px) sits on one line, so a short title stays
-   whole and anything longer wraps inside the column. English keeps the default:
+   9em is 153px in the article's 17px cell type — 133px of text beside the cell's
+   two 10px paddings — so a seven-character title (「进程死了谁重启」 measures
+   139px) sits on one line, an eight-character one wraps, and a sentence wraps
+   inside the column. English keeps the default:
    a Latin title's narrowest form is its longest word, which never collapses to
    one character, and the English table is unchanged by either Issue. */
 :lang(zh) :is(.post-body, .guide-body) .table-comparison tbody th {
@@ -2854,7 +2855,7 @@ h2 {
      #975 leaves to the result columns, measured at the narrowest phone the
      suites cover; the table scrolls in its own region as before. #1621's
      desktop floor is dropped here: the cap already sizes this column, and the
-     floor's 144px would widen a phone label column the cap leaves narrower. */
+     floor's 153px would widen a phone label column the cap leaves narrower. */
   :lang(zh) :is(.post-body, .guide-body) .table-comparison thead th:first-child,
   :lang(zh) :is(.post-body, .guide-body) .table-comparison tbody th {
     white-space: normal;
