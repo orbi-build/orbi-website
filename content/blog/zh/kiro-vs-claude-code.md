@@ -118,7 +118,7 @@ Orbi 正好在两者之间。你写一句话，Orbi 读仓库，起草一份 Iss
 
 ## Kiro CLI 与 Claude Code
 
-12 月 8 日的 Google 联想词里有「kiro cli vs ide」和「kiro cli v3」，大家想问的是终端里能不能用上完整产品。按 Kiro 的 [CLI 页面](https://kiro.dev/docs/cli/)，从 Kiro CLI 3.0 起，交互使用时默认的 agent harness 是 V3，和 IDE、Kiro Web 是同一套；你的 steering、自定义 agents、hooks、权限和 MCP servers 在终端里同样生效。headless 是例外，默认走 V2 引擎，见上文权限一节。CLI 还有[云端会话](https://kiro.dev/docs/cloud-sessions/)，断开连接后在托管沙箱里继续跑；以及 [ACP 模式](https://kiro.dev/docs/cli/acp/)，能把 Kiro 接进 JetBrains IDE 和 Zed。
+终端里能不能用上完整的 Kiro？按 Kiro 的 [CLI 页面](https://kiro.dev/docs/cli/)，从 Kiro CLI 3.0 起，交互使用时默认的 agent harness 是 V3，和 IDE、Kiro Web 是同一套；你的 steering、自定义 agents、hooks、权限和 MCP servers 在终端里同样生效。headless 是例外，默认走 V2 引擎，见上文权限一节。CLI 还有[云端会话](https://kiro.dev/docs/cloud-sessions/)，断开连接后在托管沙箱里继续跑；以及 [ACP 模式](https://kiro.dev/docs/cli/acp/)，能把 Kiro 接进 JetBrains IDE 和 Zed。
 
 用过 Amazon Q Developer CLI 的话：Kiro 的[升级指南](https://kiro.dev/docs/upgrade-guides/migrating-from-q/)把 Kiro CLI 称作 Q CLI 的下一次更新，原有的工作流、订阅和认证都能继续用。Kiro CLI 2025 年 11 月 17 日上线，开了自动更新的 Q Developer CLI 在 2025 年 11 月 24 日被升级过去。
 

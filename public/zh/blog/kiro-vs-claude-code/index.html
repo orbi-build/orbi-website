@@ -350,7 +350,7 @@
 <p>Claude Code 没有规格格式。你跟它对话（可以开 plan 模式），或者用 <code class="post-code--single">-p</code> 丢一条提示词。要有书面计划，得你或 agent 按要求另写。</p>
 <p>Orbi 正好在两者之间。你写一句话，Orbi 读仓库，起草一份 Issue：背景、验收清单、不做什么，很像一份精简的 Kiro 需求文件。你可以改，改完交出去，交付在后台跑。Kiro spec 最后得到需求、设计和任务清单，Orbi 的 Issue 最后得到一个评审过、已合并的 PR。</p>
 <h2 id="kiro-cli-与-claude-code">Kiro CLI 与 Claude Code</h2>
-<p>12 月 8 日的 Google 联想词里有「kiro cli vs ide」和「kiro cli v3」，大家想问的是终端里能不能用上完整产品。按 Kiro 的 <a href="https://kiro.dev/docs/cli/">CLI 页面</a>，从 Kiro CLI 3.0 起，交互使用时默认的 agent harness 是 V3，和 IDE、Kiro Web 是同一套；你的 steering、自定义 agents、hooks、权限和 MCP servers 在终端里同样生效。headless 是例外，默认走 V2 引擎，见上文权限一节。CLI 还有<a href="https://kiro.dev/docs/cloud-sessions/">云端会话</a>，断开连接后在托管沙箱里继续跑；以及 <a href="https://kiro.dev/docs/cli/acp/">ACP 模式</a>，能把 Kiro 接进 JetBrains IDE 和 Zed。</p>
+<p>终端里能不能用上完整的 Kiro？按 Kiro 的 <a href="https://kiro.dev/docs/cli/">CLI 页面</a>，从 Kiro CLI 3.0 起，交互使用时默认的 agent harness 是 V3，和 IDE、Kiro Web 是同一套；你的 steering、自定义 agents、hooks、权限和 MCP servers 在终端里同样生效。headless 是例外，默认走 V2 引擎，见上文权限一节。CLI 还有<a href="https://kiro.dev/docs/cloud-sessions/">云端会话</a>，断开连接后在托管沙箱里继续跑；以及 <a href="https://kiro.dev/docs/cli/acp/">ACP 模式</a>，能把 Kiro 接进 JetBrains IDE 和 Zed。</p>
 <p>用过 Amazon Q Developer CLI 的话：Kiro 的<a href="https://kiro.dev/docs/upgrade-guides/migrating-from-q/">升级指南</a>把 Kiro CLI 称作 Q CLI 的下一次更新，原有的工作流、订阅和认证都能继续用。Kiro CLI 2025 年 11 月 17 日上线，开了自动更新的 Q Developer CLI 在 2025 年 11 月 24 日被升级过去。</p>
 <p>Claude Code 以终端为主。<code class="post-code--single">-p</code> 跑一条提示词就退出，权限模式和 <code class="post-code--single">--allowedTools</code> 决定无人值守时能做什么，插件可以加技能和命令，Orbi 的 <code class="post-code--single">/orbi:</code> 命令就是这么装进来的。</p>
 <p>单说 CLI：在我的机器上，给了权限之后 Claude Code 完成了 headless 写文件；Kiro CLI headless 模式里 agent 那一半我没测到。</p>

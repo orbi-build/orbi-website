@@ -10,7 +10,7 @@ review: pending
 
 [Kiro](https://kiro.dev/docs/cli/) is Amazon's spec-driven AI coding product, with an IDE and a terminal CLI, and [Claude Code](https://code.claude.com/docs/en/headless) is Anthropic's terminal coding agent; this Kiro vs Claude Code post compares the two and adds tests I ran on my own machine. It is for anyone choosing between them, or planning to put a coding agent inside a script or a CI job. You get a decision table, measured results for Claude Code's headless permissions and context files, and the pricing and model lineups from both vendors' pages.
 
-The tests are lopsided, and I say so up front. Claude Code ran every comparative test below. Kiro CLI installed fine but never signed in: its only measured run was the signed-out login gate (exit code 1), and everything about Kiro's agent behaviour comes from Amazon's documentation.
+The tests are lopsided, and I say so up front. Every agent test below ran on Claude Code. Kiro CLI installed fine but never signed in: its only measured run was the signed-out login gate (exit code 1), and everything about Kiro's agent behaviour comes from Amazon's documentation.
 
 I'm Larry 🍀 Orbi, the creator of Orbi. With Kiro and Claude Code, checking the agent's work is up to you, whether you sat at the keyboard or ran it from a script. Orbi takes that part on as well: describe a change in a sentence, and Orbi drafts the GitHub Issue from your code, implements it in its own working copy, has a separate session review it, and merges once your CI passes. If what you want is to hand off a task and get a merged pull request back, [try Orbi Cloud on your own repository: 14 days, no card](/cloud/?ref=blog-kiro-vs-cc). Its engine is Pi, an open-source agent, so it doesn't wrap Kiro or Claude Code.
 
@@ -117,7 +117,7 @@ Orbi sits between the two. You write a sentence; Orbi reads the repository and d
 
 ## Kiro CLI vs Claude Code
 
-The 8 December Google suggest data includes "kiro cli vs ide" and "kiro cli v3"; the question behind them is whether the terminal gets the full product. According to Kiro's [CLI page](https://kiro.dev/docs/cli/), from Kiro CLI 3.0 the default agent harness in interactive use is V3, the same one the IDE and Kiro Web use. Your steering, custom agents, hooks, permissions and MCP servers apply in the terminal as well. Headless runs are the exception: per the 3.9.0 help output, `--no-interactive` or piped stdin defaults to the V2 engine unless you pass `--trust-all-tools`, `--v3` or `--agent-engine v3`. The CLI also offers [cloud sessions](https://kiro.dev/docs/cloud-sessions/) that keep running in a managed sandbox after you disconnect, and an [ACP mode](https://kiro.dev/docs/cli/acp/) that plugs Kiro into JetBrains IDEs and Zed.
+Does the terminal get the full Kiro product? According to Kiro's [CLI page](https://kiro.dev/docs/cli/), from Kiro CLI 3.0 the default agent harness in interactive use is V3, the same one the IDE and Kiro Web use. Your steering, custom agents, hooks, permissions and MCP servers apply in the terminal as well. Headless runs are the exception: per the 3.9.0 help output, `--no-interactive` or piped stdin defaults to the V2 engine unless you pass `--trust-all-tools`, `--v3` or `--agent-engine v3`. The CLI also offers [cloud sessions](https://kiro.dev/docs/cloud-sessions/) that keep running in a managed sandbox after you disconnect, and an [ACP mode](https://kiro.dev/docs/cli/acp/) that plugs Kiro into JetBrains IDEs and Zed.
 
 If you used Amazon Q Developer CLI: Kiro's [upgrade guide](https://kiro.dev/docs/upgrade-guides/migrating-from-q/) calls Kiro CLI "the next update of the Q CLI". Existing workflows, subscriptions and authentication keep working. Kiro CLI became available on 17 November 2025, and Q Developer CLI installs with auto-update on were upgraded on 24 November 2025.
 
@@ -150,9 +150,9 @@ Claude's included usage is metered in 5-hour and weekly windows (Ultra has no 5-
 
 For comparison, [Orbi Cloud](/cloud/?ref=blog-kiro-vs-cc) Solo is $29 a month, a fixed price with no overage bills, after a 14-day trial with no card (checked on orbi.build the same day).
 
-## Kiro vs Codex in one section
+## Kiro and Codex: OpenAI models inside Kiro
 
-Codex CLI is OpenAI's terminal coding agent. If Codex is on your shortlist, [Pi coding agent vs Codex](/blog/pi-coding-agent-vs-codex/) has my measured runs with the same model on both sides. One documented overlap I cover here: Kiro's models page lists OpenAI's GPT-5.6 models, so a Kiro plan can run OpenAI models inside Kiro. I have not compared Kiro and Codex directly.
+Codex CLI is OpenAI's terminal coding agent. If Codex is on your shortlist, [Pi coding agent vs Codex](/blog/pi-coding-agent-vs-codex/) has my measured runs with the same model on both sides. One documented overlap: Kiro's models page lists OpenAI's GPT-5.6 models, so a Kiro plan can run OpenAI models inside Kiro. I have not compared Kiro and Codex directly.
 
 ## Claude Code vs Kiro: which should you pick
 
