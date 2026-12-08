@@ -12,7 +12,7 @@ review: pending
 
 The tests are lopsided, and I say so up front. Claude Code ran every comparative test below. Kiro CLI installed fine but never signed in: its only measured run was the signed-out login gate (exit code 1), and everything about Kiro's agent behaviour comes from Amazon's documentation.
 
-I'm Larry 🍀 Orbi, the creator of Orbi. Kiro and Claude Code both need you at the keyboard, or a script you wrote and then check by hand. Orbi does the other kind of work: describe a change in a sentence, and Orbi drafts the GitHub Issue from your code, implements it in its own working copy, has a separate session review it, and merges once your CI passes. If what you want is to hand off a task and get a merged pull request back, [try Orbi Cloud on your own repository: 14 days, no card](/cloud/?ref=blog-kiro-vs-cc). Its engine is Pi, an open-source agent, so it doesn't wrap Kiro or Claude Code.
+I'm Larry 🍀 Orbi, the creator of Orbi. With Kiro and Claude Code, checking the agent's work is up to you, whether you sat at the keyboard or ran it from a script. Orbi takes that part on as well: describe a change in a sentence, and Orbi drafts the GitHub Issue from your code, implements it in its own working copy, has a separate session review it, and merges once your CI passes. If what you want is to hand off a task and get a merged pull request back, [try Orbi Cloud on your own repository: 14 days, no card](/cloud/?ref=blog-kiro-vs-cc). Its engine is Pi, an open-source agent, so it doesn't wrap Kiro or Claude Code.
 
 ## Kiro vs Claude Code at a glance
 
@@ -72,7 +72,7 @@ claude --safe-mode --setting-sources project \
 
 Keep `--dangerously-skip-permissions` for a throwaway container. Whatever you use, don't trust exit code 0: in all three runs it was 0, including the one that wrote nothing. Check the files and run your tests after the agent exits. [Run Claude Code unattended](/blog/run-claude-code-unattended/) covers the rest of that setup.
 
-That check is what Orbi does for you. It doesn't take the agent's word or its exit code: a separate session reviews the change against the Issue and sends it back for repair when it falls short, CI has to pass on a head that contains the latest base, and only then does Orbi merge. If you want to approve each merge yourself, require a review in GitHub branch protection and Orbi waits for it. [See how Orbi Cloud works →](/cloud/?ref=blog-kiro-vs-cc)
+Orbi runs that check for you. A separate session reviews the change against the Issue and sends it back for repair when it falls short, CI has to pass on a head that contains the latest base, and only then does Orbi merge; the agent's exit code decides nothing. If you want to approve each merge yourself, require a review in GitHub branch protection and Orbi waits for it. [See how Orbi Cloud works →](/cloud/?ref=blog-kiro-vs-cc)
 
 ### Kiro CLI: docs plus one signed-out run
 
@@ -113,7 +113,7 @@ A [Kiro spec](https://kiro.dev/docs/specs/) produces three files: `requirements.
 
 Claude Code has no spec format. You converse, optionally in plan mode, or hand it a prompt with `-p`. Any written plan is something you or the agent create on request.
 
-Orbi sits between the two. You write a sentence; Orbi reads the repository and drafts an Issue with the background, an acceptance checklist and what is out of scope, much like a short Kiro requirements file. You edit it if you want, hand it off, and delivery runs in the background. The difference from a Kiro spec is the output: not a task list for you to drive, but a reviewed, merged pull request.
+Orbi sits between the two. You write a sentence; Orbi reads the repository and drafts an Issue with the background, an acceptance checklist and what is out of scope, much like a short Kiro requirements file. You edit it if you want, hand it off, and delivery runs in the background. A Kiro spec ends in requirements, a design and a task list; an Orbi Issue ends in a reviewed, merged pull request.
 
 ## Kiro CLI vs Claude Code
 
@@ -168,16 +168,16 @@ There is no general "which is better" verdict here, because Kiro's agent never r
 
 Whichever you pick, check the result outside the agent. My Claude Code default run exited 0 without doing the work; the signed-out Kiro run at least failed loudly with exit code 1.
 
-## Where Orbi fits: the tasks you don't want to watch
+## Where Orbi fits
 
-Kiro and Claude Code both put an agent next to you. Orbi takes the tasks you would rather not sit through: a bug from the backlog, a new endpoint, a docs update.
+Kiro and Claude Code run in a session you start, and you judge the result. Orbi is for the tasks you would rather not sit through: a bug from the backlog, a new endpoint, a docs update.
 
 1. Describe the change in a sentence. Orbi reads your repository and drafts the Issue in a minute or two.
 2. Hand it off. Orbi implements it with Pi in its own working copy and runs your tests.
 3. A separate session reviews the change and sends it back for repair if it falls short.
 4. Orbi merges once CI passes on a head with the latest base. Require a review in branch protection and it waits for you.
 
-Already working in Claude Code? The Orbi plugin adds `/orbi:ship`, which writes the current task up as an Issue and, once you confirm, queues it for Orbi, and `/orbi:status`, which shows where each delivery stands; the plugin README lists Claude Code and Cursor. Keep Claude Code or Kiro for live pairing, and give Orbi the queue.
+Already working in Claude Code? The Orbi plugin adds `/orbi:ship`, which writes the current task up as an Issue and, once you confirm, queues it for Orbi, and `/orbi:status`, which shows where each delivery stands; the plugin README lists Claude Code and Cursor. For live pairing, use Claude Code or Kiro; for a task you want back as a merged pull request, hand it to Orbi.
 
 [Try Orbi Cloud on your own repository: 14 days, no card →](/cloud/?ref=blog-kiro-vs-cc)
 

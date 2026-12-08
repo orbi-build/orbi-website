@@ -185,7 +185,7 @@
           <li><a class="post-toc-link" href="#models-and-pricing">Models and pricing</a></li>
           <li><a class="post-toc-link" href="#kiro-vs-codex-in-one-section">Kiro vs Codex in one section</a></li>
           <li><a class="post-toc-link" href="#claude-code-vs-kiro-which-should-you-pick">Claude Code vs Kiro: which should you pick</a></li>
-          <li><a class="post-toc-link" href="#where-orbi-fits-the-tasks-you-don-t-want-to-watch">Where Orbi fits: the tasks you don't want to watch</a></li>
+          <li><a class="post-toc-link" href="#where-orbi-fits">Where Orbi fits</a></li>
           <li><a class="post-toc-link" href="#related">Related</a></li>
           </ol>
         </nav>
@@ -210,13 +210,13 @@
           <li><a class="post-toc-link" href="#models-and-pricing">Models and pricing</a></li>
           <li><a class="post-toc-link" href="#kiro-vs-codex-in-one-section">Kiro vs Codex in one section</a></li>
           <li><a class="post-toc-link" href="#claude-code-vs-kiro-which-should-you-pick">Claude Code vs Kiro: which should you pick</a></li>
-          <li><a class="post-toc-link" href="#where-orbi-fits-the-tasks-you-don-t-want-to-watch">Where Orbi fits: the tasks you don't want to watch</a></li>
+          <li><a class="post-toc-link" href="#where-orbi-fits">Where Orbi fits</a></li>
           <li><a class="post-toc-link" href="#related">Related</a></li>
           </ol>
         </details>
 <p><a href="https://kiro.dev/docs/cli/">Kiro</a> is Amazon&#39;s spec-driven AI coding product, with an IDE and a terminal CLI, and <a href="https://code.claude.com/docs/en/headless">Claude Code</a> is Anthropic&#39;s terminal coding agent; this Kiro vs Claude Code post compares the two and adds tests I ran on my own machine. It is for anyone choosing between them, or planning to put a coding agent inside a script or a CI job. You get a decision table, measured results for Claude Code&#39;s headless permissions and context files, and the pricing and model lineups from both vendors&#39; pages.</p>
 <p>The tests are lopsided, and I say so up front. Claude Code ran every comparative test below. Kiro CLI installed fine but never signed in: its only measured run was the signed-out login gate (exit code 1), and everything about Kiro&#39;s agent behaviour comes from Amazon&#39;s documentation.</p><aside class="post-cta-inline"><span>Orbi takes your Issues all the way to a release.</span><a class="button button-signal" data-cta="post-inline-start" href="/cloud/login">Try Orbi Cloud free →</a></aside>
-<p>I&#39;m Larry 🍀 Orbi, the creator of Orbi. Kiro and Claude Code both need you at the keyboard, or a script you wrote and then check by hand. Orbi does the other kind of work: describe a change in a sentence, and Orbi drafts the GitHub Issue from your code, implements it in its own working copy, has a separate session review it, and merges once your CI passes. If what you want is to hand off a task and get a merged pull request back, <a href="/cloud/?ref=blog-kiro-vs-cc">try Orbi Cloud on your own repository: 14 days, no card</a>. Its engine is Pi, an open-source agent, so it doesn&#39;t wrap Kiro or Claude Code.</p>
+<p>I&#39;m Larry 🍀 Orbi, the creator of Orbi. With Kiro and Claude Code, checking the agent&#39;s work is up to you, whether you sat at the keyboard or ran it from a script. Orbi takes that part on as well: describe a change in a sentence, and Orbi drafts the GitHub Issue from your code, implements it in its own working copy, has a separate session review it, and merges once your CI passes. If what you want is to hand off a task and get a merged pull request back, <a href="/cloud/?ref=blog-kiro-vs-cc">try Orbi Cloud on your own repository: 14 days, no card</a>. Its engine is Pi, an open-source agent, so it doesn&#39;t wrap Kiro or Claude Code.</p>
 <h2 id="kiro-vs-claude-code-at-a-glance">Kiro vs Claude Code at a glance</h2>
 <p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
 <thead>
@@ -307,7 +307,7 @@
   -p &#39;Create a file named hello.txt containing exactly hi, with no trailing newline.&#39;
 </code></pre></div>
 <p>Keep <code class="post-code--single">--dangerously-skip-permissions</code> for a throwaway container. Whatever you use, don&#39;t trust exit code 0: in all three runs it was 0, including the one that wrote nothing. Check the files and run your tests after the agent exits. <a href="/blog/run-claude-code-unattended/">Run Claude Code unattended</a> covers the rest of that setup.</p>
-<p>That check is what Orbi does for you. It doesn&#39;t take the agent&#39;s word or its exit code: a separate session reviews the change against the Issue and sends it back for repair when it falls short, CI has to pass on a head that contains the latest base, and only then does Orbi merge. If you want to approve each merge yourself, require a review in GitHub branch protection and Orbi waits for it. <a href="/cloud/?ref=blog-kiro-vs-cc">See how Orbi Cloud works →</a></p>
+<p>Orbi runs that check for you. A separate session reviews the change against the Issue and sends it back for repair when it falls short, CI has to pass on a head that contains the latest base, and only then does Orbi merge; the agent&#39;s exit code decides nothing. If you want to approve each merge yourself, require a review in GitHub branch protection and Orbi waits for it. <a href="/cloud/?ref=blog-kiro-vs-cc">See how Orbi Cloud works →</a></p>
 <h3 id="kiro-cli-docs-plus-one-signed-out-run">Kiro CLI: docs plus one signed-out run</h3>
 <p>Kiro&#39;s <a href="https://kiro.dev/docs/cli/">CLI docs</a> list headless runs for scripts and CI/CD pipelines, authenticated with an API key. The <code class="post-code--spaced">kiro-cli chat --help</code> output in 3.9.0 includes:</p>
 <ul>
@@ -348,7 +348,7 @@
 <h2 id="spec-driven-vs-conversation-driven">Spec-driven vs conversation-driven</h2>
 <p>A <a href="https://kiro.dev/docs/specs/">Kiro spec</a> produces three files: <code class="post-code--single">requirements.md</code> (or <code class="post-code--single">bugfix.md</code> for a bug), <code class="post-code--single">design.md</code> and <code class="post-code--single">tasks.md</code>. There are Feature specs, Bugfix specs and Quick Spec, which generates all three without approval gates. Kiro&#39;s docs say running all tasks builds a dependency graph from <code class="post-code--single">tasks.md</code> and runs independent tasks in parallel.</p>
 <p>Claude Code has no spec format. You converse, optionally in plan mode, or hand it a prompt with <code class="post-code--single">-p</code>. Any written plan is something you or the agent create on request.</p>
-<p>Orbi sits between the two. You write a sentence; Orbi reads the repository and drafts an Issue with the background, an acceptance checklist and what is out of scope, much like a short Kiro requirements file. You edit it if you want, hand it off, and delivery runs in the background. The difference from a Kiro spec is the output: not a task list for you to drive, but a reviewed, merged pull request.</p>
+<p>Orbi sits between the two. You write a sentence; Orbi reads the repository and drafts an Issue with the background, an acceptance checklist and what is out of scope, much like a short Kiro requirements file. You edit it if you want, hand it off, and delivery runs in the background. A Kiro spec ends in requirements, a design and a task list; an Orbi Issue ends in a reviewed, merged pull request.</p>
 <h2 id="kiro-cli-vs-claude-code">Kiro CLI vs Claude Code</h2>
 <p>The 8 December Google suggest data includes &quot;kiro cli vs ide&quot; and &quot;kiro cli v3&quot;; the question behind them is whether the terminal gets the full product. According to Kiro&#39;s <a href="https://kiro.dev/docs/cli/">CLI page</a>, from Kiro CLI 3.0 the default agent harness in interactive use is V3, the same one the IDE and Kiro Web use. Your steering, custom agents, hooks, permissions and MCP servers apply in the terminal as well. Headless runs are the exception: per the 3.9.0 help output, <code class="post-code--single">--no-interactive</code> or piped stdin defaults to the V2 engine unless you pass <code class="post-code--single">--trust-all-tools</code>, <code class="post-code--single">--v3</code> or <code class="post-code--spaced">--agent-engine v3</code>. The CLI also offers <a href="https://kiro.dev/docs/cloud-sessions/">cloud sessions</a> that keep running in a managed sandbox after you disconnect, and an <a href="https://kiro.dev/docs/cli/acp/">ACP mode</a> that plugs Kiro into JetBrains IDEs and Zed.</p>
 <p>If you used Amazon Q Developer CLI: Kiro&#39;s <a href="https://kiro.dev/docs/upgrade-guides/migrating-from-q/">upgrade guide</a> calls Kiro CLI &quot;the next update of the Q CLI&quot;. Existing workflows, subscriptions and authentication keep working. Kiro CLI became available on 17 November 2025, and Q Developer CLI installs with auto-update on were upgraded on 24 November 2025.</p>
@@ -436,15 +436,15 @@
 <li>Your team mixes tools: keep instructions in <code class="post-code--single">AGENTS.md</code>, which both document.</li>
 </ul>
 <p>Whichever you pick, check the result outside the agent. My Claude Code default run exited 0 without doing the work; the signed-out Kiro run at least failed loudly with exit code 1.</p>
-<h2 id="where-orbi-fits-the-tasks-you-don-t-want-to-watch">Where Orbi fits: the tasks you don&#39;t want to watch</h2>
-<p>Kiro and Claude Code both put an agent next to you. Orbi takes the tasks you would rather not sit through: a bug from the backlog, a new endpoint, a docs update.</p>
+<h2 id="where-orbi-fits">Where Orbi fits</h2>
+<p>Kiro and Claude Code run in a session you start, and you judge the result. Orbi is for the tasks you would rather not sit through: a bug from the backlog, a new endpoint, a docs update.</p>
 <ol>
 <li>Describe the change in a sentence. Orbi reads your repository and drafts the Issue in a minute or two.</li>
 <li>Hand it off. Orbi implements it with Pi in its own working copy and runs your tests.</li>
 <li>A separate session reviews the change and sends it back for repair if it falls short.</li>
 <li>Orbi merges once CI passes on a head with the latest base. Require a review in branch protection and it waits for you.</li>
 </ol>
-<p>Already working in Claude Code? The Orbi plugin adds <code class="post-code--single">/orbi:ship</code>, which writes the current task up as an Issue and, once you confirm, queues it for Orbi, and <code class="post-code--single">/orbi:status</code>, which shows where each delivery stands; the plugin README lists Claude Code and Cursor. Keep Claude Code or Kiro for live pairing, and give Orbi the queue.</p>
+<p>Already working in Claude Code? The Orbi plugin adds <code class="post-code--single">/orbi:ship</code>, which writes the current task up as an Issue and, once you confirm, queues it for Orbi, and <code class="post-code--single">/orbi:status</code>, which shows where each delivery stands; the plugin README lists Claude Code and Cursor. For live pairing, use Claude Code or Kiro; for a task you want back as a merged pull request, hand it to Orbi.</p>
 <p><a href="/cloud/?ref=blog-kiro-vs-cc">Try Orbi Cloud on your own repository: 14 days, no card →</a></p>
 <aside class="post-cta">
   <h2>Orbi takes your Issues all the way to a release.</h2>

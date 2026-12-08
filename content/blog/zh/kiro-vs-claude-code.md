@@ -1,7 +1,7 @@
 ---
 title: Kiro 与 Claude Code 对比：实测与选型
 date: 2026-12-08
-summary: 我实测了 Claude Code 在 headless 模式下的权限与上下文文件；Kiro CLI 已安装但未登录，其部分以官方文档为准。附价格、模型与选型建议。
+summary: 我实测了 Claude Code 在 headless 模式下的权限与上下文文件；Kiro CLI 已安装但未登录，相关内容以官方文档为准。附价格、模型与选型建议。
 lang: zh
 author: Larry 🍀 Orbi
 image: /img/blog-kiro-vs-claude-code-card.png
@@ -11,9 +11,9 @@ review: pending
 
 [Kiro](https://kiro.dev/docs/cli/) 是亚马逊做的规格驱动 AI 编程产品，有 IDE 也有终端 CLI；[Claude Code](https://code.claude.com/docs/en/headless) 是 Anthropic 的终端编程 agent。这篇 Kiro 与 Claude Code 对比写给正在二选一、或者想把编程 agent 塞进脚本和 CI 的人。读完你能拿到一张决策表、Claude Code 在 headless 模式下权限和上下文文件的实测结果，以及两家官网上的价格和模型。
 
-先说清楚，测试是偏科的：下面所有对比实验跑的都是 Claude Code。Kiro CLI 装好了但没登录，它唯一一次实测是未登录时的登录门（退出码 1），关于 Kiro agent 行为的内容都来自亚马逊的文档。
+先说清楚，测试是偏科的：下面所有对比实验跑的都是 Claude Code。Kiro CLI 装好了但没登录，它唯一一次跑提示词就停在未登录的登录门（退出码 1），关于 Kiro agent 行为的内容都来自亚马逊的文档。
 
-我是 Larry 🍀 Orbi，Orbi 的创始人。Kiro 和 Claude Code 都要你守在键盘前，或者写个脚本跑完再自己核对。Orbi 做的是另一类活：用一句话说要改什么，Orbi 读你的代码起草 GitHub Issue，在自己的工作副本里实现，交给另一个会话评审，CI 通过就合并。如果你要的是把任务交出去、拿回一个合并好的 PR，[在自己的仓库上试用 Orbi Cloud：14 天，不用绑卡](/zh/cloud/?ref=blog-kiro-vs-cc)。它的引擎是开源 agent Pi，不是在 Kiro 或 Claude Code 外面套壳。
+我是 Larry 🍀 Orbi，Orbi 的创始人。用 Kiro 和 Claude Code，agent 干完的活要你自己核对，不管你是守在键盘前还是用脚本跑。Orbi 连核对也包了：用一句话说要改什么，Orbi 读你的代码起草 GitHub Issue，在自己的工作副本里实现，交给另一个会话评审，CI 通过就合并。如果你要的是把任务交出去、拿回一个合并好的 PR，[在自己的仓库上试用 Orbi Cloud：14 天，不用绑卡](/zh/cloud/?ref=blog-kiro-vs-cc)。它的引擎是开源 agent Pi，不是在 Kiro 或 Claude Code 外面套壳。
 
 ## Kiro 与 Claude Code 一表看懂
 
@@ -73,7 +73,7 @@ claude --safe-mode --setting-sources project \
 
 `--dangerously-skip-permissions` 只留给用完即弃的容器。不管用哪种，别信退出码 0：三次都是 0，包括什么都没写的那次。agent 退出后要自己查文件、跑测试。[无人值守运行 Claude Code](/zh/blog/run-claude-code-unattended/) 讲了其余的配置。
 
-这一步核对，Orbi 替你做了。它不看 agent 怎么说，也不看退出码：另一个会话对照 Issue 评审改动，不达标就打回去修；CI 必须在包含最新基线的提交上通过，Orbi 才合并。想每次合并都自己批，在 GitHub 分支保护里要求评审，Orbi 会等你点头。[看看 Orbi Cloud 怎么运转 →](/zh/cloud/?ref=blog-kiro-vs-cc)
+这一步核对，Orbi 替你做了。Orbi 用另一个会话对照 Issue 评审改动，不达标就打回去修；CI 必须在包含最新基线的提交上通过，Orbi 才合并，agent 的退出码不作数。想每次合并都自己批，在 GitHub 分支保护里要求评审，Orbi 会等你点头。[看看 Orbi Cloud 怎么运转 →](/zh/cloud/?ref=blog-kiro-vs-cc)
 
 ### Kiro CLI：文档加一次未登录运行
 
@@ -114,11 +114,11 @@ Kiro 把指令文件叫 [steering](https://kiro.dev/docs/steering/)。工作区�
 
 Claude Code 没有规格格式。你跟它对话（可以开 plan 模式），或者用 `-p` 丢一条提示词。要有书面计划，得你或 agent 按要求另写。
 
-Orbi 正好在两者之间。你写一句话，Orbi 读仓库，起草一份 Issue：背景、验收清单、不做什么，很像一份精简的 Kiro 需求文件。你可以改，改完交出去，交付在后台跑。和 Kiro spec 的区别在产出：不是一份等你来推进的任务清单，而是一个评审过、合并好的 PR。
+Orbi 正好在两者之间。你写一句话，Orbi 读仓库，起草一份 Issue：背景、验收清单、不做什么，很像一份精简的 Kiro 需求文件。你可以改，改完交出去，交付在后台跑。Kiro spec 最后得到需求、设计和任务清单，Orbi 的 Issue 最后得到一个评审过、已合并的 PR。
 
 ## Kiro CLI 与 Claude Code
 
-12 月 8 日的 Google 联想词里有「kiro cli vs ide」和「kiro cli v3」，大家想问的是终端里能不能用上完整产品。按 Kiro 的 [CLI 页面](https://kiro.dev/docs/cli/)，从 Kiro CLI 3.0 起，交互使用时默认的 agent harness 是 V3，和 IDE、Kiro Web 是同一套；你的 steering、自定义 agents、hooks、权限和 MCP servers 在终端里同样生效。headless 是例外：按 3.9.0 的帮助输出，`--no-interactive` 或管道输入默认走 V2 引擎，除非传 `--trust-all-tools`、`--v3` 或 `--agent-engine v3`。CLI 还有[云端会话](https://kiro.dev/docs/cloud-sessions/)，断开连接后在托管沙箱里继续跑；以及 [ACP 模式](https://kiro.dev/docs/cli/acp/)，能把 Kiro 接进 JetBrains IDE 和 Zed。
+12 月 8 日的 Google 联想词里有「kiro cli vs ide」和「kiro cli v3」，大家想问的是终端里能不能用上完整产品。按 Kiro 的 [CLI 页面](https://kiro.dev/docs/cli/)，从 Kiro CLI 3.0 起，交互使用时默认的 agent harness 是 V3，和 IDE、Kiro Web 是同一套；你的 steering、自定义 agents、hooks、权限和 MCP servers 在终端里同样生效。headless 是例外，默认走 V2 引擎，见上文权限一节。CLI 还有[云端会话](https://kiro.dev/docs/cloud-sessions/)，断开连接后在托管沙箱里继续跑；以及 [ACP 模式](https://kiro.dev/docs/cli/acp/)，能把 Kiro 接进 JetBrains IDE 和 Zed。
 
 用过 Amazon Q Developer CLI 的话：Kiro 的[升级指南](https://kiro.dev/docs/upgrade-guides/migrating-from-q/)把 Kiro CLI 称作 Q CLI 的下一次更新，原有的工作流、订阅和认证都能继续用。Kiro CLI 2025 年 11 月 17 日上线，开了自动更新的 Q Developer CLI 在 2025 年 11 月 24 日被升级过去。
 
@@ -169,16 +169,16 @@ Kiro 的 agent 没跑起来，所以这里不下「哪个更好」的笼统结�
 
 不管选哪个，结果都要在 agent 之外核对。我的 Claude Code 默认那次没干活却退出码 0；未登录的 Kiro 至少老老实实地以退出码 1 报错。
 
-## Orbi 适合哪类任务：你不想盯着的那些
+## 交给 Orbi 的任务
 
-Kiro 和 Claude Code 都是在你旁边放一个 agent。Orbi 接的是你不想守着的任务：积压里的 bug、一个新接口、一段文档更新。
+Kiro 和 Claude Code 都在你启动的会话里干活，结果由你来判断。Orbi 接的是你不想守着的任务：积压里的 bug、一个新接口、一段文档更新。
 
 1. 用一句话说要改什么。Orbi 读你的仓库，一两分钟起草好 Issue。
 2. 交出去。Orbi 用 Pi 在自己的工作副本里实现，跑你的测试。
 3. 另一个会话评审改动，不达标就打回去修。
 4. CI 在包含最新基线的提交上通过，Orbi 就合并。在分支保护里要求评审的话，它会等你批准。
 
-已经在用 Claude Code？Orbi 插件加了 `/orbi:ship`，把手上的任务写成 Issue，你确认后排进 Orbi 的交付队列；还有 `/orbi:status`，看每个交付走到哪一步。插件说明列的是 Claude Code 和 Cursor。实时结对继续用 Claude Code 或 Kiro，排着队的活交给 Orbi。
+已经在用 Claude Code？Orbi 插件加了 `/orbi:ship`，把手上的任务写成 Issue，你确认后排进 Orbi 的交付队列；还有 `/orbi:status`，看每个交付走到哪一步。插件说明列的是 Claude Code 和 Cursor。要实时结对，用 Claude Code 或 Kiro；想交出去、拿回一个合并好的 PR，交给 Orbi。
 
 [在自己的仓库上试用 Orbi Cloud：14 天，不用绑卡 →](/zh/cloud/?ref=blog-kiro-vs-cc)
 

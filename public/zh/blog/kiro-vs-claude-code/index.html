@@ -4,19 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kiro 与 Claude Code 对比：实测与选型 | Orbi</title>
-  <meta name="description" content="我实测了 Claude Code 在 headless 模式下的权限与上下文文件；Kiro CLI 已安装但未登录，其部分以官方文档为准。附价格、模型与选型建议。">
+  <meta name="description" content="我实测了 Claude Code 在 headless 模式下的权限与上下文文件；Kiro CLI 已安装但未登录，相关内容以官方文档为准。附价格、模型与选型建议。">
   <link rel="canonical" href="https://orbi.build/zh/blog/kiro-vs-claude-code/">
   <link rel="alternate" hreflang="en" href="https://orbi.build/blog/kiro-vs-claude-code/">
   <link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/kiro-vs-claude-code/">
   <link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/kiro-vs-claude-code/">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Kiro 与 Claude Code 对比：实测与选型">
-  <meta property="og:description" content="我实测了 Claude Code 在 headless 模式下的权限与上下文文件；Kiro CLI 已安装但未登录，其部分以官方文档为准。附价格、模型与选型建议。">
+  <meta property="og:description" content="我实测了 Claude Code 在 headless 模式下的权限与上下文文件；Kiro CLI 已安装但未登录，相关内容以官方文档为准。附价格、模型与选型建议。">
   <meta property="og:url" content="https://orbi.build/zh/blog/kiro-vs-claude-code/">
   <meta property="og:image" content="https://orbi.build/img/blog-kiro-vs-claude-code-card.png">
   <meta property="og:image:alt" content="Kiro 与 Claude Code 对比：实测与选型">
   <meta property="article:published_time" content="2026-12-08">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Kiro 与 Claude Code 对比：实测与选型","datePublished":"2026-12-08","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/zh/blog/kiro-vs-claude-code/","image":"https://orbi.build/img/blog-kiro-vs-claude-code-card.png","inLanguage":"zh-CN","description":"我实测了 Claude Code 在 headless 模式下的权限与上下文文件；Kiro CLI 已安装但未登录，其部分以官方文档为准。附价格、模型与选型建议。","url":"https://orbi.build/zh/blog/kiro-vs-claude-code/"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Kiro 与 Claude Code 对比：实测与选型","datePublished":"2026-12-08","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/zh/blog/kiro-vs-claude-code/","image":"https://orbi.build/img/blog-kiro-vs-claude-code-card.png","inLanguage":"zh-CN","description":"我实测了 Claude Code 在 headless 模式下的权限与上下文文件；Kiro CLI 已安装但未登录，相关内容以官方文档为准。附价格、模型与选型建议。","url":"https://orbi.build/zh/blog/kiro-vs-claude-code/"}</script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#06151b">
 
@@ -159,7 +159,7 @@
           <h1 id="post-title">Kiro 与 Claude Code 对比：实测与选型</h1>
           <p class="post-byline"><a href="/zh/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-12-08">2026-12-08</time></p>
 
-          <p class="hero-lede">我实测了 Claude Code 在 headless 模式下的权限与上下文文件；Kiro CLI 已安装但未登录，其部分以官方文档为准。附价格、模型与选型建议。</p>
+          <p class="hero-lede">我实测了 Claude Code 在 headless 模式下的权限与上下文文件；Kiro CLI 已安装但未登录，相关内容以官方文档为准。附价格、模型与选型建议。</p>
         </section>
       </div>
     </div>
@@ -185,7 +185,7 @@
           <li><a class="post-toc-link" href="#模型与价格">模型与价格</a></li>
           <li><a class="post-toc-link" href="#顺带说说-kiro-与-codex">顺带说说 Kiro 与 Codex</a></li>
           <li><a class="post-toc-link" href="#选-kiro-还是-claude-code">选 Kiro 还是 Claude Code</a></li>
-          <li><a class="post-toc-link" href="#orbi-适合哪类任务-你不想盯着的那些">Orbi 适合哪类任务：你不想盯着的那些</a></li>
+          <li><a class="post-toc-link" href="#交给-orbi-的任务">交给 Orbi 的任务</a></li>
           <li><a class="post-toc-link" href="#相关">相关</a></li>
           </ol>
         </nav>
@@ -210,13 +210,13 @@
           <li><a class="post-toc-link" href="#模型与价格">模型与价格</a></li>
           <li><a class="post-toc-link" href="#顺带说说-kiro-与-codex">顺带说说 Kiro 与 Codex</a></li>
           <li><a class="post-toc-link" href="#选-kiro-还是-claude-code">选 Kiro 还是 Claude Code</a></li>
-          <li><a class="post-toc-link" href="#orbi-适合哪类任务-你不想盯着的那些">Orbi 适合哪类任务：你不想盯着的那些</a></li>
+          <li><a class="post-toc-link" href="#交给-orbi-的任务">交给 Orbi 的任务</a></li>
           <li><a class="post-toc-link" href="#相关">相关</a></li>
           </ol>
         </details>
 <p><a href="https://kiro.dev/docs/cli/">Kiro</a> 是亚马逊做的规格驱动 AI 编程产品，有 IDE 也有终端 CLI；<a href="https://code.claude.com/docs/en/headless">Claude Code</a> 是 Anthropic 的终端编程 agent。这篇 Kiro 与 Claude Code 对比写给正在二选一、或者想把编程 agent 塞进脚本和 CI 的人。读完你能拿到一张决策表、Claude Code 在 headless 模式下权限和上下文文件的实测结果，以及两家官网上的价格和模型。</p>
-<p>先说清楚，测试是偏科的：下面所有对比实验跑的都是 Claude Code。Kiro CLI 装好了但没登录，它唯一一次实测是未登录时的登录门（退出码 1），关于 Kiro agent 行为的内容都来自亚马逊的文档。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a></aside>
-<p>我是 Larry 🍀 Orbi，Orbi 的创始人。Kiro 和 Claude Code 都要你守在键盘前，或者写个脚本跑完再自己核对。Orbi 做的是另一类活：用一句话说要改什么，Orbi 读你的代码起草 GitHub Issue，在自己的工作副本里实现，交给另一个会话评审，CI 通过就合并。如果你要的是把任务交出去、拿回一个合并好的 PR，<a href="/zh/cloud/?ref=blog-kiro-vs-cc">在自己的仓库上试用 Orbi Cloud：14 天，不用绑卡</a>。它的引擎是开源 agent Pi，不是在 Kiro 或 Claude Code 外面套壳。</p>
+<p>先说清楚，测试是偏科的：下面所有对比实验跑的都是 Claude Code。Kiro CLI 装好了但没登录，它唯一一次跑提示词就停在未登录的登录门（退出码 1），关于 Kiro agent 行为的内容都来自亚马逊的文档。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a></aside>
+<p>我是 Larry 🍀 Orbi，Orbi 的创始人。用 Kiro 和 Claude Code，agent 干完的活要你自己核对，不管你是守在键盘前还是用脚本跑。Orbi 连核对也包了：用一句话说要改什么，Orbi 读你的代码起草 GitHub Issue，在自己的工作副本里实现，交给另一个会话评审，CI 通过就合并。如果你要的是把任务交出去、拿回一个合并好的 PR，<a href="/zh/cloud/?ref=blog-kiro-vs-cc">在自己的仓库上试用 Orbi Cloud：14 天，不用绑卡</a>。它的引擎是开源 agent Pi，不是在 Kiro 或 Claude Code 外面套壳。</p>
 <h2 id="kiro-与-claude-code-一表看懂">Kiro 与 Claude Code 一表看懂</h2>
 <p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
 <thead>
@@ -307,7 +307,7 @@
   -p &#39;Create a file named hello.txt containing exactly hi, with no trailing newline.&#39;
 </code></pre></div>
 <p><code class="post-code--single">--dangerously-skip-permissions</code> 只留给用完即弃的容器。不管用哪种，别信退出码 0：三次都是 0，包括什么都没写的那次。agent 退出后要自己查文件、跑测试。<a href="/zh/blog/run-claude-code-unattended/">无人值守运行 Claude Code</a> 讲了其余的配置。</p>
-<p>这一步核对，Orbi 替你做了。它不看 agent 怎么说，也不看退出码：另一个会话对照 Issue 评审改动，不达标就打回去修；CI 必须在包含最新基线的提交上通过，Orbi 才合并。想每次合并都自己批，在 GitHub 分支保护里要求评审，Orbi 会等你点头。<a href="/zh/cloud/?ref=blog-kiro-vs-cc">看看 Orbi Cloud 怎么运转 →</a></p>
+<p>这一步核对，Orbi 替你做了。Orbi 用另一个会话对照 Issue 评审改动，不达标就打回去修；CI 必须在包含最新基线的提交上通过，Orbi 才合并，agent 的退出码不作数。想每次合并都自己批，在 GitHub 分支保护里要求评审，Orbi 会等你点头。<a href="/zh/cloud/?ref=blog-kiro-vs-cc">看看 Orbi Cloud 怎么运转 →</a></p>
 <h3 id="kiro-cli-文档加一次未登录运行">Kiro CLI：文档加一次未登录运行</h3>
 <p>Kiro 的 <a href="https://kiro.dev/docs/cli/">CLI 文档</a>写了可以在脚本和 CI/CD 流水线里 headless 运行，用 API key 认证。3.9.0 的 <code class="post-code--spaced">kiro-cli chat --help</code> 里有这些参数：</p>
 <ul>
@@ -348,9 +348,9 @@
 <h2 id="规格驱动与对话驱动">规格驱动与对话驱动</h2>
 <p>一个 <a href="https://kiro.dev/docs/specs/">Kiro spec</a> 会生成三份文件：<code class="post-code--single">requirements.md</code>（修 bug 时是 <code class="post-code--single">bugfix.md</code>）、<code class="post-code--single">design.md</code> 和 <code class="post-code--single">tasks.md</code>。分 Feature spec、Bugfix spec 和 Quick Spec，最后一种一次生成三份、不设审批关口。Kiro 文档说「运行全部任务」时会从 <code class="post-code--single">tasks.md</code> 建依赖图，互不依赖的任务并行跑。</p>
 <p>Claude Code 没有规格格式。你跟它对话（可以开 plan 模式），或者用 <code class="post-code--single">-p</code> 丢一条提示词。要有书面计划，得你或 agent 按要求另写。</p>
-<p>Orbi 正好在两者之间。你写一句话，Orbi 读仓库，起草一份 Issue：背景、验收清单、不做什么，很像一份精简的 Kiro 需求文件。你可以改，改完交出去，交付在后台跑。和 Kiro spec 的区别在产出：不是一份等你来推进的任务清单，而是一个评审过、合并好的 PR。</p>
+<p>Orbi 正好在两者之间。你写一句话，Orbi 读仓库，起草一份 Issue：背景、验收清单、不做什么，很像一份精简的 Kiro 需求文件。你可以改，改完交出去，交付在后台跑。Kiro spec 最后得到需求、设计和任务清单，Orbi 的 Issue 最后得到一个评审过、已合并的 PR。</p>
 <h2 id="kiro-cli-与-claude-code">Kiro CLI 与 Claude Code</h2>
-<p>12 月 8 日的 Google 联想词里有「kiro cli vs ide」和「kiro cli v3」，大家想问的是终端里能不能用上完整产品。按 Kiro 的 <a href="https://kiro.dev/docs/cli/">CLI 页面</a>，从 Kiro CLI 3.0 起，交互使用时默认的 agent harness 是 V3，和 IDE、Kiro Web 是同一套；你的 steering、自定义 agents、hooks、权限和 MCP servers 在终端里同样生效。headless 是例外：按 3.9.0 的帮助输出，<code class="post-code--single">--no-interactive</code> 或管道输入默认走 V2 引擎，除非传 <code class="post-code--single">--trust-all-tools</code>、<code class="post-code--single">--v3</code> 或 <code class="post-code--spaced">--agent-engine v3</code>。CLI 还有<a href="https://kiro.dev/docs/cloud-sessions/">云端会话</a>，断开连接后在托管沙箱里继续跑；以及 <a href="https://kiro.dev/docs/cli/acp/">ACP 模式</a>，能把 Kiro 接进 JetBrains IDE 和 Zed。</p>
+<p>12 月 8 日的 Google 联想词里有「kiro cli vs ide」和「kiro cli v3」，大家想问的是终端里能不能用上完整产品。按 Kiro 的 <a href="https://kiro.dev/docs/cli/">CLI 页面</a>，从 Kiro CLI 3.0 起，交互使用时默认的 agent harness 是 V3，和 IDE、Kiro Web 是同一套；你的 steering、自定义 agents、hooks、权限和 MCP servers 在终端里同样生效。headless 是例外，默认走 V2 引擎，见上文权限一节。CLI 还有<a href="https://kiro.dev/docs/cloud-sessions/">云端会话</a>，断开连接后在托管沙箱里继续跑；以及 <a href="https://kiro.dev/docs/cli/acp/">ACP 模式</a>，能把 Kiro 接进 JetBrains IDE 和 Zed。</p>
 <p>用过 Amazon Q Developer CLI 的话：Kiro 的<a href="https://kiro.dev/docs/upgrade-guides/migrating-from-q/">升级指南</a>把 Kiro CLI 称作 Q CLI 的下一次更新，原有的工作流、订阅和认证都能继续用。Kiro CLI 2025 年 11 月 17 日上线，开了自动更新的 Q Developer CLI 在 2025 年 11 月 24 日被升级过去。</p>
 <p>Claude Code 以终端为主。<code class="post-code--single">-p</code> 跑一条提示词就退出，权限模式和 <code class="post-code--single">--allowedTools</code> 决定无人值守时能做什么，插件可以加技能和命令，Orbi 的 <code class="post-code--single">/orbi:</code> 命令就是这么装进来的。</p>
 <p>单说 CLI：在我的机器上，给了权限之后 Claude Code 完成了 headless 写文件；Kiro CLI headless 模式里 agent 那一半我没测到。</p>
@@ -436,15 +436,15 @@
 <li>团队混用多个工具：指令放在 <code class="post-code--single">AGENTS.md</code>，两边文档都写了支持。</li>
 </ul>
 <p>不管选哪个，结果都要在 agent 之外核对。我的 Claude Code 默认那次没干活却退出码 0；未登录的 Kiro 至少老老实实地以退出码 1 报错。</p>
-<h2 id="orbi-适合哪类任务-你不想盯着的那些">Orbi 适合哪类任务：你不想盯着的那些</h2>
-<p>Kiro 和 Claude Code 都是在你旁边放一个 agent。Orbi 接的是你不想守着的任务：积压里的 bug、一个新接口、一段文档更新。</p>
+<h2 id="交给-orbi-的任务">交给 Orbi 的任务</h2>
+<p>Kiro 和 Claude Code 都在你启动的会话里干活，结果由你来判断。Orbi 接的是你不想守着的任务：积压里的 bug、一个新接口、一段文档更新。</p>
 <ol>
 <li>用一句话说要改什么。Orbi 读你的仓库，一两分钟起草好 Issue。</li>
 <li>交出去。Orbi 用 Pi 在自己的工作副本里实现，跑你的测试。</li>
 <li>另一个会话评审改动，不达标就打回去修。</li>
 <li>CI 在包含最新基线的提交上通过，Orbi 就合并。在分支保护里要求评审的话，它会等你批准。</li>
 </ol>
-<p>已经在用 Claude Code？Orbi 插件加了 <code class="post-code--single">/orbi:ship</code>，把手上的任务写成 Issue，你确认后排进 Orbi 的交付队列；还有 <code class="post-code--single">/orbi:status</code>，看每个交付走到哪一步。插件说明列的是 Claude Code 和 Cursor。实时结对继续用 Claude Code 或 Kiro，排着队的活交给 Orbi。</p>
+<p>已经在用 Claude Code？Orbi 插件加了 <code class="post-code--single">/orbi:ship</code>，把手上的任务写成 Issue，你确认后排进 Orbi 的交付队列；还有 <code class="post-code--single">/orbi:status</code>，看每个交付走到哪一步。插件说明列的是 Claude Code 和 Cursor。要实时结对，用 Claude Code 或 Kiro；想交出去、拿回一个合并好的 PR，交给 Orbi。</p>
 <p><a href="/zh/cloud/?ref=blog-kiro-vs-cc">在自己的仓库上试用 Orbi Cloud：14 天，不用绑卡 →</a></p>
 <aside class="post-cta">
   <h2>Orbi 把你的 Issue 一路做到发版。</h2>
