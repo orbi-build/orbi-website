@@ -5,7 +5,6 @@ summary: Kiro vs Claude Code: I tested Claude Code's headless permissions and co
 lang: en
 author: Larry 🍀 Orbi
 image: /img/blog-kiro-vs-claude-code-card.png
-review: pending
 ---
 
 [Kiro](https://kiro.dev/docs/cli/) is Amazon's spec-driven AI coding product, with an IDE and a terminal CLI, and [Claude Code](https://code.claude.com/docs/en/headless) is Anthropic's terminal coding agent; this Kiro vs Claude Code post compares the two and adds tests I ran on my own machine. It is for anyone choosing between them, or planning to put a coding agent inside a script or a CI job. You get a decision table, measured results for Claude Code's headless permissions and context files, and the pricing and model lineups from both vendors' pages.

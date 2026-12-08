@@ -6,7 +6,6 @@ lang: zh
 author: Larry 🍀 Orbi
 image: /img/blog-kiro-vs-claude-code-card.png
 mirror: kiro-vs-claude-code
-review: pending
 ---
 
 [Kiro](https://kiro.dev/docs/cli/) 是亚马逊做的规格驱动 AI 编程产品，有 IDE 也有终端 CLI；[Claude Code](https://code.claude.com/docs/en/headless) 是 Anthropic 的终端编程 agent。这篇 Kiro 与 Claude Code 对比写给正在二选一、或者想把编程 agent 塞进脚本和 CI 的人。读完你能拿到一张决策表、Claude Code 在 headless 模式下权限和上下文文件的实测结果，以及两家官网上的价格和模型。
