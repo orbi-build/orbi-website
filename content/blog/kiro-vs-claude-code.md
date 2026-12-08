@@ -18,7 +18,7 @@ I'm Larry 🍀 Orbi, the creator of Orbi. With Kiro and Claude Code, checking th
 
 | What you want | Start with | What to check |
 |---|---|---|
-| **A task done and merged without watching it** | **[Orbi Cloud](/cloud/?ref=blog-kiro-vs-cc)** | **Describe it in a sentence; Orbi drafts the Issue, reviews the change and merges once CI passes. 14 days, no card** |
+| **Describe a task in a sentence; Orbi drafts the Issue, reviews the change and merges once CI passes, without you watching** | **[Orbi Cloud](/cloud/?ref=blog-kiro-vs-cc)** | **14 days, no card** |
 | Requirements, design and task files committed to the repo | [Kiro specs](https://kiro.dev/docs/specs/) | Credit use per spec task on your plan |
 | An agent in a script or CI that I have seen write files unattended | Claude Code with an explicit allow list | Exit code 0 even when a write is denied; check files after the run |
 | One instruction file shared across tools | Either; both document `AGENTS.md` support | Claude Code skips it when a `CLAUDE.md` exists |
