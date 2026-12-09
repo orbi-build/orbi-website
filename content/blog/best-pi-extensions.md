@@ -24,7 +24,7 @@ The results below explain those choices. You can test any package yourself with 
 
 ### What is the best Pi plugin?
 
-It depends on the job you need it for. For unattended runs, my tested picks: `pi-web-access` for web search (it worked without a search key), `@tintinweb/pi-subagents` or `pi-subagents` for subagents, and for MCP you may not need a plugin at all — Pi has built-in MCP support since 0.99.0 and `pi mcp add` configures it. The full table below ranks all 20 by what each one actually did.
+It depends on the job you need it for. For unattended runs, my tested picks: `pi-web-access` for web search (it worked without a search key), `@tintinweb/pi-subagents` or `pi-subagents` for subagents, and for MCP you may not need a plugin at all — Pi has built-in MCP support since 0.99.0 and `pi mcp add` configures it. The table below lists all 20 and what each one actually did.
 
 ### Pi MCP extensions
 
