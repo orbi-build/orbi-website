@@ -1905,6 +1905,36 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1627: aitrustlist.com's free Community Queue requires this backlink
+  // badge on the homepage before the free submit (checked 2026-12-09) — snippet
+  // verbatim, target/rel="noopener noreferrer" kept, and dofollow: no
+  // nofollow/ugc/sponsored. The row renders on the two language homes only
+  // (Issue #1466), which is exactly the page set the directory verifies.
+  it("carries the AITrustList badge in the footer badge row, on en and zh (Issue #1627)", () => {
+    const badgeHref = "https://aitrustlist.com/?utm_source=orbi.build";
+    const badge = '<a href="https://aitrustlist.com/?utm_source=orbi.build" target="_blank" rel="noopener noreferrer"><img src="https://aitrustlist.com/badge-light.svg" alt="Featured on AITrustList" style="height: 54px; width: auto;" /></a>';
+    for (const output of ["index.html", "zh/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      const occurrences = footer.split(badge).length - 1;
+      expect(occurrences, `${output}: the AITrustList badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, badgeHref);
+      // The official snippet carries none of the uncrawlable rel values; adding
+      // one would break the backlink the free listing is verified against.
+      expect(tag, `${output}: the AITrustList backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the badge must keep the official anchor attributes`)
+        .toBe(badge.slice(0, badge.indexOf(">") + 1));
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(track, `${output}: the AITrustList badge belongs in the badge track`).toContain(badge);
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no badge-row backlink`)
+        .not.toContain("aitrustlist.com");
+    }
+  });
+
   // Issue #1466: the directory badge row stays on the two language homes, so the
   // remaining pages pay no backlink to any directory. The assertion derives the
   // row's links from the shipped home footers — never a hand-kept page list — and
