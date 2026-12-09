@@ -13,23 +13,24 @@ review: pending
 
 Pi 是一个开源的编程 agent，Pi 扩展给它加上 MCP、联网搜索、子代理这些工具。这类东西的官方叫法是扩展（extensions），以 package 的形式发布在 [pi.dev](https://pi.dev/packages) 上；社区帖子和包名里也常叫 Pi 插件（Pi plugins），指的是同一样东西。这篇按用途推荐该装哪些扩展，依据是 2026 年 11 月 5 日对 20 个热门扩展的实测。我是按 CI 任务、后台服务那样无人值守地跑 Pi 来测的，因为扩展在这种场景里最容易悄悄出问题：加载得好好的，模型却拿不到你以为有的工具，或者它改了下一次运行的配置。按用途先看这几个：
 
+- **把整个任务交给无人值守的 Pi 运行：Orbi。** 它用 Pi 处理你的 Issue，由另一个会话评审改动，CI 通过后才合并。
 - 网页搜索：`pi-web-access` 或 `pi-web-search`，这两个不用搜索 key 就能用。
 - 子代理：`pi-subagents`、`@tintinweb/pi-subagents` 或 `pi-ptc-subagents`，三个都返回了结果。`pi-subagent-manager` 也能用，只是用 `--no-session` 关掉会话时会失败。
-- MCP：`pi-mcp-extension` 或 `@fitchmultz/pi-mcp-adapter`。两个都能正常加载，也不会改你的设置；我没有连接 MCP 服务器，这部分请用你自己的服务器验证。装得最多的 `pi-mcp-adapter` 也能用，但会改写设置，每次运行要给它一个新的 agent 目录。
-- 任务清单：`rpiv-todo`。
-- 命令拦截：`cc-safety-net`；`pi-permission-system` 要先写明确的权限配置。
+- MCP：先用 Pi 自带的支持（`pi mcp add`，在 Pi 1.6.0 上核实过）；要用扩展的话，选 `pi-mcp-extension` 或 `@fitchmultz/pi-mcp-adapter`。两个都能正常加载，也不会改你的设置；我没有连接 MCP 服务器，这部分请用你自己的服务器验证。装得最多的 `pi-mcp-adapter` 也能用，但会改写设置，每次运行要给它一个新的 agent 目录。
+- 任务清单：`@juicesharp/rpiv-todo`。
+- 命令拦截：`cc-safety-net`；`@gotgenes/pi-permission-system` 要先写明确的权限配置。
 
-下文说明这些选择的依据，你也可以用后面的脚本自行测试扩展。Orbi 是我做的交付 agent：把 GitHub Issue 变成评审过、合并过的发布；它的运行器也是 Pi，加载的是你在 `orbi.toml` 里钉住版本的扩展，而不是 npm 当时给出的最新版。如果想把整个任务直接交出去，[试用 Orbi Cloud：14 天，不用绑卡](/cloud/?ref=blog-pi-ext)。
+下文说明这些选择的依据，你也可以用后面的脚本自行测试扩展。Orbi 是我做的交付 agent：你用一句话说要改什么，Orbi 读代码起草 GitHub Issue，在自己的工作副本里用 Pi 实现并跑测试，另一个会话评审，不达标就打回去修，CI 在包含最新基线的提交上通过才合并。它的运行器是 Pi，加载的是你在 `orbi.toml` 里钉住版本的扩展，而不是 npm 当时给出的最新版。如果想把整个任务直接交出去，[试用 Orbi Cloud：14 天，不用绑卡](/cloud/?ref=blog-pi-ext)。
 
 ## 无人值守时，我会留下哪些 Pi 扩展？
 
-### 什么是最好的 Pi 插件？
+### Pi 插件该装哪个？
 
 取决于你要它做什么。无人值守场景下我实测过的选择：联网搜索用 `pi-web-access`（不用搜索 key 就能用），子代理用 `@tintinweb/pi-subagents` 或 `pi-subagents`；MCP 可能根本不用装插件。Pi 从 0.99.0 起自带 MCP 支持，用 `pi mcp add` 配置就行。下面完整的表格按实际表现列出了全部 20 个。
 
 ### Pi MCP 扩展
 
-接 MCP 不一定要装扩展。Pi 从 0.99.0 起自带 MCP 支持（见[更新日志](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/CHANGELOG.md)），用 `pi mcp add` 就能把服务器写进 `~/.pi/agent/mcp.json`。我在 Pi 1.6.0 上加了一个本地 stdio 服务器、一个远程服务器，再检查一遍：
+接 MCP 不一定要装扩展。Pi 从 0.99.0 起自带 MCP 支持（见[更新日志](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/CHANGELOG.md)），用 `pi mcp add` 就能把服务器写进 `~/.pi/agent/mcp.json`。2026 年 11 月 22 日我另做了一次检查（上面 20 个扩展的测试用的是 Pi 1.5.0），在 Pi 1.6.0 上加了一个本地 stdio 服务器、一个远程服务器，再检查一遍：
 
 ```bash
 pi mcp add everything -- npx -y @modelcontextprotocol/server-everything stdio
@@ -39,7 +40,7 @@ pi mcp list
 
 `pi mcp list` 输出 `everything: connected, 17 tools` 和 `deepwiki: connected, 3 tools`。文件里有一个连不上的服务器时，它的退出码是 1，所以无人值守运行前可以拿它做检查。在 `pi -p` 会话里，模型调用了 `everything` 的 `get-sum` 工具，返回 5；加上 `--no-mcp` 后，模型就没有这个工具了。加 `-l` 会改写项目里的 `.pi/mcp.json`，Pi 只在受信任的项目里读它；需要 OAuth 的服务器用 `pi mcp login` 登录。
 
-如果还是想用扩展，`pi-mcp-extension` 和 `@fitchmultz/pi-mcp-adapter` 会是我的候选；也可以用 `pi-mcp-adapter`，每次运行前重建 agent 目录。三个扩展都没有连接服务器，在留下的东西上，测到的区别只有设置文件副作用：`pi-mcp-adapter` 改了设置、关掉了自带的 MCP，另外两个没有（[细节见下文](#mcp-适配器改的设置会影响下次会话)）。
+如果还是想用扩展，`pi-mcp-extension` 和 `@fitchmultz/pi-mcp-adapter` 会是我的候选；也可以用 `pi-mcp-adapter`，每次运行前重建 agent 目录。三个扩展都没连服务器；在留下的文件上，测到的唯一区别是对设置文件的副作用：`pi-mcp-adapter` 改了设置、关掉了自带的 MCP，另外两个没有（[细节见下文](#mcp-适配器改的设置会影响下次会话)）。
 
 ### Pi 联网搜索扩展
 
@@ -128,7 +129,7 @@ E1 多了一条私有会话总线，由下方的 `blackhole.py` 占用 `org.free
 
 启动时不带 `-ne`，Pi 的内置 MCP 就连接了这台服务器：模型拿到了 `codemode` 工具，Pi 也写出了 `mcp.log`。我把同一份 `mcp.json` 复制到适配器用过的 agent 目录，再次启动 Pi，仍然不带 `-ne`，也不加载适配器。`codemode` 和 `mcp.log` 都没有出现，因为该目录的 `settings.json` 中仍有 `-builtin:mcp`，内置 MCP 依然被禁用。省略 `-ne` 不能恢复它。我把这份 `settings.json` 里的 `extensions` 列表清空后再跑，`codemode` 和 `mcp.log` 都回来了。这几次连接 MCP 服务器的运行只用于验证配置副作用，表格里的 MCP 调用测试没有连接任何服务器。
 
-在服务里运行时，可以为每次会话准备独立、可写的 agent 目录，或者每次运行都重写 `settings.json`。Orbi 给每个会话一个独立的 agent 目录，改写的设置只会留在那一次运行里；这条交付线怎么跑，可以用 [Orbi Cloud：14 天，不用绑卡](/cloud/?ref=blog-pi-ext) 在你自己的仓库上看。
+在服务里运行时，可以为每次会话准备独立、可写的 agent 目录，或者每次运行都重写 `settings.json`。配置了模型 provider 文件时，Orbi 每次运行都在工作副本里生成独立的 agent 目录和一份本次运行专用的 `settings.json`，不会改动用户全局的 `~/.pi/agent/settings.json`。在你自己的仓库上试：[Orbi Cloud：14 天，不用绑卡](/cloud/?ref=blog-pi-ext)。
 
 ### 包名拼错，Pi 也可能以 0 退出
 
@@ -208,10 +209,10 @@ bus.add_message_filter(on_message)
 GLib.MainLoop().run()
 ```
 
-下方的测试脚本会清空环境变量，默认不传入总线。设置 `KEEP_BUS=1` 才会把当前会话总线传给 Pi；把黑洞和测试脚本一起放进私有总线里启动：
+下方的测试脚本会清空环境变量，默认不传入总线。设置 `KEEP_BUS=1` 才会把当前会话总线传给 Pi；把黑洞和测试脚本一起放进私有总线里启动（把 `PKG@VERSION` 换成要测的包）：
 
 ```bash
-dbus-run-session -- bash -c 'rm -f calls.log; python3 blackhole.py calls.log & for i in $(seq 50); do grep -q " ready " calls.log 2>/dev/null && break; sleep 0.1; done; grep -q " ready " calls.log || exit 1; KEEP_BUS=1 ./try-pi-extension.sh npm:<pkg>@<version>'
+dbus-run-session -- bash -c 'rm -f calls.log; python3 blackhole.py calls.log & for i in $(seq 50); do grep -q " ready " calls.log 2>/dev/null && break; sleep 0.1; done; grep -q " ready " calls.log || exit 1; KEEP_BUS=1 ./try-pi-extension.sh npm:PKG@VERSION'
 ```
 
 `calls.log` 中每条带 `call` 的行，都是一次没有得到应答的 Secret Service 请求。用我的钥匙串测试扩展运行时，日志记录了一次 `org.freedesktop.Secret.Service.OpenSession` 调用；同一条命令去掉 `KEEP_BUS=1` 后没有记录到调用，因为 Pi 看不到总线。
@@ -234,9 +235,18 @@ source = "npm:@juicesharp/rpiv-todo@2.15.0"
 source = "npm:cc-safety-net@2.7.3"
 ```
 
-Orbi 的 `origin/main f5de8082` 中，`src/orbi/config.py` 的校验器接受了这些来源。它拒绝了 `npm:pi-web-access`、`npm:pi-web-access@latest` 和 `npm:@tintinweb/pi-subagents`，报错为 "npm source must pin a version"。钉住版本才能让无人值守的运行每次可复现：不管仓库之后发布什么，加载的都是同一批版本。[Orbi Cloud 替你跑这条线：14 天，不用绑卡](/cloud/?ref=blog-pi-ext)。
+Orbi 的 `origin/main f5de8082` 中，`src/orbi/config.py` 的校验器接受了这些来源。它拒绝了 `npm:pi-web-access`、`npm:pi-web-access@latest` 和 `npm:@tintinweb/pi-subagents`，报错为 "npm source must pin a version"。钉住版本后，每次加载的都是同一个扩展版本，不会因为 registry 之后发布新版而变。[Orbi Cloud 替你跑这条线：14 天，不用绑卡](/cloud/?ref=blog-pi-ext)。
 
 Pi 1.5.0 [更新日志](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/CHANGELOG.md)的 1.5.0 一节提到，`-e npm:` 指定的包如果没有固定版本，npm 包仓库里出现更新的匹配版本时会重新安装。[生产环境那篇的加载一节](/zh/blog/pi-extensions-in-production/#orbi-用-no-extensions-加白名单加载-pi-扩展)解释了 Orbi 怎样把配置中的扩展传给 Pi。
+
+在你自己的仓库上跑起来：
+
+1. 在你选定的仓库上安装 Orbi 的 GitHub App。
+2. 用一句话说要改什么，Orbi 读代码起草 Issue。
+3. Orbi 在自己的工作副本里用 Pi 实现、跑测试，另一个会话评审，不达标就打回去修。
+4. CI 在包含最新基线的提交上通过后合并。想自己批准合并，就在分支保护里要求一个通过的评审，Orbi 会停下来等。
+
+[试用 Orbi Cloud：14 天，不用绑卡](/cloud/?ref=blog-pi-ext)
 
 ## 留下一个扩展之前，自己跑一次
 

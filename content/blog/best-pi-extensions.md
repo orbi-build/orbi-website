@@ -13,13 +13,14 @@ review: pending
 
 Pi is an open-source coding agent, and Pi extensions add tools to it: MCP, web search, subagents and more. Pi's official name for these add-ons is extensions, published as packages on [pi.dev](https://pi.dev/packages); community posts and package names also say Pi plugins, and both words refer to the same thing. This post recommends which ones to use for each job, based on tests of 20 popular extensions on 5 November 2026. I ran them the way a CI job or background service runs Pi, with nobody watching, because that's where extensions fail quietly: one can load without errors and still leave the model without the tools you expected, or change settings for the next run. My picks by job:
 
+- **Hand a whole task to an unattended Pi run: Orbi.** It runs Pi on your Issues, has a separate session review the change, and merges only after CI passes.
 - Web search: `pi-web-access` or `pi-web-search`, the two that worked without a search key.
 - Subagents: `pi-subagents`, `@tintinweb/pi-subagents` or `pi-ptc-subagents`; all three returned a result. `pi-subagent-manager` also works, except when sessions are turned off with `--no-session`.
-- MCP: `pi-mcp-extension` or `@fitchmultz/pi-mcp-adapter`. Both loaded cleanly and left your settings alone; I didn't connect either to an MCP server, so check that part with your own server. The most installed one, `pi-mcp-adapter`, also works but rewrites your settings, so give each run a fresh agent directory.
-- Task lists: `rpiv-todo`.
-- Command guards: `cc-safety-net`; use `pi-permission-system` only with an explicit configuration.
+- MCP: Pi's built-in support first (`pi mcp add`, checked on Pi 1.6.0); as extensions, `pi-mcp-extension` or `@fitchmultz/pi-mcp-adapter`. Both loaded cleanly and left your settings alone; I didn't connect either to an MCP server, so check that part with your own server. The most installed one, `pi-mcp-adapter`, also works but rewrites your settings, so give each run a fresh agent directory.
+- Task lists: `@juicesharp/rpiv-todo`.
+- Command guards: `cc-safety-net`; use `@gotgenes/pi-permission-system` only with an explicit configuration.
 
-The results below explain those choices. You can test any package yourself with the script later in the post. Orbi is the delivery agent I build: it turns a GitHub Issue into a reviewed, merged release, its runner is Pi too, and it loads the extensions you pin in `orbi.toml` instead of whatever npm serves that day. If you would rather hand a whole task over, [try Orbi Cloud on your own repository: 14 days, no card](/cloud/?ref=blog-pi-ext).
+The results below explain those choices. You can test any package yourself with the script later in the post. Orbi is the delivery agent I build: you describe the change in one sentence, Orbi reads the code and drafts a GitHub Issue, implements it with Pi in its own working copy and runs the tests, a separate session reviews the change and sends it back for fixes until it meets the bar, and Orbi merges only after CI passes on a commit that includes the latest base. Its runner is Pi, and it loads the extensions you pin in `orbi.toml` instead of whatever npm serves that day. If you would rather hand a whole task over, [try Orbi Cloud on your own repository: 14 days, no card](/cloud/?ref=blog-pi-ext).
 
 ## Which are the best Pi extensions for unattended use?
 
@@ -29,7 +30,7 @@ It depends on the job you need it for. For unattended runs, my tested picks: `pi
 
 ### Pi MCP extensions
 
-You may not need an extension for MCP. Pi agent MCP support has been built in since Pi 0.99.0 ([changelog](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/CHANGELOG.md)), and `pi mcp add` writes the server into `~/.pi/agent/mcp.json`. On Pi 1.6.0 I added a local stdio server and a remote one, then checked both:
+You may not need an extension for MCP. Pi agent MCP support has been built in since Pi 0.99.0 ([changelog](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/CHANGELOG.md)), and `pi mcp add` writes the server into `~/.pi/agent/mcp.json`. In a separate check on 22 November 2026, on Pi 1.6.0 (the tests of the 20 extensions above used Pi 1.5.0), I added a local stdio server and a remote one, then checked both:
 
 ```bash
 pi mcp add everything -- npx -y @modelcontextprotocol/server-everything stdio
@@ -128,7 +129,7 @@ The `command` path is where I installed the server on the test machine; point it
 
 Started without `-ne`, Pi's built-in MCP connected to it: the model got a `codemode` tool and Pi wrote `mcp.log`. I copied the same `mcp.json` into the agent directory the adapter had used, and started Pi again without `-ne` and without the adapter. No `codemode`, no `mcp.log`: the `-builtin:mcp` line in that directory's `settings.json` kept the built-in MCP off. Leaving out `-ne` does not bring it back. When I emptied the `extensions` list in that `settings.json` and ran again, `codemode` and `mcp.log` were back. These MCP-server runs only tested this side effect. The MCP probes in the table did not connect to any server.
 
-For a service, use a separate writable agent directory per session, or rewrite `settings.json` each run. Orbi gives every session its own agent directory, so a stray settings rewrite stays inside that run; you can watch the same delivery line run on your own repository with [Orbi Cloud: 14 days, no card](/cloud/?ref=blog-pi-ext).
+For a service, use a separate writable agent directory per session, or rewrite `settings.json` each run. When a model provider file is configured, Orbi generates a separate agent directory in the working copy for every run, with a `settings.json` used only by that run, so your global `~/.pi/agent/settings.json` is never changed. Try it on your own repository: [Orbi Cloud: 14 days, no card](/cloud/?ref=blog-pi-ext).
 
 ### A misspelled package can exit successfully
 
@@ -208,10 +209,10 @@ bus.add_message_filter(on_message)
 GLib.MainLoop().run()
 ```
 
-The test script below clears the environment and drops the bus by default. Set `KEEP_BUS=1` to pass the current session bus through, then start the black hole and the test script inside a private bus:
+The test script below clears the environment and drops the bus by default. Set `KEEP_BUS=1` to pass the current session bus through, then start the black hole and the test script inside a private bus (replace `PKG@VERSION` with the package you are testing):
 
 ```bash
-dbus-run-session -- bash -c 'rm -f calls.log; python3 blackhole.py calls.log & for i in $(seq 50); do grep -q " ready " calls.log 2>/dev/null && break; sleep 0.1; done; grep -q " ready " calls.log || exit 1; KEEP_BUS=1 ./try-pi-extension.sh npm:<pkg>@<version>'
+dbus-run-session -- bash -c 'rm -f calls.log; python3 blackhole.py calls.log & for i in $(seq 50); do grep -q " ready " calls.log 2>/dev/null && break; sleep 0.1; done; grep -q " ready " calls.log || exit 1; KEEP_BUS=1 ./try-pi-extension.sh npm:PKG@VERSION'
 ```
 
 Any line with `call` in `calls.log` is a Secret Service request that never got an answer. With my keyring probe, that run logged one `org.freedesktop.Secret.Service.OpenSession` call; the same command without `KEEP_BUS=1` logged none, because Pi never saw the bus.
@@ -234,9 +235,18 @@ source = "npm:@juicesharp/rpiv-todo@2.15.0"
 source = "npm:cc-safety-net@2.7.3"
 ```
 
-Orbi's validator at `origin/main f5de8082`, `src/orbi/config.py`, accepted these sources. It rejected `npm:pi-web-access`, `npm:pi-web-access@latest` and `npm:@tintinweb/pi-subagents` with "npm source must pin a version". Pinning is what keeps an unattended run reproducible: the same versions load every time, whatever the registry serves afterwards. [Orbi Cloud runs this line for you: 14 days, no card](/cloud/?ref=blog-pi-ext).
+Orbi's validator at `origin/main f5de8082`, `src/orbi/config.py`, accepted these sources. It rejected `npm:pi-web-access`, `npm:pi-web-access@latest` and `npm:@tintinweb/pi-subagents` with "npm source must pin a version". With versions pinned, every load gets the same extension version, and a new release on the registry later doesn't change that. [Orbi Cloud runs this line for you: 14 days, no card](/cloud/?ref=blog-pi-ext).
 
 Pi 1.5.0's changelog says an unpinned `-e npm:` package is reinstalled when the registry has a newer matching version. The [production post's loading section](/blog/pi-extensions-in-production/#how-orbi-loads-pi-extensions-no-extensions-plus-a-pinned-allowlist) explains how Orbi passes the configured extensions to Pi.
+
+To run this on your own repository:
+
+1. Install Orbi's GitHub App on the repositories you choose.
+2. Describe the change in one sentence; Orbi reads the code and drafts an Issue.
+3. Orbi implements it with Pi in its own working copy and runs the tests; a separate session reviews the change and sends it back for fixes.
+4. Orbi merges after CI passes on a commit that includes the latest base. If you want to approve merges yourself, require one passing review in branch protection, and Orbi stops and waits.
+
+[Try Orbi Cloud: 14 days, no card](/cloud/?ref=blog-pi-ext)
 
 ## Test a package before keeping it
 

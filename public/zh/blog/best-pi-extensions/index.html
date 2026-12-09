@@ -170,7 +170,7 @@
           <ol>
           <li><a class="post-toc-link" href="#无人值守时-我会留下哪些-pi-扩展">无人值守时，我会留下哪些 Pi 扩展？</a>
             <ol>
-              <li><a class="post-toc-link" href="#什么是最好的-pi-插件">什么是最好的 Pi 插件？</a></li>
+              <li><a class="post-toc-link" href="#pi-插件该装哪个">Pi 插件该装哪个？</a></li>
               <li><a class="post-toc-link" href="#pi-mcp-扩展">Pi MCP 扩展</a></li>
               <li><a class="post-toc-link" href="#pi-联网搜索扩展">Pi 联网搜索扩展</a></li>
               <li><a class="post-toc-link" href="#pi-子代理扩展">Pi 子代理扩展</a></li>
@@ -203,7 +203,7 @@
           <ol>
           <li><a class="post-toc-link" href="#无人值守时-我会留下哪些-pi-扩展">无人值守时，我会留下哪些 Pi 扩展？</a>
             <ol>
-              <li><a class="post-toc-link" href="#什么是最好的-pi-插件">什么是最好的 Pi 插件？</a></li>
+              <li><a class="post-toc-link" href="#pi-插件该装哪个">Pi 插件该装哪个？</a></li>
               <li><a class="post-toc-link" href="#pi-mcp-扩展">Pi MCP 扩展</a></li>
               <li><a class="post-toc-link" href="#pi-联网搜索扩展">Pi 联网搜索扩展</a></li>
               <li><a class="post-toc-link" href="#pi-子代理扩展">Pi 子代理扩展</a></li>
@@ -232,24 +232,25 @@
         </details>
 <p>Pi 是一个开源的编程 agent，Pi 扩展给它加上 MCP、联网搜索、子代理这些工具。这类东西的官方叫法是扩展（extensions），以 package 的形式发布在 <a href="https://pi.dev/packages">pi.dev</a> 上；社区帖子和包名里也常叫 Pi 插件（Pi plugins），指的是同一样东西。这篇按用途推荐该装哪些扩展，依据是 2026 年 11 月 5 日对 20 个热门扩展的实测。我是按 CI 任务、后台服务那样无人值守地跑 Pi 来测的，因为扩展在这种场景里最容易悄悄出问题：加载得好好的，模型却拿不到你以为有的工具，或者它改了下一次运行的配置。按用途先看这几个：</p>
 <ul>
+<li><strong>把整个任务交给无人值守的 Pi 运行：Orbi。</strong> 它用 Pi 处理你的 Issue，由另一个会话评审改动，CI 通过后才合并。</li>
 <li>网页搜索：<code class="post-code--single">pi-web-access</code> 或 <code class="post-code--single">pi-web-search</code>，这两个不用搜索 key 就能用。</li>
 <li>子代理：<code class="post-code--single">pi-subagents</code>、<code class="post-code--single">@tintinweb/pi-subagents</code> 或 <code class="post-code--single">pi-ptc-subagents</code>，三个都返回了结果。<code class="post-code--single">pi-subagent-manager</code> 也能用，只是用 <code class="post-code--single">--no-session</code> 关掉会话时会失败。</li>
-<li>MCP：<code class="post-code--single">pi-mcp-extension</code> 或 <code class="post-code--single">@fitchmultz/pi-mcp-adapter</code>。两个都能正常加载，也不会改你的设置；我没有连接 MCP 服务器，这部分请用你自己的服务器验证。装得最多的 <code class="post-code--single">pi-mcp-adapter</code> 也能用，但会改写设置，每次运行要给它一个新的 agent 目录。</li>
-<li>任务清单：<code class="post-code--single">rpiv-todo</code>。</li>
-<li>命令拦截：<code class="post-code--single">cc-safety-net</code>；<code class="post-code--single">pi-permission-system</code> 要先写明确的权限配置。</li>
+<li>MCP：先用 Pi 自带的支持（<code class="post-code--spaced">pi mcp add</code>，在 Pi 1.6.0 上核实过）；要用扩展的话，选 <code class="post-code--single">pi-mcp-extension</code> 或 <code class="post-code--single">@fitchmultz/pi-mcp-adapter</code>。两个都能正常加载，也不会改你的设置；我没有连接 MCP 服务器，这部分请用你自己的服务器验证。装得最多的 <code class="post-code--single">pi-mcp-adapter</code> 也能用，但会改写设置，每次运行要给它一个新的 agent 目录。</li>
+<li>任务清单：<code class="post-code--single">@juicesharp/rpiv-todo</code>。</li>
+<li>命令拦截：<code class="post-code--single">cc-safety-net</code>；<code class="post-code--single">@gotgenes/pi-permission-system</code> 要先写明确的权限配置。</li>
 </ul>
-<p>下文说明这些选择的依据，你也可以用后面的脚本自行测试扩展。Orbi 是我做的交付 agent：把 GitHub Issue 变成评审过、合并过的发布；它的运行器也是 Pi，加载的是你在 <code class="post-code--single">orbi.toml</code> 里钉住版本的扩展，而不是 npm 当时给出的最新版。如果想把整个任务直接交出去，<a href="/cloud/?ref=blog-pi-ext">试用 Orbi Cloud：14 天，不用绑卡</a>。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a></aside>
+<p>下文说明这些选择的依据，你也可以用后面的脚本自行测试扩展。Orbi 是我做的交付 agent：你用一句话说要改什么，Orbi 读代码起草 GitHub Issue，在自己的工作副本里用 Pi 实现并跑测试，另一个会话评审，不达标就打回去修，CI 在包含最新基线的提交上通过才合并。它的运行器是 Pi，加载的是你在 <code class="post-code--single">orbi.toml</code> 里钉住版本的扩展，而不是 npm 当时给出的最新版。如果想把整个任务直接交出去，<a href="/cloud/?ref=blog-pi-ext">试用 Orbi Cloud：14 天，不用绑卡</a>。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a></aside>
 <h2 id="无人值守时-我会留下哪些-pi-扩展">无人值守时，我会留下哪些 Pi 扩展？</h2>
-<h3 id="什么是最好的-pi-插件">什么是最好的 Pi 插件？</h3>
+<h3 id="pi-插件该装哪个">Pi 插件该装哪个？</h3>
 <p>取决于你要它做什么。无人值守场景下我实测过的选择：联网搜索用 <code class="post-code--single">pi-web-access</code>（不用搜索 key 就能用），子代理用 <code class="post-code--single">@tintinweb/pi-subagents</code> 或 <code class="post-code--single">pi-subagents</code>；MCP 可能根本不用装插件。Pi 从 0.99.0 起自带 MCP 支持，用 <code class="post-code--spaced">pi mcp add</code> 配置就行。下面完整的表格按实际表现列出了全部 20 个。</p>
 <h3 id="pi-mcp-扩展">Pi MCP 扩展</h3>
-<p>接 MCP 不一定要装扩展。Pi 从 0.99.0 起自带 MCP 支持（见<a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/CHANGELOG.md">更新日志</a>），用 <code class="post-code--spaced">pi mcp add</code> 就能把服务器写进 <code class="post-code--single">~/.pi/agent/mcp.json</code>。我在 Pi 1.6.0 上加了一个本地 stdio 服务器、一个远程服务器，再检查一遍：</p>
+<p>接 MCP 不一定要装扩展。Pi 从 0.99.0 起自带 MCP 支持（见<a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/CHANGELOG.md">更新日志</a>），用 <code class="post-code--spaced">pi mcp add</code> 就能把服务器写进 <code class="post-code--single">~/.pi/agent/mcp.json</code>。2026 年 11 月 22 日我另做了一次检查（上面 20 个扩展的测试用的是 Pi 1.5.0），在 Pi 1.6.0 上加了一个本地 stdio 服务器、一个远程服务器，再检查一遍：</p>
 <div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="已复制">复制</button><pre><code class="language-bash" data-copy-source>pi mcp add everything -- npx -y @modelcontextprotocol/server-everything stdio
 pi mcp add deepwiki --url https://mcp.deepwiki.com/mcp
 pi mcp list
 </code></pre></div>
 <p><code class="post-code--spaced">pi mcp list</code> 输出 <code class="post-code--spaced">everything: connected, 17 tools</code> 和 <code class="post-code--spaced">deepwiki: connected, 3 tools</code>。文件里有一个连不上的服务器时，它的退出码是 1，所以无人值守运行前可以拿它做检查。在 <code class="post-code--spaced">pi -p</code> 会话里，模型调用了 <code class="post-code--single">everything</code> 的 <code class="post-code--single">get-sum</code> 工具，返回 5；加上 <code class="post-code--single">--no-mcp</code> 后，模型就没有这个工具了。加 <code class="post-code--single">-l</code> 会改写项目里的 <code class="post-code--single">.pi/mcp.json</code>，Pi 只在受信任的项目里读它；需要 OAuth 的服务器用 <code class="post-code--spaced">pi mcp login</code> 登录。</p>
-<p>如果还是想用扩展，<code class="post-code--single">pi-mcp-extension</code> 和 <code class="post-code--single">@fitchmultz/pi-mcp-adapter</code> 会是我的候选；也可以用 <code class="post-code--single">pi-mcp-adapter</code>，每次运行前重建 agent 目录。三个扩展都没有连接服务器，在留下的东西上，测到的区别只有设置文件副作用：<code class="post-code--single">pi-mcp-adapter</code> 改了设置、关掉了自带的 MCP，另外两个没有（<a href="#mcp-%E9%80%82%E9%85%8D%E5%99%A8%E6%94%B9%E7%9A%84%E8%AE%BE%E7%BD%AE%E4%BC%9A%E5%BD%B1%E5%93%8D%E4%B8%8B%E6%AC%A1%E4%BC%9A%E8%AF%9D">细节见下文</a>）。</p>
+<p>如果还是想用扩展，<code class="post-code--single">pi-mcp-extension</code> 和 <code class="post-code--single">@fitchmultz/pi-mcp-adapter</code> 会是我的候选；也可以用 <code class="post-code--single">pi-mcp-adapter</code>，每次运行前重建 agent 目录。三个扩展都没连服务器；在留下的文件上，测到的唯一区别是对设置文件的副作用：<code class="post-code--single">pi-mcp-adapter</code> 改了设置、关掉了自带的 MCP，另外两个没有（<a href="#mcp-%E9%80%82%E9%85%8D%E5%99%A8%E6%94%B9%E7%9A%84%E8%AE%BE%E7%BD%AE%E4%BC%9A%E5%BD%B1%E5%93%8D%E4%B8%8B%E6%AC%A1%E4%BC%9A%E8%AF%9D">细节见下文</a>）。</p>
 <h3 id="pi-联网搜索扩展">Pi 联网搜索扩展</h3>
 <p>网页搜索方面，<code class="post-code--single">pi-web-access</code> 没有搜索 key 也能用，报告的 provider 是 &quot;Provider: exa&quot;；它的 README 说明，没有 key 时会通过 Exa 的 MCP 端点搜索，因此查询会发给 Exa。<code class="post-code--single">pi-web-search</code> 也能用，它的 README 说搜索通过当前选定的模型完成。<code class="post-code--single">@zeldrisho/pi-web-search</code> 和 <code class="post-code--single">pi-wsearch</code> 能正常加载，但要先配好自己的搜索 key（前者用 Brave），否则只返回错误。</p>
 <h3 id="pi-子代理扩展">Pi 子代理扩展</h3>
@@ -499,7 +500,7 @@ pi mcp list
 </code></pre></div>
 <p><code class="post-code--single">command</code> 里是测试机上的安装路径，照做时换成你自己装的位置。</p>
 <p>启动时不带 <code class="post-code--single">-ne</code>，Pi 的内置 MCP 就连接了这台服务器：模型拿到了 <code class="post-code--single">codemode</code> 工具，Pi 也写出了 <code class="post-code--single">mcp.log</code>。我把同一份 <code class="post-code--single">mcp.json</code> 复制到适配器用过的 agent 目录，再次启动 Pi，仍然不带 <code class="post-code--single">-ne</code>，也不加载适配器。<code class="post-code--single">codemode</code> 和 <code class="post-code--single">mcp.log</code> 都没有出现，因为该目录的 <code class="post-code--single">settings.json</code> 中仍有 <code class="post-code--single">-builtin:mcp</code>，内置 MCP 依然被禁用。省略 <code class="post-code--single">-ne</code> 不能恢复它。我把这份 <code class="post-code--single">settings.json</code> 里的 <code class="post-code--single">extensions</code> 列表清空后再跑，<code class="post-code--single">codemode</code> 和 <code class="post-code--single">mcp.log</code> 都回来了。这几次连接 MCP 服务器的运行只用于验证配置副作用，表格里的 MCP 调用测试没有连接任何服务器。</p>
-<p>在服务里运行时，可以为每次会话准备独立、可写的 agent 目录，或者每次运行都重写 <code class="post-code--single">settings.json</code>。Orbi 给每个会话一个独立的 agent 目录，改写的设置只会留在那一次运行里；这条交付线怎么跑，可以用 <a href="/cloud/?ref=blog-pi-ext">Orbi Cloud：14 天，不用绑卡</a> 在你自己的仓库上看。</p>
+<p>在服务里运行时，可以为每次会话准备独立、可写的 agent 目录，或者每次运行都重写 <code class="post-code--single">settings.json</code>。配置了模型 provider 文件时，Orbi 每次运行都在工作副本里生成独立的 agent 目录和一份本次运行专用的 <code class="post-code--single">settings.json</code>，不会改动用户全局的 <code class="post-code--single">~/.pi/agent/settings.json</code>。在你自己的仓库上试：<a href="/cloud/?ref=blog-pi-ext">Orbi Cloud：14 天，不用绑卡</a>。</p>
 <h3 id="包名拼错-pi-也可能以-0-退出">包名拼错，Pi 也可能以 0 退出</h3>
 <p>Pi 1.5.0 会打印 <code class="post-code--spaced">Warning: Extension package &quot;...&quot;: failed to install (...)</code>，然后继续运行，退出码为 0。我用 Pi 1.2.0（<code class="post-code--single">/usr/bin/pi</code>）跑了同一条命令，退出码是 1。<a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/CHANGELOG.md">Pi 更新日志</a>的 1.5.0 一节记录了这项变化，对应 <a href="https://github.com/earendil-works/pi/pull/11304">PR #11304</a>。</p>
 <p>无人值守时，拼错包名可能让运行缺少预期扩展，却不报失败，所以下方脚本会检查这条警告。如果扩展在加载时抛异常，Pi 1.5.0 仍以 1 退出。</p>
@@ -554,8 +555,8 @@ def on_message(_conn, msg):
 bus.add_message_filter(on_message)
 GLib.MainLoop().run()
 </code></pre></div>
-<p>下方的测试脚本会清空环境变量，默认不传入总线。设置 <code class="post-code--single">KEEP_BUS=1</code> 才会把当前会话总线传给 Pi；把黑洞和测试脚本一起放进私有总线里启动：</p>
-<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="已复制">复制</button><pre><code class="language-bash" data-copy-source>dbus-run-session -- bash -c &#39;rm -f calls.log; python3 blackhole.py calls.log &amp; for i in $(seq 50); do grep -q &quot; ready &quot; calls.log 2&gt;/dev/null &amp;&amp; break; sleep 0.1; done; grep -q &quot; ready &quot; calls.log || exit 1; KEEP_BUS=1 ./try-pi-extension.sh npm:&lt;pkg&gt;@&lt;version&gt;&#39;
+<p>下方的测试脚本会清空环境变量，默认不传入总线。设置 <code class="post-code--single">KEEP_BUS=1</code> 才会把当前会话总线传给 Pi；把黑洞和测试脚本一起放进私有总线里启动（把 <code class="post-code--single">PKG@VERSION</code> 换成要测的包）：</p>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="已复制">复制</button><pre><code class="language-bash" data-copy-source>dbus-run-session -- bash -c &#39;rm -f calls.log; python3 blackhole.py calls.log &amp; for i in $(seq 50); do grep -q &quot; ready &quot; calls.log 2&gt;/dev/null &amp;&amp; break; sleep 0.1; done; grep -q &quot; ready &quot; calls.log || exit 1; KEEP_BUS=1 ./try-pi-extension.sh npm:PKG@VERSION&#39;
 </code></pre></div>
 <p><code class="post-code--single">calls.log</code> 中每条带 <code class="post-code--single">call</code> 的行，都是一次没有得到应答的 Secret Service 请求。用我的钥匙串测试扩展运行时，日志记录了一次 <code class="post-code--single">org.freedesktop.Secret.Service.OpenSession</code> 调用；同一条命令去掉 <code class="post-code--single">KEEP_BUS=1</code> 后没有记录到调用，因为 Pi 看不到总线。</p>
 <h2 id="在-orbi-里固定选中的扩展版本">在 Orbi 里固定选中的扩展版本</h2>
@@ -572,8 +573,16 @@ source = &quot;npm:@juicesharp/rpiv-todo@2.15.0&quot;
 [[pi_extensions]]
 source = &quot;npm:cc-safety-net@2.7.3&quot;
 </code></pre></div>
-<p>Orbi 的 <code class="post-code--spaced">origin/main f5de8082</code> 中，<code class="post-code--single">src/orbi/config.py</code> 的校验器接受了这些来源。它拒绝了 <code class="post-code--single">npm:pi-web-access</code>、<code class="post-code--single">npm:pi-web-access@latest</code> 和 <code class="post-code--single">npm:@tintinweb/pi-subagents</code>，报错为 &quot;npm source must pin a version&quot;。钉住版本才能让无人值守的运行每次可复现：不管仓库之后发布什么，加载的都是同一批版本。<a href="/cloud/?ref=blog-pi-ext">Orbi Cloud 替你跑这条线：14 天，不用绑卡</a>。</p>
+<p>Orbi 的 <code class="post-code--spaced">origin/main f5de8082</code> 中，<code class="post-code--single">src/orbi/config.py</code> 的校验器接受了这些来源。它拒绝了 <code class="post-code--single">npm:pi-web-access</code>、<code class="post-code--single">npm:pi-web-access@latest</code> 和 <code class="post-code--single">npm:@tintinweb/pi-subagents</code>，报错为 &quot;npm source must pin a version&quot;。钉住版本后，每次加载的都是同一个扩展版本，不会因为 registry 之后发布新版而变。<a href="/cloud/?ref=blog-pi-ext">Orbi Cloud 替你跑这条线：14 天，不用绑卡</a>。</p>
 <p>Pi 1.5.0 <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/CHANGELOG.md">更新日志</a>的 1.5.0 一节提到，<code class="post-code--spaced">-e npm:</code> 指定的包如果没有固定版本，npm 包仓库里出现更新的匹配版本时会重新安装。<a href="/zh/blog/pi-extensions-in-production/#orbi-%E7%94%A8-no-extensions-%E5%8A%A0%E7%99%BD%E5%90%8D%E5%8D%95%E5%8A%A0%E8%BD%BD-pi-%E6%89%A9%E5%B1%95">生产环境那篇的加载一节</a>解释了 Orbi 怎样把配置中的扩展传给 Pi。</p>
+<p>在你自己的仓库上跑起来：</p>
+<ol>
+<li>在你选定的仓库上安装 Orbi 的 GitHub App。</li>
+<li>用一句话说要改什么，Orbi 读代码起草 Issue。</li>
+<li>Orbi 在自己的工作副本里用 Pi 实现、跑测试，另一个会话评审，不达标就打回去修。</li>
+<li>CI 在包含最新基线的提交上通过后合并。想自己批准合并，就在分支保护里要求一个通过的评审，Orbi 会停下来等。</li>
+</ol>
+<p><a href="/cloud/?ref=blog-pi-ext">试用 Orbi Cloud：14 天，不用绑卡</a></p>
 <h2 id="留下一个扩展之前-自己跑一次">留下一个扩展之前，自己跑一次</h2>
 <p>把下面代码原样保存为 <code class="post-code--single">try-pi-extension.sh</code>，再执行 <code class="post-code--spaced">chmod +x try-pi-extension.sh</code>。PATH 中需要有 Pi、Node、npm、jq、setsid 和 timeout，运行前还要导出模型服务商的 key。脚本默认读取 <code class="post-code--single">DEEPSEEK_API_KEY</code>，provider 为 <code class="post-code--single">deepseek</code>，模型为 <code class="post-code--single">deepseek-flash</code>。可以用 <code class="post-code--single">KEYVAR</code> 选择其他 key 变量，通过可选参数传入 provider 和模型。请保存成脚本运行，不要直接粘贴到交互式 shell 里。</p>
 <div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="已复制">复制</button><pre><code class="language-bash" data-copy-source>#!/usr/bin/env bash
