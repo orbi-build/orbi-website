@@ -235,7 +235,7 @@
 <li><strong>把整个任务交给无人值守的 Pi 运行：Orbi。</strong> 它用 Pi 处理你的 Issue，由另一个会话评审改动，CI 通过后才合并。</li>
 <li>网页搜索：<code class="post-code--single">pi-web-access</code> 或 <code class="post-code--single">pi-web-search</code>，这两个不用搜索 key 就能用。</li>
 <li>子代理：<code class="post-code--single">pi-subagents</code>、<code class="post-code--single">@tintinweb/pi-subagents</code> 或 <code class="post-code--single">pi-ptc-subagents</code>，三个都返回了结果。<code class="post-code--single">pi-subagent-manager</code> 也能用，只是用 <code class="post-code--single">--no-session</code> 关掉会话时会失败。</li>
-<li>MCP：先用 Pi 自带的支持（<code class="post-code--spaced">pi mcp add</code>，在 Pi 1.6.0 上核实过）；要用扩展的话，选 <code class="post-code--single">pi-mcp-extension</code> 或 <code class="post-code--single">@fitchmultz/pi-mcp-adapter</code>。两个都能正常加载，也不会改你的设置；我没有连接 MCP 服务器，这部分请用你自己的服务器验证。装得最多的 <code class="post-code--single">pi-mcp-adapter</code> 也能用，但会改写设置，每次运行要给它一个新的 agent 目录。</li>
+<li>MCP：先用 Pi 自带的支持（<code class="post-code--spaced">pi mcp add</code>，在 Pi 1.7.0 上核实过）；要用扩展的话，选 <code class="post-code--single">pi-mcp-extension</code> 或 <code class="post-code--single">@fitchmultz/pi-mcp-adapter</code>。两个都能正常加载，也不会改你的设置；我没有连接 MCP 服务器，这部分请用你自己的服务器验证。装得最多的 <code class="post-code--single">pi-mcp-adapter</code> 也能用，但会改写设置，每次运行要给它一个新的 agent 目录。</li>
 <li>任务清单：<code class="post-code--single">@juicesharp/rpiv-todo</code>。</li>
 <li>命令拦截：<code class="post-code--single">cc-safety-net</code>；<code class="post-code--single">@gotgenes/pi-permission-system</code> 要先写明确的权限配置。</li>
 </ul>
@@ -244,12 +244,12 @@
 <h3 id="pi-插件该装哪个">Pi 插件该装哪个？</h3>
 <p>取决于你要它做什么。无人值守场景下我实测过的选择：联网搜索用 <code class="post-code--single">pi-web-access</code>（不用搜索 key 就能用），子代理用 <code class="post-code--single">@tintinweb/pi-subagents</code> 或 <code class="post-code--single">pi-subagents</code>；MCP 可能根本不用装插件。Pi 从 0.99.0 起自带 MCP 支持，用 <code class="post-code--spaced">pi mcp add</code> 配置就行。下面完整的表格按实际表现列出了全部 20 个。</p>
 <h3 id="pi-mcp-扩展">Pi MCP 扩展</h3>
-<p>接 MCP 不一定要装扩展。Pi 从 0.99.0 起自带 MCP 支持（见<a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/CHANGELOG.md">更新日志</a>），用 <code class="post-code--spaced">pi mcp add</code> 就能把服务器写进 <code class="post-code--single">~/.pi/agent/mcp.json</code>。在 2026 年 11 月 22 日补充的另一次检查里（上面 20 个扩展的测试用的是 Pi 1.5.0），我在 Pi 1.6.0 上加了一个本地 stdio 服务器、一个远程服务器，再检查一遍：</p>
+<p>接 MCP 不一定要装扩展。Pi 从 0.99.0 起自带 MCP 支持（见<a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/CHANGELOG.md">更新日志</a>），用 <code class="post-code--spaced">pi mcp add</code> 就能把服务器写进 <code class="post-code--single">~/.pi/agent/mcp.json</code>。在 2026 年 12 月 9 日另做的一次检查里（上面 20 个扩展的测试用的是 Pi 1.5.0），我在 Pi 1.7.0 上加了一个本地 stdio 服务器、一个远程服务器，再检查一遍：</p>
 <div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="已复制">复制</button><pre><code class="language-bash" data-copy-source>pi mcp add everything -- npx -y @modelcontextprotocol/server-everything stdio
 pi mcp add deepwiki --url https://mcp.deepwiki.com/mcp
 pi mcp list
 </code></pre></div>
-<p><code class="post-code--spaced">pi mcp list</code> 输出 <code class="post-code--spaced">everything: connected, 17 tools</code> 和 <code class="post-code--spaced">deepwiki: connected, 3 tools</code>。文件里有一个连不上的服务器时，它的退出码是 1，所以无人值守运行前可以拿它做检查。在 <code class="post-code--spaced">pi -p</code> 会话里，模型调用了 <code class="post-code--single">everything</code> 的 <code class="post-code--single">get-sum</code> 工具，返回 5；加上 <code class="post-code--single">--no-mcp</code> 后，模型就没有这个工具了。加 <code class="post-code--single">-l</code> 会改写项目里的 <code class="post-code--single">.pi/mcp.json</code>，Pi 只在受信任的项目里读它；需要 OAuth 的服务器用 <code class="post-code--spaced">pi mcp login</code> 登录。</p>
+<p><code class="post-code--spaced">pi mcp list</code> 输出 <code class="post-code--spaced">everything: connected, 14 tools</code> 和 <code class="post-code--spaced">deepwiki: connected, 3 tools</code>。文件里有一个连不上的服务器时，它的退出码是 1，所以无人值守运行前可以拿它做检查。在 <code class="post-code--spaced">pi -p</code> 会话里，模型通过 Pi 的 <code class="post-code--single">codemode</code> 工具调用了 <code class="post-code--single">everything</code> 的 <code class="post-code--single">get-sum</code>，返回 5；加上 <code class="post-code--single">--no-mcp</code> 后，模型列出的工具只有 <code class="post-code--single">read</code>、<code class="post-code--single">bash</code>、<code class="post-code--single">edit</code>、<code class="post-code--single">write</code>。加 <code class="post-code--single">-l</code> 会改写项目里的 <code class="post-code--single">.pi/mcp.json</code>，Pi 只在受信任的项目里读它；需要 OAuth 的服务器用 <code class="post-code--spaced">pi mcp login</code> 登录。</p>
 <p>如果还是想用扩展，<code class="post-code--single">pi-mcp-extension</code> 和 <code class="post-code--single">@fitchmultz/pi-mcp-adapter</code> 会是我的候选；也可以用 <code class="post-code--single">pi-mcp-adapter</code>，每次运行前重建 agent 目录。三个扩展都没连服务器；在留下的文件上，测到的唯一区别是对设置文件的副作用：<code class="post-code--single">pi-mcp-adapter</code> 改了设置、关掉了自带的 MCP，另外两个没有（<a href="#mcp-%E9%80%82%E9%85%8D%E5%99%A8%E6%94%B9%E7%9A%84%E8%AE%BE%E7%BD%AE%E4%BC%9A%E5%BD%B1%E5%93%8D%E4%B8%8B%E6%AC%A1%E4%BC%9A%E8%AF%9D">细节见下文</a>）。</p>
 <h3 id="pi-联网搜索扩展">Pi 联网搜索扩展</h3>
 <p>网页搜索方面，<code class="post-code--single">pi-web-access</code> 没有搜索 key 也能用，报告的 provider 是 &quot;Provider: exa&quot;；它的 README 说明，没有 key 时会通过 Exa 的 MCP 端点搜索，因此查询会发给 Exa。<code class="post-code--single">pi-web-search</code> 也能用，它的 README 说搜索通过当前选定的模型完成。<code class="post-code--single">@zeldrisho/pi-web-search</code> 和 <code class="post-code--single">pi-wsearch</code> 能正常加载，但要先配好自己的搜索 key（前者用 Brave），否则只返回错误。</p>
@@ -267,7 +267,7 @@ pi mcp list
 <h3 id="pi-扩展和-skill-有什么区别">Pi 扩展和 skill 有什么区别？</h3>
 <p>Pi agent 扩展是 Pi 启动时加载的代码，可以来自本地文件、npm 包或 git 仓库。多数扩展会注册模型可以调用的工具，本文说的 Pi 插件也指这类扩展。skill 是写在 <code class="post-code--single">SKILL.md</code> 里的指令。<a href="/zh/blog/pi-extensions-in-production/#pi-%E6%89%A9%E5%B1%95%E6%98%AF%E4%BB%80%E4%B9%88-pi-%E4%BB%8E%E5%93%AA%E4%B8%89%E4%B8%AA%E5%9C%B0%E6%96%B9%E5%8A%A0%E8%BD%BD%E5%AE%83">生产环境那篇的第一节</a>介绍了两者的区别，以及 Pi 怎样加载扩展。</p>
 <h2 id="20-个-pi-扩展按用途对比">20 个 Pi 扩展按用途对比</h2>
-<p>表格按用途分组，推荐依据是调用测试的结果。下载量是 2026 年 11 月 5 日查询的 npm 上月包下载总量，工具一列只列出对照组之外新增的工具。我只比较了临时 HOME 和测试仓库里的文件变化，不包含 <code class="post-code--single">/tmp</code> 或系统目录。「未观察到」不计 Pi 通常会写的 <code class="post-code--single">auth.json</code>、<code class="post-code--single">models-store.json</code>、npm 缓存和包的安装文件。每行结论只适用于「调用测试」列的操作，钥匙串访问和计时结果见后面的专节。</p>
+<p>表格按用途分组，推荐依据是调用测试的结果。下载量是 2026 年 12 月 9 日查询的 npm 上月包下载总量（11 月 8 日至 12 月 7 日）。其中五行（<code class="post-code--single">@fitchmultz/pi-mcp-adapter</code>、<code class="post-code--single">@zeldrisho/pi-web-search</code>、<code class="post-code--single">pi-wsearch</code>、<code class="post-code--single">pi-ptc-subagents</code>、<code class="post-code--single">pi-subagent-manager</code>）的原始日志没有保留，12 月 9 日我用下文的脚本在 Pi 1.7.0 上重跑了加载检查：五个都能加载，新增的工具和表里一致；它们的调用测试没有重跑。工具一列只列出对照组之外新增的工具。我只比较了临时 HOME 和测试仓库里的文件变化，不包含 <code class="post-code--single">/tmp</code> 或系统目录。「未观察到」不计 Pi 通常会写的 <code class="post-code--single">auth.json</code>、<code class="post-code--single">models-store.json</code>、npm 缓存和包的安装文件。每行结论只适用于「调用测试」列的操作，钥匙串访问和计时结果见后面的专节。</p>
 <p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
 <thead>
 <tr>
@@ -288,7 +288,7 @@ pi mcp list
 <td><code class="post-code--single">mcp</code></td>
 <td>列出的服务器为空</td>
 <td>agent 目录中的 <code class="post-code--single">settings.json</code>、<code class="post-code--single">mcp-onboarding.json</code></td>
-<td>1,408,674</td>
+<td>2,398,664</td>
 <td>MIT</td>
 </tr>
 <tr>
@@ -298,7 +298,7 @@ pi mcp list
 <td><code class="post-code--single">mcp_status</code>, <code class="post-code--single">mcp_connect</code>, <code class="post-code--single">mcp_list_resources</code>, <code class="post-code--single">mcp_read_resource</code></td>
 <td>状态返回 <code class="post-code--single">[]</code></td>
 <td>未观察到</td>
-<td>823,848</td>
+<td>336,277</td>
 <td>MIT</td>
 </tr>
 <tr>
@@ -308,7 +308,7 @@ pi mcp list
 <td><code class="post-code--single">mcp_search</code></td>
 <td>搜索返回无工具（未配置服务器）</td>
 <td>未观察到</td>
-<td>5,684</td>
+<td>14,061</td>
 <td>MIT</td>
 </tr>
 <tr>
@@ -318,7 +318,7 @@ pi mcp list
 <td><code class="post-code--single">web_search</code>, <code class="post-code--single">source_check</code>, <code class="post-code--single">fetch_content</code>, <code class="post-code--single">get_search_content</code></td>
 <td>搜索返回 Pi 扩展目录</td>
 <td>未观察到</td>
-<td>1,116,299</td>
+<td>880,376</td>
 <td>MIT</td>
 </tr>
 <tr>
@@ -328,7 +328,7 @@ pi mcp list
 <td><code class="post-code--single">web_search</code></td>
 <td>搜索返回结果</td>
 <td>未观察到</td>
-<td>75,116</td>
+<td>40,360</td>
 <td>MIT</td>
 </tr>
 <tr>
@@ -338,7 +338,7 @@ pi mcp list
 <td><code class="post-code--single">web_search</code></td>
 <td>报错：<code class="post-code--spaced">BRAVE_SEARCH_API_KEY is required</code></td>
 <td>未观察到</td>
-<td>1,875</td>
+<td>1,532</td>
 <td>MIT</td>
 </tr>
 <tr>
@@ -348,7 +348,7 @@ pi mcp list
 <td><code class="post-code--single">WebSearch</code>, <code class="post-code--single">WebFetch</code></td>
 <td>「未配置搜索引擎 key」</td>
 <td>未观察到</td>
-<td>1,830</td>
+<td>563</td>
 <td>MIT</td>
 </tr>
 <tr>
@@ -358,7 +358,7 @@ pi mcp list
 <td><code class="post-code--single">subagent</code>, <code class="post-code--single">contact_supervisor</code>, <code class="post-code--single">bg_wait</code>, <code class="post-code--single">subagent_supervisor</code></td>
 <td>模型猜错 agent 名称，重试后返回 <code class="post-code--single">PONG</code></td>
 <td>agent 目录中 <code class="post-code--single">missions/</code> 下的 JSON</td>
-<td>726,352</td>
+<td>804,608</td>
 <td>MIT</td>
 </tr>
 <tr>
@@ -368,7 +368,7 @@ pi mcp list
 <td><code class="post-code--single">Agent</code>, <code class="post-code--single">SubagentWorkflow</code>, <code class="post-code--single">get_subagent_result</code>, <code class="post-code--single">steer_subagent</code></td>
 <td>返回 <code class="post-code--single">PONG</code></td>
 <td>agent 目录中 <code class="post-code--single">sessions/</code> 下的 JSONL</td>
-<td>47,391</td>
+<td>146,017</td>
 <td>MIT</td>
 </tr>
 <tr>
@@ -378,7 +378,7 @@ pi mcp list
 <td><code class="post-code--single">ptc_run_code</code>, <code class="post-code--single">ptc_workflow</code></td>
 <td>返回 <code class="post-code--single">PONG</code></td>
 <td>未观察到</td>
-<td>6,902</td>
+<td>3,016</td>
 <td>Apache-2.0</td>
 </tr>
 <tr>
@@ -388,7 +388,7 @@ pi mcp list
 <td><code class="post-code--single">agent_types</code>, <code class="post-code--single">agent_spawn</code>, <code class="post-code--single">agent_wait</code>, <code class="post-code--single">agent_steer</code>, <code class="post-code--single">agent_status</code>, <code class="post-code--single">agent_update</code>, <code class="post-code--single">agent_pause</code>, <code class="post-code--single">agent_stop</code>, <code class="post-code--single">agent_output</code></td>
 <td>带 <code class="post-code--single">--no-session</code> 时启动失败（<code class="post-code--spaced">ENOENT: mkdir &#39;&#39;</code>）；给会话目录后返回结果</td>
 <td>未观察到</td>
-<td>8,070</td>
+<td>4,878</td>
 <td>MIT</td>
 </tr>
 <tr>
@@ -398,7 +398,7 @@ pi mcp list
 <td>无（没有 UI 时被移除）</td>
 <td>模型回答 <code class="post-code--single">NO-TOOL</code></td>
 <td>未观察到</td>
-<td>151,853</td>
+<td>210,920</td>
 <td>MIT</td>
 </tr>
 <tr>
@@ -408,7 +408,7 @@ pi mcp list
 <td>无（没有 UI 时被移除）</td>
 <td>模型回答 <code class="post-code--single">NO-TOOL</code></td>
 <td>未观察到</td>
-<td>89,716</td>
+<td>94,505</td>
 <td>MIT OR Apache-2.0</td>
 </tr>
 <tr>
@@ -418,7 +418,7 @@ pi mcp list
 <td><code class="post-code--single">todo</code></td>
 <td>添加并列出 &quot;write tests&quot;</td>
 <td>未观察到</td>
-<td>87,414</td>
+<td>95,864</td>
 <td>MIT</td>
 </tr>
 <tr>
@@ -428,7 +428,7 @@ pi mcp list
 <td><code class="post-code--single">fusion_reason</code>, <code class="post-code--single">fusion_investigate</code>, <code class="post-code--single">fusion_research</code>, <code class="post-code--single">fusion_validate</code>, <code class="post-code--single">bg_delegate</code>, <code class="post-code--single">bg_result</code>, <code class="post-code--single">bg_run</code>, <code class="post-code--single">bg_run_pi_attested</code>, <code class="post-code--single">bg_status</code>, <code class="post-code--single">bg_logs</code>, <code class="post-code--single">bg_kill</code></td>
 <td>返回 <code class="post-code--single">hi-from-bg</code></td>
 <td>仓库中的 <code class="post-code--single">.pi/tasks/</code></td>
-<td>18,054</td>
+<td>54,506</td>
 <td>ISC</td>
 </tr>
 <tr>
@@ -438,7 +438,7 @@ pi mcp list
 <td>无（检查 bash 调用）</td>
 <td>Bash 审批被拒绝</td>
 <td>agent 目录中的权限审查日志</td>
-<td>46,073</td>
+<td>67,260</td>
 <td>MIT</td>
 </tr>
 <tr>
@@ -448,7 +448,7 @@ pi mcp list
 <td>无（检查 bash 调用）</td>
 <td>拦下 <code class="post-code--spaced">git reset --hard</code></td>
 <td><code class="post-code--single">~/.cc-safety-net/logs/</code></td>
-<td>114,610</td>
+<td>207,878</td>
 <td>MIT</td>
 </tr>
 <tr>
@@ -458,7 +458,7 @@ pi mcp list
 <td><code class="post-code--single">ctx_execute</code>, <code class="post-code--single">ctx_batch</code>, <code class="post-code--single">ctx_index</code>, <code class="post-code--single">ctx_search</code>, <code class="post-code--single">ctx_resume</code>, <code class="post-code--single">ctx_stats</code>, <code class="post-code--single">ctx_doctor</code>, <code class="post-code--single">ctx_upgrade</code>, <code class="post-code--single">ctx_purge</code></td>
 <td>返回 <code class="post-code--single">hi-from-ctx</code></td>
 <td><code class="post-code--single">~/.context-mode/projects/&lt;hash&gt;/context.db</code></td>
-<td>103,931</td>
+<td>252,711</td>
 <td>Elastic-2.0</td>
 </tr>
 <tr>
@@ -468,7 +468,7 @@ pi mcp list
 <td><code class="post-code--single">lens_diagnostics</code>, <code class="post-code--single">symbol_search</code>, <code class="post-code--single">effective_config</code>, <code class="post-code--single">project_report</code>, <code class="post-code--single">module_report</code>, <code class="post-code--single">read_symbol</code>, <code class="post-code--single">read_enclosing</code>, <code class="post-code--single">pi_lens_activate_tools</code></td>
 <td>README 诊断未报问题</td>
 <td><code class="post-code--single">~/.pi-lens/</code>、下载的二进制文件</td>
-<td>86,632</td>
+<td>114,030</td>
 <td>MIT</td>
 </tr>
 <tr>
@@ -478,7 +478,7 @@ pi mcp list
 <td><code class="post-code--single">memory_add</code>, <code class="post-code--single">memory_replace</code>, <code class="post-code--single">memory_remove</code>, <code class="post-code--single">skill_manage</code>, <code class="post-code--single">session_search</code>, <code class="post-code--single">memory_search</code></td>
 <td>保存了测试用的颜色</td>
 <td>agent 目录中的 <code class="post-code--single">MEMORY.md</code>、SQLite 文件</td>
-<td>25,570</td>
+<td>37,133</td>
 <td>MIT</td>
 </tr>
 </tbody></table></div>
@@ -573,7 +573,7 @@ source = &quot;npm:@juicesharp/rpiv-todo@2.15.0&quot;
 [[pi_extensions]]
 source = &quot;npm:cc-safety-net@2.7.3&quot;
 </code></pre></div>
-<p>Orbi 的 <code class="post-code--spaced">origin/main f5de8082</code> 中，<code class="post-code--single">src/orbi/config.py</code> 的校验器接受了这些来源。它拒绝了 <code class="post-code--single">npm:pi-web-access</code>、<code class="post-code--single">npm:pi-web-access@latest</code> 和 <code class="post-code--single">npm:@tintinweb/pi-subagents</code>，报错为 &quot;npm source must pin a version&quot;。钉住版本后，每次加载的都是同一个扩展版本，不会因为 registry 之后发布新版而变。<a href="/cloud/?ref=blog-pi-ext">Orbi Cloud 替你跑这条线：14 天，不用绑卡</a>。</p>
+<p>Orbi 的 <code class="post-code--spaced">origin/main f5de8082</code> 中，<code class="post-code--single">src/orbi/config.py</code> 的校验器接受了这些来源。它拒绝了 <code class="post-code--single">npm:pi-web-access</code>、<code class="post-code--single">npm:pi-web-access@latest</code> 和 <code class="post-code--single">npm:@tintinweb/pi-subagents</code>，报错为 &quot;npm source must pin a version&quot;。钉住版本后，每次加载的都是同一个扩展版本，不会因为 registry 之后发布新版而变。<a href="/cloud/?ref=blog-pi-ext">在你自己的仓库上试用 Orbi Cloud：14 天，不用绑卡</a>。</p>
 <p>Pi 1.5.0 <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/CHANGELOG.md">更新日志</a>的 1.5.0 一节提到，<code class="post-code--spaced">-e npm:</code> 指定的包如果没有固定版本，npm 包仓库里出现更新的匹配版本时会重新安装。<a href="/zh/blog/pi-extensions-in-production/#orbi-%E7%94%A8-no-extensions-%E5%8A%A0%E7%99%BD%E5%90%8D%E5%8D%95%E5%8A%A0%E8%BD%BD-pi-%E6%89%A9%E5%B1%95">生产环境那篇的加载一节</a>解释了 Orbi 怎样把配置中的扩展传给 Pi。</p>
 <p>在你自己的仓库上跑起来：</p>
 <ol>

@@ -16,7 +16,7 @@ Pi 是一个开源的编程 agent，Pi 扩展给它加上 MCP、联网搜索、�
 - **把整个任务交给无人值守的 Pi 运行：Orbi。** 它用 Pi 处理你的 Issue，由另一个会话评审改动，CI 通过后才合并。
 - 网页搜索：`pi-web-access` 或 `pi-web-search`，这两个不用搜索 key 就能用。
 - 子代理：`pi-subagents`、`@tintinweb/pi-subagents` 或 `pi-ptc-subagents`，三个都返回了结果。`pi-subagent-manager` 也能用，只是用 `--no-session` 关掉会话时会失败。
-- MCP：先用 Pi 自带的支持（`pi mcp add`，在 Pi 1.6.0 上核实过）；要用扩展的话，选 `pi-mcp-extension` 或 `@fitchmultz/pi-mcp-adapter`。两个都能正常加载，也不会改你的设置；我没有连接 MCP 服务器，这部分请用你自己的服务器验证。装得最多的 `pi-mcp-adapter` 也能用，但会改写设置，每次运行要给它一个新的 agent 目录。
+- MCP：先用 Pi 自带的支持（`pi mcp add`，在 Pi 1.7.0 上核实过）；要用扩展的话，选 `pi-mcp-extension` 或 `@fitchmultz/pi-mcp-adapter`。两个都能正常加载，也不会改你的设置；我没有连接 MCP 服务器，这部分请用你自己的服务器验证。装得最多的 `pi-mcp-adapter` 也能用，但会改写设置，每次运行要给它一个新的 agent 目录。
 - 任务清单：`@juicesharp/rpiv-todo`。
 - 命令拦截：`cc-safety-net`；`@gotgenes/pi-permission-system` 要先写明确的权限配置。
 
@@ -30,7 +30,7 @@ Pi 是一个开源的编程 agent，Pi 扩展给它加上 MCP、联网搜索、�
 
 ### Pi MCP 扩展
 
-接 MCP 不一定要装扩展。Pi 从 0.99.0 起自带 MCP 支持（见[更新日志](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/CHANGELOG.md)），用 `pi mcp add` 就能把服务器写进 `~/.pi/agent/mcp.json`。在 2026 年 11 月 22 日补充的另一次检查里（上面 20 个扩展的测试用的是 Pi 1.5.0），我在 Pi 1.6.0 上加了一个本地 stdio 服务器、一个远程服务器，再检查一遍：
+接 MCP 不一定要装扩展。Pi 从 0.99.0 起自带 MCP 支持（见[更新日志](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/CHANGELOG.md)），用 `pi mcp add` 就能把服务器写进 `~/.pi/agent/mcp.json`。在 2026 年 12 月 9 日另做的一次检查里（上面 20 个扩展的测试用的是 Pi 1.5.0），我在 Pi 1.7.0 上加了一个本地 stdio 服务器、一个远程服务器，再检查一遍：
 
 ```bash
 pi mcp add everything -- npx -y @modelcontextprotocol/server-everything stdio
@@ -38,7 +38,7 @@ pi mcp add deepwiki --url https://mcp.deepwiki.com/mcp
 pi mcp list
 ```
 
-`pi mcp list` 输出 `everything: connected, 17 tools` 和 `deepwiki: connected, 3 tools`。文件里有一个连不上的服务器时，它的退出码是 1，所以无人值守运行前可以拿它做检查。在 `pi -p` 会话里，模型调用了 `everything` 的 `get-sum` 工具，返回 5；加上 `--no-mcp` 后，模型就没有这个工具了。加 `-l` 会改写项目里的 `.pi/mcp.json`，Pi 只在受信任的项目里读它；需要 OAuth 的服务器用 `pi mcp login` 登录。
+`pi mcp list` 输出 `everything: connected, 14 tools` 和 `deepwiki: connected, 3 tools`。文件里有一个连不上的服务器时，它的退出码是 1，所以无人值守运行前可以拿它做检查。在 `pi -p` 会话里，模型通过 Pi 的 `codemode` 工具调用了 `everything` 的 `get-sum`，返回 5；加上 `--no-mcp` 后，模型列出的工具只有 `read`、`bash`、`edit`、`write`。加 `-l` 会改写项目里的 `.pi/mcp.json`，Pi 只在受信任的项目里读它；需要 OAuth 的服务器用 `pi mcp login` 登录。
 
 如果还是想用扩展，`pi-mcp-extension` 和 `@fitchmultz/pi-mcp-adapter` 会是我的候选；也可以用 `pi-mcp-adapter`，每次运行前重建 agent 目录。三个扩展都没连服务器；在留下的文件上，测到的唯一区别是对设置文件的副作用：`pi-mcp-adapter` 改了设置、关掉了自带的 MCP，另外两个没有（[细节见下文](#mcp-适配器改的设置会影响下次会话)）。
 
@@ -68,30 +68,30 @@ Pi agent 扩展是 Pi 启动时加载的代码，可以来自本地文件、npm 
 
 ## 20 个 Pi 扩展按用途对比
 
-表格按用途分组，推荐依据是调用测试的结果。下载量是 2026 年 11 月 5 日查询的 npm 上月包下载总量，工具一列只列出对照组之外新增的工具。我只比较了临时 HOME 和测试仓库里的文件变化，不包含 `/tmp` 或系统目录。「未观察到」不计 Pi 通常会写的 `auth.json`、`models-store.json`、npm 缓存和包的安装文件。每行结论只适用于「调用测试」列的操作，钥匙串访问和计时结果见后面的专节。
+表格按用途分组，推荐依据是调用测试的结果。下载量是 2026 年 12 月 9 日查询的 npm 上月包下载总量（11 月 8 日至 12 月 7 日）。其中五行（`@fitchmultz/pi-mcp-adapter`、`@zeldrisho/pi-web-search`、`pi-wsearch`、`pi-ptc-subagents`、`pi-subagent-manager`）的原始日志没有保留，12 月 9 日我用下文的脚本在 Pi 1.7.0 上重跑了加载检查：五个都能加载，新增的工具和表里一致；它们的调用测试没有重跑。工具一列只列出对照组之外新增的工具。我只比较了临时 HOME 和测试仓库里的文件变化，不包含 `/tmp` 或系统目录。「未观察到」不计 Pi 通常会写的 `auth.json`、`models-store.json`、npm 缓存和包的安装文件。每行结论只适用于「调用测试」列的操作，钥匙串访问和计时结果见后面的专节。
 
 | 扩展@版本 | 无人值守结论 | 用途 | `pi -p` 新增工具 | 调用测试 | HOME 或仓库中的额外文件 | 上月下载量 | 许可证 |
 |---|---|---|---|---|---|---|---|
-| `pi-mcp-adapter@7.0.1` | 空服务器列表查询完成；会改写设置 | MCP | `mcp` | 列出的服务器为空 | agent 目录中的 `settings.json`、`mcp-onboarding.json` | 1,408,674 | MIT |
-| `pi-mcp-extension@1.13.0` | 状态查询能用；未配置服务器 | MCP | `mcp_status`, `mcp_connect`, `mcp_list_resources`, `mcp_read_resource` | 状态返回 `[]` | 未观察到 | 823,848 | MIT |
-| `@fitchmultz/pi-mcp-adapter@8.0.30` | 能用；不改设置 | MCP | `mcp_search` | 搜索返回无工具（未配置服务器） | 未观察到 | 5,684 | MIT |
-| `pi-web-access@0.47.0` | 没有搜索 key 也搜到了结果 | 网页搜索 | `web_search`, `source_check`, `fetch_content`, `get_search_content` | 搜索返回 Pi 扩展目录 | 未观察到 | 1,116,299 | MIT |
-| `pi-web-search@1.7.0` | 用当前选定的模型能搜到结果 | 网页搜索 | `web_search` | 搜索返回结果 | 未观察到 | 75,116 | MIT |
-| `@zeldrisho/pi-web-search@0.14.5` | 需要 Brave key | 网页搜索 | `web_search` | 报错：`BRAVE_SEARCH_API_KEY is required` | 未观察到 | 1,875 | MIT |
-| `pi-wsearch@0.6.0` | 需要搜索 key | 网页搜索 | `WebSearch`, `WebFetch` | 「未配置搜索引擎 key」 | 未观察到 | 1,830 | MIT |
-| `pi-subagents@0.84.0` | 名称修正后能用 | 子 agent | `subagent`, `contact_supervisor`, `bg_wait`, `subagent_supervisor` | 模型猜错 agent 名称，重试后返回 `PONG` | agent 目录中 `missions/` 下的 JSON | 726,352 | MIT |
-| `@tintinweb/pi-subagents@0.23.1` | 能用；会保存子会话 | 子 agent | `Agent`, `SubagentWorkflow`, `get_subagent_result`, `steer_subagent` | 返回 `PONG` | agent 目录中 `sessions/` 下的 JSONL | 47,391 | MIT |
-| `pi-ptc-subagents@7.9.3` | 能用 | 子 agent | `ptc_run_code`, `ptc_workflow` | 返回 `PONG` | 未观察到 | 6,902 | Apache-2.0 |
-| `pi-subagent-manager@1.6.1` | 需要会话目录 | 子 agent | `agent_types`, `agent_spawn`, `agent_wait`, `agent_steer`, `agent_status`, `agent_update`, `agent_pause`, `agent_stop`, `agent_output` | 带 `--no-session` 时启动失败（`ENOENT: mkdir ''`）；给会话目录后返回结果 | 未观察到 | 8,070 | MIT |
-| `@juicesharp/rpiv-ask-user-question@2.15.0` | 没有 UI 时不启用 | 向用户提问 | 无（没有 UI 时被移除） | 模型回答 `NO-TOOL` | 未观察到 | 151,853 | MIT |
-| `@plannotator/pi-extension@0.28.49` | 没有 UI 时不启用 | 计划评审 | 无（没有 UI 时被移除） | 模型回答 `NO-TOOL` | 未观察到 | 89,716 | MIT OR Apache-2.0 |
-| `@juicesharp/rpiv-todo@2.15.0` | 能用 | 任务管理 | `todo` | 添加并列出 "write tests" | 未观察到 | 87,414 | MIT |
-| `pi-background-tasks@2.6.10` | 能用；会留下输出 | 任务管理 | `fusion_reason`, `fusion_investigate`, `fusion_research`, `fusion_validate`, `bg_delegate`, `bg_result`, `bg_run`, `bg_run_pi_attested`, `bg_status`, `bg_logs`, `bg_kill` | 返回 `hi-from-bg` | 仓库中的 `.pi/tasks/` | 18,054 | ISC |
-| `@gotgenes/pi-permission-system@42.0.0` | 需要配置 | 安全 | 无（检查 bash 调用） | Bash 审批被拒绝 | agent 目录中的权限审查日志 | 46,073 | MIT |
-| `cc-safety-net@2.7.3` | 命令拦截生效 | 安全 | 无（检查 bash 调用） | 拦下 `git reset --hard` | `~/.cc-safety-net/logs/` | 114,610 | MIT |
-| `context-mode@2.1.0` | 能用；会保留数据库 | 上下文 | `ctx_execute`, `ctx_batch`, `ctx_index`, `ctx_search`, `ctx_resume`, `ctx_stats`, `ctx_doctor`, `ctx_upgrade`, `ctx_purge` | 返回 `hi-from-ctx` | `~/.context-mode/projects/<hash>/context.db` | 103,931 | Elastic-2.0 |
-| `pi-lens@4.4.8` | 能用；首次调用会下载工具 | 代码反馈 | `lens_diagnostics`, `symbol_search`, `effective_config`, `project_report`, `module_report`, `read_symbol`, `read_enclosing`, `pi_lens_activate_tools` | README 诊断未报问题 | `~/.pi-lens/`、下载的二进制文件 | 86,632 | MIT |
-| `pi-hermes-memory@0.10.0` | 能用；会保留记忆 | 记忆 | `memory_add`, `memory_replace`, `memory_remove`, `skill_manage`, `session_search`, `memory_search` | 保存了测试用的颜色 | agent 目录中的 `MEMORY.md`、SQLite 文件 | 25,570 | MIT |
+| `pi-mcp-adapter@7.0.1` | 空服务器列表查询完成；会改写设置 | MCP | `mcp` | 列出的服务器为空 | agent 目录中的 `settings.json`、`mcp-onboarding.json` | 2,398,664 | MIT |
+| `pi-mcp-extension@1.13.0` | 状态查询能用；未配置服务器 | MCP | `mcp_status`, `mcp_connect`, `mcp_list_resources`, `mcp_read_resource` | 状态返回 `[]` | 未观察到 | 336,277 | MIT |
+| `@fitchmultz/pi-mcp-adapter@8.0.30` | 能用；不改设置 | MCP | `mcp_search` | 搜索返回无工具（未配置服务器） | 未观察到 | 14,061 | MIT |
+| `pi-web-access@0.47.0` | 没有搜索 key 也搜到了结果 | 网页搜索 | `web_search`, `source_check`, `fetch_content`, `get_search_content` | 搜索返回 Pi 扩展目录 | 未观察到 | 880,376 | MIT |
+| `pi-web-search@1.7.0` | 用当前选定的模型能搜到结果 | 网页搜索 | `web_search` | 搜索返回结果 | 未观察到 | 40,360 | MIT |
+| `@zeldrisho/pi-web-search@0.14.5` | 需要 Brave key | 网页搜索 | `web_search` | 报错：`BRAVE_SEARCH_API_KEY is required` | 未观察到 | 1,532 | MIT |
+| `pi-wsearch@0.6.0` | 需要搜索 key | 网页搜索 | `WebSearch`, `WebFetch` | 「未配置搜索引擎 key」 | 未观察到 | 563 | MIT |
+| `pi-subagents@0.84.0` | 名称修正后能用 | 子 agent | `subagent`, `contact_supervisor`, `bg_wait`, `subagent_supervisor` | 模型猜错 agent 名称，重试后返回 `PONG` | agent 目录中 `missions/` 下的 JSON | 804,608 | MIT |
+| `@tintinweb/pi-subagents@0.23.1` | 能用；会保存子会话 | 子 agent | `Agent`, `SubagentWorkflow`, `get_subagent_result`, `steer_subagent` | 返回 `PONG` | agent 目录中 `sessions/` 下的 JSONL | 146,017 | MIT |
+| `pi-ptc-subagents@7.9.3` | 能用 | 子 agent | `ptc_run_code`, `ptc_workflow` | 返回 `PONG` | 未观察到 | 3,016 | Apache-2.0 |
+| `pi-subagent-manager@1.6.1` | 需要会话目录 | 子 agent | `agent_types`, `agent_spawn`, `agent_wait`, `agent_steer`, `agent_status`, `agent_update`, `agent_pause`, `agent_stop`, `agent_output` | 带 `--no-session` 时启动失败（`ENOENT: mkdir ''`）；给会话目录后返回结果 | 未观察到 | 4,878 | MIT |
+| `@juicesharp/rpiv-ask-user-question@2.15.0` | 没有 UI 时不启用 | 向用户提问 | 无（没有 UI 时被移除） | 模型回答 `NO-TOOL` | 未观察到 | 210,920 | MIT |
+| `@plannotator/pi-extension@0.28.49` | 没有 UI 时不启用 | 计划评审 | 无（没有 UI 时被移除） | 模型回答 `NO-TOOL` | 未观察到 | 94,505 | MIT OR Apache-2.0 |
+| `@juicesharp/rpiv-todo@2.15.0` | 能用 | 任务管理 | `todo` | 添加并列出 "write tests" | 未观察到 | 95,864 | MIT |
+| `pi-background-tasks@2.6.10` | 能用；会留下输出 | 任务管理 | `fusion_reason`, `fusion_investigate`, `fusion_research`, `fusion_validate`, `bg_delegate`, `bg_result`, `bg_run`, `bg_run_pi_attested`, `bg_status`, `bg_logs`, `bg_kill` | 返回 `hi-from-bg` | 仓库中的 `.pi/tasks/` | 54,506 | ISC |
+| `@gotgenes/pi-permission-system@42.0.0` | 需要配置 | 安全 | 无（检查 bash 调用） | Bash 审批被拒绝 | agent 目录中的权限审查日志 | 67,260 | MIT |
+| `cc-safety-net@2.7.3` | 命令拦截生效 | 安全 | 无（检查 bash 调用） | 拦下 `git reset --hard` | `~/.cc-safety-net/logs/` | 207,878 | MIT |
+| `context-mode@2.1.0` | 能用；会保留数据库 | 上下文 | `ctx_execute`, `ctx_batch`, `ctx_index`, `ctx_search`, `ctx_resume`, `ctx_stats`, `ctx_doctor`, `ctx_upgrade`, `ctx_purge` | 返回 `hi-from-ctx` | `~/.context-mode/projects/<hash>/context.db` | 252,711 | Elastic-2.0 |
+| `pi-lens@4.4.8` | 能用；首次调用会下载工具 | 代码反馈 | `lens_diagnostics`, `symbol_search`, `effective_config`, `project_report`, `module_report`, `read_symbol`, `read_enclosing`, `pi_lens_activate_tools` | README 诊断未报问题 | `~/.pi-lens/`、下载的二进制文件 | 114,030 | MIT |
+| `pi-hermes-memory@0.10.0` | 能用；会保留记忆 | 记忆 | `memory_add`, `memory_replace`, `memory_remove`, `skill_manage`, `session_search`, `memory_search` | 保存了测试用的颜色 | agent 目录中的 `MEMORY.md`、SQLite 文件 | 37,133 | MIT |
 
 `cc-safety-net` 支持多个 coding agent，它的 npm 关键词包含 `claude-code`、`opencode` 和 `pi-package`，在 Pi 中可以作为普通扩展加载。`context-mode` 使用的 Elastic-2.0 允许查看源码，但不属于 OSI 认可的开源许可证。
 
@@ -235,7 +235,7 @@ source = "npm:@juicesharp/rpiv-todo@2.15.0"
 source = "npm:cc-safety-net@2.7.3"
 ```
 
-Orbi 的 `origin/main f5de8082` 中，`src/orbi/config.py` 的校验器接受了这些来源。它拒绝了 `npm:pi-web-access`、`npm:pi-web-access@latest` 和 `npm:@tintinweb/pi-subagents`，报错为 "npm source must pin a version"。钉住版本后，每次加载的都是同一个扩展版本，不会因为 registry 之后发布新版而变。[Orbi Cloud 替你跑这条线：14 天，不用绑卡](/cloud/?ref=blog-pi-ext)。
+Orbi 的 `origin/main f5de8082` 中，`src/orbi/config.py` 的校验器接受了这些来源。它拒绝了 `npm:pi-web-access`、`npm:pi-web-access@latest` 和 `npm:@tintinweb/pi-subagents`，报错为 "npm source must pin a version"。钉住版本后，每次加载的都是同一个扩展版本，不会因为 registry 之后发布新版而变。[在你自己的仓库上试用 Orbi Cloud：14 天，不用绑卡](/cloud/?ref=blog-pi-ext)。
 
 Pi 1.5.0 [更新日志](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/CHANGELOG.md)的 1.5.0 一节提到，`-e npm:` 指定的包如果没有固定版本，npm 包仓库里出现更新的匹配版本时会重新安装。[生产环境那篇的加载一节](/zh/blog/pi-extensions-in-production/#orbi-用-no-extensions-加白名单加载-pi-扩展)解释了 Orbi 怎样把配置中的扩展传给 Pi。
 
