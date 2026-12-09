@@ -1905,6 +1905,33 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1626: collectai.tools' agent guide (https://collectai.tools/submit.md,
+  // checked 2026-12-09) accepts "any normal link to https://collectai.tools" in
+  // the server-sent homepage HTML with no nofollow/ugc/sponsored. The example
+  // anchor ships verbatim and dofollow; the row renders on the two language
+  // homes only (Issue #1466), exactly the page set the directory verifies.
+  it("carries the CollectAI text backlink in the footer badge row, on en and zh (Issue #1626)", () => {
+    const anchor = '<a href="https://collectai.tools">CollectAI</a>';
+    for (const output of ["index.html", "zh/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      const occurrences = footer.split(anchor).length - 1;
+      expect(occurrences, `${output}: the CollectAI backlink must ship exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, "https://collectai.tools");
+      // The snippet carries no rel at all: that is what makes it dofollow,
+      // and it keeps the anchor identical to the guide's example.
+      expect(tag, `${output}: the CollectAI backlink must be dofollow`)
+        .toBe(anchor.slice(0, anchor.indexOf(">") + 1));
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(track, `${output}: the backlink belongs in the badge track`).toContain(anchor);
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no badge-row backlink`)
+        .not.toContain('href="https://collectai.tools"');
+    }
+  });
+
   // Issue #1627: aitrustlist.com's free Community Queue requires this backlink
   // badge on the homepage before the free submit (checked 2026-12-09) — snippet
   // verbatim, target/rel="noopener noreferrer" kept, and dofollow: no
