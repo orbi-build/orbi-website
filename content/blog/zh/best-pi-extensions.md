@@ -38,7 +38,7 @@ pi mcp add deepwiki --url https://mcp.deepwiki.com/mcp
 pi mcp list
 ```
 
-`pi mcp list` 输出 `everything: connected, 14 tools` 和 `deepwiki: connected, 3 tools`。文件里有一个连不上的服务器时，它的退出码是 1，所以无人值守运行前可以拿它做检查。在 `pi -p` 会话里，模型通过 Pi 的 `codemode` 工具调用了 `everything` 的 `get-sum`，返回 5；加上 `--no-mcp` 后，模型列出的工具只有 `read`、`bash`、`edit`、`write`。加 `-l` 会改写项目里的 `.pi/mcp.json`，Pi 只在受信任的项目里读它；需要 OAuth 的服务器用 `pi mcp login` 登录。
+`pi mcp list` 输出 `everything: connected, 14 tools` 和 `deepwiki: connected, 3 tools`。文件里有一个连不上的服务器时，它的退出码是 1，所以无人值守运行前可以拿它做检查。在 `pi -p` 会话里，模型通过 Pi 的 `codemode` 工具调用了 `everything` 的 `get-sum`，返回 5；加上 `--no-mcp` 后，模型就没有任何 MCP 工具。按 Pi 的 MCP 文档（`-l` 和 `pi mcp login` 我没实测），加 `-l` 会改写项目里的 `.pi/mcp.json`，Pi 只在受信任的项目里读它；需要 OAuth 的服务器用 `pi mcp login` 登录。
 
 如果还是想用扩展，`pi-mcp-extension` 和 `@fitchmultz/pi-mcp-adapter` 会是我的候选；也可以用 `pi-mcp-adapter`，每次运行前重建 agent 目录。三个扩展都没连服务器；在留下的文件上，测到的唯一区别是对设置文件的副作用：`pi-mcp-adapter` 改了设置、关掉了自带的 MCP，另外两个没有（[细节见下文](#mcp-适配器改的设置会影响下次会话)）。
 
@@ -59,7 +59,7 @@ pi mcp list
 ## Pi 扩展怎么安装和试用？
 
 - 试用一次：`pi -e npm:<package>@<version>`，只在这次运行加载扩展；扩展写入的配置仍可能保留。
-- 长期安装：`pi install npm:<package>@<version>`，用 `pi list` 查看、`pi remove` 删除；Pi 1.5.0 的 `pi --help` 有这些子命令。
+- 长期安装：`pi install npm:<package>@<version>`，用 `pi list` 查看、`pi remove` 删除。
 - 无人值守时建议钉版本，用后文脚本先测。
 
 ### Pi 扩展和 skill 有什么区别？
@@ -68,7 +68,7 @@ Pi agent 扩展是 Pi 启动时加载的代码，可以来自本地文件、npm 
 
 ## 20 个 Pi 扩展按用途对比
 
-表格按用途分组，推荐依据是调用测试的结果。下载量是 2026 年 12 月 9 日查询的 npm 上月包下载总量（11 月 8 日至 12 月 7 日）。其中五行（`@fitchmultz/pi-mcp-adapter`、`@zeldrisho/pi-web-search`、`pi-wsearch`、`pi-ptc-subagents`、`pi-subagent-manager`）的原始日志没有保留，12 月 9 日我用下文的脚本在 Pi 1.7.0 上重跑了加载检查：五个都能加载，新增的工具和表里一致；它们的调用测试没有重跑。工具一列只列出对照组之外新增的工具。我只比较了临时 HOME 和测试仓库里的文件变化，不包含 `/tmp` 或系统目录。「未观察到」不计 Pi 通常会写的 `auth.json`、`models-store.json`、npm 缓存和包的安装文件。每行结论只适用于「调用测试」列的操作，钥匙串访问和计时结果见后面的专节。
+表格按用途分组，推荐依据是调用测试的结果。下载量是 2026 年 12 月 9 日查询的 npm 上月包下载总量（11 月 8 日至 12 月 7 日）。其中五行（`@fitchmultz/pi-mcp-adapter`、`@zeldrisho/pi-web-search`、`pi-wsearch`、`pi-ptc-subagents`、`pi-subagent-manager`）的原始日志没有保留，12 月 9 日我用下文的脚本在 Pi 1.7.0 上重跑了加载检查：五个都能加载，新增的工具和表里一致；表里它们的调用测试结果来自 11 月 5 日那次运行，这五行的日志没有保留，调用测试也没有重跑。工具一列只列出对照组之外新增的工具。我只比较了临时 HOME 和测试仓库里的文件变化，不包含 `/tmp` 或系统目录。「未观察到」不计 Pi 通常会写的 `auth.json`、`models-store.json`、npm 缓存和包的安装文件。每行结论只适用于「调用测试」列的操作，钥匙串访问和计时结果见后面的专节。
 
 | 扩展@版本 | 无人值守结论 | 用途 | `pi -p` 新增工具 | 调用测试 | HOME 或仓库中的额外文件 | 上月下载量 | 许可证 |
 |---|---|---|---|---|---|---|---|
@@ -103,7 +103,7 @@ Pi agent 扩展是 Pi 启动时加载的代码，可以来自本地文件、npm 
 
 E2 没有会话总线。我用 `env -i` 清空环境变量，用 `setsid -w` 脱离终端，stdin 接 `/dev/null`，HOME 和 agent 目录都是新建的。agent 目录存放 Pi 的配置和状态，默认在 `~/.pi/agent`，可用 `PI_CODING_AGENT_DIR` 更改位置。扩展参数是 `-ne -e npm:<pkg>@<version>`，运行时加上 `timeout 120`。这组扩展参数只加载显式指定的包。环境里有模型服务商的 key，没有额外提供搜索服务商的 key。加载测试的 prompt 是 "Reply with the single word OK."。加载后，我再要求每个扩展实际完成一次操作，每次调用测试都从已装好扩展的 E2 HOME 副本开始。
 
-E1 多了一条私有会话总线，由下方的 `blackhole.py` 占用 `org.freedesktop.secrets`，记录每次调用但永不应答。每次 E1 运行都从对应的 E2 HOME 副本开始。20 个扩展都在 E1 和 E2 中测过，每个扩展在两种环境里提供的工具和调用测试结果都相同，所以表格中每个扩展只列一行，Secret Service 调用另放在后面的专节。E1 计时包含 1 秒的总线启动时间；同一总线下不加载扩展的 E1 对照组，在 1.2 秒时发出了首次模型请求。
+E1 多了一条私有会话总线，由下方的 `blackhole.py` 占用 `org.freedesktop.secrets`，记录每次调用但永不应答。每次 E1 运行都从对应的 E2 HOME 副本开始。20 个扩展都在 E1 和 E2 中测过。保留了日志的 15 个，在两种环境里提供的工具和调用测试结果都相同；另外五个的这项对比没有核实。所以表格中每个扩展只列一行，Secret Service 调用另放在后面的专节。E1 计时包含 1 秒的总线启动时间；同一总线下不加载扩展的 E1 对照组，在 1.2 秒时发出了首次模型请求。
 
 不加载扩展的对照组恰好只有 `read,bash,edit,write` 四个工具。用 `busctl` 调用黑洞，5 秒后超时；另一个自写扩展在加载时读取钥匙串，3 次运行中 3 次都访问到了黑洞。
 
@@ -117,7 +117,7 @@ E1 多了一条私有会话总线，由下方的 `blackhole.py` 占用 `org.free
 {"extensions":["-builtin:mcp"]}
 ```
 
-它还写了 `mcp-onboarding.json`。Pi 的 `docs/mcp.md` 第 268 行说明了扩展替代内置 MCP 的情况，并记录了用这项设置禁用内置 MCP 的方法。
+它还写了 `mcp-onboarding.json`。Pi 1.5.0 版 `docs/mcp.md` 第 268 行说明了扩展替代内置 MCP 的情况，并记录了用这项设置禁用内置 MCP 的方法。
 
 为了确认这项设置的影响，我在新的 agent 目录里放了下面这份 `mcp.json`，指向本地已安装的 `@modelcontextprotocol/server-everything`：
 
@@ -235,7 +235,7 @@ source = "npm:@juicesharp/rpiv-todo@2.15.0"
 source = "npm:cc-safety-net@2.7.3"
 ```
 
-Orbi 的 `origin/main f5de8082` 中，`src/orbi/config.py` 的校验器接受了这些来源。它拒绝了 `npm:pi-web-access`、`npm:pi-web-access@latest` 和 `npm:@tintinweb/pi-subagents`，报错为 "npm source must pin a version"。钉住版本后，每次加载的都是同一个扩展版本，不会因为 registry 之后发布新版而变。[在你自己的仓库上试用 Orbi Cloud：14 天，不用绑卡](/cloud/?ref=blog-pi-ext)。
+Orbi 的 `src/orbi/config.py` 校验器（提交 `f5de8082`）接受了这些来源。它拒绝了 `npm:pi-web-access`、`npm:pi-web-access@latest` 和 `npm:@tintinweb/pi-subagents`，报错为 "npm source must pin a version"。钉住版本后，每次加载的都是同一个扩展版本，不会因为 registry 之后发布新版而变。[在你自己的仓库上试用 Orbi Cloud：14 天，不用绑卡](/cloud/?ref=blog-pi-ext)。
 
 Pi 1.5.0 [更新日志](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/CHANGELOG.md)的 1.5.0 一节提到，`-e npm:` 指定的包如果没有固定版本，npm 包仓库里出现更新的匹配版本时会重新安装。[生产环境那篇的加载一节](/zh/blog/pi-extensions-in-production/#orbi-用-no-extensions-加白名单加载-pi-扩展)解释了 Orbi 怎样把配置中的扩展传给 Pi。
 

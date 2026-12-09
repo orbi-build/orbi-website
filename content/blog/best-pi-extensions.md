@@ -38,7 +38,7 @@ pi mcp add deepwiki --url https://mcp.deepwiki.com/mcp
 pi mcp list
 ```
 
-`pi mcp list` printed `everything: connected, 14 tools` and `deepwiki: connected, 3 tools`. With an unreachable server in the file it exited 1, so it works as a pre-flight check before an unattended run. In a `pi -p` session the model called the `everything` server's `get-sum` tool through Pi's `codemode` tool and returned 5; with `--no-mcp` it listed only `read`, `bash`, `edit` and `write`. `-l` writes to the project's `.pi/mcp.json` instead, which Pi reads only in trusted projects, and `pi mcp login` handles servers that need OAuth.
+`pi mcp list` printed `everything: connected, 14 tools` and `deepwiki: connected, 3 tools`. With an unreachable server in the file it exited 1, so it works as a pre-flight check before an unattended run. In a `pi -p` session the model called the `everything` server's `get-sum` tool through Pi's `codemode` tool and returned 5; with `--no-mcp` it had no MCP tools. According to Pi's MCP docs (I didn't test `-l` or `pi mcp login`), `-l` writes to the project's `.pi/mcp.json` instead, which Pi reads only in trusted projects, and `pi mcp login` handles servers that need OAuth.
 
 If you'd rather use an extension, my candidates for unattended use are `pi-mcp-extension` or `@fitchmultz/pi-mcp-adapter`, or `pi-mcp-adapter` with an agent directory rewritten per run. I didn't connect any of them to a server, so the only difference I measured in what they leave behind is the settings side effect: `pi-mcp-adapter` rewrote settings to switch the built-in MCP off, the other two didn't ([details below](#the-adapter-changes-the-next-session-s-mcp-settings)).
 
@@ -59,7 +59,7 @@ I did not test OAuth MCP servers, paid search keys or long runs. These results c
 ## How to install and try Pi extensions
 
 - Try once: `pi -e npm:<package>@<version>` loads the extension for this run only; configuration changes the extension writes can persist.
-- Install for ongoing use: `pi install npm:<package>@<version>`. Use `pi list` to view installed packages and `pi remove` to remove one; Pi 1.5.0's `pi --help` lists these subcommands.
+- Install for ongoing use: `pi install npm:<package>@<version>`. Use `pi list` to view installed packages and `pi remove` to remove one.
 - For unattended runs, pin versions and test packages with the script later in this post first.
 
 ### Pi extension or skill?
@@ -68,7 +68,7 @@ Pi coding agent extensions are code that Pi loads at startup from local files, n
 
 ## All 20 Pi extensions by use case
 
-Downloads are npm's last-month package totals (8 November to 7 December 2026), queried on 9 December 2026. The raw logs for five rows (`@fitchmultz/pi-mcp-adapter`, `@zeldrisho/pi-web-search`, `pi-wsearch`, `pi-ptc-subagents`, `pi-subagent-manager`) were not kept, so on 9 December I re-ran the load check for them with the script below on Pi 1.7.0: each loaded and added the same tools as in the table. Their use probes were not re-run. The tools listed are additions to the control tools. I compared files in the throwaway HOME and the test repository; `/tmp` and system directories were outside that comparison. "None observed" excludes Pi's common `auth.json` and `models-store.json`, npm caches and the package installation. The verdicts apply to these load and use probes.
+Downloads are npm's last-month package totals (8 November to 7 December 2026), queried on 9 December 2026. The raw logs for five rows (`@fitchmultz/pi-mcp-adapter`, `@zeldrisho/pi-web-search`, `pi-wsearch`, `pi-ptc-subagents`, `pi-subagent-manager`) were not kept, so on 9 December I re-ran the load check for them with the script below on Pi 1.7.0: each loaded and added the same tools as in the table. Their use-probe results in the table come from the 5 November run; the logs for those five rows were not kept, and the probes were not re-run. The tools listed are additions to the control tools. I compared files in the throwaway HOME and the test repository; `/tmp` and system directories were outside that comparison. "None observed" excludes Pi's common `auth.json` and `models-store.json`, npm caches and the package installation. The verdicts apply to these load and use probes.
 
 | Extension@version | Unattended verdict | Job | Added tools in `pi -p` | Use probe | Extra files in HOME or repo | Downloads last month | License |
 |---|---|---|---|---|---|---|---|
@@ -103,7 +103,7 @@ I used Pi 1.5.0, Node v22.23.1, `/usr/bin/npm` 12.0.2 and Linux 6.18. DeepSeek's
 
 For E2 (no session bus), I used `env -i`, `setsid -w`, stdin from `/dev/null`, a fresh HOME and a fresh agent directory (Pi's config and state directory, `~/.pi/agent` by default, moved with `PI_CODING_AGENT_DIR`), `-ne -e npm:<pkg>@<version>` and `timeout 120`. These extension flags load only the explicitly named package. I supplied the model-provider key without a separate search-provider key. The load prompt was "Reply with the single word OK." I then asked each extension to perform a task, starting each use probe from a copy of the installed E2 HOME.
 
-For E1, I added a private session bus on which `blackhole.py` (listed further down) owns `org.freedesktop.secrets`, logs every call and never replies. Each E1 run started from a copy of the corresponding E2 HOME. All 20 extensions ran in both; every one got the same tools and the same probe result in E1 as in E2, so the table shows one row each and the Secret Service calls get their own section below. E1 timings include a second of bus startup, and the E1 control (no extension, same bus) took 1.2 s to its first model request.
+For E1, I added a private session bus on which `blackhole.py` (listed further down) owns `org.freedesktop.secrets`, logs every call and never replies. Each E1 run started from a copy of the corresponding E2 HOME. All 20 extensions ran in both. For the 15 whose logs I kept, each got the same tools and the same probe result in E1 as in E2; for the other five that comparison is not verified. So the table shows one row each and the Secret Service calls get their own section below. E1 timings include a second of bus startup, and the E1 control (no extension, same bus) took 1.2 s to its first model request.
 
 The no-extension control exposed exactly `read,bash,edit,write`. A `busctl` call to the black hole timed out after 5 s; a homemade extension reading the keyring at load reached it in 3 of 3 runs.
 
@@ -117,7 +117,7 @@ The no-extension control exposed exactly `read,bash,edit,write`. A `busctl` call
 {"extensions":["-builtin:mcp"]}
 ```
 
-It also wrote `mcp-onboarding.json`. Pi's `docs/mcp.md`, line 268, describes an extension replacing built-in MCP and documents this setting for disabling it.
+It also wrote `mcp-onboarding.json`. Pi 1.5.0's `docs/mcp.md`, line 268, describes an extension replacing built-in MCP and documents this setting for disabling it.
 
 To see the effect, I put this `mcp.json` in a fresh agent directory, pointing at `@modelcontextprotocol/server-everything` (installed locally):
 
@@ -235,7 +235,7 @@ source = "npm:@juicesharp/rpiv-todo@2.15.0"
 source = "npm:cc-safety-net@2.7.3"
 ```
 
-Orbi's validator at `origin/main f5de8082`, `src/orbi/config.py`, accepted these sources. It rejected `npm:pi-web-access`, `npm:pi-web-access@latest` and `npm:@tintinweb/pi-subagents` with "npm source must pin a version". With versions pinned, every load gets the same extension version, and a new release on the registry later doesn't change that. [Try Orbi Cloud on your own repository: 14 days, no card](/cloud/?ref=blog-pi-ext).
+Orbi's validator in `src/orbi/config.py` (commit `f5de8082`) accepted these sources. It rejected `npm:pi-web-access`, `npm:pi-web-access@latest` and `npm:@tintinweb/pi-subagents` with "npm source must pin a version". With versions pinned, every load gets the same extension version, and a new release on the registry later doesn't change that. [Try Orbi Cloud on your own repository: 14 days, no card](/cloud/?ref=blog-pi-ext).
 
 Pi 1.5.0's changelog says an unpinned `-e npm:` package is reinstalled when the registry has a newer matching version. The [production post's loading section](/blog/pi-extensions-in-production/#how-orbi-loads-pi-extensions-no-extensions-plus-a-pinned-allowlist) explains how Orbi passes the configured extensions to Pi.
 
