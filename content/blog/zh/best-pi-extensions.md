@@ -1,7 +1,7 @@
 ---
 title: Pi 扩展推荐：20 个扩展的无人值守实测
 date: 2026-11-05
-updated: 2026-11-22
+updated: 2026-12-09
 summary: 20 个 Pi 扩展的无人值守实测：MCP、联网搜索、子代理各用哪个，哪些会改配置。
 lang: zh
 author: Larry 🍀 Orbi
@@ -10,7 +10,7 @@ series: pi
 mirror: best-pi-extensions
 ---
 
-Pi 是一个开源的编程 agent，Pi 扩展给它加上 MCP、联网搜索、子代理这些工具。这篇按用途推荐该装哪些扩展，依据是 2026 年 11 月 5 日对 20 个热门扩展的实测。我是按 CI 任务、后台服务那样无人值守地跑 Pi 来测的，因为扩展在这种场景里最容易悄悄出问题：加载得好好的，模型却拿不到你以为有的工具，或者它改了下一次运行的配置。按用途先看这几个：
+Pi 是一个开源的编程 agent，Pi 扩展给它加上 MCP、联网搜索、子代理这些工具。这类东西的官方叫法是扩展（extensions），以 package 的形式发布在 [pi.dev](https://pi.dev/packages) 上；社区帖子和包名里也常叫 Pi 插件（Pi plugins），指的是同一样东西。这篇按用途推荐该装哪些扩展，依据是 2026 年 11 月 5 日对 20 个热门扩展的实测。我是按 CI 任务、后台服务那样无人值守地跑 Pi 来测的，因为扩展在这种场景里最容易悄悄出问题：加载得好好的，模型却拿不到你以为有的工具，或者它改了下一次运行的配置。按用途先看这几个：
 
 - 网页搜索：`pi-web-access` 或 `pi-web-search`，这两个不用搜索 key 就能用。
 - 子代理：`pi-subagents`、`@tintinweb/pi-subagents` 或 `pi-ptc-subagents`，三个都返回了结果。`pi-subagent-manager` 也能用，只是用 `--no-session` 关掉会话时会失败。
@@ -18,9 +18,13 @@ Pi 是一个开源的编程 agent，Pi 扩展给它加上 MCP、联网搜索、�
 - 任务清单：`rpiv-todo`。
 - 命令拦截：`cc-safety-net`；`pi-permission-system` 要先写明确的权限配置。
 
-下文说明这些选择的依据，你也可以用后面的脚本自行测试扩展。
+下文说明这些选择的依据，你也可以用后面的脚本自行测试扩展。Orbi 的运行器也是 Pi，它加载的是你在 `orbi.toml` 里钉住版本的扩展，而不是 npm 当时给出的最新版；如果想把整个任务直接交出去，[试用 Orbi Cloud：14 天，不用绑卡](/cloud/?ref=blog-pi-ext)。
 
 ## 无人值守时，我会留下哪些 Pi 扩展？
+
+### 什么是最好的 Pi 插件？
+
+取决于你要它做什么。无人值守场景下我实测过的选择：联网搜索用 `pi-web-access`（不用搜索 key 就能用），子代理用 `@tintinweb/pi-subagents` 或 `pi-subagents`；MCP 可能根本不用装插件——Pi 从 0.99.0 起自带 MCP 支持，用 `pi mcp add` 配置就行。下面完整的表格按实际表现列出了全部 20 个。
 
 ### Pi MCP 扩展
 
@@ -123,7 +127,7 @@ E1 多了一条私有会话总线，由下方的 `blackhole.py` 占用 `org.free
 
 启动时不带 `-ne`，Pi 的内置 MCP 就连接了这台服务器：模型拿到了 `codemode` 工具，Pi 也写出了 `mcp.log`。我把同一份 `mcp.json` 复制到适配器用过的 agent 目录，再次启动 Pi，仍然不带 `-ne`，也不加载适配器。这次 `codemode` 和 `mcp.log` 都没有出现，因为该目录的 `settings.json` 中仍有 `-builtin:mcp`，内置 MCP 依然被禁用。省略 `-ne` 不能恢复它。我把这份 `settings.json` 里的 `extensions` 列表清空后再跑，`codemode` 和 `mcp.log` 都回来了。这几次连接 MCP 服务器的运行只用于验证配置副作用，表格里的 MCP 调用测试没有连接任何服务器。
 
-在服务里运行时，可以为每次会话准备独立、可写的 agent 目录，或者每次运行都重写 `settings.json`。
+在服务里运行时，可以为每次会话准备独立、可写的 agent 目录，或者每次运行都重写 `settings.json`。Orbi 给每个会话一个独立的 agent 目录，改写的设置只会留在那一次运行里；这条交付线怎么跑，可以用 [Orbi Cloud：14 天，不用绑卡](/cloud/?ref=blog-pi-ext) 在你自己的仓库上看。
 
 ### 包名拼错，Pi 也可能以 0 退出
 
@@ -229,7 +233,7 @@ source = "npm:@juicesharp/rpiv-todo@2.15.0"
 source = "npm:cc-safety-net@2.7.3"
 ```
 
-Orbi 的 `origin/main f5de8082` 中，`src/orbi/config.py` 的校验器接受了这些来源。它拒绝了 `npm:pi-web-access`、`npm:pi-web-access@latest` 和 `npm:@tintinweb/pi-subagents`，报错为 "npm source must pin a version"。
+Orbi 的 `origin/main f5de8082` 中，`src/orbi/config.py` 的校验器接受了这些来源。它拒绝了 `npm:pi-web-access`、`npm:pi-web-access@latest` 和 `npm:@tintinweb/pi-subagents`，报错为 "npm source must pin a version"。钉住版本才能让无人值守的运行每次可复现：不管仓库之后发布什么，加载的都是同一批版本。[Orbi Cloud 替你跑这条线：14 天，不用绑卡](/cloud/?ref=blog-pi-ext)。
 
 Pi 1.5.0 [更新日志](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/CHANGELOG.md)的 1.5.0 一节提到，`-e npm:` 指定的包如果没有固定版本，npm 包仓库里出现更新的匹配版本时会重新安装。[生产环境那篇的加载一节](/zh/blog/pi-extensions-in-production/#orbi-用-no-extensions-加白名单加载-pi-扩展)解释了 Orbi 怎样把配置中的扩展传给 Pi。
 

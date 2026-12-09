@@ -1,7 +1,7 @@
 ---
 title: Best Pi extensions for unattended runs: 20 tested
 date: 2026-11-05
-updated: 2026-11-22
+updated: 2026-12-09
 summary: 20 Pi coding agent extensions tested without a terminal or desktop bus: which to use for MCP, web search and subagents, and which change config.
 lang: en
 author: Larry 🍀 Orbi
@@ -10,7 +10,7 @@ series: pi
 mirror: best-pi-extensions
 ---
 
-Pi is an open-source coding agent, and Pi extensions add tools to it: MCP, web search, subagents and more. This post recommends which ones to use for each job, based on tests of 20 popular extensions on 5 November 2026. I ran them the way a CI job or background service runs Pi, with nobody watching, because that's where extensions fail quietly: one can load without errors and still leave the model without the tools you expected, or change settings for the next run. My picks by job:
+Pi is an open-source coding agent, and Pi extensions add tools to it: MCP, web search, subagents and more. Pi's official name for these add-ons is extensions, published as packages on [pi.dev](https://pi.dev/packages); community posts and package names also say Pi plugins, and both words refer to the same thing. This post recommends which ones to use for each job, based on tests of 20 popular extensions on 5 November 2026. I ran them the way a CI job or background service runs Pi, with nobody watching, because that's where extensions fail quietly: one can load without errors and still leave the model without the tools you expected, or change settings for the next run. My picks by job:
 
 - Web search: `pi-web-access` or `pi-web-search`, the two that worked without a search key.
 - Subagents: `pi-subagents`, `@tintinweb/pi-subagents` or `pi-ptc-subagents`; all three returned a result. `pi-subagent-manager` also works, except when sessions are turned off with `--no-session`.
@@ -18,9 +18,13 @@ Pi is an open-source coding agent, and Pi extensions add tools to it: MCP, web s
 - Task lists: `rpiv-todo`.
 - Command guards: `cc-safety-net`; use `pi-permission-system` only with an explicit configuration.
 
-The results below explain those choices. You can test any package yourself with the script later in the post.
+The results below explain those choices. You can test any package yourself with the script later in the post. Orbi's runner is Pi too, and it loads the extensions you pin in `orbi.toml` instead of whatever npm serves that day; if you would rather hand a whole task over, [try Orbi Cloud on your own repository: 14 days, no card](/cloud/?ref=blog-pi-ext).
 
 ## Which are the best Pi extensions for unattended use?
+
+### What is the best Pi plugin?
+
+It depends on the job you need it for. For unattended runs, my tested picks: `pi-web-access` for web search (it worked without a search key), `@tintinweb/pi-subagents` or `pi-subagents` for subagents, and for MCP you may not need a plugin at all — Pi has built-in MCP support since 0.99.0 and `pi mcp add` configures it. The full table below ranks all 20 by what each one actually did.
 
 ### Pi MCP extensions
 
@@ -123,7 +127,7 @@ The `command` path is where I installed the server on the test machine; point it
 
 Started without `-ne`, Pi's built-in MCP connected to it: the model got a `codemode` tool and Pi wrote `mcp.log`. I copied the same `mcp.json` into the agent directory the adapter had used, and started Pi again without `-ne` and without the adapter. No `codemode`, no `mcp.log`: the `-builtin:mcp` line in that directory's `settings.json` kept the built-in MCP off. Leaving out `-ne` does not bring it back. When I emptied the `extensions` list in that `settings.json` and ran again, `codemode` and `mcp.log` were back. These MCP-server runs only tested this side effect. The MCP probes in the table did not connect to any server.
 
-For a service, use a separate writable agent directory per session, or rewrite `settings.json` each run.
+For a service, use a separate writable agent directory per session, or rewrite `settings.json` each run. Orbi gives every session its own agent directory, so a stray settings rewrite stays inside that run; you can watch the same delivery line run on your own repository with [Orbi Cloud: 14 days, no card](/cloud/?ref=blog-pi-ext).
 
 ### A misspelled package can exit successfully
 
@@ -229,7 +233,7 @@ source = "npm:@juicesharp/rpiv-todo@2.15.0"
 source = "npm:cc-safety-net@2.7.3"
 ```
 
-Orbi's validator at `origin/main f5de8082`, `src/orbi/config.py`, accepted these sources. It rejected `npm:pi-web-access`, `npm:pi-web-access@latest` and `npm:@tintinweb/pi-subagents` with "npm source must pin a version".
+Orbi's validator at `origin/main f5de8082`, `src/orbi/config.py`, accepted these sources. It rejected `npm:pi-web-access`, `npm:pi-web-access@latest` and `npm:@tintinweb/pi-subagents` with "npm source must pin a version". Pinning is what keeps an unattended run reproducible: the same versions load every time, whatever the registry serves afterwards. [Orbi Cloud runs this line for you: 14 days, no card](/cloud/?ref=blog-pi-ext).
 
 Pi 1.5.0's changelog says an unpinned `-e npm:` package is reinstalled when the registry has a newer matching version. The [production post's loading section](/blog/pi-extensions-in-production/#how-orbi-loads-pi-extensions-no-extensions-plus-a-pinned-allowlist) explains how Orbi passes the configured extensions to Pi.
 
