@@ -30,7 +30,7 @@ It depends on the job you need it for. For unattended runs, my tested picks: `pi
 
 ### Pi MCP extensions
 
-You may not need an extension for MCP. Pi agent MCP support has been built in since Pi 0.99.0 ([changelog](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/CHANGELOG.md)), and `pi mcp add` writes the server into `~/.pi/agent/mcp.json`. In a separate check on 22 November 2026, on Pi 1.6.0 (the tests of the 20 extensions above used Pi 1.5.0), I added a local stdio server and a remote one, then checked both:
+You may not need an extension for MCP. Pi agent MCP support has been built in since Pi 0.99.0 ([changelog](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/CHANGELOG.md)), and `pi mcp add` writes the server into `~/.pi/agent/mcp.json`. In a separate check added on 22 November 2026, on Pi 1.6.0 (the tests of the 20 extensions above used Pi 1.5.0), I added a local stdio server and a remote one, then checked both:
 
 ```bash
 pi mcp add everything -- npx -y @modelcontextprotocol/server-everything stdio

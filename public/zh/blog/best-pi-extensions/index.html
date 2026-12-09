@@ -244,7 +244,7 @@
 <h3 id="pi-插件该装哪个">Pi 插件该装哪个？</h3>
 <p>取决于你要它做什么。无人值守场景下我实测过的选择：联网搜索用 <code class="post-code--single">pi-web-access</code>（不用搜索 key 就能用），子代理用 <code class="post-code--single">@tintinweb/pi-subagents</code> 或 <code class="post-code--single">pi-subagents</code>；MCP 可能根本不用装插件。Pi 从 0.99.0 起自带 MCP 支持，用 <code class="post-code--spaced">pi mcp add</code> 配置就行。下面完整的表格按实际表现列出了全部 20 个。</p>
 <h3 id="pi-mcp-扩展">Pi MCP 扩展</h3>
-<p>接 MCP 不一定要装扩展。Pi 从 0.99.0 起自带 MCP 支持（见<a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/CHANGELOG.md">更新日志</a>），用 <code class="post-code--spaced">pi mcp add</code> 就能把服务器写进 <code class="post-code--single">~/.pi/agent/mcp.json</code>。2026 年 11 月 22 日我另做了一次检查（上面 20 个扩展的测试用的是 Pi 1.5.0），在 Pi 1.6.0 上加了一个本地 stdio 服务器、一个远程服务器，再检查一遍：</p>
+<p>接 MCP 不一定要装扩展。Pi 从 0.99.0 起自带 MCP 支持（见<a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/CHANGELOG.md">更新日志</a>），用 <code class="post-code--spaced">pi mcp add</code> 就能把服务器写进 <code class="post-code--single">~/.pi/agent/mcp.json</code>。在 2026 年 11 月 22 日补充的另一次检查里（上面 20 个扩展的测试用的是 Pi 1.5.0），我在 Pi 1.6.0 上加了一个本地 stdio 服务器、一个远程服务器，再检查一遍：</p>
 <div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="已复制">复制</button><pre><code class="language-bash" data-copy-source>pi mcp add everything -- npx -y @modelcontextprotocol/server-everything stdio
 pi mcp add deepwiki --url https://mcp.deepwiki.com/mcp
 pi mcp list

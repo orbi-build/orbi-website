@@ -30,7 +30,7 @@ Pi 是一个开源的编程 agent，Pi 扩展给它加上 MCP、联网搜索、�
 
 ### Pi MCP 扩展
 
-接 MCP 不一定要装扩展。Pi 从 0.99.0 起自带 MCP 支持（见[更新日志](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/CHANGELOG.md)），用 `pi mcp add` 就能把服务器写进 `~/.pi/agent/mcp.json`。2026 年 11 月 22 日我另做了一次检查（上面 20 个扩展的测试用的是 Pi 1.5.0），在 Pi 1.6.0 上加了一个本地 stdio 服务器、一个远程服务器，再检查一遍：
+接 MCP 不一定要装扩展。Pi 从 0.99.0 起自带 MCP 支持（见[更新日志](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/CHANGELOG.md)），用 `pi mcp add` 就能把服务器写进 `~/.pi/agent/mcp.json`。在 2026 年 11 月 22 日补充的另一次检查里（上面 20 个扩展的测试用的是 Pi 1.5.0），我在 Pi 1.6.0 上加了一个本地 stdio 服务器、一个远程服务器，再检查一遍：
 
 ```bash
 pi mcp add everything -- npx -y @modelcontextprotocol/server-everything stdio
