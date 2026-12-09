@@ -16,7 +16,7 @@
   <meta property="og:image" content="https://orbi.build/img/blog-best-pi-extensions-card.png">
   <meta property="og:image:alt" content="Best Pi extensions for unattended runs: 20 tested">
   <meta property="article:published_time" content="2026-11-05">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Best Pi extensions for unattended runs: 20 tested","datePublished":"2026-11-05","dateModified":"2026-11-22","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/blog/best-pi-extensions/","image":"https://orbi.build/img/blog-best-pi-extensions-card.png","inLanguage":"en","description":"20 Pi coding agent extensions tested without a terminal or desktop bus: which to use for MCP, web search and subagents, and which change config.","url":"https://orbi.build/blog/best-pi-extensions/"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Best Pi extensions for unattended runs: 20 tested","datePublished":"2026-11-05","dateModified":"2026-12-09","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/blog/best-pi-extensions/","image":"https://orbi.build/img/blog-best-pi-extensions-card.png","inLanguage":"en","description":"20 Pi coding agent extensions tested without a terminal or desktop bus: which to use for MCP, web search and subagents, and which change config.","url":"https://orbi.build/blog/best-pi-extensions/"}</script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#06151b">
 
@@ -157,7 +157,7 @@
         <section class="post-hero" aria-labelledby="post-title">
           <p class="eyebrow">Blog</p>
           <h1 id="post-title">Best Pi extensions for unattended runs: 20 tested</h1>
-          <p class="post-byline"><a href="/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-11-05">2026-11-05</time> · <time class="post-updated" datetime="2026-11-22">Updated 22 Nov 2026</time></p>
+          <p class="post-byline"><a href="/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-11-05">2026-11-05</time> · <time class="post-updated" datetime="2026-12-09">Updated 9 Dec 2026</time></p>
           <p class="post-series">Part of: <a href="/guides/pi-coding-agent/">How Orbi is built on the Pi coding agent</a></p>
           <p class="hero-lede">20 Pi coding agent extensions tested without a terminal or desktop bus: which to use for MCP, web search and subagents, and which change config.</p>
         </section>
@@ -170,6 +170,7 @@
           <ol>
           <li><a class="post-toc-link" href="#which-are-the-best-pi-extensions-for-unattended-use">Which are the best Pi extensions for unattended use?</a>
             <ol>
+              <li><a class="post-toc-link" href="#what-is-the-best-pi-plugin">What is the best Pi plugin?</a></li>
               <li><a class="post-toc-link" href="#pi-mcp-extensions">Pi MCP extensions</a></li>
               <li><a class="post-toc-link" href="#pi-web-search-extensions">Pi web search extensions</a></li>
               <li><a class="post-toc-link" href="#pi-subagents">Pi subagents</a></li>
@@ -202,6 +203,7 @@
           <ol>
           <li><a class="post-toc-link" href="#which-are-the-best-pi-extensions-for-unattended-use">Which are the best Pi extensions for unattended use?</a>
             <ol>
+              <li><a class="post-toc-link" href="#what-is-the-best-pi-plugin">What is the best Pi plugin?</a></li>
               <li><a class="post-toc-link" href="#pi-mcp-extensions">Pi MCP extensions</a></li>
               <li><a class="post-toc-link" href="#pi-web-search-extensions">Pi web search extensions</a></li>
               <li><a class="post-toc-link" href="#pi-subagents">Pi subagents</a></li>
@@ -228,7 +230,7 @@
           <li><a class="post-toc-link" href="#related">Related</a></li>
           </ol>
         </details>
-<p>Pi is an open-source coding agent, and Pi extensions add tools to it: MCP, web search, subagents and more. This post recommends which ones to use for each job, based on tests of 20 popular extensions on 5 November 2026. I ran them the way a CI job or background service runs Pi, with nobody watching, because that&#39;s where extensions fail quietly: one can load without errors and still leave the model without the tools you expected, or change settings for the next run. My picks by job:</p>
+<p>Pi is an open-source coding agent, and Pi extensions add tools to it: MCP, web search, subagents and more. Pi&#39;s official name for these add-ons is extensions, published as packages on <a href="https://pi.dev/packages">pi.dev</a>; community posts and package names also say Pi plugins, and both words refer to the same thing. This post recommends which ones to use for each job, based on tests of 20 popular extensions on 5 November 2026. I ran them the way a CI job or background service runs Pi, with nobody watching, because that&#39;s where extensions fail quietly: one can load without errors and still leave the model without the tools you expected, or change settings for the next run. My picks by job:</p>
 <ul>
 <li>Web search: <code class="post-code--single">pi-web-access</code> or <code class="post-code--single">pi-web-search</code>, the two that worked without a search key.</li>
 <li>Subagents: <code class="post-code--single">pi-subagents</code>, <code class="post-code--single">@tintinweb/pi-subagents</code> or <code class="post-code--single">pi-ptc-subagents</code>; all three returned a result. <code class="post-code--single">pi-subagent-manager</code> also works, except when sessions are turned off with <code class="post-code--single">--no-session</code>.</li>
@@ -236,8 +238,10 @@
 <li>Task lists: <code class="post-code--single">rpiv-todo</code>.</li>
 <li>Command guards: <code class="post-code--single">cc-safety-net</code>; use <code class="post-code--single">pi-permission-system</code> only with an explicit configuration.</li>
 </ul>
-<p>The results below explain those choices. You can test any package yourself with the script later in the post.</p><aside class="post-cta-inline"><span>Orbi takes your Issues all the way to a release.</span><a class="button button-signal" data-cta="post-inline-start" href="/cloud/login">Try Orbi Cloud free →</a></aside>
+<p>The results below explain those choices. You can test any package yourself with the script later in the post. Orbi is the delivery agent I build: it turns a GitHub Issue into a reviewed, merged release, its runner is Pi too, and it loads the extensions you pin in <code class="post-code--single">orbi.toml</code> instead of whatever npm serves that day. If you would rather hand a whole task over, <a href="/cloud/?ref=blog-pi-ext">try Orbi Cloud on your own repository: 14 days, no card</a>.</p><aside class="post-cta-inline"><span>Orbi takes your Issues all the way to a release.</span><a class="button button-signal" data-cta="post-inline-start" href="/cloud/login">Try Orbi Cloud free →</a></aside>
 <h2 id="which-are-the-best-pi-extensions-for-unattended-use">Which are the best Pi extensions for unattended use?</h2>
+<h3 id="what-is-the-best-pi-plugin">What is the best Pi plugin?</h3>
+<p>It depends on the job you need it for. For unattended runs, my tested picks: <code class="post-code--single">pi-web-access</code> for web search (it worked without a search key), <code class="post-code--single">@tintinweb/pi-subagents</code> or <code class="post-code--single">pi-subagents</code> for subagents, and for MCP you may not need a plugin at all. Pi has built-in MCP support since 0.99.0, and <code class="post-code--spaced">pi mcp add</code> configures it. The table below lists all 20 and what each one actually did.</p>
 <h3 id="pi-mcp-extensions">Pi MCP extensions</h3>
 <p>You may not need an extension for MCP. Pi agent MCP support has been built in since Pi 0.99.0 (<a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/CHANGELOG.md">changelog</a>), and <code class="post-code--spaced">pi mcp add</code> writes the server into <code class="post-code--single">~/.pi/agent/mcp.json</code>. On Pi 1.6.0 I added a local stdio server and a remote one, then checked both:</p>
 <div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="language-bash" data-copy-source>pi mcp add everything -- npx -y @modelcontextprotocol/server-everything stdio
@@ -495,7 +499,7 @@ pi mcp list
 </code></pre></div>
 <p>The <code class="post-code--single">command</code> path is where I installed the server on the test machine; point it at your own copy.</p>
 <p>Started without <code class="post-code--single">-ne</code>, Pi&#39;s built-in MCP connected to it: the model got a <code class="post-code--single">codemode</code> tool and Pi wrote <code class="post-code--single">mcp.log</code>. I copied the same <code class="post-code--single">mcp.json</code> into the agent directory the adapter had used, and started Pi again without <code class="post-code--single">-ne</code> and without the adapter. No <code class="post-code--single">codemode</code>, no <code class="post-code--single">mcp.log</code>: the <code class="post-code--single">-builtin:mcp</code> line in that directory&#39;s <code class="post-code--single">settings.json</code> kept the built-in MCP off. Leaving out <code class="post-code--single">-ne</code> does not bring it back. When I emptied the <code class="post-code--single">extensions</code> list in that <code class="post-code--single">settings.json</code> and ran again, <code class="post-code--single">codemode</code> and <code class="post-code--single">mcp.log</code> were back. These MCP-server runs only tested this side effect. The MCP probes in the table did not connect to any server.</p>
-<p>For a service, use a separate writable agent directory per session, or rewrite <code class="post-code--single">settings.json</code> each run.</p>
+<p>For a service, use a separate writable agent directory per session, or rewrite <code class="post-code--single">settings.json</code> each run. Orbi gives every session its own agent directory, so a stray settings rewrite stays inside that run; you can watch the same delivery line run on your own repository with <a href="/cloud/?ref=blog-pi-ext">Orbi Cloud: 14 days, no card</a>.</p>
 <h3 id="a-misspelled-package-can-exit-successfully">A misspelled package can exit successfully</h3>
 <p>Pi 1.5.0 prints <code class="post-code--spaced">Warning: Extension package &quot;...&quot;: failed to install (...)</code> and carries on with exit code 0. I ran the same command with Pi 1.2.0 (<code class="post-code--single">/usr/bin/pi</code>), and it exited 1. The <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/CHANGELOG.md">Pi changelog</a> records the change in the 1.5.0 section, with <a href="https://github.com/earendil-works/pi/pull/11304">PR #11304</a>.</p>
 <p>A typo can leave an unattended run without the intended extension, so the script below checks for that warning. When an extension threw during loading, Pi 1.5.0 still exited 1.</p>
@@ -568,7 +572,7 @@ source = &quot;npm:@juicesharp/rpiv-todo@2.15.0&quot;
 [[pi_extensions]]
 source = &quot;npm:cc-safety-net@2.7.3&quot;
 </code></pre></div>
-<p>Orbi&#39;s validator at <code class="post-code--spaced">origin/main f5de8082</code>, <code class="post-code--single">src/orbi/config.py</code>, accepted these sources. It rejected <code class="post-code--single">npm:pi-web-access</code>, <code class="post-code--single">npm:pi-web-access@latest</code> and <code class="post-code--single">npm:@tintinweb/pi-subagents</code> with &quot;npm source must pin a version&quot;.</p>
+<p>Orbi&#39;s validator at <code class="post-code--spaced">origin/main f5de8082</code>, <code class="post-code--single">src/orbi/config.py</code>, accepted these sources. It rejected <code class="post-code--single">npm:pi-web-access</code>, <code class="post-code--single">npm:pi-web-access@latest</code> and <code class="post-code--single">npm:@tintinweb/pi-subagents</code> with &quot;npm source must pin a version&quot;. Pinning is what keeps an unattended run reproducible: the same versions load every time, whatever the registry serves afterwards. <a href="/cloud/?ref=blog-pi-ext">Orbi Cloud runs this line for you: 14 days, no card</a>.</p>
 <p>Pi 1.5.0&#39;s changelog says an unpinned <code class="post-code--spaced">-e npm:</code> package is reinstalled when the registry has a newer matching version. The <a href="/blog/pi-extensions-in-production/#how-orbi-loads-pi-extensions-no-extensions-plus-a-pinned-allowlist">production post&#39;s loading section</a> explains how Orbi passes the configured extensions to Pi.</p>
 <h2 id="test-a-package-before-keeping-it">Test a package before keeping it</h2>
 <p>Save this verbatim as <code class="post-code--single">try-pi-extension.sh</code>, then <code class="post-code--spaced">chmod +x try-pi-extension.sh</code>. Have Pi, Node, npm, jq, setsid and timeout on PATH, and export your provider key. It defaults to <code class="post-code--single">DEEPSEEK_API_KEY</code>, provider <code class="post-code--single">deepseek</code> and model <code class="post-code--single">deepseek-flash</code>; <code class="post-code--single">KEYVAR</code> selects another key variable, with provider and model as optional arguments. Run it as a script, not pasted into an interactive shell.</p>
