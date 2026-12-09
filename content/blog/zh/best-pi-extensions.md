@@ -13,23 +13,24 @@ review: pending
 
 Pi 是一个开源的编程 agent，Pi 扩展给它加上 MCP、联网搜索、子代理这些工具。这类东西的官方叫法是扩展（extensions），以 package 的形式发布在 [pi.dev](https://pi.dev/packages) 上；社区帖子和包名里也常叫 Pi 插件（Pi plugins），指的是同一样东西。这篇按用途推荐该装哪些扩展，依据是 2026 年 11 月 5 日对 20 个热门扩展的实测。我是按 CI 任务、后台服务那样无人值守地跑 Pi 来测的，因为扩展在这种场景里最容易悄悄出问题：加载得好好的，模型却拿不到你以为有的工具，或者它改了下一次运行的配置。按用途先看这几个：
 
+- **把整个任务交给无人值守的 Pi 运行：Orbi。** 它用 Pi 处理你的 Issue，由另一个会话评审改动，CI 通过后才合并。
 - 网页搜索：`pi-web-access` 或 `pi-web-search`，这两个不用搜索 key 就能用。
 - 子代理：`pi-subagents`、`@tintinweb/pi-subagents` 或 `pi-ptc-subagents`，三个都返回了结果。`pi-subagent-manager` 也能用，只是用 `--no-session` 关掉会话时会失败。
-- MCP：`pi-mcp-extension` 或 `@fitchmultz/pi-mcp-adapter`。两个都能正常加载，也不会改你的设置；我没有连接 MCP 服务器，这部分请用你自己的服务器验证。装得最多的 `pi-mcp-adapter` 也能用，但会改写设置，每次运行要给它一个新的 agent 目录。
-- 任务清单：`rpiv-todo`。
-- 命令拦截：`cc-safety-net`；`pi-permission-system` 要先写明确的权限配置。
+- MCP：先用 Pi 自带的支持（`pi mcp add`，在 Pi 1.7.0 上核实过）；要用扩展的话，选 `pi-mcp-extension` 或 `@fitchmultz/pi-mcp-adapter`。两个都能正常加载，也不会改你的设置；我没有连接 MCP 服务器，这部分请用你自己的服务器验证。装得最多的 `pi-mcp-adapter` 也能用，但会改写设置，每次运行要给它一个新的 agent 目录。
+- 任务清单：`@juicesharp/rpiv-todo`。
+- 命令拦截：`cc-safety-net`；`@gotgenes/pi-permission-system` 要先写明确的权限配置。
 
-下文说明这些选择的依据，你也可以用后面的脚本自行测试扩展。Orbi 是我做的交付 agent：把 GitHub Issue 变成评审过、合并过的发布；它的运行器也是 Pi，加载的是你在 `orbi.toml` 里钉住版本的扩展，而不是 npm 当时给出的最新版。如果想把整个任务直接交出去，[试用 Orbi Cloud：14 天，不用绑卡](/cloud/?ref=blog-pi-ext)。
+下文说明这些选择的依据，你也可以用后面的脚本自行测试扩展。Orbi 是我做的交付 agent：你用一句话说要改什么，Orbi 读代码起草 GitHub Issue，在自己的工作副本里用 Pi 实现并跑测试，另一个会话评审，不达标就打回去修，CI 在包含最新基线的提交上通过才合并。它的运行器是 Pi，加载的是你在 `orbi.toml` 里钉住版本的扩展，而不是 npm 当时给出的最新版。如果想把整个任务直接交出去，[试用 Orbi Cloud：14 天，不用绑卡](/cloud/?ref=blog-pi-ext)。
 
 ## 无人值守时，我会留下哪些 Pi 扩展？
 
-### 什么是最好的 Pi 插件？
+### Pi 插件该装哪个？
 
 取决于你要它做什么。无人值守场景下我实测过的选择：联网搜索用 `pi-web-access`（不用搜索 key 就能用），子代理用 `@tintinweb/pi-subagents` 或 `pi-subagents`；MCP 可能根本不用装插件。Pi 从 0.99.0 起自带 MCP 支持，用 `pi mcp add` 配置就行。下面完整的表格按实际表现列出了全部 20 个。
 
 ### Pi MCP 扩展
 
-接 MCP 不一定要装扩展。Pi 从 0.99.0 起自带 MCP 支持（见[更新日志](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/CHANGELOG.md)），用 `pi mcp add` 就能把服务器写进 `~/.pi/agent/mcp.json`。我在 Pi 1.6.0 上加了一个本地 stdio 服务器、一个远程服务器，再检查一遍：
+接 MCP 不一定要装扩展。Pi 从 0.99.0 起自带 MCP 支持（见[更新日志](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/CHANGELOG.md)），用 `pi mcp add` 就能把服务器写进 `~/.pi/agent/mcp.json`。在 2026 年 12 月 9 日另做的一次检查里（上面 20 个扩展的测试用的是 Pi 1.5.0），我在 Pi 1.7.0 上加了一个本地 stdio 服务器、一个远程服务器，再检查一遍：
 
 ```bash
 pi mcp add everything -- npx -y @modelcontextprotocol/server-everything stdio
@@ -37,9 +38,9 @@ pi mcp add deepwiki --url https://mcp.deepwiki.com/mcp
 pi mcp list
 ```
 
-`pi mcp list` 输出 `everything: connected, 17 tools` 和 `deepwiki: connected, 3 tools`。文件里有一个连不上的服务器时，它的退出码是 1，所以无人值守运行前可以拿它做检查。在 `pi -p` 会话里，模型调用了 `everything` 的 `get-sum` 工具，返回 5；加上 `--no-mcp` 后，模型就没有这个工具了。加 `-l` 会改写项目里的 `.pi/mcp.json`，Pi 只在受信任的项目里读它；需要 OAuth 的服务器用 `pi mcp login` 登录。
+`pi mcp list` 输出 `everything: connected, 14 tools` 和 `deepwiki: connected, 3 tools`。文件里有一个连不上的服务器时，它的退出码是 1，所以无人值守运行前可以拿它做检查。在 `pi -p` 会话里，模型通过 Pi 的 `codemode` 工具调用了 `everything` 的 `get-sum`，返回 5；加上 `--no-mcp` 后，模型就没有任何 MCP 工具。按 Pi 的 MCP 文档（`-l` 和 `pi mcp login` 我没实测），加 `-l` 会改写项目里的 `.pi/mcp.json`，Pi 只在受信任的项目里读它；需要 OAuth 的服务器用 `pi mcp login` 登录。
 
-如果还是想用扩展，`pi-mcp-extension` 和 `@fitchmultz/pi-mcp-adapter` 会是我的候选；也可以用 `pi-mcp-adapter`，每次运行前重建 agent 目录。三个扩展都没有连接服务器，在留下的东西上，测到的区别只有设置文件副作用：`pi-mcp-adapter` 改了设置、关掉了自带的 MCP，另外两个没有（[细节见下文](#mcp-适配器改的设置会影响下次会话)）。
+如果还是想用扩展，`pi-mcp-extension` 和 `@fitchmultz/pi-mcp-adapter` 会是我的候选；也可以用 `pi-mcp-adapter`，每次运行前重建 agent 目录。三个扩展都没连服务器；在留下的文件上，测到的唯一区别是对设置文件的副作用：`pi-mcp-adapter` 改了设置、关掉了自带的 MCP，另外两个没有（[细节见下文](#mcp-适配器改的设置会影响下次会话)）。
 
 ### Pi 联网搜索扩展
 
@@ -58,7 +59,7 @@ pi mcp list
 ## Pi 扩展怎么安装和试用？
 
 - 试用一次：`pi -e npm:<package>@<version>`，只在这次运行加载扩展；扩展写入的配置仍可能保留。
-- 长期安装：`pi install npm:<package>@<version>`，用 `pi list` 查看、`pi remove` 删除；Pi 1.5.0 的 `pi --help` 有这些子命令。
+- 长期安装：`pi install npm:<package>@<version>`，用 `pi list` 查看、`pi remove` 删除。
 - 无人值守时建议钉版本，用后文脚本先测。
 
 ### Pi 扩展和 skill 有什么区别？
@@ -67,30 +68,30 @@ Pi agent 扩展是 Pi 启动时加载的代码，可以来自本地文件、npm 
 
 ## 20 个 Pi 扩展按用途对比
 
-表格按用途分组，推荐依据是调用测试的结果。下载量是 2026 年 11 月 5 日查询的 npm 上月包下载总量，工具一列只列出对照组之外新增的工具。我只比较了临时 HOME 和测试仓库里的文件变化，不包含 `/tmp` 或系统目录。「未观察到」不计 Pi 通常会写的 `auth.json`、`models-store.json`、npm 缓存和包的安装文件。每行结论只适用于「调用测试」列的操作，钥匙串访问和计时结果见后面的专节。
+表格按用途分组，推荐依据是调用测试的结果。下载量是 2026 年 12 月 9 日查询的 npm 上月包下载总量（11 月 8 日至 12 月 7 日）。其中五行（`@fitchmultz/pi-mcp-adapter`、`@zeldrisho/pi-web-search`、`pi-wsearch`、`pi-ptc-subagents`、`pi-subagent-manager`）的原始日志没有保留，12 月 9 日我用下文的脚本在 Pi 1.7.0 上重跑了加载检查：五个都能加载，新增的工具和表里一致；表里它们的调用测试结果来自 11 月 5 日那次运行，这五行的日志没有保留，调用测试也没有重跑。工具一列只列出对照组之外新增的工具。我只比较了临时 HOME 和测试仓库里的文件变化，不包含 `/tmp` 或系统目录。「未观察到」不计 Pi 通常会写的 `auth.json`、`models-store.json`、npm 缓存和包的安装文件。每行结论只适用于「调用测试」列的操作，钥匙串访问和计时结果见后面的专节。
 
 | 扩展@版本 | 无人值守结论 | 用途 | `pi -p` 新增工具 | 调用测试 | HOME 或仓库中的额外文件 | 上月下载量 | 许可证 |
 |---|---|---|---|---|---|---|---|
-| `pi-mcp-adapter@7.0.1` | 空服务器列表查询完成；会改写设置 | MCP | `mcp` | 列出的服务器为空 | agent 目录中的 `settings.json`、`mcp-onboarding.json` | 1,408,674 | MIT |
-| `pi-mcp-extension@1.13.0` | 状态查询能用；未配置服务器 | MCP | `mcp_status`, `mcp_connect`, `mcp_list_resources`, `mcp_read_resource` | 状态返回 `[]` | 未观察到 | 823,848 | MIT |
-| `@fitchmultz/pi-mcp-adapter@8.0.30` | 能用；不改设置 | MCP | `mcp_search` | 搜索返回无工具（未配置服务器） | 未观察到 | 5,684 | MIT |
-| `pi-web-access@0.47.0` | 没有搜索 key 也搜到了结果 | 网页搜索 | `web_search`, `source_check`, `fetch_content`, `get_search_content` | 搜索返回 Pi 扩展目录 | 未观察到 | 1,116,299 | MIT |
-| `pi-web-search@1.7.0` | 用当前选定的模型能搜到结果 | 网页搜索 | `web_search` | 搜索返回结果 | 未观察到 | 75,116 | MIT |
-| `@zeldrisho/pi-web-search@0.14.5` | 需要 Brave key | 网页搜索 | `web_search` | 报错：`BRAVE_SEARCH_API_KEY is required` | 未观察到 | 1,875 | MIT |
-| `pi-wsearch@0.6.0` | 需要搜索 key | 网页搜索 | `WebSearch`, `WebFetch` | 「未配置搜索引擎 key」 | 未观察到 | 1,830 | MIT |
-| `pi-subagents@0.84.0` | 名称修正后能用 | 子 agent | `subagent`, `contact_supervisor`, `bg_wait`, `subagent_supervisor` | 模型猜错 agent 名称，重试后返回 `PONG` | agent 目录中 `missions/` 下的 JSON | 726,352 | MIT |
-| `@tintinweb/pi-subagents@0.23.1` | 能用；会保存子会话 | 子 agent | `Agent`, `SubagentWorkflow`, `get_subagent_result`, `steer_subagent` | 返回 `PONG` | agent 目录中 `sessions/` 下的 JSONL | 47,391 | MIT |
-| `pi-ptc-subagents@7.9.3` | 能用 | 子 agent | `ptc_run_code`, `ptc_workflow` | 返回 `PONG` | 未观察到 | 6,902 | Apache-2.0 |
-| `pi-subagent-manager@1.6.1` | 需要会话目录 | 子 agent | `agent_types`, `agent_spawn`, `agent_wait`, `agent_steer`, `agent_status`, `agent_update`, `agent_pause`, `agent_stop`, `agent_output` | 带 `--no-session` 时启动失败（`ENOENT: mkdir ''`）；给会话目录后返回结果 | 未观察到 | 8,070 | MIT |
-| `@juicesharp/rpiv-ask-user-question@2.15.0` | 没有 UI 时不启用 | 向用户提问 | 无（没有 UI 时被移除） | 模型回答 `NO-TOOL` | 未观察到 | 151,853 | MIT |
-| `@plannotator/pi-extension@0.28.49` | 没有 UI 时不启用 | 计划评审 | 无（没有 UI 时被移除） | 模型回答 `NO-TOOL` | 未观察到 | 89,716 | MIT OR Apache-2.0 |
-| `@juicesharp/rpiv-todo@2.15.0` | 能用 | 任务管理 | `todo` | 添加并列出 "write tests" | 未观察到 | 87,414 | MIT |
-| `pi-background-tasks@2.6.10` | 能用；会留下输出 | 任务管理 | `fusion_reason`, `fusion_investigate`, `fusion_research`, `fusion_validate`, `bg_delegate`, `bg_result`, `bg_run`, `bg_run_pi_attested`, `bg_status`, `bg_logs`, `bg_kill` | 返回 `hi-from-bg` | 仓库中的 `.pi/tasks/` | 18,054 | ISC |
-| `@gotgenes/pi-permission-system@42.0.0` | 需要配置 | 安全 | 无（检查 bash 调用） | Bash 审批被拒绝 | agent 目录中的权限审查日志 | 46,073 | MIT |
-| `cc-safety-net@2.7.3` | 命令拦截生效 | 安全 | 无（检查 bash 调用） | 拦下 `git reset --hard` | `~/.cc-safety-net/logs/` | 114,610 | MIT |
-| `context-mode@2.1.0` | 能用；会保留数据库 | 上下文 | `ctx_execute`, `ctx_batch`, `ctx_index`, `ctx_search`, `ctx_resume`, `ctx_stats`, `ctx_doctor`, `ctx_upgrade`, `ctx_purge` | 返回 `hi-from-ctx` | `~/.context-mode/projects/<hash>/context.db` | 103,931 | Elastic-2.0 |
-| `pi-lens@4.4.8` | 能用；首次调用会下载工具 | 代码反馈 | `lens_diagnostics`, `symbol_search`, `effective_config`, `project_report`, `module_report`, `read_symbol`, `read_enclosing`, `pi_lens_activate_tools` | README 诊断未报问题 | `~/.pi-lens/`、下载的二进制文件 | 86,632 | MIT |
-| `pi-hermes-memory@0.10.0` | 能用；会保留记忆 | 记忆 | `memory_add`, `memory_replace`, `memory_remove`, `skill_manage`, `session_search`, `memory_search` | 保存了测试用的颜色 | agent 目录中的 `MEMORY.md`、SQLite 文件 | 25,570 | MIT |
+| `pi-mcp-adapter@7.0.1` | 空服务器列表查询完成；会改写设置 | MCP | `mcp` | 列出的服务器为空 | agent 目录中的 `settings.json`、`mcp-onboarding.json` | 2,398,664 | MIT |
+| `pi-mcp-extension@1.13.0` | 状态查询能用；未配置服务器 | MCP | `mcp_status`, `mcp_connect`, `mcp_list_resources`, `mcp_read_resource` | 状态返回 `[]` | 未观察到 | 336,277 | MIT |
+| `@fitchmultz/pi-mcp-adapter@8.0.30` | 能用；不改设置 | MCP | `mcp_search` | 搜索返回无工具（未配置服务器） | 未观察到 | 14,061 | MIT |
+| `pi-web-access@0.47.0` | 没有搜索 key 也搜到了结果 | 网页搜索 | `web_search`, `source_check`, `fetch_content`, `get_search_content` | 搜索返回 Pi 扩展目录 | 未观察到 | 880,376 | MIT |
+| `pi-web-search@1.7.0` | 用当前选定的模型能搜到结果 | 网页搜索 | `web_search` | 搜索返回结果 | 未观察到 | 40,360 | MIT |
+| `@zeldrisho/pi-web-search@0.14.5` | 需要 Brave key | 网页搜索 | `web_search` | 报错：`BRAVE_SEARCH_API_KEY is required` | 未观察到 | 1,532 | MIT |
+| `pi-wsearch@0.6.0` | 需要搜索 key | 网页搜索 | `WebSearch`, `WebFetch` | 「未配置搜索引擎 key」 | 未观察到 | 563 | MIT |
+| `pi-subagents@0.84.0` | 名称修正后能用 | 子 agent | `subagent`, `contact_supervisor`, `bg_wait`, `subagent_supervisor` | 模型猜错 agent 名称，重试后返回 `PONG` | agent 目录中 `missions/` 下的 JSON | 804,608 | MIT |
+| `@tintinweb/pi-subagents@0.23.1` | 能用；会保存子会话 | 子 agent | `Agent`, `SubagentWorkflow`, `get_subagent_result`, `steer_subagent` | 返回 `PONG` | agent 目录中 `sessions/` 下的 JSONL | 146,017 | MIT |
+| `pi-ptc-subagents@7.9.3` | 能用 | 子 agent | `ptc_run_code`, `ptc_workflow` | 返回 `PONG` | 未观察到 | 3,016 | Apache-2.0 |
+| `pi-subagent-manager@1.6.1` | 需要会话目录 | 子 agent | `agent_types`, `agent_spawn`, `agent_wait`, `agent_steer`, `agent_status`, `agent_update`, `agent_pause`, `agent_stop`, `agent_output` | 带 `--no-session` 时启动失败（`ENOENT: mkdir ''`）；给会话目录后返回结果 | 未观察到 | 4,878 | MIT |
+| `@juicesharp/rpiv-ask-user-question@2.15.0` | 没有 UI 时不启用 | 向用户提问 | 无（没有 UI 时被移除） | 模型回答 `NO-TOOL` | 未观察到 | 210,920 | MIT |
+| `@plannotator/pi-extension@0.28.49` | 没有 UI 时不启用 | 计划评审 | 无（没有 UI 时被移除） | 模型回答 `NO-TOOL` | 未观察到 | 94,505 | MIT OR Apache-2.0 |
+| `@juicesharp/rpiv-todo@2.15.0` | 能用 | 任务管理 | `todo` | 添加并列出 "write tests" | 未观察到 | 95,864 | MIT |
+| `pi-background-tasks@2.6.10` | 能用；会留下输出 | 任务管理 | `fusion_reason`, `fusion_investigate`, `fusion_research`, `fusion_validate`, `bg_delegate`, `bg_result`, `bg_run`, `bg_run_pi_attested`, `bg_status`, `bg_logs`, `bg_kill` | 返回 `hi-from-bg` | 仓库中的 `.pi/tasks/` | 54,506 | ISC |
+| `@gotgenes/pi-permission-system@42.0.0` | 需要配置 | 安全 | 无（检查 bash 调用） | Bash 审批被拒绝 | agent 目录中的权限审查日志 | 67,260 | MIT |
+| `cc-safety-net@2.7.3` | 命令拦截生效 | 安全 | 无（检查 bash 调用） | 拦下 `git reset --hard` | `~/.cc-safety-net/logs/` | 207,878 | MIT |
+| `context-mode@2.1.0` | 能用；会保留数据库 | 上下文 | `ctx_execute`, `ctx_batch`, `ctx_index`, `ctx_search`, `ctx_resume`, `ctx_stats`, `ctx_doctor`, `ctx_upgrade`, `ctx_purge` | 返回 `hi-from-ctx` | `~/.context-mode/projects/<hash>/context.db` | 252,711 | Elastic-2.0 |
+| `pi-lens@4.4.8` | 能用；首次调用会下载工具 | 代码反馈 | `lens_diagnostics`, `symbol_search`, `effective_config`, `project_report`, `module_report`, `read_symbol`, `read_enclosing`, `pi_lens_activate_tools` | README 诊断未报问题 | `~/.pi-lens/`、下载的二进制文件 | 114,030 | MIT |
+| `pi-hermes-memory@0.10.0` | 能用；会保留记忆 | 记忆 | `memory_add`, `memory_replace`, `memory_remove`, `skill_manage`, `session_search`, `memory_search` | 保存了测试用的颜色 | agent 目录中的 `MEMORY.md`、SQLite 文件 | 37,133 | MIT |
 
 `cc-safety-net` 支持多个 coding agent，它的 npm 关键词包含 `claude-code`、`opencode` 和 `pi-package`，在 Pi 中可以作为普通扩展加载。`context-mode` 使用的 Elastic-2.0 允许查看源码，但不属于 OSI 认可的开源许可证。
 
@@ -102,7 +103,7 @@ Pi agent 扩展是 Pi 启动时加载的代码，可以来自本地文件、npm 
 
 E2 没有会话总线。我用 `env -i` 清空环境变量，用 `setsid -w` 脱离终端，stdin 接 `/dev/null`，HOME 和 agent 目录都是新建的。agent 目录存放 Pi 的配置和状态，默认在 `~/.pi/agent`，可用 `PI_CODING_AGENT_DIR` 更改位置。扩展参数是 `-ne -e npm:<pkg>@<version>`，运行时加上 `timeout 120`。这组扩展参数只加载显式指定的包。环境里有模型服务商的 key，没有额外提供搜索服务商的 key。加载测试的 prompt 是 "Reply with the single word OK."。加载后，我再要求每个扩展实际完成一次操作，每次调用测试都从已装好扩展的 E2 HOME 副本开始。
 
-E1 多了一条私有会话总线，由下方的 `blackhole.py` 占用 `org.freedesktop.secrets`，记录每次调用但永不应答。每次 E1 运行都从对应的 E2 HOME 副本开始。20 个扩展都在 E1 和 E2 中测过，每个扩展在两种环境里提供的工具和调用测试结果都相同，所以表格中每个扩展只列一行，Secret Service 调用另放在后面的专节。E1 计时包含 1 秒的总线启动时间；同一总线下不加载扩展的 E1 对照组，在 1.2 秒时发出了首次模型请求。
+E1 多了一条私有会话总线，由下方的 `blackhole.py` 占用 `org.freedesktop.secrets`，记录每次调用但永不应答。每次 E1 运行都从对应的 E2 HOME 副本开始。20 个扩展都在 E1 和 E2 中测过。保留了日志的 15 个，在两种环境里提供的工具和调用测试结果都相同；另外五个的这项对比没有核实。所以表格中每个扩展只列一行，Secret Service 调用另放在后面的专节。E1 计时包含 1 秒的总线启动时间；同一总线下不加载扩展的 E1 对照组，在 1.2 秒时发出了首次模型请求。
 
 不加载扩展的对照组恰好只有 `read,bash,edit,write` 四个工具。用 `busctl` 调用黑洞，5 秒后超时；另一个自写扩展在加载时读取钥匙串，3 次运行中 3 次都访问到了黑洞。
 
@@ -116,7 +117,7 @@ E1 多了一条私有会话总线，由下方的 `blackhole.py` 占用 `org.free
 {"extensions":["-builtin:mcp"]}
 ```
 
-它还写了 `mcp-onboarding.json`。Pi 的 `docs/mcp.md` 第 268 行说明了扩展替代内置 MCP 的情况，并记录了用这项设置禁用内置 MCP 的方法。
+它还写了 `mcp-onboarding.json`。Pi 1.5.0 版 `docs/mcp.md` 第 268 行说明了扩展替代内置 MCP 的情况，并记录了用这项设置禁用内置 MCP 的方法。
 
 为了确认这项设置的影响，我在新的 agent 目录里放了下面这份 `mcp.json`，指向本地已安装的 `@modelcontextprotocol/server-everything`：
 
@@ -128,7 +129,7 @@ E1 多了一条私有会话总线，由下方的 `blackhole.py` 占用 `org.free
 
 启动时不带 `-ne`，Pi 的内置 MCP 就连接了这台服务器：模型拿到了 `codemode` 工具，Pi 也写出了 `mcp.log`。我把同一份 `mcp.json` 复制到适配器用过的 agent 目录，再次启动 Pi，仍然不带 `-ne`，也不加载适配器。`codemode` 和 `mcp.log` 都没有出现，因为该目录的 `settings.json` 中仍有 `-builtin:mcp`，内置 MCP 依然被禁用。省略 `-ne` 不能恢复它。我把这份 `settings.json` 里的 `extensions` 列表清空后再跑，`codemode` 和 `mcp.log` 都回来了。这几次连接 MCP 服务器的运行只用于验证配置副作用，表格里的 MCP 调用测试没有连接任何服务器。
 
-在服务里运行时，可以为每次会话准备独立、可写的 agent 目录，或者每次运行都重写 `settings.json`。Orbi 给每个会话一个独立的 agent 目录，改写的设置只会留在那一次运行里；这条交付线怎么跑，可以用 [Orbi Cloud：14 天，不用绑卡](/cloud/?ref=blog-pi-ext) 在你自己的仓库上看。
+在服务里运行时，可以为每次会话准备独立、可写的 agent 目录，或者每次运行都重写 `settings.json`。配置了模型 provider 文件时，Orbi 每次运行都在工作副本里生成独立的 agent 目录和一份本次运行专用的 `settings.json`，不会改动用户全局的 `~/.pi/agent/settings.json`。在你自己的仓库上试：[Orbi Cloud：14 天，不用绑卡](/cloud/?ref=blog-pi-ext)。
 
 ### 包名拼错，Pi 也可能以 0 退出
 
@@ -208,10 +209,10 @@ bus.add_message_filter(on_message)
 GLib.MainLoop().run()
 ```
 
-下方的测试脚本会清空环境变量，默认不传入总线。设置 `KEEP_BUS=1` 才会把当前会话总线传给 Pi；把黑洞和测试脚本一起放进私有总线里启动：
+下方的测试脚本会清空环境变量，默认不传入总线。设置 `KEEP_BUS=1` 才会把当前会话总线传给 Pi；把黑洞和测试脚本一起放进私有总线里启动（把 `PKG@VERSION` 换成要测的包）：
 
 ```bash
-dbus-run-session -- bash -c 'rm -f calls.log; python3 blackhole.py calls.log & for i in $(seq 50); do grep -q " ready " calls.log 2>/dev/null && break; sleep 0.1; done; grep -q " ready " calls.log || exit 1; KEEP_BUS=1 ./try-pi-extension.sh npm:<pkg>@<version>'
+dbus-run-session -- bash -c 'rm -f calls.log; python3 blackhole.py calls.log & for i in $(seq 50); do grep -q " ready " calls.log 2>/dev/null && break; sleep 0.1; done; grep -q " ready " calls.log || exit 1; KEEP_BUS=1 ./try-pi-extension.sh npm:PKG@VERSION'
 ```
 
 `calls.log` 中每条带 `call` 的行，都是一次没有得到应答的 Secret Service 请求。用我的钥匙串测试扩展运行时，日志记录了一次 `org.freedesktop.Secret.Service.OpenSession` 调用；同一条命令去掉 `KEEP_BUS=1` 后没有记录到调用，因为 Pi 看不到总线。
@@ -234,9 +235,18 @@ source = "npm:@juicesharp/rpiv-todo@2.15.0"
 source = "npm:cc-safety-net@2.7.3"
 ```
 
-Orbi 的 `origin/main f5de8082` 中，`src/orbi/config.py` 的校验器接受了这些来源。它拒绝了 `npm:pi-web-access`、`npm:pi-web-access@latest` 和 `npm:@tintinweb/pi-subagents`，报错为 "npm source must pin a version"。钉住版本才能让无人值守的运行每次可复现：不管仓库之后发布什么，加载的都是同一批版本。[Orbi Cloud 替你跑这条线：14 天，不用绑卡](/cloud/?ref=blog-pi-ext)。
+Orbi 的 `src/orbi/config.py` 校验器（提交 `f5de8082`）接受了这些来源。它拒绝了 `npm:pi-web-access`、`npm:pi-web-access@latest` 和 `npm:@tintinweb/pi-subagents`，报错为 "npm source must pin a version"。钉住版本后，每次加载的都是同一个扩展版本，不会因为 registry 之后发布新版而变。[在你自己的仓库上试用 Orbi Cloud：14 天，不用绑卡](/cloud/?ref=blog-pi-ext)。
 
 Pi 1.5.0 [更新日志](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/CHANGELOG.md)的 1.5.0 一节提到，`-e npm:` 指定的包如果没有固定版本，npm 包仓库里出现更新的匹配版本时会重新安装。[生产环境那篇的加载一节](/zh/blog/pi-extensions-in-production/#orbi-用-no-extensions-加白名单加载-pi-扩展)解释了 Orbi 怎样把配置中的扩展传给 Pi。
+
+在你自己的仓库上跑起来：
+
+1. 在你选定的仓库上安装 Orbi 的 GitHub App。
+2. 用一句话说要改什么，Orbi 读代码起草 Issue。
+3. Orbi 在自己的工作副本里用 Pi 实现、跑测试，另一个会话评审，不达标就打回去修。
+4. CI 在包含最新基线的提交上通过后合并。想自己批准合并，就在分支保护里要求一个通过的评审，Orbi 会停下来等。
+
+[试用 Orbi Cloud：14 天，不用绑卡](/cloud/?ref=blog-pi-ext)
 
 ## 留下一个扩展之前，自己跑一次
 
