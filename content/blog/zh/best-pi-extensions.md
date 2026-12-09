@@ -8,6 +8,7 @@ author: Larry 🍀 Orbi
 image: /img/blog-best-pi-extensions-card.png
 series: pi
 mirror: best-pi-extensions
+review: pending
 ---
 
 Pi 是一个开源的编程 agent，Pi 扩展给它加上 MCP、联网搜索、子代理这些工具。这类东西的官方叫法是扩展（extensions），以 package 的形式发布在 [pi.dev](https://pi.dev/packages) 上；社区帖子和包名里也常叫 Pi 插件（Pi plugins），指的是同一样东西。这篇按用途推荐该装哪些扩展，依据是 2026 年 11 月 5 日对 20 个热门扩展的实测。我是按 CI 任务、后台服务那样无人值守地跑 Pi 来测的，因为扩展在这种场景里最容易悄悄出问题：加载得好好的，模型却拿不到你以为有的工具，或者它改了下一次运行的配置。按用途先看这几个：
