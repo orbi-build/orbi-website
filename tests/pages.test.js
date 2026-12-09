@@ -1962,6 +1962,39 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1628: popwebtools.com's free submit (checked 2026-12-09 on
+  // https://www.popwebtools.com/submit) requires a backlink to PopWebTools and
+  // asks for the URL of the page carrying it. Its badge-code generator hands out
+  // this light-theme snippet with target/rel="noopener noreferrer" — official,
+  // and dofollow: the nofollow the free listing itself records lives on their
+  // side, not in our link. So the snippet ships verbatim and dofollow, and the
+  // row renders on the two language homes only (Issue #1466), which is exactly
+  // the page set that gets submitted.
+  it("carries the PopWebTools badge in the footer badge row, on en and zh (Issue #1628)", () => {
+    const badgeHref = "https://www.popwebtools.com";
+    const badge = '<a href="https://www.popwebtools.com" target="_blank" rel="noopener noreferrer"><img src="https://www.popwebtools.com/images/featured-badge-light.png" alt="Featured on PopWebTools" width="240" height="86" style="display:block;border:0;" /></a>';
+    for (const output of ["index.html", "zh/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      const occurrences = footer.split(badge).length - 1;
+      expect(occurrences, `${output}: the PopWebTools badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, badgeHref);
+      // The official snippet carries none of the uncrawlable rel values; adding
+      // one would break the backlink the free submit is verified against.
+      expect(tag, `${output}: the PopWebTools backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the badge must keep the official anchor attributes`)
+        .toBe(badge.slice(0, badge.indexOf(">") + 1));
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(track, `${output}: the PopWebTools badge belongs in the badge track`).toContain(badge);
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no badge-row backlink`)
+        .not.toContain("popwebtools.com");
+    }
+  });
+
   // Issue #1466: the directory badge row stays on the two language homes, so the
   // remaining pages pay no backlink to any directory. The assertion derives the
   // row's links from the shipped home footers — never a hand-kept page list — and
