@@ -14,7 +14,7 @@ Pi 是一个开源的编程 agent，Pi 扩展给它加上 MCP、联网搜索、�
 
 - 网页搜索：`pi-web-access` 或 `pi-web-search`，这两个不用搜索 key 就能用。
 - 子代理：`pi-subagents`、`@tintinweb/pi-subagents` 或 `pi-ptc-subagents`，三个都返回了结果。`pi-subagent-manager` 也能用，只是用 `--no-session` 关掉会话时会失败。
-- MCP：`pi-mcp-extension` 或 `@fitchmultz/pi-mcp-adapter`。两个都能正常加载，也不会改你的设置；这次没有连接 MCP 服务器，这部分请用你自己的服务器验证。装得最多的 `pi-mcp-adapter` 也能用，但会改写设置，每次运行要给它一个新的 agent 目录。
+- MCP：`pi-mcp-extension` 或 `@fitchmultz/pi-mcp-adapter`。两个都能正常加载，也不会改你的设置；我没有连接 MCP 服务器，这部分请用你自己的服务器验证。装得最多的 `pi-mcp-adapter` 也能用，但会改写设置，每次运行要给它一个新的 agent 目录。
 - 任务清单：`rpiv-todo`。
 - 命令拦截：`cc-safety-net`；`pi-permission-system` 要先写明确的权限配置。
 
@@ -38,7 +38,7 @@ pi mcp list
 
 `pi mcp list` 输出 `everything: connected, 17 tools` 和 `deepwiki: connected, 3 tools`。文件里有一个连不上的服务器时，它的退出码是 1，所以无人值守运行前可以拿它做检查。在 `pi -p` 会话里，模型调用了 `everything` 的 `get-sum` 工具，返回 5；加上 `--no-mcp` 后，模型就没有这个工具了。加 `-l` 会改写项目里的 `.pi/mcp.json`，Pi 只在受信任的项目里读它；需要 OAuth 的服务器用 `pi mcp login` 登录。
 
-如果还是想用扩展，`pi-mcp-extension` 和 `@fitchmultz/pi-mcp-adapter` 会是我的候选；也可以用 `pi-mcp-adapter`，每次运行前重建 agent 目录。这次三个扩展都没连接服务器，在留下的东西上，测到的区别只有设置文件副作用：`pi-mcp-adapter` 改了设置、关掉了自带的 MCP，另外两个没有（[细节见下文](#mcp-适配器改的设置会影响下次会话)）。
+如果还是想用扩展，`pi-mcp-extension` 和 `@fitchmultz/pi-mcp-adapter` 会是我的候选；也可以用 `pi-mcp-adapter`，每次运行前重建 agent 目录。三个扩展都没有连接服务器，在留下的东西上，测到的区别只有设置文件副作用：`pi-mcp-adapter` 改了设置、关掉了自带的 MCP，另外两个没有（[细节见下文](#mcp-适配器改的设置会影响下次会话)）。
 
 ### Pi 联网搜索扩展
 
@@ -66,7 +66,7 @@ Pi agent 扩展是 Pi 启动时加载的代码，可以来自本地文件、npm 
 
 ## 20 个 Pi 扩展按用途对比
 
-表格按用途分组，推荐依据是这次调用结果。下载量是 2026 年 11 月 5 日查询的 npm 上月包下载总量，工具一列只列出对照组之外新增的工具。我只比较了临时 HOME 和测试仓库里的文件变化，不包含 `/tmp` 或系统目录。「未观察到」不计 Pi 通常会写的 `auth.json`、`models-store.json`、npm 缓存和包的安装文件。每行结论只适用于「调用测试」列的操作，钥匙串访问和计时结果见后面的专节。
+表格按用途分组，推荐依据是调用测试的结果。下载量是 2026 年 11 月 5 日查询的 npm 上月包下载总量，工具一列只列出对照组之外新增的工具。我只比较了临时 HOME 和测试仓库里的文件变化，不包含 `/tmp` 或系统目录。「未观察到」不计 Pi 通常会写的 `auth.json`、`models-store.json`、npm 缓存和包的安装文件。每行结论只适用于「调用测试」列的操作，钥匙串访问和计时结果见后面的专节。
 
 | 扩展@版本 | 无人值守结论 | 用途 | `pi -p` 新增工具 | 调用测试 | HOME 或仓库中的额外文件 | 上月下载量 | 许可证 |
 |---|---|---|---|---|---|---|---|
@@ -125,7 +125,7 @@ E1 多了一条私有会话总线，由下方的 `blackhole.py` 占用 `org.free
 
 `command` 里是测试机上的安装路径，照做时换成你自己装的位置。
 
-启动时不带 `-ne`，Pi 的内置 MCP 就连接了这台服务器：模型拿到了 `codemode` 工具，Pi 也写出了 `mcp.log`。我把同一份 `mcp.json` 复制到适配器用过的 agent 目录，再次启动 Pi，仍然不带 `-ne`，也不加载适配器。这次 `codemode` 和 `mcp.log` 都没有出现，因为该目录的 `settings.json` 中仍有 `-builtin:mcp`，内置 MCP 依然被禁用。省略 `-ne` 不能恢复它。我把这份 `settings.json` 里的 `extensions` 列表清空后再跑，`codemode` 和 `mcp.log` 都回来了。这几次连接 MCP 服务器的运行只用于验证配置副作用，表格里的 MCP 调用测试没有连接任何服务器。
+启动时不带 `-ne`，Pi 的内置 MCP 就连接了这台服务器：模型拿到了 `codemode` 工具，Pi 也写出了 `mcp.log`。我把同一份 `mcp.json` 复制到适配器用过的 agent 目录，再次启动 Pi，仍然不带 `-ne`，也不加载适配器。`codemode` 和 `mcp.log` 都没有出现，因为该目录的 `settings.json` 中仍有 `-builtin:mcp`，内置 MCP 依然被禁用。省略 `-ne` 不能恢复它。我把这份 `settings.json` 里的 `extensions` 列表清空后再跑，`codemode` 和 `mcp.log` 都回来了。这几次连接 MCP 服务器的运行只用于验证配置副作用，表格里的 MCP 调用测试没有连接任何服务器。
 
 在服务里运行时，可以为每次会话准备独立、可写的 agent 目录，或者每次运行都重写 `settings.json`。Orbi 给每个会话一个独立的 agent 目录，改写的设置只会留在那一次运行里；这条交付线怎么跑，可以用 [Orbi Cloud：14 天，不用绑卡](/cloud/?ref=blog-pi-ext) 在你自己的仓库上看。
 
@@ -137,7 +137,7 @@ Pi 1.5.0 会打印 `Warning: Extension package "...": failed to install (...)`�
 
 ### 提问和计划评审工具需要 UI
 
-`rpiv-ask-user-question` 的 `reconcile.ts` 在 `!ctx.hasUI` 时移除 `ask_user_question`。Plannotator 的 `index.ts` 在同样的条件下停用工具。这次两者都顺利加载，在 `pi -p` 下却都没提供工具。要求模型调用时，它回答 `NO-TOOL`。
+`rpiv-ask-user-question` 的 `reconcile.ts` 在 `!ctx.hasUI` 时移除 `ask_user_question`。Plannotator 的 `index.ts` 在同样的条件下停用工具。两者都顺利加载，在 `pi -p` 下却都没提供工具。要求模型调用时，它回答 `NO-TOOL`。
 
 ### 默认权限配置会拦住普通操作
 
@@ -145,7 +145,7 @@ Pi 1.5.0 会打印 `Warning: Extension package "...": failed to install (...)`�
 
 > This 'bash' call requires approval, but no interactive UI is available.
 
-测试要求执行 `mkdir -p scratch && rm -rf scratch && echo removed`，不加载扩展的对照组执行后输出了 `removed`。扩展在无法获得批准时会拒绝调用。无人值守时，需要配置好任务所需的权限；这次没有测试这样的配置。
+测试要求执行 `mkdir -p scratch && rm -rf scratch && echo removed`，不加载扩展的对照组执行后输出了 `removed`。扩展在无法获得批准时会拒绝调用。无人值守时，需要配置好任务所需的权限；我没有测试这样的配置。
 
 `cc-safety-net@2.7.3` 没加工具，用 `BLOCKED by CC Safety Net` 和规则 `git.reset-hard` 拦下了 `git reset --hard`。不加载扩展的对照组在临时仓库里执行了这条命令，退出码为 0。扩展把日志写到了 `~/.cc-safety-net/`。
 
@@ -157,7 +157,7 @@ Pi 1.5.0 会打印 `Warning: Extension package "...": failed to install (...)`�
 npm warn install-scripts 1 package had install scripts blocked because they are not covered by allowScripts:
 ```
 
-三次安装各有一个包的脚本被阻止：Plannotator 的 `node-pty`、permission-system 的 `tree-sitter-bash`，以及 pi-lens 的 `@ast-grep/cli` postinstall。权限扩展仍按前文所述拒绝 bash 调用，`lens_diagnostics` 返回了 `clean=1, unavailable=0, failed=0`，重跑时还报告 `Primary LSP (marksman): confirmed clean`，所以这次测到的部分能运行。但这些包的其他部分是否缺了原生组件，无法由此判断。Plannotator 因为没有 UI 而不提供工具，这次测试也就无法说明跳过安装脚本会怎样影响它的行为。
+三次安装各有一个包的脚本被阻止：Plannotator 的 `node-pty`、permission-system 的 `tree-sitter-bash`，以及 pi-lens 的 `@ast-grep/cli` postinstall。权限扩展仍按前文所述拒绝 bash 调用，`lens_diagnostics` 返回了 `clean=1, unavailable=0, failed=0`，重跑时还报告 `Primary LSP (marksman): confirmed clean`，所以我测到的部分能运行。但这些包的其他部分是否缺了原生组件，无法由此判断。Plannotator 因为没有 UI 而不提供工具，也就无法说明跳过安装脚本会怎样影响它的行为。
 
 ### 状态文件不全在 agent 目录里
 
