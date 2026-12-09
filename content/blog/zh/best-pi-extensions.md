@@ -24,7 +24,7 @@ Pi 是一个开源的编程 agent，Pi 扩展给它加上 MCP、联网搜索、�
 
 ### 什么是最好的 Pi 插件？
 
-取决于你要它做什么。无人值守场景下我实测过的选择：联网搜索用 `pi-web-access`（不用搜索 key 就能用），子代理用 `@tintinweb/pi-subagents` 或 `pi-subagents`；MCP 可能根本不用装插件——Pi 从 0.99.0 起自带 MCP 支持，用 `pi mcp add` 配置就行。下面完整的表格按实际表现列出了全部 20 个。
+取决于你要它做什么。无人值守场景下我实测过的选择：联网搜索用 `pi-web-access`（不用搜索 key 就能用），子代理用 `@tintinweb/pi-subagents` 或 `pi-subagents`；MCP 可能根本不用装插件。Pi 从 0.99.0 起自带 MCP 支持，用 `pi mcp add` 配置就行。下面完整的表格按实际表现列出了全部 20 个。
 
 ### Pi MCP 扩展
 
