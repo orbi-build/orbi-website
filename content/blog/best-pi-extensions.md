@@ -18,7 +18,7 @@ Pi is an open-source coding agent, and Pi extensions add tools to it: MCP, web s
 - Task lists: `rpiv-todo`.
 - Command guards: `cc-safety-net`; use `pi-permission-system` only with an explicit configuration.
 
-The results below explain those choices. You can test any package yourself with the script later in the post. Orbi's runner is Pi too, and it loads the extensions you pin in `orbi.toml` instead of whatever npm serves that day; if you would rather hand a whole task over, [try Orbi Cloud on your own repository: 14 days, no card](/cloud/?ref=blog-pi-ext).
+The results below explain those choices. You can test any package yourself with the script later in the post. Orbi is the delivery agent I build: it turns a GitHub Issue into a reviewed, merged release, its runner is Pi too, and it loads the extensions you pin in `orbi.toml` instead of whatever npm serves that day. If you would rather hand a whole task over, [try Orbi Cloud on your own repository: 14 days, no card](/cloud/?ref=blog-pi-ext).
 
 ## Which are the best Pi extensions for unattended use?
 

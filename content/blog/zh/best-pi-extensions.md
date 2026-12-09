@@ -18,7 +18,7 @@ Pi 是一个开源的编程 agent，Pi 扩展给它加上 MCP、联网搜索、�
 - 任务清单：`rpiv-todo`。
 - 命令拦截：`cc-safety-net`；`pi-permission-system` 要先写明确的权限配置。
 
-下文说明这些选择的依据，你也可以用后面的脚本自行测试扩展。Orbi 的运行器也是 Pi，它加载的是你在 `orbi.toml` 里钉住版本的扩展，而不是 npm 当时给出的最新版；如果想把整个任务直接交出去，[试用 Orbi Cloud：14 天，不用绑卡](/cloud/?ref=blog-pi-ext)。
+下文说明这些选择的依据，你也可以用后面的脚本自行测试扩展。Orbi 是我做的交付 agent：把 GitHub Issue 变成评审过、合并过的发布；它的运行器也是 Pi，加载的是你在 `orbi.toml` 里钉住版本的扩展，而不是 npm 当时给出的最新版。如果想把整个任务直接交出去，[试用 Orbi Cloud：14 天，不用绑卡](/cloud/?ref=blog-pi-ext)。
 
 ## 无人值守时，我会留下哪些 Pi 扩展？
 

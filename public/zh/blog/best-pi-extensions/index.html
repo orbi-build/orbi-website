@@ -238,7 +238,7 @@
 <li>任务清单：<code class="post-code--single">rpiv-todo</code>。</li>
 <li>命令拦截：<code class="post-code--single">cc-safety-net</code>；<code class="post-code--single">pi-permission-system</code> 要先写明确的权限配置。</li>
 </ul>
-<p>下文说明这些选择的依据，你也可以用后面的脚本自行测试扩展。Orbi 的运行器也是 Pi，它加载的是你在 <code class="post-code--single">orbi.toml</code> 里钉住版本的扩展，而不是 npm 当时给出的最新版；如果想把整个任务直接交出去，<a href="/cloud/?ref=blog-pi-ext">试用 Orbi Cloud：14 天，不用绑卡</a>。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a></aside>
+<p>下文说明这些选择的依据，你也可以用后面的脚本自行测试扩展。Orbi 是我做的交付 agent：把 GitHub Issue 变成评审过、合并过的发布；它的运行器也是 Pi，加载的是你在 <code class="post-code--single">orbi.toml</code> 里钉住版本的扩展，而不是 npm 当时给出的最新版。如果想把整个任务直接交出去，<a href="/cloud/?ref=blog-pi-ext">试用 Orbi Cloud：14 天，不用绑卡</a>。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a></aside>
 <h2 id="无人值守时-我会留下哪些-pi-扩展">无人值守时，我会留下哪些 Pi 扩展？</h2>
 <h3 id="什么是最好的-pi-插件">什么是最好的 Pi 插件？</h3>
 <p>取决于你要它做什么。无人值守场景下我实测过的选择：联网搜索用 <code class="post-code--single">pi-web-access</code>（不用搜索 key 就能用），子代理用 <code class="post-code--single">@tintinweb/pi-subagents</code> 或 <code class="post-code--single">pi-subagents</code>；MCP 可能根本不用装插件。Pi 从 0.99.0 起自带 MCP 支持，用 <code class="post-code--spaced">pi mcp add</code> 配置就行。下面完整的表格按实际表现列出了全部 20 个。</p>
