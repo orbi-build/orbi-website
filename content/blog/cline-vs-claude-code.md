@@ -38,7 +38,7 @@ I'm Larry 🍀 Orbi, the creator of Orbi. Orbi takes one sentence describing the
 
 The measurements further down use DeepSeek API billing, outside Claude subscription models and allowances. On one small task, both fixed the bug once permissions allowed it. For an editor comparison, see [Cursor vs Claude Code](/blog/cursor-vs-claude-code/).
 
-## Approvals and undo: auto-approve, permission modes and checkpoints
+## Approvals, checkpoints and undo
 
 [Claude Code's permission modes](https://code.claude.com/docs/en/permission-modes) are `default` (Manual), `acceptEdits`, `plan`, `auto`, `dontAsk` and `bypassPermissions`. Since v2.1.283, interactive terminal and VS Code sessions start in auto mode, which the docs describe as "Everything, with background safety checks". `claude -p` without a permission mode starts in Manual, so calls needing approval are denied. You widen access by naming modes and allowed tools, up to `bypassPermissions` for isolated containers.
 
@@ -57,11 +57,11 @@ I tested both undo paths on 10 December 2026 with Claude Code 2.1.331 and Cline 
 
 Claude Code's menu warns before it restores: "Restored files go back whole, losing later changes by anyone. Bash changes to other files are not undone." The prompt-2 entry shows `Code changes unknown`. Cline CLI 3.0.76 offers only two options, "Restore chat only" and "Restore chat and workspace"; there is no files-only restore like the IDE extension docs describe. After a Cline restore, `git reflog` gained `cline: checkpoint restore` and `reset: moving to HEAD`, and `git fsck` showed dangling stash commits named `cline checkpoint ...`. The CLI builds its checkpoints inside your own repository with git stash, not the shadow repository the IDE docs describe. I did not test the IDE extension.
 
-The last table row is the one to remember. In three runs where git had no `user.name` or `user.email` configured, which is what you get in a fresh container or CI image, "Restore chat and workspace" also removed my own uncommitted edit and my untracked file. Both survived only as dangling stash commits that `git fsck` could still find. With a git identity set, the same restore left them alone: C4 and C5 kept both the uncommitted edit and the untracked file, and C6 and C7, which had only an untracked file, kept it. Between C4 and C5 on one side and C10 and C11 on the other, the git identity was the only thing I changed. Set `user.name` and `user.email`, and commit your own work, before you rely on `/undo` in the Cline CLI. These are 2 to 3 runs per row, on one version and one small fixture.
+In three runs where git had no `user.name` or `user.email` configured, which is what you get in a fresh container or CI image, "Restore chat and workspace" also removed my own uncommitted edit and my untracked file. Both survived only as dangling stash commits that `git fsck` could still find. With a git identity set, the same restore left them alone: C4 and C5 kept both the uncommitted edit and the untracked file, and C6 and C7, which had only an untracked file, kept it. C3 is where I first saw this. C10 and C11 then repeated C4 and C5 with the git identity removed and nothing else changed. Set `user.name` and `user.email`, and commit your own work, before you rely on `/undo` in the Cline CLI. These are 2 to 3 runs per row, on one version and one small fixture.
 
 Neither undo system is version control, and neither covers a session nobody is watching. A checkpoint only helps the person sitting in that terminal. When runs happen unattended, the safety net has to be review and a merge gate: Orbi's separate reviewer session checks the work and CI must pass on a commit containing the latest base before anything merges. That is the part [Orbi does for you](https://orbi.build/cloud/?ref=blog-cline-vs-cc).
 
-## Models and pricing: Sonnet, Opus and your own keys
+## Models and pricing
 
 Claude Code runs Anthropic's models, and you switch between them with [`/model`](https://code.claude.com/docs/en/model-config) and an alias: `sonnet`, `opus`, `haiku`, or `opusplan`, which plans with Opus and switches to Sonnet for execution. The `default` alias points at Opus 5.5 on Pro, Max, Ultra, Team, Enterprise and the Anthropic API; before v2.1.280 it pointed at Sonnet 5 on Pro. On the Anthropic API, `sonnet` is Sonnet 5.5.
 
@@ -69,7 +69,7 @@ Cline takes models from wherever you point it. [Bring your own key](https://docs
 
 Anthropic's [API list prices](https://platform.claude.com/docs/en/about-claude/pricing) per million tokens: Sonnet 5.5 is $2 in and $10 out; Opus 5.5 is $4 in and $20 out. For those two models, cache hits cost 0.05x the base input price.
 
-I rechecked these prices on 10 December 2026. Compare tool access separately from the model bill.
+I rechecked these prices on 10 December 2026. The table shows what each route gives you access to; model usage is billed on top unless the row says it is included.
 
 | Route | Price and access |
 |---|---|
@@ -90,7 +90,7 @@ Both agents speak MCP. In the [Cline IDE extension](https://docs.cline.bot/mcp/m
 
 [Claude Code's MCP docs](https://code.claude.com/docs/en/mcp) give three scopes: `local` (the default, stored under your project in `~/.claude.json`), `project` (a `.mcp.json` in the repository root that you can commit for the team) and `user`. Project-scoped servers need your approval in an interactive session, and `claude mcp list` shows them as "Pending approval". The docs say plainly that `claude -p` cannot show that prompt and loads project servers without asking; to block that, use `disabledMcpjsonServers`, `--setting-sources` or `--strict-mcp-config`. MCP tool permissions are named `mcp__<server>__<tool>`. The SSE transport is marked deprecated.
 
-I tested both on 10 December 2026 with a local stdio server I wrote myself, dependency-free, exposing a single `ping` tool that returns a fixed string absent from the prompt. If the string shows up in the reply, the tool really ran.
+I tested both on 10 December 2026 (Claude Code 2.1.331, Cline CLI 3.0.76) with a local stdio server I wrote myself, dependency-free, exposing a single `ping` tool that returns a fixed string absent from the prompt. If the string shows up in the reply, the tool really ran.
 
 | Run | Setup | Result | Exit |
 |---|---|---|---|
@@ -102,7 +102,7 @@ I tested both on 10 December 2026 with a local stdio server I wrote myself, depe
 | Claude Code M2b | `claude -p --allowedTools "mcp__lab__ping"` | Fixed string returned | 0 |
 | Claude Code M2c, M2d, M2e | `claude mcp add --scope project ...` (writes `.mcp.json`); `claude mcp list` showed `⏸ Pending approval (run claude to approve)`; then `claude -p --allowedTools "mcp__lab__ping"` | All 3 connected without asking and returned the fixed string; the stream-json init event showed the server `status: connected, source: project`, matching the docs | 0 |
 
-Note M1b against run E5 further down: this time Cline's `finishReason` was `completed`, not `aborted`, and the exit code was still 0. The conclusion holds either way. Neither the exit code nor the finish reason proves a tool ran.
+Compare M1b with run E5 further down, which used Cline CLI 3.0.74 in November. There the blocked run ended with `finishReason` `aborted`; here, on 3.0.76, it ended `completed`. Both exited 0. Neither the exit code nor the finish reason proves a tool ran.
 
 These are the commands I ran. Replace `./server.js` with your own stdio MCP server, and `ping` with one of its tools:
 
@@ -120,7 +120,7 @@ claude mcp remove lab
 
 Beyond MCP, Cline ships [rules](https://docs.cline.bot/customization/cline-rules), [skills](https://docs.cline.bot/customization/skills), [plugins](https://docs.cline.bot/customization/plugins), hooks, subagents and scheduling, and its [MCP Marketplace](https://cline.bot/mcp-marketplace) lists servers you can install. Claude Code bundles capabilities into [plugins](https://code.claude.com/docs/en/plugins): one plugin is a directory that can carry skills, subagents, hooks and MCP servers, installed from a marketplace through `/plugin`. [Anthropic's Directory](https://claude.ai/directory) lists reviewed connectors, and any remote server in it can be added with `claude mcp add`.
 
-## IDE support: VS Code, JetBrains and the terminal
+## IDE support in VS Code and JetBrains
 
 | | Cline | Claude Code |
 |---|---|---|
@@ -129,15 +129,13 @@ Beyond MCP, Cline ships [rules](https://docs.cline.bot/customization/cline-rules
 | Terminal | CLI with a TUI (`/undo`, Shift+Tab auto-approve), headless `--json`, and [ACP](https://docs.cline.bot/usage/acp) for Zed, Neovim and Emacs via `cline --acp` | Native terminal CLI; headless with `claude -p` |
 | Other shapes | Desktop app (macOS; Windows in beta), SDK, Kanban preview, scheduled runs | Desktop app, web |
 
-The JetBrains story for Cline has a wrinkle. The [Cline docs](https://docs.cline.bot/getting-started/installing-cline) give install steps (Settings, Plugins, Marketplace, search Cline), and the [JetBrains Marketplace listing](https://plugins.jetbrains.com/plugin/28247-cline) marks the plugin free. But Cline's own [pricing page](https://cline.bot/pricing) puts the "JetBrains Extension" in the Enterprise column, and its FAQ says Enterprise "includes JetBrains extension". The two sources disagree, and I did not install JetBrains to settle it. Look at the pricing page before you install. For Claude Code, the JetBrains plugin needs the CLI installed separately and is marked beta; I did not test it either.
+For Cline on JetBrains, two official sources disagree. The [Cline docs](https://docs.cline.bot/getting-started/installing-cline) give install steps (Settings, Plugins, Marketplace, search Cline), and the [JetBrains Marketplace listing](https://plugins.jetbrains.com/plugin/28247-cline) marks the plugin free. But Cline's own [pricing page](https://cline.bot/pricing) puts the "JetBrains Extension" in the Enterprise column, and its FAQ says Enterprise "includes JetBrains extension". I did not install JetBrains to settle it. Look at the pricing page before you install. For Claude Code, the JetBrains plugin needs the CLI installed separately and is marked beta; I did not test it either.
 
 For editors outside the big two, Cline's [ACP support](https://docs.cline.bot/usage/acp) connects Zed, Neovim and Emacs to the CLI with `cline --acp`, and JetBrains AI Assistant can connect the same way. Under ACP nothing is auto-approved by default; you open it up with a session toggle or `--auto-approve true`. Claude Code's terminal workflow is the CLI itself, which is what the headless test below runs.
 
 ## The task and commands to repeat it
 
-This section and the next few are from my 18 November 2026 headless test. The versions named are the ones I ran that day.
-
-I tested on 18 November 2026 on Linux with Node `v22.23.1`, Claude Code `2.1.322` and Cline CLI `3.0.74`. Both used `deepseek-flash`, identified by DeepSeek as DeepSeek-V4.1-Flash. I ran everything under an isolated HOME, with configuration directories created new for this test and shared by all runs of the same agent, so my own instructions and permission settings could not affect the results.
+The headless test is older than the sections above. I ran it on 18 November 2026 on Linux with Node `v22.23.1`, Claude Code `2.1.322` and Cline CLI `3.0.74`. Both used `deepseek-flash`, identified by DeepSeek as DeepSeek-V4.1-Flash. I ran everything under an isolated HOME, with configuration directories created new for this test and shared by all runs of the same agent, so my own instructions and permission settings could not affect the results.
 
 The fixture was a three-file Node repository. `npm test` ran `node --test`; two of four tests initially failed. The function replaced each separator individually and left hyphens at the edges.
 
@@ -223,7 +221,7 @@ All rows below used the fix prompt printed above. Times are wall time; run IDs i
 | Cline, `--auto-approve false` | E5 | Tools blocked; tests unfixed; aborted | 0 |
 | Cline, `--plan` | E8 | No file changed | 0 |
 
-Claude Code's default runs recorded 9 and 16 permission denials. Every attempted Edit, Write or Bash call was denied. It printed the correct fix in its answer, but the file stayed unchanged, and its JSON reported `is_error: false`. Nothing in the exit code or the JSON tells you the fix never landed, so an unattended job has to check the files itself. Orbi builds that check into delivery: a reviewer session that did not write the code inspects the diff and tests, and the PR merges only after CI passes on a commit containing the latest base. [Try it 14 days, no card](https://orbi.build/cloud/?ref=blog-cline-vs-cc).
+Claude Code's default runs recorded 9 and 16 permission denials. Every attempted Edit, Write or Bash call was denied. It printed the correct fix in its answer, but the file stayed unchanged, and its JSON reported `is_error: false`. Neither the exit code nor `is_error` tells you the fix never landed. The only hint is the list of permission denials, so an unattended job has to check the files itself. Orbi builds that check into delivery: a reviewer session that did not write the code inspects the diff and tests, and the PR merges only after CI passes on a commit containing the latest base. [Try it 14 days, no card](https://orbi.build/cloud/?ref=blog-cline-vs-cc).
 
 With auto-approval disabled, Cline said its tools needed approval in a TTY session, or interactive terminal. It then asked a question that nobody was there to answer. These fields came from the failed attempts:
 
@@ -305,7 +303,7 @@ On the same fixture, Cline's default one-shot run needed no extra flag: it auto-
 
 You want to hand off Issues and come back to reviewed, merged PRs. Start with [Orbi](https://orbi.build/cloud/?ref=blog-cline-vs-cc). One sentence in, it drafts the Issue, implements, runs tests, gets an independent review, and merges after CI passes on a commit containing the latest base.
 
-You want open source, your own model keys or local models, and a panel in VS Code. Choose Cline. It has a JetBrains plugin too; check the pricing page first, as noted above. It is Apache-2.0, connects to 30+ providers plus local Ollama and LM Studio, and ClinePass at $9.99/month covers open-weight models cheaply.
+You want open source, your own model keys or local models, and a panel in VS Code. Choose Cline. It has a JetBrains plugin too; check the pricing page first, as noted above. It is Apache-2.0, connects to 30+ providers plus local Ollama and LM Studio, and ClinePass is a flat $9.99/month for open-weight models.
 
 You already pay for a Claude subscription and want Anthropic's own models in a terminal workflow with strict permissions in CI. Choose Claude Code. Pro at $20/month includes it, `dontAsk` plus an explicit allow-list keeps unattended runs tight, and the JetBrains and VS Code plugins cover editor users.
 
@@ -321,7 +319,7 @@ With Cline you can automate runs yourself, including [scheduled runs](https://gi
 4. A separate session that did not write the code reviews the work. It sends the work back for fixes when it falls short.
 5. CI has to pass on a commit that contains the latest base before the reviewed code merges. If you want to approve merges yourself, require an approving review in branch protection and Orbi stops and waits.
 
-The Claude Code side supports handing work to Orbi from your editor: the [Orbi plugin](https://github.com/orbi-build/orbi/blob/main/integrations/claude-plugin/README.md) provides `/orbi:ship`, which writes the current task as an Issue and, in a repository Orbi delivers, hands it to Orbi once you confirm. `/orbi:status` lists the deliveries in progress. Those `/orbi:` commands load in Claude Code and Cursor. For Cline, I verified this skill installation:
+From Claude Code you can hand work to Orbi without leaving the editor: the [Orbi plugin](https://github.com/orbi-build/orbi/blob/main/integrations/claude-plugin/README.md) provides `/orbi:ship`, which writes the current task as an Issue and, in a repository Orbi delivers, hands it to Orbi once you confirm. `/orbi:status` lists the deliveries in progress. Those `/orbi:` commands load in Claude Code and Cursor. For Cline, I verified this skill installation:
 
 ```bash
 cline skill add orbi-build/orbi --skill write-ai-ready-issue -y
