@@ -3,16 +3,16 @@ title: OpenCode vs Claude Code（2026）：价格、模型与实测
 date: 2026-11-02
 updated: 2026-12-10
 review: pending
-summary: OpenCode 和 Claude Code 的价格、模型接入、规则文件、扩展和桌面端对比（官方页面，2026 年 12 月 10 日核对），加上同一模型 27 次编程运行的 token 实测。
+summary: OpenCode 和 Claude Code 怎么选：价格、模型接入、规则文件、MCP 和桌面端按 2026 年 12 月 10 日的官方文档核对，另有同一模型 27 次编程运行的 token 实测。
 lang: zh
 author: Larry 🍀 Orbi
 image: /img/blog-opencode-vs-claude-code-card.png
 mirror: opencode-vs-claude-code
 ---
 
-[OpenCode](https://opencode.ai/) 是 Anomaly 开源的编程 agent，MIT 许可证，支持 200 多个模型提供商；[Claude Code](https://code.claude.com/docs/en/overview) 是 Anthropic 的编程 agent，跑 Claude 模型，每个付费 Claude 套餐都自带。这篇 OpenCode vs Claude Code 写给正在两者之间做选择的人，也写给打算把它们放进脚本无人值守运行的人。你会拿到一张对比表，以及价格、模型、规则文件、扩展和桌面端各节的对比，信息来自 2026 年 12 月 10 日核对的官方页面，外加我 2026 年 11 月 2 日在同一模型上的 headless 实测。
+[OpenCode](https://opencode.ai/) 是 Anomaly 开源的编程 agent，MIT 许可证，支持 200 多个模型提供商；[Claude Code](https://code.claude.com/docs/en/overview) 是 Anthropic 的编程 agent，跑 Claude 模型，每个付费 Claude 套餐都自带。这篇 OpenCode vs Claude Code 写给正在两者之间做选择的人，也写给打算把它们放进脚本无人值守运行的人。下面有一张对比表，再分节讲价格、模型、规则文件、扩展和桌面端，依据是 2026 年 12 月 10 日核对的官方页面；后半篇是我 2026 年 11 月 2 日在同一模型上做的无人值守实测。
 
-2026 年 11 月 2 日我在自己的 Linux 机器上测了这两个工具：OpenCode 2.2.5，Claude Code 2.1.281，模型同为 DeepSeek V4.1 Flash（`deepseek-flash`）。OpenCode 用默认权限，Claude Code 加 `--dangerously-skip-permissions`，27 次受控编程运行全部通过了给定的测试。默认 Claude Code 每次运行的输入 token 是 OpenCode 的 1.9–3.0 倍；加 `--bare` 后是 0.21–0.36 倍。2026 年 12 月 10 日，两边的最新版本是 OpenCode 2.5.1 和 Claude Code 2.1.337。那天我在 Claude Code 2.1.331 上重新核对了规则文件的处理，并在两个工具里各跑了一次 `mcp add`；OpenCode 的命令仍停在 2.2.5，因为 2.5.1 在我机器上跑不起来：那里的 npm 安装脚本被禁用，而这个包需要 postinstall 步骤。
+2026 年 11 月 2 日我在自己的 Linux 机器上测了这两个工具：OpenCode 2.2.5，Claude Code 2.1.281，模型同为 DeepSeek V4.1 Flash（`deepseek-flash`）。OpenCode 用默认权限，Claude Code 加 `--dangerously-skip-permissions`，27 次受控编程运行全部通过了给定的测试。默认 Claude Code 每次运行的输入 token 是 OpenCode 的 1.9–3.0 倍；加 `--bare` 后是 0.21–0.36 倍。2026 年 12 月 10 日，两边的最新版本是 OpenCode 2.5.1 和 Claude Code 2.1.337。那天我在 Claude Code 2.1.331 上重新核对了规则文件的处理，并在两个工具里各跑了一次 `mcp add`；OpenCode 这边的命令还是在 2.2.5 上跑的：我的机器禁用了 npm 安装脚本，而 2.5.1 的包要跑 postinstall，装不起来。
 
 我是 Larry 🍀 Orbi，Orbi 的创始人。用哪个 CLI，agent 干完的活都要你自己核对，不管你是守着它跑还是写了脚本。Orbi 把这一段也接了过去：一句话说要改什么，Orbi 读你的代码起草 GitHub Issue，在自己的工作副本里实现、跑你的测试，另一个会话评审改动，不达标打回去修，CI 通过才合并。如果你要的是把任务交出去、拿回一个评审过、合并好的 PR，[在自己的仓库上试用 Orbi Cloud：14 天，不用绑卡](/zh/cloud/?ref=blog-oc-vs-cc)。它的引擎是开源编程 agent 命令行工具 Pi。
 
@@ -63,7 +63,7 @@ OpenCode 在 [PR 18186，"anthropic legal requests"](https://github.com/anomalyc
 
 从 v2.2.3（2026 年 10 月 30 日）起，OpenCode 内置了 [Claude Agent 提供商](https://opencode.ai/docs/claude-agent/)，调用你机器上已安装、已登录的 Claude Code（要求 2.1.248 或更新）。那个模式下，"Claude Code calls the model, and OpenCode does everything else." OpenCode 的页面说，订阅登录不显示费用，因为套餐已经覆盖；Claude Code 的设置、CLAUDE.md 文件、hooks、MCP 服务器、技能和记忆都不会加载。Anthropic 的页面则说，它的限制不 "prevent an end user from signing in to the unmodified Claude Code binary with their own Claude subscription."
 
-Claude Agent 我没有测，Anthropic 的页面也没有点名 OpenCode，依赖这条路之前先把两边页面都读一遍。我 11 月那篇漏掉了 Claude Agent；它从 2.2.3 起就存在。
+Claude Agent 我没有测，Anthropic 的页面也没有点名 OpenCode，依赖这条路之前先把两边页面都读一遍。本文 11 月 2 日的版本漏掉了 Claude Agent，它从 2.2.3 起就有。
 
 ## 记忆与项目规则：CLAUDE.md 和 AGENTS.md
 
@@ -110,7 +110,7 @@ OpenCode 写入了 `opencode.json`，`mcp.servers.context7` 是 `{type: remote, 
 | VS Code 系 | 扩展说明只在 [V1 文档](https://opencode.ai/v1/docs/ide/)里（VS Code、Cursor、Windsurf、VSCodium） | [VS Code 扩展](https://code.claude.com/docs/en/vs-code)，也能装进 Cursor |
 | JetBrains | 我核对的文档里没有列出 | [插件](https://code.claude.com/docs/en/jetbrains)支持 IntelliJ IDEA、PyCharm、Android Studio、WebStorm、PhpStorm、GoLand；需要另装 CLI |
 | 网页 | 通过 [`opencode pair`](https://opencode.ai/docs/cli/web/) 的网页界面 | [Web](https://code.claude.com/docs/en/overview) |
-| 手机 | iPhone 和 Android 应用 | 这里不涉及 |
+| 手机 | iPhone 和 Android 应用 | 这次没有核对 |
 
 OpenCode 还有 SDK 和 [ACP 模式](https://opencode.ai/docs/cli/acp/)，能把它接进 Zed 这类 ACP 客户端。
 
@@ -230,7 +230,7 @@ OpenCode 会另发一次不带工具的请求，为会话起标题。那条 syst
 
 Claude Code 用 `ANTHROPIC_BASE_URL=http://127.0.0.1:8080` 和 `ANTHROPIC_MODEL=thinkingcap:27b`。常规启动和 bare 都在约 3 分钟后以 HTTP 500 失败。服务器能接 Anthropic Messages 格式的请求，但 Claude Code 的请求里有一条不在对话开头的 system 消息，这个模型的 chat template 不接受，报错 "System message must be at the beginning"。OpenCode 走的是 OpenAI 兼容接口，没碰到这个问题。
 
-这套模型和模板没跑通，换别的本地模型结果可能不同：[Ollama 的文档提供了 `ollama launch claude` 用法](https://docs.ollama.com/integrations/claude-code)。依赖它之前，先用自己的模型试一次。2026 年 12 月 10 日，换了一个模型 `qwen4:35b`，跑在 llama.cpp server（8081 端口）上，Claude Code 2.1.331 把上文记忆一节那四次规则文件运行都正常返回了，所以 11 月那次失败是这个模型的 chat template 特有的。
+换别的本地模型结果可能不同：[Ollama 的文档提供了 `ollama launch claude` 用法](https://docs.ollama.com/integrations/claude-code)。依赖它之前，先用自己的模型试一次。2026 年 12 月 10 日我换成 `qwen4:35b`（llama.cpp server，8081 端口），Claude Code 2.1.331 跑完了记忆一节的四次规则文件测试，都正常返回。所以 11 月那次失败不是所有本地模型都会遇到；两次之间模型和 Claude Code 版本都换了。
 
 ## 和另一份测量有什么差别？
 
@@ -273,14 +273,14 @@ OpenCode 自己输出的 `step_finish` 计数不包含标题请求。主请求�
 分情况看：
 
 - **想把任务交出去、拿回评审过、合并好的 PR，选 [Orbi Cloud](/zh/cloud/?ref=blog-oc-vs-cc)。Pi 实现 Issue，第二个 Pi 会话评审，合并门禁（包含测试）决定能否合入。在自己的仓库上试试：14 天，不用绑卡。**
-- 选 OpenCode，如果你：
+- 下面几种情况选 OpenCode：
   - 想在 200 多个提供商里选模型，包括本地模型；
   - 想要 MIT 许可、免费起步、自带模型、不用注册的工具；
   - 用 ChatGPT Plus/Pro 或 GitHub Copilot 登录。
-- 选 Claude Code，如果你：
+- 下面几种情况选 Claude Code：
   - 已经在付 Claude 套餐，Claude Code 包含在内；
   - 想要 JetBrains 插件或自动记忆；
-  - 想在 Claude Code 里按 Anthropic 政策支持的方式使用你的 Claude 订阅。
+  - 想按 Anthropic 政策允许的方式用 Claude 订阅，也就是在 Claude Code 里用。
 
 ## Orbi 能做什么
 
@@ -302,7 +302,7 @@ OpenCode 自己输出的 `step_finish` 计数不包含标题请求。主请求�
 
 ### OpenCode 能用 Claude 模型或我的 Claude 订阅吗？
 
-从 v2.2.3 起，OpenCode 内置的 Claude Agent 提供商调用你机器上已安装、已登录的 Claude Code，OpenCode 的页面说订阅登录不产生费用。Anthropic 的政策页面没有点名 OpenCode，这条路我也没测过，用之前先把两边页面都读一遍。Anthropic 允许最终用户用自己的订阅登录未经修改的 Claude Code 程序本体。
+从 v2.2.3 起，OpenCode 内置的 Claude Agent 提供商调用你机器上已安装、已登录的 Claude Code，OpenCode 的页面说订阅登录不显示费用，因为套餐已经覆盖。Anthropic 的政策页面没有点名 OpenCode，这条路我也没测过，用之前先把两边页面都读一遍。Anthropic 的页面说，它的规定不妨碍最终用户用自己的订阅登录未经修改的 Claude Code 程序。
 
 ### OpenCode 读 CLAUDE.md 吗？Claude Code 读 AGENTS.md 吗？
 

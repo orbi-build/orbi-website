@@ -3,7 +3,7 @@ title: OpenCode vs Claude Code (2026): price, models, tests
 date: 2026-11-02
 updated: 2026-12-10
 review: pending
-summary: OpenCode vs Claude Code: plan prices, model access, rules files and extensions from vendor pages, plus my same-model token tests across 27 coding runs.
+summary: OpenCode vs Claude Code: prices, model access, rules files, MCP and desktop support checked against vendor docs, plus my token tests across 27 coding runs.
 lang: en
 author: Larry 🍀 Orbi
 image: /img/blog-opencode-vs-claude-code-card.png
@@ -14,7 +14,7 @@ mirror: opencode-vs-claude-code
 
 I measured the two on my Linux machine on 2 November 2026, using OpenCode 2.2.5 and Claude Code 2.1.281 with the same DeepSeek V4.1 Flash model (`deepseek-flash`). With OpenCode's default permissions and Claude Code's `--dangerously-skip-permissions`, all 27 controlled coding runs passed the supplied tests. Default Claude Code used 1.9-3.0× OpenCode's input tokens per run; Claude Code `--bare` used 0.21-0.36× as many. On 10 December 2026 the latest releases were OpenCode 2.5.1 and Claude Code 2.1.337. That day I re-checked rules-file handling on Claude Code 2.1.331 and ran `mcp add` in both tools; my OpenCode commands stayed on 2.2.5, because 2.5.1 would not run on my machine: npm install scripts are disabled there and the package needs its postinstall step.
 
-I'm Larry 🍀 Orbi, the creator of Orbi. With either CLI, checking the agent's work is on you, whether you watched the run or scripted it. Orbi takes that part on too: describe a change in a sentence, Orbi drafts the GitHub Issue from your code, implements it in its own working copy and runs your tests, a separate session reviews the change and sends it back for repair, and it merges once CI passes. If what you want is to hand off a task and get a reviewed, merged pull request back, [try Orbi Cloud on your own repository: 14 days, no card](/cloud/?ref=blog-oc-vs-cc). Its engine is Pi, an open-source coding agent CLI.
+I'm Larry 🍀 Orbi, the creator of Orbi. With either CLI, checking the agent's work is on you, whether you watched the run or scripted it. Orbi takes that part on too: describe a change in a sentence, Orbi drafts the GitHub Issue from your code, implements it in its own working copy and runs your tests, a separate session reviews the change and sends it back for repair if it falls short, and it merges once CI passes. If what you want is to hand off a task and get a reviewed, merged pull request back, [try Orbi Cloud on your own repository: 14 days, no card](/cloud/?ref=blog-oc-vs-cc). Its engine is Pi, an open-source coding agent CLI.
 
 ## OpenCode vs Claude Code at a glance
 
@@ -63,7 +63,7 @@ OpenCode removed its Claude Pro/Max login in [PR 18186, "anthropic legal request
 
 Since v2.2.3 (30 October 2026), OpenCode ships a built-in [Claude Agent provider](https://opencode.ai/docs/claude-agent/) that runs the Claude Code installed and signed in on your machine (Claude Code 2.1.248 or later). In that mode, "Claude Code calls the model, and OpenCode does everything else." OpenCode's page says a subscription login shows no cost because the plan covers it, and that Claude Code settings, CLAUDE.md files, hooks, MCP servers, skills and memory are not loaded. Anthropic's page, for its part, says its restrictions do not "prevent an end user from signing in to the unmodified Claude Code binary with their own Claude subscription."
 
-I did not test Claude Agent, and Anthropic's page does not name OpenCode, so read both pages before relying on this route. My November post missed Claude Agent; it has existed since 2.2.3.
+I did not test Claude Agent, and Anthropic's page does not name OpenCode, so read both pages before relying on this route. The 2 November version of this post missed Claude Agent, which has existed since 2.2.3.
 
 ## Memory and project rules: CLAUDE.md and AGENTS.md
 
@@ -110,13 +110,13 @@ Nothing in this section was installed or opened: I ran everything headless on a 
 | VS Code family | Extension instructions only in the [V1 docs](https://opencode.ai/v1/docs/ide/) (VS Code, Cursor, Windsurf, VSCodium) | [VS Code extension](https://code.claude.com/docs/en/vs-code), which also installs into Cursor |
 | JetBrains | Not listed in the docs I checked | [Plugin](https://code.claude.com/docs/en/jetbrains) for IntelliJ IDEA, PyCharm, Android Studio, WebStorm, PhpStorm, GoLand; needs the CLI separately |
 | Web | Web interface via [`opencode pair`](https://opencode.ai/docs/cli/web/) | [Web](https://code.claude.com/docs/en/overview) |
-| Mobile | iPhone and Android apps | Not covered here |
+| Mobile | iPhone and Android apps | Not checked for this post |
 
 OpenCode also ships an SDK and an [ACP mode](https://opencode.ai/docs/cli/acp/) that connects it to ACP clients such as Zed.
 
 ## How I ran OpenCode vs Claude Code on one model
 
-OpenCode 2.2.5 is the `@opencode/cli` npm package. The older `opencode-ai` package was V1, at 1.19.5 when I checked that day (1.19.6 on 10 December).
+OpenCode 2.2.5 is the `@opencode/cli` npm package. The older `opencode-ai` package was V1, at 1.19.5 when I checked on 2 November (1.19.6 on 10 December).
 
 OpenCode used its built-in `deepseek` provider: `-m deepseek/deepseek-flash`. Claude Code used `ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic`, `ANTHROPIC_AUTH_TOKEN=<DeepSeek key>` and `ANTHROPIC_MODEL=deepseek-flash`. For `--bare`, the key went in `ANTHROPIC_API_KEY`. Per the [headless docs](https://code.claude.com/docs/en/headless), `--bare` skips auto-discovery of hooks, skills, plugins, MCP servers, auto memory and CLAUDE.md; in my runs it gave the model Bash, Edit and Read, with no Write tool. It is a lighter setup with fewer capabilities, not the same setup made cheaper.
 
@@ -230,7 +230,7 @@ With `-m local/thinkingcap:27b`, OpenCode answered the no-op in 10.2 s and passe
 
 Claude Code used `ANTHROPIC_BASE_URL=http://127.0.0.1:8080` and `ANTHROPIC_MODEL=thinkingcap:27b`. It failed with HTTP 500 after about 3 minutes, both with regular startup and bare. The server accepted Anthropic Messages requests, but Claude Code's requests carried a system message after the start of the conversation, and this model's chat template rejected that with "System message must be at the beginning". OpenCode used the OpenAI-compatible endpoint and did not hit it.
 
-With this model and template, it did not work. Other local models may behave differently: [Ollama documents `ollama launch claude`](https://docs.ollama.com/integrations/claude-code). Try your model before relying on it. On 10 December 2026, with a different model, `qwen4:35b`, on a llama.cpp server (port 8081), Claude Code 2.1.331 answered all four of my rules-file runs in the memory section above, so the November failure was specific to that model's chat template.
+Other local models may behave differently: [Ollama documents `ollama launch claude`](https://docs.ollama.com/integrations/claude-code). Try your model before relying on it. On 10 December 2026, with a different model, `qwen4:35b`, on a llama.cpp server (port 8081), Claude Code 2.1.331 answered all four of my rules-file runs in the memory section above, so the November failure does not apply to every local model. Both the model and the Claude Code version changed between the two runs.
 
 ## How this compares with another measurement
 
@@ -298,11 +298,11 @@ Both CLIs exited 0 on blocked work in my runs, so the checking stays with you. O
 
 ### Is OpenCode free?
 
-Yes. OpenCode is MIT-licensed, and its FAQ says it is "100% free to use" with a set of free models that need no account. Optional costs are the Go plans ($10-40 per month), pay-as-you-go Console models, and whatever provider you connect bills you directly.
+Yes. OpenCode is MIT-licensed, and its FAQ says it is "100% free to use" with a set of free models that need no account. Optional costs are the Go plans ($10-40 per month), pay-as-you-go Console models, and whatever a connected provider charges you.
 
 ### Can OpenCode use Claude models or my Claude subscription?
 
-Since v2.2.3, OpenCode's built-in Claude Agent provider runs the Claude Code installed and signed in on your machine, and OpenCode's page says a subscription login shows no cost. Anthropic's policy page does not name OpenCode, and I did not test this route, so read both pages first. Anthropic does permit an end user to sign in to the unmodified Claude Code binary with their own subscription.
+Since v2.2.3, OpenCode's built-in Claude Agent provider runs the Claude Code installed and signed in on your machine, and OpenCode's page says a subscription login shows no cost. Anthropic's policy page does not name OpenCode, and I did not test this route, so read both pages first. Anthropic's page says its rules do not prevent an end user from signing in to the unmodified Claude Code binary with their own subscription.
 
 ### Does OpenCode read CLAUDE.md, and does Claude Code read AGENTS.md?
 
