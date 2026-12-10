@@ -26,6 +26,8 @@ Cline 是[采用 Apache-2.0 许可的开源编程 agent](https://github.com/clin
 | 无人值守或 CI 运行用严格的允许清单 | Claude Code | `dontAsk` 模式加 `--allowedTools` |
 | 让脚本能验证修复结果 | 两者都可以 | 检查 diff，并独立跑测试 |
 
+下面把两款工具并排列出来。
+
 | | Cline | Claude Code |
 |---|---|---|
 | 许可 | Apache-2.0，开源 | 专有软件；[使用受 Anthropic 商业条款约束](https://github.com/anthropics/claude-code/blob/main/LICENSE.md) |

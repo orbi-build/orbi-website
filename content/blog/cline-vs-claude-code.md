@@ -26,6 +26,8 @@ I'm Larry 🍀 Orbi, the creator of Orbi. Orbi takes one sentence describing the
 | A strict allow-list for unattended or CI runs | Claude Code | `dontAsk` mode plus `--allowedTools` |
 | A fix your script can verify | Either | Inspect the diff and run tests independently |
 
+Here are the two tools side by side.
+
 | | Cline | Claude Code |
 |---|---|---|
 | License | Apache-2.0, open source | Proprietary; [use is under Anthropic's commercial terms](https://github.com/anthropics/claude-code/blob/main/LICENSE.md) |
