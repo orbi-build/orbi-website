@@ -355,9 +355,9 @@ feed of the English posts: https://orbi.build/blog/feed.xml
   https://orbi.build/blog/systemd-to-launchd/
 - systemd 到 launchd：1,548 次 macOS CI 查出了什么 (Chinese):
   https://orbi.build/zh/blog/systemd-to-launchd/
-- Cursor alternatives: editors, agents and who merges (English):
+- Cursor alternatives (2026): what each is best for (English):
   https://orbi.build/blog/cursor-alternatives/
-- Cursor 替代品怎么选：编辑器、后台 agent 与合并发版 (Chinese):
+- Cursor 替代品（2026）：7 个工具各适合做什么 (Chinese):
   https://orbi.build/zh/blog/cursor-alternatives/
 - Best Pi extensions for unattended runs: 20 tested (English):
   https://orbi.build/blog/best-pi-extensions/
