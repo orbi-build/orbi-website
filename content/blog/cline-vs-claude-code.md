@@ -21,8 +21,9 @@ I'm Larry 🍀 Orbi, the creator of Orbi. Orbi takes one sentence describing the
 | An Issue taken to a reviewed, merged PR while you do something else | **Orbi** | Drafts the Issue from one sentence, implements, independent review, merges after CI passes |
 | Open-source agent in VS Code and a CLI | Cline | Provider configuration and tool approvals |
 | Terminal agent included in your Claude plan | Claude Code | Plan access and subscription allowance |
-| Want tools auto-approved | Cline CLI | Its one-shot runs auto-approve tools |
-| Approve tools one by one | Claude Code | Set a mode and allow the tools your task needs |
+| Want tools auto-approved in a script | Cline CLI | Its one-shot runs auto-approve tools |
+| Approve every action by default in the editor | Cline IDE extension | Release categories one at a time in Auto Approve |
+| A strict allow-list for unattended or CI runs | Claude Code | `dontAsk` mode plus `--allowedTools` |
 | A fix your script can verify | Either | Inspect the diff and run tests independently |
 
 | | Cline | Claude Code |
@@ -45,15 +46,18 @@ The Cline IDE extension starts from the other end. Its [overview](https://docs.c
 
 Undo works differently in each tool. [Claude Code's checkpointing](https://code.claude.com/docs/en/checkpointing) tracks changes made with its file-editing tools, creates a checkpoint for each user prompt, keeps the last 100 per session, and cleans up after about 30 days. `/rewind` (alias `/undo`), or two Esc presses on an empty input, opens the menu with options to restore code and conversation, conversation only, or code only. Changes made only by Bash commands are not tracked and not restored, subagent changes usually are not restored, and the docs say plainly that this is not a replacement for version control. [Cline's checkpoints](https://docs.cline.bot/core-workflows/checkpoints) are on by default in the IDE extension: a snapshot after each tool call, stored in a shadow Git repository separate from your project history, including files Git does not track. The IDE offers three restores (files only, task only, or both) plus a diff compare, and you can turn checkpoints off in settings for large repositories. The CLI TUI has [`/undo`](https://docs.cline.bot/usage/tui), listed as "Restore to a previous checkpoint".
 
-I tested both undo paths on 10 December 2026 with Claude Code 2.1.331 and Cline CLI 3.0.76, both on `deepseek-flash` (which DeepSeek now labels DeepSeek-V4.1-Flash-1017), in the same three-file fixture as the headless test further down. Each session got two prompts: prompt 1 asked the agent to fix `src/slug.js` with its edit tool; prompt 2 asked it to run `echo rewind-probe >> NOTES.md` through the shell, so that file was only ever touched by a command. Then I restored to before prompt 1.
+I tested both undo paths on 10 December 2026 with Claude Code 2.1.331 and Cline CLI 3.0.76, both on `deepseek-flash` (which DeepSeek now labels DeepSeek-V4.1-Flash-1017), in the same three-file fixture as the headless test further down. Most sessions got two prompts: prompt 1 asked the agent to fix `src/slug.js` with its edit tool; prompt 2 asked it to run `echo rewind-probe >> NOTES.md` through the shell, so that file was only ever touched by a command. Then I restored to before prompt 1. Runs C4 and C5 got prompt 1 only, because they test something else: whether my own uncommitted work from before the session survives the restore.
 
 | Run | What I did | `src/slug.js` | `NOTES.md` from the shell command | Untracked file from before the session |
 |---|---|---|---|---|
 | Claude Code C1, C8 | `/rewind`, pick prompt 1, Restore code | Restored; tests back to 2 pass, 2 fail | Still there | Still there (C8) |
 | Cline CLI C2, C6, C7 | `/undo`, pick prompt 1, Restore chat and workspace | Restored; 2 pass, 2 fail | Deleted | Still there (C6, C7) |
-| Cline CLI C4, C5 | One uncommitted manual edit plus an untracked file before the session, then the same restore | Restored | (none) | Uncommitted edit and untracked file both still there |
+| Cline CLI C4, C5 | One uncommitted manual edit plus an untracked file before the session, prompt 1 only, then the same restore | Restored | (none) | Uncommitted edit and untracked file both still there |
+| Cline CLI C3, C10, C11 | Same as C4 and C5, but git had no `user.name` or `user.email` set | Restored | (none) | Uncommitted edit and untracked file both gone from the working tree |
 
-Claude Code's menu warns before it restores: "Restored files go back whole, losing later changes by anyone. Bash changes to other files are not undone." The prompt-2 entry shows `Code changes unknown`. Cline CLI 3.0.76 offers only two options, "Restore chat only" and "Restore chat and workspace"; there is no files-only restore like the IDE extension docs describe. After a Cline restore, `git reflog` gained `cline: checkpoint restore` and `reset: moving to HEAD`, and `git fsck` showed dangling stash commits named `cline checkpoint ...`. The CLI builds its checkpoints inside your own repository with git stash, not the shadow repository the IDE docs describe. I did not test the IDE extension. These are 2 to 3 runs each, on one version and one small fixture.
+Claude Code's menu warns before it restores: "Restored files go back whole, losing later changes by anyone. Bash changes to other files are not undone." The prompt-2 entry shows `Code changes unknown`. Cline CLI 3.0.76 offers only two options, "Restore chat only" and "Restore chat and workspace"; there is no files-only restore like the IDE extension docs describe. After a Cline restore, `git reflog` gained `cline: checkpoint restore` and `reset: moving to HEAD`, and `git fsck` showed dangling stash commits named `cline checkpoint ...`. The CLI builds its checkpoints inside your own repository with git stash, not the shadow repository the IDE docs describe. I did not test the IDE extension.
+
+The last table row is the one to remember. In three runs where git had no `user.name` or `user.email` configured, which is what you get in a fresh container or CI image, "Restore chat and workspace" also removed my own uncommitted edit and my untracked file. Both survived only as dangling stash commits that `git fsck` could still find. With a git identity set (C4 to C7), the same restore left them alone. The git identity was the only thing I changed between those runs. Set `user.name` and `user.email`, and commit your own work, before you rely on `/undo` in the Cline CLI. These are 2 to 3 runs per row, on one version and one small fixture.
 
 Neither undo system is version control, and neither covers a session nobody is watching. A checkpoint only helps the person sitting in that terminal. When runs happen unattended, the safety net has to be review and a merge gate: Orbi's separate reviewer session checks the work and CI must pass on a commit containing the latest base before anything merges. That is the part [Orbi does for you](https://orbi.build/cloud/?ref=blog-cline-vs-cc).
 
@@ -63,13 +67,13 @@ Claude Code runs Anthropic's models, and you switch between them with [`/model`]
 
 Cline takes models from wherever you point it. [Bring your own key](https://docs.cline.bot/getting-started/authorizing-with-cline) for Anthropic, OpenAI, Google Gemini, OpenRouter, AWS Bedrock or DeepSeek, or run local models through Ollama or LM Studio; the docs list [30+ more providers](https://docs.cline.bot/provider-config/other-30-plus-providers). Cline also [bills usage itself](https://docs.cline.bot/getting-started/cline-provider) in credits, with what the docs call "access to 100+ models" and some marked FREE. [ClinePass](https://docs.cline.bot/getting-started/clinepass) is $9.99/month for open-weight models; the docs list 15 of them, including DeepSeek V4.1 Flash, GLM 5.3, Kimi K3 and Qwen3.8 Max, with usage metered in rolling 5-hour, weekly and monthly windows. The docs put the allowance at "2-5x the usage" you would get paying standard API rates. And Cline has a [Claude Code provider](https://docs.cline.bot/provider-config/anthropic): install and log in to the Claude CLI, pick that provider in Cline, point it at the `claude` path, and Cline runs on your Claude Pro or Max allowance instead of API billing. The docs note that responses may not stream token by token and that image upload and prompt caching are limited this way. I did not test that provider.
 
-Anthropic's [API list prices](https://platform.claude.com/docs/en/about-claude/pricing) per million tokens: Sonnet 5.5 is $2 in and $10 out; Opus 5.5 is $4 in and $20 out. Cache hits cost 0.05x the base input price.
+Anthropic's [API list prices](https://platform.claude.com/docs/en/about-claude/pricing) per million tokens: Sonnet 5.5 is $2 in and $10 out; Opus 5.5 is $4 in and $20 out. For those two models, cache hits cost 0.05x the base input price.
 
 I rechecked these prices on 10 December 2026. Compare tool access separately from the model bill.
 
 | Route | Price and access |
 |---|---|
-| **[Orbi Cloud](https://orbi.build/cloud/?ref=blog-cline-vs-cc)** | **Solo US$29/month, model use included (400M tokens a month; new deliveries pause when the allowance runs out, with no per-token overage); 14-day trial, no card** |
+| **[Orbi Cloud](https://orbi.build/cloud/?ref=blog-cline-vs-cc)** | **Solo lists at US$29/month, or US$14.50 with the founding-member discount shown on the page while places last; model use included (400M tokens a month; new deliveries pause when the allowance runs out, with no per-token overage); 14-day trial, no card** |
 | [Cline for individuals](https://cline.bot/pricing) | Free software; pay for inference usage, including through your own provider key |
 | [ClinePass](https://docs.cline.bot/getting-started/clinepass) | Optional $9.99/month flat subscription; not tested here |
 | [Cline Enterprise](https://cline.bot/pricing) | Custom pricing |
@@ -295,13 +299,13 @@ With fresh configuration, the default sandbox was read-only and approval was `ne
 codex exec -s workspace-write "The tests fail. Fix the bug in src/slug.js so that npm test passes. Do not change the tests."
 ```
 
-On the same fixture, Cline's default one-shot run needed no extra flag: it auto-approved its tools and fixed the bug (4/4 passing), while Codex's default changed nothing until I allowed workspace writes. Codex's read-only default is the safer one until you have watched a script run. Since both returned 0 even when they made no changes, the script also needs to check the files. [OpenCode vs Codex](/blog/opencode-vs-codex/) has a separate headless comparison; [Codex usage limits](/blog/codex-usage-limits/) covers allowance questions.
+On the same fixture, Cline's default one-shot run needed no extra flag: it auto-approved its tools and fixed the bug (4/4 passing), while Codex's default changed nothing until I allowed workspace writes. Codex's read-only default is the safer one until you have watched a script run. Since Codex's default run here, like Cline's `--plan` and blocked runs earlier, returned 0 without changing a file, the script also needs to check the files. [OpenCode vs Codex](/blog/opencode-vs-codex/) has a separate headless comparison; [Codex usage limits](/blog/codex-usage-limits/) covers allowance questions.
 
 ## Which should you choose
 
 You want to hand off Issues and come back to reviewed, merged PRs. Start with [Orbi](https://orbi.build/cloud/?ref=blog-cline-vs-cc). One sentence in, it drafts the Issue, implements, runs tests, gets an independent review, and merges after CI passes on a commit containing the latest base.
 
-You want open source, your own model keys or local models, and a panel in VS Code or JetBrains. Choose Cline. It is Apache-2.0, connects to 30+ providers plus local Ollama and LM Studio, and ClinePass at $9.99/month covers open-weight models cheaply.
+You want open source, your own model keys or local models, and a panel in VS Code. Choose Cline. It has a JetBrains plugin too; check the pricing page first, as noted above. It is Apache-2.0, connects to 30+ providers plus local Ollama and LM Studio, and ClinePass at $9.99/month covers open-weight models cheaply.
 
 You already pay for a Claude subscription and want Anthropic's own models in a terminal workflow with strict permissions in CI. Choose Claude Code. Pro at $20/month includes it, `dontAsk` plus an explicit allow-list keeps unattended runs tight, and the JetBrains and VS Code plugins cover editor users.
 
@@ -323,7 +327,7 @@ The Claude Code side supports handing work to Orbi from your editor: the [Orbi p
 cline skill add orbi-build/orbi --skill write-ai-ready-issue -y
 ```
 
-It copied `write-ai-ready-issue` into `./.agents/skills/write-ai-ready-issue`, the folder the skills CLI uses for Cline. Once installed, the skill lets you ask Cline to write the task as an Issue, and the skill also loads in Codex, Copilot and Cursor. [Orbi compared with Claude Code](/compare/claude-code/) explains the handoff. Orbi Cloud Solo is US$29/month with model use included, and the trial is 14 days with no card.
+It copied `write-ai-ready-issue` into `./.agents/skills/write-ai-ready-issue`, the folder the skills CLI uses for Cline. Once installed, the skill lets you ask Cline to write the task as an Issue, and the skill also loads in Codex, Copilot and Cursor. [Orbi compared with Claude Code](/compare/claude-code/) explains the handoff. Orbi Cloud Solo lists at US$29/month with model use included (US$14.50 with the founding-member discount while places last), and the trial is 14 days with no card.
 
 [Try it 14 days, no card](https://orbi.build/cloud/?ref=blog-cline-vs-cc).
 
