@@ -38,7 +38,7 @@ Claude Code has no free tier of its own. It is [included in all paid Claude plan
 | Plan | Price |
 |---|---|
 | OpenCode (free) | $0, free built-in models, no account |
-| OpenCode Go / Go Plus / Go Teams | $10 / $40 / $20 per member per month |
+| OpenCode Go / Go Plus / Go Teams | $10 a month / $40 a month / $20 per member a month |
 | OpenCode Console models | Pay-as-you-go |
 | Claude Pro | $20/month, or $17/month billed annually ($200 up front) |
 | Claude Max | $100/month |
