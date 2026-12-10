@@ -3,20 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cline vs Claude Code：用同一模型测试无人值守运行 | Orbi</title>
-  <meta name="description" content="Cline vs Claude Code 接入同一 DeepSeek 模型，实测无人值守命令、默认权限、退出码、token 用量与价格，附复现步骤。">
+  <title>Cline vs Claude Code（2026）：同一模型实测对比 | Orbi</title>
+  <meta name="description" content="Cline vs Claude Code 对比：审批与撤销、模型与价格、MCP 和 IDE 支持各有什么差别，外加同一模型下的无头实测，附 token 用量、测试费用和可复现命令。">
   <link rel="canonical" href="https://orbi.build/zh/blog/cline-vs-claude-code/">
   <link rel="alternate" hreflang="en" href="https://orbi.build/blog/cline-vs-claude-code/">
   <link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/cline-vs-claude-code/">
   <link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/cline-vs-claude-code/">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Cline vs Claude Code：用同一模型测试无人值守运行">
-  <meta property="og:description" content="Cline vs Claude Code 接入同一 DeepSeek 模型，实测无人值守命令、默认权限、退出码、token 用量与价格，附复现步骤。">
+  <meta property="og:title" content="Cline vs Claude Code（2026）：同一模型实测对比">
+  <meta property="og:description" content="Cline vs Claude Code 对比：审批与撤销、模型与价格、MCP 和 IDE 支持各有什么差别，外加同一模型下的无头实测，附 token 用量、测试费用和可复现命令。">
   <meta property="og:url" content="https://orbi.build/zh/blog/cline-vs-claude-code/">
   <meta property="og:image" content="https://orbi.build/img/blog-cline-vs-claude-code-card.png">
-  <meta property="og:image:alt" content="Cline vs Claude Code：用同一模型测试无人值守运行">
+  <meta property="og:image:alt" content="Cline vs Claude Code（2026）：同一模型实测对比">
   <meta property="article:published_time" content="2026-11-18">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Cline vs Claude Code：用同一模型测试无人值守运行","datePublished":"2026-11-18","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/zh/blog/cline-vs-claude-code/","image":"https://orbi.build/img/blog-cline-vs-claude-code-card.png","inLanguage":"zh-CN","description":"Cline vs Claude Code 接入同一 DeepSeek 模型，实测无人值守命令、默认权限、退出码、token 用量与价格，附复现步骤。","url":"https://orbi.build/zh/blog/cline-vs-claude-code/"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Cline vs Claude Code（2026）：同一模型实测对比","datePublished":"2026-11-18","dateModified":"2026-12-10","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/zh/blog/cline-vs-claude-code/","image":"https://orbi.build/img/blog-cline-vs-claude-code-card.png","inLanguage":"zh-CN","description":"Cline vs Claude Code 对比：审批与撤销、模型与价格、MCP 和 IDE 支持各有什么差别，外加同一模型下的无头实测，附 token 用量、测试费用和可复现命令。","url":"https://orbi.build/zh/blog/cline-vs-claude-code/"}</script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#06151b">
 
@@ -156,10 +156,10 @@
       <div class="post-grid">
         <section class="post-hero" aria-labelledby="post-title">
           <p class="eyebrow">博客</p>
-          <h1 id="post-title">Cline vs Claude Code：用同一模型测试无人值守运行</h1>
-          <p class="post-byline"><a href="/zh/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-11-18">2026-11-18</time></p>
+          <h1 id="post-title">Cline vs Claude Code（2026）：同一模型实测对比</h1>
+          <p class="post-byline"><a href="/zh/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-11-18">2026-11-18</time> · <time class="post-updated" datetime="2026-12-10">更新于 2026-12-10</time></p>
 
-          <p class="hero-lede">Cline vs Claude Code 接入同一 DeepSeek 模型，实测无人值守命令、默认权限、退出码、token 用量与价格，附复现步骤。</p>
+          <p class="hero-lede">Cline vs Claude Code 对比：审批与撤销、模型与价格、MCP 和 IDE 支持各有什么差别，外加同一模型下的无头实测，附 token 用量、测试费用和可复现命令。</p>
         </section>
       </div>
     </div>
@@ -169,6 +169,10 @@
           <h2>本页目录</h2>
           <ol>
           <li><a class="post-toc-link" href="#cline-vs-claude-code-一览">Cline vs Claude Code 一览</a></li>
+          <li><a class="post-toc-link" href="#审批与撤销">审批与撤销</a></li>
+          <li><a class="post-toc-link" href="#模型与价格">模型与价格</a></li>
+          <li><a class="post-toc-link" href="#mcp-与扩展">MCP 与扩展</a></li>
+          <li><a class="post-toc-link" href="#ide-支持">IDE 支持</a></li>
           <li><a class="post-toc-link" href="#测试任务与复现命令">测试任务与复现命令</a>
             <ol>
               <li><a class="post-toc-link" href="#claude-code-接入-deepseek">Claude Code 接入 DeepSeek</a></li>
@@ -176,20 +180,34 @@
             </ol></li>
           <li><a class="post-toc-link" href="#没人审批时的默认权限">没人审批时的默认权限</a>
             <ol>
-              <li><a class="post-toc-link" href="#密钥错误时-失败耗时不同">密钥错误时，失败耗时不同</a></li>
+              <li><a class="post-toc-link" href="#密钥错误时-失败方式不同">密钥错误时，失败方式不同</a></li>
             </ol></li>
           <li><a class="post-toc-link" href="#同一模型下的-token-用量">同一模型下的 token 用量</a></li>
-          <li><a class="post-toc-link" href="#价格与模型账单">价格与模型账单</a></li>
+          <li><a class="post-toc-link" href="#这几次测试花了多少钱">这几次测试花了多少钱</a></li>
           <li><a class="post-toc-link" href="#cline-vs-codex">Cline vs Codex</a></li>
+          <li><a class="post-toc-link" href="#该选哪个">该选哪个</a></li>
           <li><a class="post-toc-link" href="#orbi-能接哪部分工作">Orbi 能接哪部分工作</a></li>
+          <li><a class="post-toc-link" href="#常见问题">常见问题</a>
+            <ol>
+              <li><a class="post-toc-link" href="#cline-免费吗">Cline 免费吗？</a></li>
+              <li><a class="post-toc-link" href="#cline-能用-claude-pro-或-max-订阅吗">Cline 能用 Claude Pro 或 Max 订阅吗？</a></li>
+              <li><a class="post-toc-link" href="#claude-code-有免费版吗">Claude Code 有免费版吗？</a></li>
+              <li><a class="post-toc-link" href="#在-vs-code-里装-cline-还是-claude-code-扩展">在 VS Code 里装 Cline 还是 Claude Code 扩展？</a></li>
+              <li><a class="post-toc-link" href="#cline-有命令行吗">Cline 有命令行吗？</a></li>
+              <li><a class="post-toc-link" href="#cline-和-claude-code-谁更省-token">Cline 和 Claude Code 谁更省 token？</a></li>
+            </ol></li>
           <li><a class="post-toc-link" href="#相关">相关</a></li>
           </ol>
         </nav>
       <article class="post-body">
         <details class="post-toc-inline">
-          <summary>本页目录 · 8 节</summary>
+          <summary>本页目录 · 14 节</summary>
           <ol>
           <li><a class="post-toc-link" href="#cline-vs-claude-code-一览">Cline vs Claude Code 一览</a></li>
+          <li><a class="post-toc-link" href="#审批与撤销">审批与撤销</a></li>
+          <li><a class="post-toc-link" href="#模型与价格">模型与价格</a></li>
+          <li><a class="post-toc-link" href="#mcp-与扩展">MCP 与扩展</a></li>
+          <li><a class="post-toc-link" href="#ide-支持">IDE 支持</a></li>
           <li><a class="post-toc-link" href="#测试任务与复现命令">测试任务与复现命令</a>
             <ol>
               <li><a class="post-toc-link" href="#claude-code-接入-deepseek">Claude Code 接入 DeepSeek</a></li>
@@ -197,17 +215,27 @@
             </ol></li>
           <li><a class="post-toc-link" href="#没人审批时的默认权限">没人审批时的默认权限</a>
             <ol>
-              <li><a class="post-toc-link" href="#密钥错误时-失败耗时不同">密钥错误时，失败耗时不同</a></li>
+              <li><a class="post-toc-link" href="#密钥错误时-失败方式不同">密钥错误时，失败方式不同</a></li>
             </ol></li>
           <li><a class="post-toc-link" href="#同一模型下的-token-用量">同一模型下的 token 用量</a></li>
-          <li><a class="post-toc-link" href="#价格与模型账单">价格与模型账单</a></li>
+          <li><a class="post-toc-link" href="#这几次测试花了多少钱">这几次测试花了多少钱</a></li>
           <li><a class="post-toc-link" href="#cline-vs-codex">Cline vs Codex</a></li>
+          <li><a class="post-toc-link" href="#该选哪个">该选哪个</a></li>
           <li><a class="post-toc-link" href="#orbi-能接哪部分工作">Orbi 能接哪部分工作</a></li>
+          <li><a class="post-toc-link" href="#常见问题">常见问题</a>
+            <ol>
+              <li><a class="post-toc-link" href="#cline-免费吗">Cline 免费吗？</a></li>
+              <li><a class="post-toc-link" href="#cline-能用-claude-pro-或-max-订阅吗">Cline 能用 Claude Pro 或 Max 订阅吗？</a></li>
+              <li><a class="post-toc-link" href="#claude-code-有免费版吗">Claude Code 有免费版吗？</a></li>
+              <li><a class="post-toc-link" href="#在-vs-code-里装-cline-还是-claude-code-扩展">在 VS Code 里装 Cline 还是 Claude Code 扩展？</a></li>
+              <li><a class="post-toc-link" href="#cline-有命令行吗">Cline 有命令行吗？</a></li>
+              <li><a class="post-toc-link" href="#cline-和-claude-code-谁更省-token">Cline 和 Claude Code 谁更省 token？</a></li>
+            </ol></li>
           <li><a class="post-toc-link" href="#相关">相关</a></li>
           </ol>
         </details>
-<p>Cline 是<a href="https://github.com/cline/cline/blob/main/LICENSE">采用 Apache-2.0 许可的开源编程 agent</a>，有 VS Code 扩展和命令行；Claude Code 是 <a href="https://code.claude.com/docs/en/headless">Anthropic 的终端编程 agent</a>。这次 Cline vs Claude Code 实测中，我让两者接入同一个 DeepSeek 模型，修复同一份测试失败的代码。你若准备在脚本里调用它们，或让它们无人值守运行，可以用下面的命令复现这个任务。这里测的是无头运行，也就是不开交互界面。</p>
-<p>我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 用开源 agent Pi 从 GitHub Issue 开始实现任务，之后经过独立评审再合并 PR。它不运行 Cline 或 Claude Code。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a></aside>
+<p>Cline 是<a href="https://github.com/cline/cline/blob/main/LICENSE">采用 Apache-2.0 许可的开源编程 agent</a>，有 <a href="https://docs.cline.bot/getting-started/installing-cline">VS Code 扩展、JetBrains 插件、命令行、桌面应用等形态</a>。Claude Code 是 <a href="https://code.claude.com/docs/en/headless">Anthropic 的终端编程 agent</a>，也有 <a href="https://code.claude.com/docs/en/overview">VS Code 和 JetBrains 插件、桌面应用与网页版</a>。正在两者之间选的话，这篇 Cline vs Claude Code 对比会讲清它们在审批与撤销、模型与价格、MCP 与扩展、IDE 支持上的差别，最后是我让两者接同一个 DeepSeek 模型做的无头实测（不开交互界面，直接在脚本里跑），命令可以照着复现。</p>
+<p>我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 接收一句话描述的改动，读你的仓库、起草 GitHub Issue，在自己的工作副本里实现并跑测试；另一个没参与写这段代码的会话评审这份工作，不达标就打回去修；评审过的代码要等 CI 在包含最新基线的提交上通过，才由 Orbi 合并。用 Cline 或 Claude Code，评审和合并还是你的事：跑完以后，改了什么、测试过没过要你去核对，PR 也得有人评审和合并。Orbi 把这部分替你做掉。Orbi 自己用的 agent 是 <a href="/zh/guides/pi-coding-agent/">Pi</a>，也是开源的编程 agent。<a href="https://orbi.build/zh/cloud/?ref=blog-cline-vs-cc">试用 14 天，不用绑卡</a>，第一步是用 GitHub 登录、选一个仓库。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a></aside>
 <h2 id="cline-vs-claude-code-一览">Cline vs Claude Code 一览</h2>
 <p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
 <thead>
@@ -218,6 +246,11 @@
 </tr>
 </thead>
 <tbody><tr>
+<th scope="row">把 Issue 交出去，回头收已评审、已合并的 PR</th>
+<td><strong>Orbi</strong></td>
+<td>一句话起草 Issue、实现、独立评审，CI 通过后合并</td>
+</tr>
+<tr>
 <th scope="row">在 VS Code 和命令行里使用开源 agent</th>
 <td>Cline</td>
 <td>模型服务商配置和工具审批</td>
@@ -228,25 +261,268 @@
 <td>套餐是否支持、用量额度是多少</td>
 </tr>
 <tr>
-<th scope="row">默认自动批准工具调用</th>
+<th scope="row">希望脚本里的工具调用自动批准</th>
 <td>Cline CLI</td>
-<td>单次运行会自动批准工具</td>
+<td>它的单次运行会自动批准工具</td>
 </tr>
 <tr>
-<th scope="row">需要逐项放行工具调用</th>
+<th scope="row">在编辑器里默认每个动作都要批准</th>
+<td>Cline IDE 扩展</td>
+<td>在 Auto Approve 里逐类放行</td>
+</tr>
+<tr>
+<th scope="row">无人值守或 CI 运行用严格的允许清单</th>
 <td>Claude Code</td>
-<td>设置权限模式，放行任务需要的工具</td>
+<td><code class="post-code--single">dontAsk</code> 模式加 <code class="post-code--single">--allowedTools</code></td>
 </tr>
 <tr>
-<th scope="row">让脚本验证修复结果</th>
+<th scope="row">让脚本能验证修复结果</th>
 <td>两者都可以</td>
 <td>检查 diff，并独立跑测试</td>
 </tr>
 </tbody></table></div>
-<p>下文的实测走 DeepSeek API 计费，不使用 Claude 订阅提供的模型和额度。在这一个小任务上，只要权限允许，两者都修好了 bug。要比较编辑器，可以看 <a href="/zh/blog/cursor-vs-claude-code/">Cursor vs Claude Code</a>。</p>
+<p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col">Cline</th>
+<th scope="col">Claude Code</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">许可</th>
+<td>Apache-2.0，开源</td>
+<td>专有软件；<a href="https://github.com/anthropics/claude-code/blob/main/LICENSE.md">使用受 Anthropic 商业条款约束</a></td>
+</tr>
+<tr>
+<th scope="row">运行形态</th>
+<td>VS Code 扩展、JetBrains 插件、命令行、桌面应用（macOS；Windows 版还是 beta）、SDK、Kanban（预览版）</td>
+<td>终端 CLI、VS Code 扩展、JetBrains 插件、桌面应用、网页版</td>
+</tr>
+<tr>
+<th scope="row">默认审批</th>
+<td>扩展：每个动作都要你明确批准。命令行：<a href="https://docs.cline.bot/cli/cli-reference"><code class="post-code--single">--auto-approve</code> 默认为 true</a></td>
+<td><a href="https://code.claude.com/docs/en/permission-modes">交互式终端和 VS Code 会话从 auto 模式开始</a>；<code class="post-code--spaced">claude -p</code> 不指定模式时从 Manual 开始，拒绝需要审批的调用</td>
+</tr>
+<tr>
+<th scope="row">撤销</th>
+<td><a href="https://docs.cline.bot/core-workflows/checkpoints">每次工具调用后建检查点（checkpoint，撤销点）</a>；命令行的 <code class="post-code--single">/undo</code> 用你自己仓库里的 stash</td>
+<td><a href="https://code.claude.com/docs/en/checkpointing">每条用户提示词建检查点</a>；<code class="post-code--single">/rewind</code>；只由 Bash 命令做的改动不被跟踪</td>
+</tr>
+<tr>
+<th scope="row">模型</th>
+<td><a href="https://docs.cline.bot/getting-started/authorizing-with-cline">Anthropic、OpenAI、DeepSeek 用你自己的密钥，本地模型走 Ollama 或 LM Studio</a>，另有 <a href="https://docs.cline.bot/provider-config/other-30-plus-providers">30 多个服务商</a>；<a href="https://docs.cline.bot/getting-started/cline-provider">Cline 按用量计费</a>；<a href="https://docs.cline.bot/getting-started/clinepass">ClinePass</a>；<a href="https://docs.cline.bot/provider-config/anthropic">你的 Claude 订阅</a></td>
+<td>Anthropic 模型；<a href="https://code.claude.com/docs/en/third-party-integrations">Amazon Bedrock、Google Cloud 和 Microsoft Foundry</a>；网关走 <code class="post-code--single">ANTHROPIC_BASE_URL</code></td>
+</tr>
+<tr>
+<th scope="row">起步价格</th>
+<td>软件免费，按推理用量付费；可选 ClinePass 每月 $9.99</td>
+<td><a href="https://claude.com/pricing">Claude Free 不含 Claude Code</a>；Pro 每月 $20 起</td>
+</tr>
+<tr>
+<th scope="row">MCP</th>
+<td>支持，有 <a href="https://cline.bot/mcp-marketplace">MCP Marketplace</a></td>
+<td>支持，有<a href="https://code.claude.com/docs/en/mcp">本地、项目和用户三个作用域</a>；<a href="https://code.claude.com/docs/en/plugins">插件可以捆绑 MCP 服务器</a></td>
+</tr>
+</tbody></table></div>
+<p>下文的实测走 DeepSeek API 计费，不使用 Claude 订阅提供的模型和额度。在这一个小任务上，各用默认设置时只有 Cline CLI 改了文件；权限放开以后，两者都修好了 bug。要比较编辑器，可以看 <a href="/zh/blog/cursor-vs-claude-code/">Cursor vs Claude Code</a>。</p>
+<h2 id="审批与撤销">审批与撤销</h2>
+<p><a href="https://code.claude.com/docs/en/permission-modes">Claude Code 的权限模式</a>有 <code class="post-code--single">default</code>（Manual）、<code class="post-code--single">acceptEdits</code>、<code class="post-code--single">plan</code>、<code class="post-code--single">auto</code>、<code class="post-code--single">dontAsk</code> 和 <code class="post-code--single">bypassPermissions</code>。从 v2.1.283 起，交互式终端和 VS Code 会话从 auto 模式开始，文档对它的描述是 &quot;Everything, with background safety checks&quot;。<code class="post-code--spaced">claude -p</code> 不指定权限模式时从 Manual 开始，需要审批的调用会被拒绝。放宽的方式是指定模式和允许的工具，最宽到给隔离容器用的 <code class="post-code--single">bypassPermissions</code>。</p>
+<p>Cline IDE 扩展从另一端起步。它的<a href="https://docs.cline.bot/cline-overview">概览</a>写着 &quot;Every action requires your explicit approval.&quot;（每个动作都需要你明确批准。）<a href="https://docs.cline.bot/features/auto-approve">Auto Approve</a>让你逐类放行，比如读项目文件、编辑文件、安全命令、全部命令、浏览器和 MCP 服务器。文档建议默认只开 &quot;Read project files&quot;（读项目文件）。一条命令安不安全，由模型给每条命令打的 <code class="post-code--single">requires_approval</code> 标签逐条决定，没有固定白名单。YOLO 模式全部打开，文档称它 &quot;dangerous&quot;。<a href="https://docs.cline.bot/cli/cli-reference">Cline CLI</a> 的 <code class="post-code--single">--auto-approve</code> 默认是 true；在它的 TUI 里，Shift+Tab 切换全部自动批准，Tab 切换 Plan/Act。我在 2026 年 12 月 10 日的 C2 运行里，Cline CLI 3.0.76 的状态栏显示 &quot;Auto-approve all enabled (Shift+Tab)&quot;。</p>
+<p>撤销在两个工具里做法不同。<a href="https://code.claude.com/docs/en/checkpointing">Claude Code 的检查点</a>只跟踪它的文件编辑工具做的改动，每条用户提示词建一个检查点，每个会话保留最近 100 个，约 30 天后清理。<code class="post-code--single">/rewind</code>（别名 <code class="post-code--single">/undo</code>），或在输入为空时按两次 Esc，会打开菜单，选项包括恢复代码和对话、只恢复对话、只恢复代码。只由 Bash 命令做的改动不被跟踪、不会被恢复，子代理的改动通常也不恢复；文档明说它不能代替版本控制。<a href="https://docs.cline.bot/core-workflows/checkpoints">Cline 的检查点</a>在 IDE 扩展里默认开启：每次工具调用后存一个快照，放在与你项目历史分开的影子 Git 仓库里，Git 不跟踪的文件也包含在内。IDE 提供三种恢复（只恢复文件、只恢复任务、两者都恢复）加 diff 对比，大仓库可以在设置里关掉检查点。CLI 的 TUI 有 <a href="https://docs.cline.bot/usage/tui"><code class="post-code--single">/undo</code></a>；我在 3.0.76 里输入它时，命令提示写的是 &quot;Restore to a previous checkpoint&quot;（恢复到之前的检查点）。</p>
+<p>我在 2026 年 12 月 10 日用 Claude Code 2.1.331 和 Cline CLI 3.0.76 测了两条撤销路径，两者都接 <code class="post-code--single">deepseek-flash</code>（DeepSeek 现在标它为 DeepSeek-V4.1-Flash-1017），用的是下文无头测试同一份三文件仓库。C1、C2、C6 到 C9 这几次运行收到两条提示词：提示词 1 让 agent 用编辑工具修 <code class="post-code--single">src/slug.js</code>；提示词 2 让它用 shell 执行 <code class="post-code--spaced">echo rewind-probe &gt;&gt; NOTES.md</code>，这个文件因此只被命令碰过。然后我恢复到提示词 1 之前。C3 到 C5、C10、C11 只有提示词 1，因为它们测的是另一件事：会话开始前我自己未提交的改动能不能在恢复后留下来。</p>
+<p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">运行</th>
+<th scope="col">我做了什么</th>
+<th scope="col"><code class="post-code--single">src/slug.js</code></th>
+<th scope="col">shell 命令写的 <code class="post-code--single">NOTES.md</code></th>
+<th scope="col">会话开始前的未跟踪文件</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">Claude Code C1、C8、C9</th>
+<td><code class="post-code--single">/rewind</code>，选提示词 1，Restore code（恢复代码）</td>
+<td>已恢复；测试回到 2 过 2 不过</td>
+<td>还在</td>
+<td>还在（C8、C9；C1 没放这个文件）</td>
+</tr>
+<tr>
+<th scope="row">Cline CLI C2、C6、C7</th>
+<td><code class="post-code--single">/undo</code>，选提示词 1，Restore chat and workspace（恢复对话和工作区）</td>
+<td>已恢复；2 过 2 不过</td>
+<td>被删了</td>
+<td>还在（C6、C7；C2 没放这个文件）</td>
+</tr>
+<tr>
+<th scope="row">Cline CLI C4、C5</th>
+<td>会话前有一次未提交的手动修改和一个未跟踪文件，只跑提示词 1，再做同样的恢复</td>
+<td>已恢复</td>
+<td>（无）</td>
+<td>未提交的修改和未跟踪文件都还在</td>
+</tr>
+<tr>
+<th scope="row">Cline CLI C3、C10、C11</th>
+<td>和 C4、C5 相同，但 git 没设 <code class="post-code--single">user.name</code> 和 <code class="post-code--single">user.email</code></td>
+<td>已恢复</td>
+<td>（无）</td>
+<td>未提交的修改和未跟踪文件都从工作区消失了</td>
+</tr>
+</tbody></table></div>
+<p>Claude Code 的菜单恢复前会警告：&quot;Restored files go back whole, losing later changes by anyone. Bash changes to other files are not undone.&quot;（恢复的文件会整体回退，任何人之后的改动都会丢，Bash 对其他文件的改动不会被撤销。）第一屏菜单里，提示词 2 那一项标着 <code class="post-code--spaced">Code changes unknown</code>，它唯一的改动来自 Bash 命令。Cline CLI 3.0.76 只有两个选项：&quot;Restore chat only&quot;（只恢复对话）和 &quot;Restore chat and workspace&quot;（恢复对话和工作区）；没有 IDE 扩展文档里说的那种只恢复文件。Cline 恢复之后，<code class="post-code--spaced">git reflog</code> 多了 <code class="post-code--spaced">cline: checkpoint restore</code> 和 <code class="post-code--spaced">reset: moving to HEAD</code>，<code class="post-code--spaced">git fsck</code> 显示了名为 <code class="post-code--spaced">cline checkpoint ...</code> 的悬空 stash 提交。CLI 用 git stash 在你自己的仓库里建检查点，不是 IDE 文档说的那个影子仓库。IDE 扩展我没有测。</p>
+<p>有三次运行里 git 没配 <code class="post-code--single">user.name</code> 和 <code class="post-code--single">user.email</code>，也就是新建容器或 CI 镜像里的常见状态，&quot;Restore chat and workspace&quot; 把我自己未提交的修改和未跟踪文件也一并删了。它们只能以悬空 stash 提交的形式留在仓库里，<code class="post-code--spaced">git fsck</code> 还能找到。配好 git 身份后，同样的恢复不动它们：C4、C5 保住了未提交的修改和未跟踪文件，只有未跟踪文件的 C6、C7 也保住了。C3 是我第一次碰到这个现象的那次；C10、C11 照 C4、C5 重跑了一遍，只去掉 git 身份，别的没动。原因我还没去 Cline 的代码里查。在 Cline CLI 里依赖 <code class="post-code--single">/undo</code> 之前，先设好 <code class="post-code--single">user.name</code> 和 <code class="post-code--single">user.email</code>，并把自己的工作提交掉。每行只有 2 到 3 次运行，只覆盖一个版本和一份小仓库。</p>
+<p>两套撤销都不能代替版本控制，无人值守的运行结束后，它们也不会自己把东西撤回去。检查点是手动恢复用的，得有人打开那个会话去回退。没人盯着的运行，需要的是评审和合并闸门：Orbi 的独立评审会话检查工作，CI 必须在包含最新基线的提交上通过，代码才能合并。这部分是 <a href="https://orbi.build/zh/cloud/?ref=blog-cline-vs-cc">Orbi 替你做的</a>。</p>
+<h2 id="模型与价格">模型与价格</h2>
+<p>Claude Code 跑 Anthropic 的模型，用 <a href="https://code.claude.com/docs/en/model-config"><code class="post-code--single">/model</code></a> 加别名切换：<code class="post-code--single">sonnet</code>、<code class="post-code--single">opus</code>、<code class="post-code--single">haiku</code>，还有 <code class="post-code--single">opusplan</code>（用 Opus 做规划、切到 Sonnet 执行）。<code class="post-code--single">default</code> 别名在 Pro、Max、Ultra、Team、Enterprise 和 Anthropic API 上指向 Opus 5.5；v2.1.280 之前它在 Pro 上指向 Sonnet 5。在 Anthropic API 上，<code class="post-code--single">sonnet</code> 是 Sonnet 5.5。</p>
+<p>Cline 用哪个模型由你自己配置。<a href="https://docs.cline.bot/getting-started/authorizing-with-cline">自带密钥</a>可以接 Anthropic、OpenAI、Google Gemini、OpenRouter、AWS Bedrock 或 DeepSeek，也可以通过 Ollama 或 LM Studio 跑本地模型；文档列了<a href="https://docs.cline.bot/provider-config/other-30-plus-providers">30 多个其他服务商</a>。Cline 也<a href="https://docs.cline.bot/getting-started/cline-provider">自己按用量计费</a>，用 credits，文档称可以 &quot;access to 100+ models&quot;（用 100 多个模型），其中一些标 FREE。<a href="https://docs.cline.bot/getting-started/clinepass">ClinePass</a> 面向开放权重模型，每月 $9.99；文档列了 15 个，包括 DeepSeek V4.1 Flash、GLM 5.3、Kimi K3 和 Qwen3.8 Max，用量按 5 小时滚动、每周、每月窗口计量。文档说额度相当于按标准 API 价格付费所得用量的 &quot;2-5x&quot;（2 到 5 倍）。Cline 还有 <a href="https://docs.cline.bot/provider-config/anthropic">Claude Code 服务商</a>：装好并登录 Claude CLI，在 Cline 里选这个服务商，指向 <code class="post-code--single">claude</code> 的路径，Cline 就走你的 Claude Pro 或 Max 额度，而不是 API 计费。文档注明这样响应可能不是逐 token 流式的，图片上传和 prompt 缓存也受限。这个服务商我没有测。</p>
+<p>Anthropic 的 <a href="https://platform.claude.com/docs/en/about-claude/pricing">API 标价</a>按每百万 token：Sonnet 5.5 输入 $2、输出 $10；Opus 5.5 输入 $4、输出 $20。这两个模型的缓存命中按基础输入价的 0.05 倍计费。</p>
+<p>我在 2026 年 12 月 10 日重新核对了这些价格。表里列的是每种方式让你用上什么；除非那一行写明包含，模型用量另算。</p>
+<p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">使用方式</th>
+<th scope="col">价格与权限</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row"><strong><a href="https://orbi.build/zh/cloud/?ref=blog-cline-vs-cc">Orbi Cloud</a></strong></th>
+<td><strong>Solo 标价每月 US$29，页面上的创始会员折扣期间为 US$14.50（名额有限）；模型用量包含在内，额度以价格页为准（用完后新交付暂停，不按 token 超额计费）；14 天试用，不用绑卡</strong></td>
+</tr>
+<tr>
+<th scope="row"><a href="https://cline.bot/pricing">Cline 个人使用</a></th>
+<td>软件免费，模型推理按用量付费，也可用自己的服务商密钥</td>
+</tr>
+<tr>
+<th scope="row"><a href="https://docs.cline.bot/getting-started/clinepass">ClinePass</a></th>
+<td>可选的固定订阅，每月 $9.99；本次没测</td>
+</tr>
+<tr>
+<th scope="row"><a href="https://cline.bot/pricing">Cline Enterprise</a></th>
+<td>定制报价</td>
+</tr>
+<tr>
+<th scope="row"><a href="https://claude.com/pricing">Claude Free</a></th>
+<td>不包含 Claude Code</td>
+</tr>
+<tr>
+<th scope="row"><a href="https://claude.com/pricing">Claude Pro</a></th>
+<td>月付每月 $20；年付折合每月 $17；包含 Claude Code</td>
+</tr>
+<tr>
+<th scope="row"><a href="https://claude.com/pricing">Claude Max / Ultra</a></th>
+<td>Max 每月 $100 起；Ultra 每月 $200；包含 Claude Code</td>
+</tr>
+<tr>
+<th scope="row">Claude Code 使用 API 密钥或网关</th>
+<td>由对应渠道按用量计费；本次用的是 DeepSeek</td>
+</tr>
+</tbody></table></div>
+<p><a href="/zh/blog/claude-code-pricing/">Claude Code 价格说明</a>介绍了订阅和 API 两种方式。</p>
+<h2 id="mcp-与扩展">MCP 与扩展</h2>
+<p>两个 agent 都支持 MCP（Model Context Protocol），也就是让 agent 接外部工具的开放标准。在 <a href="https://docs.cline.bot/mcp/mcp-overview">Cline IDE 扩展</a>里，你在 MCP Servers 面板添加服务器：Configure 标签编辑 JSON，Remote Servers 标签添加远程服务器，推荐的传输是 Streamable HTTP，SSE 已标为旧版。在 CLI 里，服务器放在 <code class="post-code--single">~/.cline/data/settings/cline_mcp_settings.json</code>，<code class="post-code--spaced">cline mcp</code> 向导带你逐个添加，也可以用脚本：本地 stdio 服务器用 <code class="post-code--spaced">cline mcp add &lt;name&gt; --yes -- &lt;command&gt; [args]</code>，远程的用 <code class="post-code--spaced">cline mcp add &lt;name&gt; &lt;url&gt; --transport http --header &quot;...&quot; --yes</code>，删除用 <code class="post-code--spaced">cline mcp remove &lt;name&gt;</code>，列出用 <code class="post-code--spaced">cline config mcp --json</code>。每个服务器可以带一个 <code class="post-code--single">autoApprove</code> 列表，Auto Approve 里也有 &quot;Use MCP servers&quot; 这一类。</p>
+<p><a href="https://code.claude.com/docs/en/mcp">Claude Code 的 MCP 文档</a>给了三个作用域：<code class="post-code--single">local</code>（默认：只有你自己能用，只在添加它的那个项目里加载，配置存放在家目录的 <code class="post-code--single">~/.claude.json</code> 里）、<code class="post-code--single">project</code>（仓库根目录的 <code class="post-code--single">.mcp.json</code>，可以提交给团队共用）和 <code class="post-code--single">user</code>。项目作用域的服务器在交互式会话里需要你批准，<code class="post-code--spaced">claude mcp list</code> 会把它们显示为 &quot;Pending approval&quot;（待批准）。文档明说 <code class="post-code--spaced">claude -p</code> 弹不出这个询问，会不加确认地加载项目服务器；要挡住，先用 <code class="post-code--single">--strict-mcp-config</code>，它只加载你用 <code class="post-code--single">--mcp-config</code> 传进去的服务器；文档还列了 <code class="post-code--single">disabledMcpjsonServers</code> 和 <code class="post-code--single">--setting-sources</code>。MCP 工具权限的命名是 <code class="post-code--single">mcp__&lt;server&gt;__&lt;tool&gt;</code>。SSE 传输已标为弃用。</p>
+<p>我在 2026 年 12 月 10 日（Claude Code 2.1.331、Cline CLI 3.0.76）用自己写的本地 stdio 服务器测了两者：无依赖，只暴露一个 <code class="post-code--single">ping</code> 工具，返回一个提示词里没有的固定字符串。回复里出现这个字符串，就说明工具真的跑了。</p>
+<p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">运行</th>
+<th scope="col">设置</th>
+<th scope="col">结果</th>
+<th scope="col">退出码</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">Cline M1</th>
+<td><code class="post-code--spaced">cline mcp add lab --yes -- node &lt;path&gt;/lab-server.mjs</code></td>
+<td>打印 <code class="post-code--spaced">Installed MCP server lab.</code>；写入 <code class="post-code--single">~/.cline/data/settings/cline_mcp_settings.json</code></td>
+<td>0</td>
+</tr>
+<tr>
+<th scope="row">Cline M1a</th>
+<td>无头（<code class="post-code--single">--json</code>），默认审批</td>
+<td>工具被调用；返回了固定字符串；3.6s</td>
+<td>0</td>
+</tr>
+<tr>
+<th scope="row">Cline M1b</th>
+<td>无头，<code class="post-code--spaced">--auto-approve false</code></td>
+<td>工具被拦：<code class="post-code--spaced">Tool &quot;lab__ping&quot; requires approval in a TTY session</code>；没有固定字符串；<code class="post-code--single">finishReason</code> 是 <code class="post-code--single">completed</code></td>
+<td>0</td>
+</tr>
+<tr>
+<th scope="row">Claude Code M2</th>
+<td><code class="post-code--spaced">claude mcp add lab -- node &lt;path&gt;/lab-server.mjs</code>（local 作用域）</td>
+<td><code class="post-code--spaced">claude mcp list</code> 显示 <code class="post-code--spaced">✔ Connected</code></td>
+<td>0</td>
+</tr>
+<tr>
+<th scope="row">Claude Code M2a</th>
+<td><code class="post-code--spaced">claude -p</code>，不带权限参数</td>
+<td>工具调用被拒；<code class="post-code--single">permission_denials</code> 列出 <code class="post-code--single">mcp__lab__ping</code>；<code class="post-code--spaced">is_error: false</code></td>
+<td>0</td>
+</tr>
+<tr>
+<th scope="row">Claude Code M2b</th>
+<td><code class="post-code--spaced">claude -p --allowedTools &quot;mcp__lab__ping&quot;</code></td>
+<td>返回了固定字符串</td>
+<td>0</td>
+</tr>
+<tr>
+<th scope="row">Claude Code M2c、M2d、M2e</th>
+<td><code class="post-code--spaced">claude mcp add --scope project ...</code>（写 <code class="post-code--single">.mcp.json</code>）；<code class="post-code--spaced">claude mcp list</code> 显示 <code class="post-code--spaced">⏸ Pending approval (run claude to approve)</code>；然后 <code class="post-code--spaced">claude -p --allowedTools &quot;mcp__lab__ping&quot;</code></td>
+<td>3 次都不加询问就连上并返回固定字符串；stream-json 的 init 事件显示服务器 <code class="post-code--spaced">status: connected, source: project</code>，与文档一致</td>
+<td>0</td>
+</tr>
+</tbody></table></div>
+<p>把 M1b 和下文的 E5 对照看。E5 是 11 月用 Cline CLI 3.0.74 跑的，工具被拦后 <code class="post-code--single">finishReason</code> 是 <code class="post-code--single">aborted</code>；这次在 3.0.76 上是 <code class="post-code--single">completed</code>。两次退出码都是 0。退出码和结束原因都证明不了工具跑没跑。</p>
+<p>下面是我跑的命令。把 <code class="post-code--single">./server.js</code> 换成你自己的 stdio MCP 服务器，<code class="post-code--single">ping</code> 换成它的一个工具：</p>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="已复制">复制</button><pre><code class="language-bash" data-copy-source># Cline
+cline mcp add lab --yes -- node ./server.js
+cline config mcp --json
+cline mcp remove lab
+# Claude Code
+claude mcp add lab -- node ./server.js
+claude mcp list
+claude -p &quot;Call the ping tool on the lab MCP server and reply with exactly the text it returns.&quot; --allowedTools &quot;mcp__lab__ping&quot;
+claude mcp remove lab
+</code></pre></div>
+<p>MCP 之外，Cline 还带 <a href="https://docs.cline.bot/customization/cline-rules">rules</a>、<a href="https://docs.cline.bot/customization/skills">skills</a>、<a href="https://docs.cline.bot/customization/plugins">插件</a>、hooks、子代理和定时运行，<a href="https://cline.bot/mcp-marketplace">MCP Marketplace</a>列出了可安装的服务器。Claude Code 把能力打包成<a href="https://code.claude.com/docs/en/plugins">插件</a>：一个插件是一个目录，可以带 skills、子代理、hooks 和 MCP 服务器，通过 <code class="post-code--single">/plugin</code> 从市场安装。<a href="https://claude.ai/directory">Anthropic 的 Directory</a>列出评审过的连接器，其中任何远程服务器都能用 <code class="post-code--spaced">claude mcp add</code> 添加。</p>
+<h2 id="ide-支持">IDE 支持</h2>
+<p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col">Cline</th>
+<th scope="col">Claude Code</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">VS Code</th>
+<td>扩展；<a href="https://docs.cline.bot/getting-started/installing-cline">安装页</a>还列了 Cursor、Windsurf、VSCodium 和 Antigravity</td>
+<td><a href="https://code.claude.com/docs/en/vs-code">扩展</a>，需要 VS Code 1.94.0+，自带 Claude Code，不用再装 CLI；也能通过 Open VSX 装进 Cursor 等基于 VS Code 的编辑器</td>
+</tr>
+<tr>
+<th scope="row">JetBrains</th>
+<td><a href="https://plugins.jetbrains.com/plugin/28247-cline">插件</a>，安装步骤见 Cline 文档；Marketplace 标为免费，截至 2026-12-03 版本 2.0.10</td>
+<td><a href="https://code.claude.com/docs/en/jetbrains">插件</a>，支持 IntelliJ IDEA、PyCharm、Android Studio、WebStorm、PhpStorm、GoLand 等；它在 IDE 的集成终端里运行 <code class="post-code--single">claude</code>，所以 CLI 要单独装；显示 diff，共享当前选区和诊断信息；Marketplace 上标着 &quot;[Beta]&quot;</td>
+</tr>
+<tr>
+<th scope="row">终端</th>
+<td>CLI 带 TUI（<code class="post-code--single">/undo</code>、Shift+Tab 自动批准）、无头 <code class="post-code--single">--json</code>，以及给 Zed、Neovim 和 Emacs 用的 <a href="https://docs.cline.bot/usage/acp">ACP</a>，命令是 <code class="post-code--spaced">cline --acp</code></td>
+<td>原生终端 CLI；无头运行用 <code class="post-code--spaced">claude -p</code></td>
+</tr>
+<tr>
+<th scope="row">其他形态</th>
+<td>桌面应用（macOS；Windows 版还是 beta）、SDK、Kanban（预览版）、定时运行</td>
+<td>桌面应用、网页版</td>
+</tr>
+</tbody></table></div>
+<p>Cline 的 JetBrains 插件，JetBrains Marketplace 页面和 Cline 价格页的说法对不上。<a href="https://docs.cline.bot/getting-started/installing-cline">Cline 文档</a>给了安装步骤（Settings、Plugins、Marketplace、搜 Cline），<a href="https://plugins.jetbrains.com/plugin/28247-cline">JetBrains Marketplace 的页面</a>标插件免费。但 Cline 自己的<a href="https://cline.bot/pricing">价格页</a>把 &quot;JetBrains Extension&quot; 放在 Enterprise 一栏，FAQ 说 Enterprise &quot;includes JetBrains extension&quot;（包含 JetBrains 扩展）。我没有装 JetBrains 去核实。安装前先看价格页。Claude Code 这边，JetBrains 插件要单独装 CLI，且标为 beta；我也没测。</p>
+<p>其他编辑器这边，Cline 的 <a href="https://docs.cline.bot/usage/acp">ACP 支持</a>用 <code class="post-code--spaced">cline --acp</code> 把 Zed、Neovim 和 Emacs 接到 CLI。JetBrains AI Assistant 也能通过 ACP 接 Cline。ACP 下默认什么都不自动批准，要用会话开关或 <code class="post-code--spaced">--auto-approve true</code> 放开。Claude Code 的终端工作流就是 CLI 本身，下面的无头测试跑的就是它。</p>
 <h2 id="测试任务与复现命令">测试任务与复现命令</h2>
-<p>测试日期是 2026 年 11 月 18 日，环境为 Linux、Node <code class="post-code--single">v22.23.1</code>、Claude Code <code class="post-code--single">2.1.322</code> 和 Cline CLI <code class="post-code--single">3.0.74</code>。两者都使用 <code class="post-code--single">deepseek-flash</code>，DeepSeek 将它标识为 DeepSeek-V4.1-Flash。所有运行都在隔离的 HOME 下进行，配置目录为这次测试新建、同一个 agent 的各次运行共用，避免我自己的指令和权限设置影响结果。</p>
-<p>测试用的是只有三个文件的 Node 仓库。<code class="post-code--spaced">npm test</code> 执行 <code class="post-code--spaced">node --test</code>，最初四项测试中有两项失败：函数逐个替换分隔字符，没有把连续分隔符合并，也没有去掉首尾的连字符。</p>
+<p>无头实测比上面几节做得早。测试日期是 2026 年 11 月 18 日，环境为 Linux、Node <code class="post-code--single">v22.23.1</code>、Claude Code <code class="post-code--single">2.1.322</code> 和 Cline CLI <code class="post-code--single">3.0.74</code>。两者都使用 <code class="post-code--single">deepseek-flash</code>，DeepSeek 将它标识为 DeepSeek-V4.1-Flash。所有运行都在隔离的 HOME 下进行，配置目录为这次测试新建、同一个 agent 的各次运行共用，避免我自己的指令和权限设置影响结果。</p>
+<p>测试用的是只有三个文件的 Node 仓库。<code class="post-code--spaced">npm test</code> 执行 <code class="post-code--spaced">node --test</code>，最初四项测试中有两项失败：函数逐个替换分隔字符，把首尾的连字符留下了。</p>
 <p>复现时，把下面三个文件放进临时工作副本，提交测试失败的初始版本，每次尝试都从这个版本开始。下面的命令会使用你已安装的版本和用户设置；比较默认行为时，要用上面列出的版本，并从全新设置开始。</p>
 <p><code class="post-code--single">package.json</code>：</p>
 <div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="已复制">复制</button><pre><code class="language-json" data-copy-source>{&quot;name&quot;:&quot;slug-fixture&quot;,&quot;version&quot;:&quot;1.0.0&quot;,&quot;type&quot;:&quot;module&quot;,&quot;scripts&quot;:{&quot;test&quot;:&quot;node --test&quot;}}
@@ -267,7 +543,7 @@ test(&quot;trims edges&quot;, () =&gt; assert.equal(slugify(&quot;  Hi! &quot;),
 test(&quot;empty&quot;, () =&gt; assert.equal(slugify(&quot;&quot;), &quot;&quot;));
 </code></pre></div>
 <h3 id="claude-code-接入-deepseek">Claude Code 接入 DeepSeek</h3>
-<p>装好 Claude Code 后，我通过 <a href="https://api-docs.deepseek.com/quick_start/agent_integrations/claude_code">DeepSeek 兼容 Anthropic 的接口</a>调用模型，并用下面的设置固定模型；DeepSeek 的指南也设了 Haiku 那个变量，让 Claude Code 在后台用的小模型同样走 DeepSeek。运行前替换引号里的密钥占位符：</p>
+<p>装好 Claude Code 后，用 <a href="https://api-docs.deepseek.com/quick_start/agent_integrations/claude_code">DeepSeek 兼容 Anthropic 的接口</a>。我按下面固定模型；DeepSeek 的指南还设了 Haiku 那个变量，让 Claude Code 后台用的小模型也走 DeepSeek。运行前替换引号里的密钥占位符：</p>
 <div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="已复制">复制</button><pre><code class="language-bash" data-copy-source>export ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic
 export ANTHROPIC_AUTH_TOKEN=&quot;&lt;your DeepSeek API key&gt;&quot;
 export ANTHROPIC_MODEL=deepseek-flash
@@ -291,7 +567,7 @@ cline -P deepseek -k &quot;$DEEPSEEK_API_KEY&quot; -m deepseek-flash --json \
 <p>预期只有 <code class="post-code--single">src/slug.js</code> 改动，测试文件没动，四项测试全部通过。退出码 0 本身不能证明修复已经写进文件。</p>
 <h2 id="没人审批时的默认权限">没人审批时的默认权限</h2>
 <p>在脚本里比较 Claude Code vs Cline，我这几次运行里差别最大的是默认权限。<a href="https://code.claude.com/docs/en/permission-modes">Claude Code 权限文档</a>写明，从 <code class="post-code--single">v2.1.302</code> 起，<code class="post-code--spaced">claude -p</code> 不指定权限模式时会进入 Manual 模式。需要审批的调用会被拒绝，除非另有机制放行。</p>
-<p><a href="https://github.com/cline/cline/blob/main/apps/cli/README.md">Cline CLI README</a>则说，单次运行使用 yolo 模式，默认自动批准工具调用。无人值守运行时没人处理审批提示，这些默认设置会影响工具能不能调用、任务能不能完成。</p>
+<p><a href="https://github.com/cline/cline/blob/main/apps/cli/README.md">Cline CLI README</a>则说，工具调用默认自动批准，单次运行使用 yolo 模式。同一句提示词，用各自的默认设置无人值守运行，一个 agent 会改文件，另一个不会。</p>
 <p>下表全部使用上面的修复提示词。耗时是从启动到结束的实际时间，编号表示不同次尝试。</p>
 <p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
 <thead>
@@ -339,7 +615,7 @@ cline -P deepseek -k &quot;$DEEPSEEK_API_KEY&quot; -m deepseek-flash --json \
 <td>0</td>
 </tr>
 </tbody></table></div>
-<p>Claude Code 的两次默认运行分别记录了 9 次和 16 次权限拒绝，尝试过的 Edit、Write 和 Bash 调用全部被拒绝。它在回答里写出了正确修复，但文件没有变化，JSON 仍报告 <code class="post-code--spaced">is_error: false</code>。</p>
+<p>Claude Code 的默认运行分别记录了 9 次和 16 次权限拒绝，尝试过的 Edit、Write 和 Bash 调用全部被拒绝。它在回答里写出了正确修复，但文件没有变化，JSON 仍报告 <code class="post-code--spaced">is_error: false</code>。退出码和 <code class="post-code--single">is_error</code> 都看不出修复根本没落地，JSON 里最直接的信号是那串权限拒绝记录，无人值守的任务只能自己检查文件。Orbi 把这个检查做进了交付流程：一个没参与写这段代码的评审会话检查 diff 和测试，PR 要等 CI 在包含最新基线的提交上通过才合并。<a href="https://orbi.build/zh/cloud/?ref=blog-cline-vs-cc">试用 14 天，不用绑卡</a>。</p>
 <p>关掉自动批准后，Cline 提示要在 TTY 会话，也就是交互式终端里批准工具调用。它随后发出了提问，但当时没有人能回答。下面是 Claude Code 和 Cline 未完成修复时各自的结果字段：</p>
 <div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="已复制">复制</button><pre><code class="language-text" data-copy-source>Claude Code E1a: &quot;is_error&quot;: false
 Cline E5: &quot;type&quot;: &quot;run_result&quot;, &quot;finishReason&quot;: &quot;aborted&quot;
@@ -350,9 +626,9 @@ Cline E5: &quot;type&quot;: &quot;run_result&quot;, &quot;finishReason&quot;: &q
   --allowedTools &quot;Read,Edit,Bash(npm test)&quot; \
   --output-format json
 </code></pre></div>
-<p><a href="/zh/blog/run-claude-code-unattended/">Claude Code 无人值守运行指南</a>里有运行进程的方法。<code class="post-code--single">bypassPermissions</code> 和 <code class="post-code--single">--dangerously-skip-permissions</code> 只在隔离容器中使用；<a href="/zh/blog/claude-code-yolo-mode/">Claude Code yolo mode</a>解释了放宽这些权限的含义。</p>
+<p><a href="/zh/blog/run-claude-code-unattended/">Claude Code 无人值守运行指南</a>里有运行进程的方法。<code class="post-code--single">bypassPermissions</code> 和 <code class="post-code--single">--dangerously-skip-permissions</code> 留给隔离容器使用；<a href="/zh/blog/claude-code-yolo-mode/">Claude Code yolo mode</a>解释了更宽的权限选择。</p>
 <p>我还问了 <code class="post-code--spaced">Why does npm test fail in this repo?</code>，也就是「这个仓库的 npm test 为什么失败？」。两者在默认设置下都没改文件。Claude Code 的三次测试调用被拒绝，靠读代码给出了诊断；Cline 则跑了测试再诊断。两者退出码都是 0。Cline 的自动批准允许编辑文件，但这条只问原因的提示词没有让它动手改。</p>
-<h3 id="密钥错误时-失败耗时不同">密钥错误时，失败耗时不同</h3>
+<h3 id="密钥错误时-失败方式不同">密钥错误时，失败方式不同</h3>
 <p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
 <thead>
 <tr>
@@ -403,46 +679,8 @@ Cline E5: &quot;type&quot;: &quot;run_result&quot;, &quot;finishReason&quot;: &q
 <p>每一列各自取几次运行里的最小值和最大值，同一行不同列的端点不一定来自同一次运行。</p>
 <p>Claude Code 的输入总量是我把 <code class="post-code--single">input_tokens</code> 和缓存读取 token 相加得到的：E3 为 12,734 + 46,976，E14 为 13,242 + 61,184。Cline 的 <code class="post-code--single">inputTokens</code> 已经包含缓存读取，再加一次会重复计算。</p>
 <p>在同样的隔离环境里，提示词只有 <code class="post-code--spaced">reply ok</code> 时，Claude Code 用了 11,162 个输入 token，Cline 用了 5,325 个。请求本身很短，agent 仍会带上自己的上下文。Cline 在这次测试里的输入用量较少；换成大仓库，需要重新测。</p>
-<h2 id="价格与模型账单">价格与模型账单</h2>
-<p>我在 2026 年 11 月 18 日核对了这些价格。比较时，要分清工具怎么收费、调用模型又花多少。</p>
-<p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
-<thead>
-<tr>
-<th scope="col">使用方式</th>
-<th scope="col">价格与权限</th>
-</tr>
-</thead>
-<tbody><tr>
-<th scope="row"><a href="https://cline.bot/pricing">Cline 个人使用</a></th>
-<td>软件免费，模型推理按用量付费，也可用自己的模型服务商密钥</td>
-</tr>
-<tr>
-<th scope="row"><a href="https://docs.cline.bot/">ClinePass</a></th>
-<td>可选的固定订阅，每月 $9.99；本次没测</td>
-</tr>
-<tr>
-<th scope="row"><a href="https://cline.bot/pricing">Cline Enterprise</a></th>
-<td>定制报价</td>
-</tr>
-<tr>
-<th scope="row"><a href="https://claude.com/pricing">Claude Free</a></th>
-<td>不包含 Claude Code</td>
-</tr>
-<tr>
-<th scope="row"><a href="https://claude.com/pricing">Claude Pro</a></th>
-<td>月付每月 $20；年付折合每月 $17；包含 Claude Code</td>
-</tr>
-<tr>
-<th scope="row"><a href="https://claude.com/pricing">Claude Max / Ultra</a></th>
-<td>Max 每月 $100 起；Ultra 每月 $200；包含 Claude Code</td>
-</tr>
-<tr>
-<th scope="row">Claude Code 使用 API 密钥或网关</th>
-<td>由对应渠道按用量计费；本次用的是 DeepSeek</td>
-</tr>
-</tbody></table></div>
-<p><a href="/zh/blog/claude-code-pricing/">Claude Code 价格说明</a>介绍了订阅和 API 两种方式。</p>
-<p><a href="https://api-docs.deepseek.com/quick_start/pricing">DeepSeek 的 <code class="post-code--single">deepseek-flash</code> 标价</a>如下，单位是美元/百万 token：</p>
+<h2 id="这几次测试花了多少钱">这几次测试花了多少钱</h2>
+<p><a href="https://api-docs.deepseek.com/quick_start/pricing">DeepSeek 的 <code class="post-code--single">deepseek-flash</code> 标价</a>如下，单位是美元/百万 token。我在 2026 年 12 月 10 日重新核对过，没有变化：</p>
 <p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
 <thead>
 <tr>
@@ -468,7 +706,7 @@ Cline E5: &quot;type&quot;: &quot;run_result&quot;, &quot;finishReason&quot;: &q
 </tr>
 </tbody></table></div>
 <p>高峰时段为周一至周五的 UTC 01:00–04:00 和 06:00–10:00，中国法定节假日除外；其余时间，包括周末和这些节假日，都是非高峰。我运行的时间约为周三 UTC 02:00，处在高峰时段。</p>
-<p>Claude Code 在 E14 的 <code class="post-code--single">total_cost_usd</code> 里报了约 $0.081，同时输出 <code class="post-code--single">[claude-code:unrecognized_model]</code>。同一份 JSON 把计价依据标为 <code class="post-code--single">unknown</code>，用第三方模型时应忽略这个费用字段。Cline 给 E15 报了约 $0.0018，和按 DeepSeek 非高峰标价算出的数一致；可这次运行落在高峰时段，看来 Cline 的自报没有算上高峰价。两者自报费用的计价口径不同，没法据此算出实际扣款的比例。</p>
+<p>Claude Code 在 E14 的 <code class="post-code--single">total_cost_usd</code> 里报了约 $0.081，同时输出 <code class="post-code--single">[claude-code:unrecognized_model]</code>。同一份 JSON 把计价依据标为 <code class="post-code--single">unknown</code>，用第三方模型时应忽略这个费用字段。Cline 给 E15 报了约 $0.0018，和按 DeepSeek 非高峰标价算出的数一致；可这次运行落在高峰时段，看来 Cline 的自报没有算上高峰价。这些工具自报的费用不能用来确定实际扣款的比例。</p>
 <p>按上面的 token 数和高峰标价计算，E14 约 $0.0053（13,242 × $0.30 + 61,184 × $0.006 + 783 × $1.20，再除以一百万），E15 约 $0.0035（7,732 个未缓存输入 × $0.30 + 25,856 × $0.006 + 849 × $1.20，再除以一百万）。DeepSeek 账户余额显示到 0.01 CNY，我在每次运行结束 20 秒后检查，余额都没有变化，因此没能从账户确认实际扣款。</p>
 <h2 id="cline-vs-codex">Cline vs Codex</h2>
 <p>我还在同一份测试代码上跑了 Codex CLI <code class="post-code--single">0.167.0</code>，通过 ChatGPT 登录，使用它默认的 <code class="post-code--single">gpt-6.2-sol</code>。模型不同，这里不比较 token 用量。</p>
@@ -477,15 +715,39 @@ Cline E5: &quot;type&quot;: &quot;run_result&quot;, &quot;finishReason&quot;: &q
 <p>全新配置下，默认沙箱是只读，审批策略为 <code class="post-code--single">never</code>。这次没改任何文件，耗时 28 秒，退出码 0。允许写入工作区后，15 秒修好了源码，四项测试全部通过：</p>
 <div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="已复制">复制</button><pre><code class="language-bash" data-copy-source>codex exec -s workspace-write &quot;The tests fail. Fix the bug in src/slug.js so that npm test passes. Do not change the tests.&quot;
 </code></pre></div>
-<p>同一个任务，Cline 的默认单次运行不用加额外参数，自动批准工具后就修好了 bug，4/4 通过；Codex 默认没有改动，直到我允许写入工作区才完成修复。还没亲眼看过脚本怎么跑之前，Codex 的只读默认设置更稳妥。两者在没有改动文件时也返回过 0，脚本还得检查文件。<a href="/zh/blog/opencode-vs-codex/">OpenCode vs Codex</a>是另一组无头运行对比；额度问题见 <a href="/zh/blog/codex-usage-limits/">Codex 用量限制</a>。</p>
+<p>同一个任务，Cline 的默认单次运行不用加额外参数，自动批准工具后就修好了 bug，4/4 通过；Codex 默认没有改动，直到我允许写入工作区才完成修复。还没亲眼看过脚本怎么跑之前，Codex 的只读默认设置更稳妥。Codex 这次的默认运行和 Cline 的 <code class="post-code--single">--plan</code>、被拦住的运行一样，没改文件也返回 0，脚本还得检查文件。<a href="/zh/blog/opencode-vs-codex/">OpenCode vs Codex</a>是另一组无头运行对比；额度问题见 <a href="/zh/blog/codex-usage-limits/">Codex 用量限制</a>。</p>
+<h2 id="该选哪个">该选哪个</h2>
+<p>你想把 Issue 交出去，回头收已评审、已合并的 PR。先从 <a href="https://orbi.build/zh/cloud/?ref=blog-cline-vs-cc">Orbi</a> 开始。你用一两句话说清要改什么，它起草 Issue、实现、跑测试，再经独立评审，CI 在包含最新基线的提交上通过后合并。</p>
+<p>你想要开源、自己的模型密钥或本地模型，还要一个 VS Code 面板。选 Cline。它也有 JetBrains 插件，先按上面说的看价格页。它是 Apache-2.0，接 30 多个服务商，加本地 Ollama 和 LM Studio；ClinePass 固定每月 $9.99，用的是开放权重模型。</p>
+<p>你已经在付 Claude 订阅，想要 Anthropic 自家模型跑在终端工作流里，CI 里用严格权限。选 Claude Code。Pro 每月 $20 就包含它，<code class="post-code--single">dontAsk</code> 加明确的允许清单能把无人值守运行管紧，VS Code 扩展和还在 beta 的 JetBrains 插件照顾编辑器用户。</p>
+<p>两个都想要：按文档，Cline 的 <a href="https://docs.cline.bot/provider-config/anthropic">Claude Code 服务商</a>让 Cline 走你的 Claude 订阅，一份套餐两个工具都能用。这个服务商我没有测。</p>
 <h2 id="orbi-能接哪部分工作">Orbi 能接哪部分工作</h2>
-<p>Cline 和 Claude Code 都能在你写代码时帮忙，也能放进你自己配置的自动化里。例如 <a href="https://github.com/cline/cline/blob/main/apps/cli/README.md">Cline 支持定时运行</a>，命令是 <code class="post-code--spaced">cline schedule create ... --cron</code>。PR 由谁评审、谁合并，仍要自己配置。</p>
-<p>Orbi 从打了 <code class="post-code--single">ai-ready</code> 标签的 GitHub Issue 开始，用 Pi 实现，由独立会话评审，评审通过且 CI 全绿后合并。</p>
-<p>在 Claude Code 里，<a href="https://github.com/orbi-build/orbi/blob/main/integrations/claude-plugin/README.md">Orbi 插件</a>提供 <code class="post-code--single">/orbi:ship</code>，把当前任务写成 Issue。在由 Orbi 交付的仓库里，它会在确认后加上 <code class="post-code--single">ai-ready</code>。<code class="post-code--single">/orbi:status</code> 用来查状态。</p>
-<p>Cline 这边，我验证了下面的 skill 安装命令：</p>
+<p>用 Cline 你可以自己把运行自动化，包括用 <code class="post-code--spaced">cline schedule create ... --cron</code> 做<a href="https://github.com/cline/cline/blob/main/apps/cli/README.md">定时运行</a>；用 Claude Code 你可以脚本化 <code class="post-code--spaced">claude -p</code>。但不管哪种，diff 还是得有人评审、有人合并。Orbi 的循环是这样的：</p>
+<ol>
+<li>用 GitHub 登录，安装 Orbi GitHub App，选仓库。</li>
+<li>用一两句话描述改动。Orbi 读仓库、起草 Issue，要一两分钟。已有的 Issue 也行。Issue 交出去之前，不会开始交付。</li>
+<li>交出去以后，Orbi 在自己的工作副本里实现改动并跑测试，不用你盯着。</li>
+<li>另一个没参与写这段代码的会话评审这份工作，不达标就打回去修。</li>
+<li>评审过的代码要等 CI 在包含最新基线的提交上通过才合并。想自己批准合并，就在分支保护里要求有人批准（approving review），Orbi 会停下等。</li>
+</ol>
+<p>在 Claude Code 里，不用离开编辑器就能把任务交给 Orbi：<a href="https://github.com/orbi-build/orbi/blob/main/integrations/claude-plugin/README.md">Orbi 插件</a>提供 <code class="post-code--single">/orbi:ship</code>，把当前任务写成 Issue；在由 Orbi 交付的仓库里，你确认后它就交给 Orbi。<code class="post-code--single">/orbi:status</code> 列出进行中的交付。这些 <code class="post-code--single">/orbi:</code> 命令在 Claude Code 和 Cursor 里加载。Cline 这边，我验证了这个 skill 安装：</p>
 <div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="已复制">复制</button><pre><code class="language-bash" data-copy-source>cline skill add orbi-build/orbi --skill write-ai-ready-issue -y
 </code></pre></div>
-<p>它把 <code class="post-code--single">write-ai-ready-issue</code> 复制到 <code class="post-code--single">./.agents/skills/write-ai-ready-issue</code>，这是 skills CLI 安装 Cline skill 时使用的目录。装好后，可以让 Cline 用它把任务写成 Issue。我只检查了安装是否成功，没有测试完整的 Cline 到 Orbi 交付流程。按插件说明，这份 skill 也能在 Codex、Copilot 和 Cursor 中加载；<code class="post-code--single">/orbi:</code> 命令则只在 Claude Code 和 Cursor 中加载。<a href="/zh/compare/claude-code/">Orbi 对比 Claude Code</a>介绍了交接方式；想让 agent 实时陪你写代码时，Orbi 并不适合。</p>
+<p>它把 <code class="post-code--single">write-ai-ready-issue</code> 复制到 <code class="post-code--single">./.agents/skills/write-ai-ready-issue</code>，这是 skills CLI 给 Cline 用的目录。装好后，你可以让 Cline 用它把任务写成 Issue。按插件说明，这份 skill 也能在 Codex、Copilot 和 Cursor 里加载。<a href="/zh/compare/claude-code/">Orbi 对比 Claude Code</a>介绍了交接方式。Orbi Cloud Solo 标价每月 US$29，模型用量包含在内（创始会员折扣 US$14.50，名额有限），试用 14 天，不用绑卡。</p>
+<p><a href="https://orbi.build/zh/cloud/?ref=blog-cline-vs-cc">试用 14 天，不用绑卡</a>。</p>
+<h2 id="常见问题">常见问题</h2>
+<h3 id="cline-免费吗">Cline 免费吗？</h3>
+<p>软件免费，<a href="https://github.com/cline/cline/blob/main/LICENSE">Apache-2.0 许可</a>。你付的是推理费用：用自己的服务商密钥，走 Cline 的用量计费，或者每月 $9.99 的 <a href="https://docs.cline.bot/getting-started/clinepass">ClinePass</a>（开放权重模型）。Enterprise 是定制报价。</p>
+<h3 id="cline-能用-claude-pro-或-max-订阅吗">Cline 能用 Claude Pro 或 Max 订阅吗？</h3>
+<p>按文档，可以。Cline 有 <a href="https://docs.cline.bot/provider-config/anthropic">Claude Code 服务商</a>：装好并登录 Claude CLI，在 Cline 里选这个服务商，指向 <code class="post-code--single">claude</code> 的路径，Cline 就走你的订阅额度，不走 API 计费。文档注明这样流式、图片上传和 prompt 缓存受限。这个服务商我没有测。</p>
+<h3 id="claude-code-有免费版吗">Claude Code 有免费版吗？</h3>
+<p>没有。<a href="https://claude.com/pricing">Claude Free 套餐</a>不包含 Claude Code。你需要付费套餐（Pro 每月 $20，Max 每月 $100 起，Ultra 每月 $200），或者按 API 用量计费的 Claude Console 账号。</p>
+<h3 id="在-vs-code-里装-cline-还是-claude-code-扩展">在 VS Code 里装 Cline 还是 Claude Code 扩展？</h3>
+<p>两家都有 VS Code 扩展。<a href="https://code.claude.com/docs/en/vs-code">Claude Code 扩展</a>需要 VS Code 1.94.0+，自带 Claude Code，要有付费 Claude 套餐或 Console 账号。<a href="https://docs.cline.bot/getting-started/installing-cline">Cline 扩展</a>开源，默认每个动作都要批准，用你自己带来的模型密钥。你已经在付 Claude，装 Claude Code 扩展这条路更短；想要开源和自己的模型，装 Cline。</p>
+<h3 id="cline-有命令行吗">Cline 有命令行吗？</h3>
+<p>有。<code class="post-code--single">cline</code> 跑一个 TUI，带 <code class="post-code--single">/undo</code> 和 Shift+Tab 自动批准；<code class="post-code--single">--json</code> 无头运行，供脚本使用；<code class="post-code--spaced">cline mcp</code> 管理 MCP 服务器；<a href="https://docs.cline.bot/usage/acp"><code class="post-code--spaced">cline --acp</code></a> 把它接到 Zed、Neovim 和 Emacs。本文的无头测试用的就是它。</p>
+<h3 id="cline-和-claude-code-谁更省-token">Cline 和 Claude Code 谁更省 token？</h3>
+<p>在我 11 月 18 日同一模型的测试里，Cline 用得更少。修复任务上，Cline 三次运行的输入 token 是 33,588 到 42,217，Claude Code 是 59,710 到 74,426；只说 <code class="post-code--spaced">reply ok</code> 的最小提示词上，5,325 对 11,162。这只是一个任务、几次运行，样本太小，不能当基准。</p>
 <aside class="post-cta">
   <h2>Orbi 把你的 Issue 一路做到发版。</h2>
   <a class="button button-signal" data-cta="post-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a>

@@ -129,10 +129,10 @@
   },
   {
     "slug": "cline-vs-claude-code",
-    "title": "Cline vs Claude Code: same model, headless test",
-    "summary": "Cline vs Claude Code tested on the same DeepSeek model, with commands, permission settings, exit codes, token counts and prices for unattended coding runs.",
+    "title": "Cline vs Claude Code (2026): tested on the same model",
+    "summary": "Cline vs Claude Code compared on approvals and checkpoints, model pricing, MCP and IDE support, plus a headless test of both agents on the same model.",
     "zhSlug": "cline-vs-claude-code",
-    "zhTitle": "Cline vs Claude Code：用同一模型测试无人值守运行",
+    "zhTitle": "Cline vs Claude Code（2026）：同一模型实测对比",
     "related": []
   },
   {
