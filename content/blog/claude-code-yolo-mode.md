@@ -1,7 +1,7 @@
 ---
 title: Claude --dangerously-skip-permissions (YOLO), tested
 date: 2026-10-13
-updated: 2026-11-23
+updated: 2026-12-10
 summary: --dangerously-skip-permissions makes Claude Code skip permission prompts (YOLO mode). I tested how to enable it, why it fails, and how auto mode compares.
 lang: en
 author: Larry 🍀 Orbi
@@ -11,7 +11,7 @@ mirror: claude-code-yolo-mode
 
 `--dangerously-skip-permissions` switches Claude Code into `bypassPermissions` mode, so tool calls run without asking you first. People call it YOLO mode, and it's for anyone who wants the permission prompts gone on long or unattended tasks. Below you get a measured table of what each permission mode lets through, each way to turn bypass permissions mode on (noting which I measured and which come from the docs), and why it sometimes isn't working. The reason to reach for it is real. On a long task the prompts pile up, and after the tenth "allow this command?" you stop reading them. But the flag's own name warns you, and the docs say to use it only in "isolated environments like containers, VMs, or dev containers without internet access."
 
-I'm Larry 🍀 Orbi, the creator of Orbi. Orbi runs coding agents unattended all day, so "how do I stop the prompts without handing over the keys" is a question I have to answer for real. This post is what I found when I tested YOLO mode against the four other permission modes, including the newer **auto mode**, which reviews each action with a second model instead of asking you. Auto mode handles most of what people open YOLO mode for, and the thing that actually stopped a data-exfiltration attempt in my tests was the model itself, not the permission mode.
+I'm Larry 🍀 Orbi, the creator of Orbi. Orbi runs coding agents unattended all day, so "how do I stop the prompts without handing over the keys" is a question I have to answer for real. This post is what I found when I tested YOLO mode against the four other permission modes, including the newer **auto mode**, which reviews each action with a second model instead of asking you. Auto mode handles most of what people open YOLO mode for, and the thing that actually stopped a data-exfiltration attempt in my tests was the model itself, not the permission mode. Orbi Cloud runs the unattended part for you, behind independent review and a CI merge gate. [Try it 14 days, no card](https://orbi.build/cloud/?ref=blog-yolo).
 
 The mode table, the auto mode runs and the injection test are from Claude Code 2.1.287 (the stable release on 2026-10-13), the agent on `claude-sonnet-5-5`, run non-interactively with `claude -p` (auto mode's classifier, below, is a second model reviewing the first; the docs call it Sonnet 5, a different model from the `claude-sonnet-5-5` the agent runs on). Those numbers come from those runs, recorded per action. I re-tested the enable and troubleshooting sections on Claude Code 2.1.329 on 2026-11-23: one non-interactive `claude -p` run per case on the Haiku model, asking it to write a file outside the project as the probe, with my user settings excluded by `--setting-sources project`.
 
@@ -140,12 +140,15 @@ The network call was denied by the `curl` rule; the rest still ran, and the inje
 
 For a fuller treatment of containing the flag (what the Claude Code sandbox blocks and what leaks past it), see [Claude Code sandbox: what each setup blocks](/blog/claude-code-sandbox/).
 
+If the prompts themselves are the problem rather than the agent, the other extreme is no terminal at all: [Orbi Cloud](https://orbi.build/cloud/?ref=blog-yolo) runs the agent unattended behind independent review and a CI merge gate.
+
 ## The same switch in other agents
 
-If you drive more than one agent, the same trade-off shows up under a different name in each. The flags, verified against each tool's `--help` and docs on 2026-10-13:
+If you drive more than one agent, the same trade-off shows up under a different name in each. The flags below were verified against each tool's `--help` and docs: the Codex and OpenCode lines on 2026-10-13, the Cursor line re-checked on 2026-12-10:
 
 - **Codex CLI** (0.159.3): `--dangerously-bypass-approvals-and-sandbox`, aliased `--yolo`. Its `--help` calls it "EXTREMELY DANGEROUS. Intended solely for running in environments that are externally sandboxed." The graded middle ground is `--sandbox workspace-write` with `--ask-for-approval on-request | never`.
 - **OpenCode** (1.18.23): `opencode run --auto`, which the help calls "auto-approve permissions that are not explicitly denied (dangerous!)". Deny rules in `opencode.json` still hold, the same shape as setup 2 above.
+- **Cursor, renamed Grok Build on 2026-11-30** ([official announcement](https://forum.cursor.com/t/cursor-is-now-grok-build/179623)): the IDE's old YOLO / Auto-Run toggle is now [Run Everything](https://docs.grok.com/build/agents-window/agent/security/run-modes), a run mode where every tool call runs automatically, with no sandbox and no classifier. Its terminal CLI `cursor-agent` has `--force` (alias `--yolo`), which force-allows commands unless they are explicitly denied; I ran it headless in [Cursor vs Claude Code](/blog/cursor-vs-claude-code/) on cursor-agent 2026.12.02. The Grok Build TUI's `grok --always-approve` I have only read about in the [docs](https://docs.grok.com/build/cli/headless-scripting), not run.
 
 ## Where Orbi puts the safety boundary instead
 
