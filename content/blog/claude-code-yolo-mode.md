@@ -2,6 +2,7 @@
 title: Claude --dangerously-skip-permissions (YOLO), tested
 date: 2026-10-13
 updated: 2026-12-10
+review: pending
 summary: --dangerously-skip-permissions makes Claude Code skip permission prompts (YOLO mode). I tested how to enable it, why it fails, and how auto mode compares.
 lang: en
 author: Larry 🍀 Orbi

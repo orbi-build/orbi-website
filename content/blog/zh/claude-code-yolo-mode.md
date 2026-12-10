@@ -2,6 +2,7 @@
 title: Claude Code 权限全开：--dangerously-skip-permissions 实测
 date: 2026-10-13
 updated: 2026-12-10
+review: pending
 summary: --dangerously-skip-permissions 让 Claude Code 跳过权限确认，也就是 YOLO 模式。我实测了它怎么开、为什么开了还在问，以及它和 auto 等另外四种权限模式各放过什么。
 lang: zh
 author: Larry 🍀 Orbi
