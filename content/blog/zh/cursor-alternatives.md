@@ -2,7 +2,7 @@
 title: Cursor 替代品（2026）：7 个工具各适合做什么
 date: 2026-11-07
 updated: 2026-12-10
-summary: 按用途挑选的 Cursor 替代品清单，价格是 2026 年 12 月 10 日重新核对的，另附四个终端 agent 修同一道失败测试的实测。
+summary: 按用途挑选的 Cursor 替代品清单，价格是 2026 年 12 月 10 日重新核对的，另附在同一道失败测试上实跑四个终端 agent 的结果。
 lang: zh
 author: Larry 🍀 Orbi
 image: /img/blog-cursor-alternatives-card.png
@@ -12,11 +12,11 @@ review: pending
 
 Cursor 是一款 AI 代码编辑器，2026 年 11 月 30 日起它的开发商把应用改名为 Grok Build（[公告](https://grok.com/news/cursor-is-now-grok-build)，我 12 月 10 日读过）。因为大家搜的还是 Cursor，我下文仍叫它 Cursor。这篇写给正在考虑换掉 Cursor、或者想在 Cursor 旁边配一个工具的人。下面是一份按用途选的 Cursor 替代品清单，每个工具都标了适合做什么；价格是 2026 年 12 月 10 日对着各家官网重新核过的，另外我在同一道失败的测试上实跑了四个终端 agent。
 
-我是 Larry 🍀 Orbi，Orbi 的创始人。用一句话描述改动，Orbi 会读你的代码、起草 GitHub Issue、在自己的工作副本里实现改动并跑测试，再由另一个会话评审，不达标就打回去修；CI 在包含最新基线分支的提交上通过后，改动才合并。下面终端实测里，修好测试的三个 agent 都停在改好的文件上，看 diff、开 PR、评审、合并还是我自己的事；这部分 Orbi 替你做掉，它可以和你继续用来补全的编辑器搭配。[试用 14 天，不用绑卡](/zh/cloud/?ref=blog-cursor-alt)，把 Orbi Cloud 接到你自己的仓库上。
+我是 Larry 🍀 Orbi，Orbi 的创始人。用一句话描述改动，Orbi 会读你的代码、起草 GitHub Issue、在自己的工作副本里实现改动并跑测试，再由另一个会话评审，发现问题就打回去修；CI 在包含最新基线分支的提交上通过后，改动才合并。下面实测里修好测试的三个终端 agent，交给我的都是一个改好的文件。看 diff、提交、开 PR、评审、合并都在这之后，这部分 Orbi 替你做掉，它可以和你继续用来补全的编辑器搭配。[试用 14 天，不用绑卡](/zh/cloud/?ref=blog-cursor-alt)，把 Orbi Cloud 接到你自己的仓库上。
 
 我在这台机器上用 Codex CLI、Claude Code、Cline CLI 和 Cursor CLI 跑了同一道失败的测试，结果放在下面单独一节。GitHub Copilot 的云端 agent、Devin Desktop、Codex cloud 和 Cursor 的云端 agent 我没有跑：它们要么要付费套餐，要么要新账号或接入仓库，而我没为这篇文章注册账号、付费或开试用。Zed 这台机器上装了（1.29.3 版），但它的 agent 面板是图形界面，这次没有操作。这些条目依据的是各家的官方页面。Cursor 的付费套餐我也没买。
 
-## Cursor 替代品速查表：哪个工具适合做什么
+## Cursor 替代品速查表
 
 | 工具 | 适合做什么 | 在哪里跑 | 起步费用 |
 |---|---|---|---|
@@ -43,13 +43,11 @@ Cursor 已经在你的工作流里的话，头一个问题通常是哪个套餐�
 | Ultra | 200 美元 | 含 Super 功能；第三方用量另算 |
 | Teams | 每人 30 美元起 | 按席位计价，对应 Premium、Super 或 Ultra 的价格；团队没有 Plus |
 
-第三方模型的用量按 API 标价另收，上面这些价格不含税费。如果你动心的原因是模型权限，就把订阅费和单独的用量费加在一起比。每个套餐具体包含什么，见[套餐详情](https://cursor.com/docs/account/pricing)。
+第三方模型的用量按 API 标价另收，上面这些价格不含税费。如果你想换工具是为了能用更多模型，就把订阅费和单独的用量费加在一起比。每个套餐具体包含什么，见[套餐详情](https://cursor.com/docs/account/pricing)。
 
-比较之前有个近期变化值得知道：2026 年 11 月 30 日，Cursor 编辑器变成了 Grok Build 桌面应用，原来的 Grok Build 终端工具成了它的配套。[公告](https://grok.com/news/cursor-is-now-grok-build)说 IDE、你的 agent 会话和第三方模型都和以前一样能用。截至 2026 年 12 月 10 日，套餐名和价格没变。Grok Build 打包在 The X Subscription 里卖，一份订阅覆盖 Grok、Grok Build 和 X；Plus 仍然只含 Grok Build 自家模型。
+名字是最近改的。2026 年 11 月 30 日，Cursor 编辑器变成了 Grok Build 桌面应用，原来的 Grok Build 终端工具成了它的配套。[公告](https://grok.com/news/cursor-is-now-grok-build)说 IDE、你的 agent 会话和第三方模型都和以前一样能用。截至 2026 年 12 月 10 日，套餐名和价格没变。Grok Build 打包在 The X Subscription 里卖，一份订阅覆盖 Grok、Grok Build 和 X；Plus 仍然只含 Grok Build 自家模型。
 
 ## 我用哪几个问题来比较
-
-我用四个问题在这些工具之间做选择：
 
 - 你在哪儿干活：编辑器或终端里，还是把任务交给后台 agent？
 - 能用哪些模型，费用走订阅、按量计费，还是自带 API key？
@@ -60,37 +58,37 @@ Cursor 已经在你的工作流里的话，头一个问题通常是哪个套餐�
 
 ### Codex
 
-**适合：** 已经在为 ChatGPT 付费、想要终端 agent 加云端任务跑在同一个套餐里的人。
+**适合：** 已经在为 ChatGPT 付费，想让终端 agent 和云端任务都算在同一个套餐里的人。
 
-[Codex](https://developers.openai.com/codex/) 是 OpenAI 的编码 agent。它有 CLI、面向 VS Code 和兼容编辑器（包括 Cursor）的 IDE 扩展、桌面应用，还有 Codex cloud。CLI 在 [github.com/openai/codex](https://github.com/openai/codex) 以 Apache-2.0 开源；IDE 扩展和 Codex cloud 不开源。计费有两条路：Codex 包含在 ChatGPT 套餐里：Free（0 美元）和 Go（每月 8 美元）只在桌面应用里提供，Plus（每月 20 美元）加上 CLI、IDE 扩展、网页和云端集成，Pro 从每月 100 美元起。或者用 API key 登录、按 API 价格付费，但那样就没有云端功能。写脚本和跑 CI 用 `codex exec`。
+[Codex](https://developers.openai.com/codex/) 是 OpenAI 的编码 agent。它有 CLI、面向 VS Code 和兼容编辑器（包括 Cursor）的 IDE 扩展、桌面应用，还有 Codex cloud。CLI 在 [github.com/openai/codex](https://github.com/openai/codex) 以 Apache-2.0 开源；IDE 扩展和 Codex cloud 不开源。计费有两条路。一是走 ChatGPT 套餐：Free（0 美元）和 Go（每月 8 美元）只在桌面应用里提供，Plus（每月 20 美元）加上 CLI、IDE 扩展、网页和云端集成，Pro 从每月 100 美元起。二是用 API key 登录、按 API 价格付费，但那样就没有云端功能。写脚本和跑 CI 用 `codex exec`。
 
 ### Claude Code
 
-**适合：** 终端 agent，同时有 VS Code、JetBrains 和 Cursor 的扩展。
+**适合：** 想用终端 agent，又想在 VS Code、JetBrains 或 Cursor 里装扩展的人。
 
 [Claude Code](https://code.claude.com/docs/en/overview) 是终端 agent，也有 VS Code 和 JetBrains 的 IDE 扩展；概览页里还有装在 Cursor 里的链接。大多数用法需要 Claude 订阅或 Anthropic Console 账号。[Claude Pro](https://claude.com/pricing) 按月付每月 20 美元，按年付每月 17 美元。账号和工作流上的区别见 [Cursor 对比 Claude Code](/zh/blog/cursor-vs-claude-code/)。
 
 ### GitHub Copilot
 
-**适合：** 编辑器里的行内补全，加在 GitHub 里把任务分派给 agent。
+**适合：** 想要编辑器里的行内补全，又想在 GitHub 里把任务分派给 agent 的人。
 
-[GitHub Copilot 的套餐](https://github.com/features/copilot/plans)里，Free 每月 2,000 次补全，Pro 每月 10 美元，Pro+ 每月 39 美元，Max 每月 100 美元。把任务交给 Copilot 去开 PR，从 Pro 起；Free 不含这个交接。一份订阅同时覆盖编辑器补全和 GitHub 任务分派，但指望后者的话，先看一下面云端 agent 的审批限制。
+[GitHub Copilot 的套餐](https://github.com/features/copilot/plans)里，Free 每月 2,000 次补全，Pro 每月 10 美元，Pro+ 每月 39 美元，Max 每月 100 美元。把任务交给 Copilot 去开 PR，从 Pro 起；Free 不含这个交接。一份订阅同时覆盖编辑器补全和 GitHub 任务分派，但指望后者的话，先看下面云端 agent 一节的审批限制。
 
 ### Devin Desktop，原来的 Windsurf
 
-**适合：** 把一个会话在本机和云端之间搬来搬去。
+**适合：** 想把同一个会话在本机和云端之间来回搬的人。
 
 [Devin Desktop](https://devin.ai/desktop) 是 Windsurf 的新名字。官方文档介绍会话可以跑在本机或 Devin Cloud，同一份上下文在两边带着走。[Devin Free](https://devin.ai/pricing) 0 美元，含少量 agent 额度和不限次数的 Tab 补全；Pro 每月 20 美元，增加 Devin Cloud 使用权限。
 
 ### Zed
 
-**适合：** 快的开源编辑器，自带 API key 或接外部 agent。
+**适合：** 想要一个速度快的开源编辑器，模型用自己的 API key 或外部 agent 的人。
 
 [Zed Personal](https://zed.dev/pricing) 0 美元，用自带的 API key 或外部 agent 时不限次数，所以这个套餐下真正要紧的成本是模型供应商的账单。Zed 是开源的。Pro 每月 10 美元，含 5 美元的 token 额度。
 
 ### Cline
 
-**适合：** 保留现在的编辑器，模型随便选，包括跑在本地的。
+**适合：** 想保留现在的编辑器、模型自己挑（包括跑在本地的模型）的人。
 
 [Cline](https://docs.cline.bot/cline-overview) 有编辑器扩展，支持的编辑器包括 Cursor，还有 CLI 和桌面应用。它的[源码是 Apache-2.0 许可](https://github.com/cline/cline)。模型可以走 Cline 的按量计费、每月 9.99 美元的 ClinePass，或自带 key（BYOK）连云端服务商或本地运行时。概览页写着 "Every action requires your explicit approval"，意思是每个动作都要你明确批准。这说的是编辑器扩展；CLI 带提示词运行时默认自动批准，下面的实测里能看到。
 
@@ -121,11 +119,11 @@ cursor-agent -p --trust --force "<prompt>"
 | Cline CLI 3.0.76 | 跑在我机器上的 qwen4:35b，没有 Cline 账号 | 0 | 18.4 秒 | 4 个全过 | `price.js` 有改动，没有新提交 |
 | Cursor CLI 2026.12.02 | 没跑到 | 1 | 6.3 秒 | 4 个里还挂 2 个 | 无改动 |
 
-读这张表要记住两个前提。每个工具只跑了一次，用的模型也不同，所以用时不是排名。提示词里让每个 agent 不要提交，是因为这台机器上有 Codex 和 Claude Code 的全局指令文件，这次跑的时候关不掉，所以这一跑说明不了各工具默认怎么处理 git。
+每个工具只跑了一次，用的模型也不同，所以用时不是排名。提示词里让每个 agent 不要提交，是因为这台机器上有 Codex 和 Claude Code 的全局指令文件，这次关不掉，其中 Claude Code 那份会让 agent 自己提交改动。所以这次实测说明不了各工具默认怎么处理 git。
 
-不管怎么说，有两个发现有用。Cline CLI 通过 OpenAI 兼容端点指到本地模型后，不用 Cline 账号就能跑；而一个 key 都没有时，它退出码 1，报 "Unauthorized"（未授权）。它的帮助文本写着提示词 "Runs in yolo mode by default"，即默认以 yolo 模式运行，想逐个批准动作就加 `--auto-approve false`。Cursor 自己的 CLI 用一个已用完套餐内额度的账号登录，退出码 1，报 "You've hit your usage limit"（你用完了用量），什么也没改；写进脚本的话要检查退出码。
+Cline CLI 通过 OpenAI 兼容端点指到本地模型后，不用 Cline 账号就能跑；而一个 key 都没有时，它退出码 1，报 "Unauthorized"（未授权）。它的帮助文本写着提示词 "Runs in yolo mode by default"，即默认以 yolo 模式运行，想逐个批准动作就加 `--auto-approve false`。Cursor 自己的 CLI 用一个没有付费套餐、额度已用完的账号登录，退出码 1，报 "You've hit your usage limit"（已达用量上限），什么也没改；写进脚本的话要检查退出码。
 
-三次成功的跑都停在文件改好、放在工作树里；提交、开 PR、评审、合并还是我的事。这部分 Orbi 替你做：[试用 14 天，不用绑卡](/zh/cloud/?ref=blog-cursor-alt)。
+三次成功的运行都按提示词的要求，把改好的文件留在工作树里；提交、开 PR、评审、合并还是我的事。这部分 Orbi 替你做：[试用 14 天，不用绑卡](/zh/cloud/?ref=blog-cursor-alt)。
 
 ## 后台干活的 Cursor 替代品
 
@@ -139,7 +137,7 @@ cursor-agent -p --trust --force "<prompt>"
 
 ### Orbi
 
-用一句话描述改动，Orbi 会根据你的代码起草 GitHub Issue；已经有写好的 Issue，给它打上 `ai-ready` 标签，Orbi 就会接手。Orbi 接着运行开源编码 agent [Pi](/zh/guides/pi-coding-agent/)来实现。另一个没写过这段代码的 Pi 会话做评审。你的 CI 通过后，Orbi runner（自部署时跑在你的机器上，用 Orbi Cloud 时是托管的 runner）合并评审过的那版提交。默认没有人在合并前签字；如果分支保护要求人工批准，Orbi 会停在 `ai-awaiting-merge`，并在 Issue 评论里写明要做什么。发版从不自动发生：在 Orbi Cloud 上，由人开一张发版 Issue 并打上 `ai-release` 标签（这个标签只有人能打），Orbi 随后锁定提交、打 tag、发布 GitHub Release。下面计时的那次交付里，我是在 Orbi 请我确认下一个里程碑的那张 Issue 上回复 `/orbi milestone <version>` 发起发版的。自部署的 [Orbi](https://github.com/orbi-build/orbi) 在 AGPL-3.0 下开源，软件免费，模型 key 自备。[Orbi Cloud](/zh/cloud/?ref=blog-cursor-alt) 是托管版：试用 14 天，不用绑卡，之后 Solo 每月 `__SOLO_MONTHLY_USD__` 美元，接 1 个仓库；Pro 和年付套餐写在那个页面上。适合想把 Issue 一路带到评审和合并、发版时机仍由人定的团队。
+用一句话描述改动，Orbi 会根据你的代码起草 GitHub Issue；已经有写好的 Issue，给它打上 `ai-ready` 标签，Orbi 就会接手。Orbi 接着运行开源编码 agent [Pi](/zh/guides/pi-coding-agent/)来实现。另一个没写过这段代码的 Pi 会话做评审。你的 CI 通过后，Orbi runner（自部署时跑在你的机器上，用 Orbi Cloud 时是托管的 runner）合并评审过的那版提交。默认没有人在合并前签字；如果分支保护要求人工批准，Orbi 会停在 `ai-awaiting-merge`，并在 Issue 评论里写明要做什么。发版从不自动发生：在 Orbi Cloud 上，由人开一张发版 Issue 并打上 `ai-release` 标签（这个标签只有人能打），Orbi 随后锁定提交、打 tag、发布 GitHub Release。下面计时的那次交付跑在 Orbi 自己的仓库上，发版是在 Orbi 请人确认下一个里程碑的那张 Issue 上回复 `/orbi milestone <version>` 发起的，发版 Issue 由 Orbi 自己开。自部署的 [Orbi](https://github.com/orbi-build/orbi) 在 AGPL-3.0 下开源，软件免费，模型 key 自备。[Orbi Cloud](/zh/cloud/?ref=blog-cursor-alt) 是托管版：试用 14 天，不用绑卡，之后 Solo 每月 `__SOLO_MONTHLY_USD__` 美元，接 1 个仓库；Pro 和年付套餐写在那个页面上。适合想把 Issue 一路带到评审和合并、发版时机仍由人定的团队。
 
 ### Codex cloud
 
@@ -227,12 +225,12 @@ gh release view v0.7.38 -R $R --json tagName,publishedAt,author \
 - 已经在为 ChatGPT 付费：从 Codex 开始。
 - 写代码时要补全：比较 Copilot、Devin Desktop 和 Zed。
 - 想保留编辑器、只换 agent：试 Cline 或 Claude Code 的 IDE 扩展，包括装在 Cursor 里。
-- 想把活交给后台：比较 Cursor 云端 agent 和 Copilot 云端 agent；Devin Cloud 适合在本机和云端之间搬会话。
+- 想把活交给后台：比较 Codex cloud、Cursor 云端 agent 和 Copilot 云端 agent；Devin Cloud 适合在本机和云端之间搬会话。
 
 ## 拿一个改动试用 Orbi
 
 1. 用 GitHub 登录，在你挑的仓库上安装 Orbi GitHub App。
-2. 用一两句话描述一个改动。
+2. 在 Orbi Cloud 里写第一条需求：用一两句话说清要改什么。
 3. Orbi 起草 Issue；你读一遍，交给它。
 4. Orbi 实现改动，另开会话评审。
 5. 你的 CI 通过就合并；分支保护要求人工批准的话，它等你批准。
@@ -243,15 +241,15 @@ gh release view v0.7.38 -R $R --json tagName,publishedAt,author \
 
 ### 最好的免费 Cursor 替代品是什么？
 
-看你想跑什么。Zed Personal 0 美元，配自带的 API key 或外部 agent；GitHub Copilot Free 每月含 2,000 次补全。Cline 开源、自带 key 计费，Devin Free 有少量 agent 额度，Orbi 可以在 AGPL-3.0 下自部署，软件免费，自备模型 key。
+Zed Personal 0 美元，配自带的 API key 或外部 agent；GitHub Copilot Free 每月含 2,000 次补全。Cline 开源、自带 key 计费，Devin Free 有少量 agent 额度，Orbi 可以在 AGPL-3.0 下自部署，软件免费，自备模型 key。
 
 ### 有开源的 Cursor 替代品吗？
 
-有，编辑器和 agent 两边都有。Zed 是开源编辑器，Cline 是 Apache-2.0；Codex 的 CLI 以 Apache-2.0 公开开发，IDE 扩展和云端不开源。自部署的 Orbi 也在 AGPL-3.0 下免费。
+有。Zed 是开源编辑器，Cline 是 Apache-2.0；Codex 的 CLI 以 Apache-2.0 公开开发，IDE 扩展和云端不开源。自部署的 Orbi 也在 AGPL-3.0 下免费。
 
 ### Codex 比 Cursor 好吗？
 
-没有谁在每个维度上都赢，把差别摆出来：Codex 走 ChatGPT 套餐或 API key 计费，Cursor 属于 X 订阅；Codex 的 CLI 以 Apache-2.0 开源；Codex 跑在终端、IDE 扩展、桌面应用和云端，Cursor 是编辑器，云端 agent 要 Premium 起。我这次一题实测里，Codex CLI 26.6 秒修好 bug，Cursor CLI 卡在用量上限上，这说明的是那个账号的状态，和模型质量无关。
+Codex 走 ChatGPT 套餐或 API key 计费，Cursor 包在 The X Subscription 这份订阅里；Codex 的 CLI 以 Apache-2.0 开源；Codex 跑在终端、IDE 扩展、桌面应用和云端，Cursor 是编辑器，自带一个 CLI，云端 agent 要 Premium 起。我这次一题实测里，Codex CLI 26.6 秒修好 bug，Cursor CLI 卡在用量上限上，这说明的是那个账号的状态，和模型质量无关。
 
 ### Cursor 现在是 Grok Build 了吗？
 

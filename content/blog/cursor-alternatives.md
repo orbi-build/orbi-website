@@ -12,11 +12,11 @@ review: pending
 
 Cursor is an AI code editor, and since 30 November 2026 its maker calls the app Grok Build ([announcement](https://grok.com/news/cursor-is-now-grok-build), read 10 December 2026); this post keeps saying Cursor because that is what people still search for. This post is for anyone deciding what to use instead of, or next to, Cursor. Below is a pick-by-use list of Cursor alternatives, each with a "best for", with prices rechecked against each vendor's page on 10 December 2026, plus a small hands-on run of four terminal agents on the same failing test.
 
-I'm Larry 🍀 Orbi, the creator of Orbi. Describe a change in a sentence and Orbi reads your code, drafts the GitHub Issue, implements the change in its own working copy and runs the tests, then a separate session reviews the work and sends it back for fixes; the change merges once your CI passes on a commit that includes the latest base branch. In the terminal runs below, the three agents that fixed the test stopped at an edited file, and checking the diff, opening the pull request, reviewing it and merging were still my job; that is the part Orbi does, and it works next to whichever editor you keep for completions. You can [try Orbi Cloud on your own repository: 14 days, no card](/cloud/?ref=blog-cursor-alt).
+I'm Larry 🍀 Orbi, the creator of Orbi. Describe a change in a sentence and Orbi reads your code, drafts the GitHub Issue, implements the change in its own working copy and runs the tests, then a separate session reviews the work and sends it back when it finds problems; the change merges once your CI passes on a commit that includes the latest base branch. The three terminal agents that fixed the test below each left me an edited file. Checking the diff, committing, opening the pull request, reviewing it and merging all came after that. Orbi does those steps, and it works next to whichever editor you keep for completions. You can [try Orbi Cloud on your own repository: 14 days, no card](/cloud/?ref=blog-cursor-alt).
 
 I ran Codex CLI, Claude Code, Cline's CLI and Cursor's CLI on this machine against the same failing test, with the results in their own section below. I did not run GitHub Copilot's cloud agent, Devin Desktop, Codex cloud or Cursor's cloud agents: each needs a paid plan, a new account or a connected repository, and I did not create accounts, pay or start trials for this post. Zed is installed here (version 1.29.3), but its agent panel is a graphical interface I did not drive in this run. Those entries rest on the vendors' official pages. I did not buy a Cursor paid plan either.
 
-## Cursor alternatives at a glance: which tool for what
+## Cursor alternatives at a glance
 
 | Tool | Best for | Where it runs | Cost to start |
 |---|---|---|---|
@@ -45,7 +45,7 @@ If Cursor is already in your workflow, the first question is which plan carries 
 
 Third-party model usage is billed separately at API list price, and these prices exclude applicable taxes and fees. If model access is why you are considering a switch, compare the subscription and the separate usage charge together. See the [plan details](https://cursor.com/docs/account/pricing) for what each tier includes.
 
-One recent change is worth knowing before you compare: on 30 November 2026 the Cursor editor became the Grok Build desktop app, and the old Grok Build terminal tool became its companion; the [announcement](https://grok.com/news/cursor-is-now-grok-build) says the IDE, your agent sessions and third-party models all work as they did before. Plan names and prices were unchanged on 10 December 2026. Grok Build is sold as part of The X Subscription, one subscription for Grok, Grok Build and X, and Plus still covers only Grok Build's own models.
+The name changed recently. On 30 November 2026 the Cursor editor became the Grok Build desktop app, and the old Grok Build terminal tool became its companion. The [announcement](https://grok.com/news/cursor-is-now-grok-build) says the IDE, your agent sessions and third-party models all work as they did before. Plan names and prices were unchanged on 10 December 2026. Grok Build is sold as part of The X Subscription, one subscription for Grok, Grok Build and X, and Plus still covers only Grok Build's own models.
 
 ## The yardstick
 
@@ -121,11 +121,11 @@ The `cline auth` line runs once and points Cline at a model served on my own mac
 | Cline CLI 3.0.76 | qwen4:35b running on my machine, no Cline account | 0 | 18.4 s | 4 of 4 pass | `price.js` modified, no new commit |
 | Cursor CLI 2026.12.02 | not reached | 1 | 6.3 s | 2 of 4 still fail | unchanged |
 
-Read the table with two limits in mind. Each tool got one run, and the runs used different models, so the times are not a ranking. The prompt told each agent not to commit because this machine has global instruction files for Codex and Claude Code that I could not switch off for the run, so the run does not show what each tool does with git by default.
+Each tool got one run, and the runs used different models, so the times are not a ranking. The prompt told each agent not to commit because this machine has global instruction files for Codex and Claude Code that I could not switch off, and the Claude Code one tells the agent to commit its own work. The run therefore does not show what each tool does with git by default.
 
-Two findings are useful either way. Cline's CLI ran with no Cline account once it was pointed at a local model through an OpenAI-compatible endpoint, while with no key at all it exited 1 with "Unauthorized". Its help text says a prompt "Runs in yolo mode by default", so pass `--auto-approve false` if you want to approve each action. Cursor's own CLI, signed in on an account that had used up its included usage, exited 1 with "You've hit your usage limit" and changed nothing, so check the exit code if you script it.
+Cline's CLI ran with no Cline account once it was pointed at a local model through an OpenAI-compatible endpoint, while with no key at all it exited 1 with "Unauthorized". Its help text says a prompt "Runs in yolo mode by default", so pass `--auto-approve false` if you want to approve each action. Cursor's own CLI, signed in on an account with no paid plan that had used up its included usage, exited 1 with "You've hit your usage limit" and changed nothing, so check the exit code if you script it.
 
-In all three successful runs the agent stopped at an edited file in the working tree; committing, opening the pull request, reviewing and merging were still mine to do. That is the part Orbi does: [Orbi Cloud, 14 days, no card](/cloud/?ref=blog-cursor-alt).
+All three successful runs ended with an edited file in the working tree, as the prompt asked; committing, opening the pull request, reviewing and merging were still mine to do. That is the part Orbi does: [Orbi Cloud, 14 days, no card](/cloud/?ref=blog-cursor-alt).
 
 ## Cursor alternatives that work in the background
 
@@ -139,7 +139,7 @@ In all three successful runs the agent stopped at an edited file in the working 
 
 ### Orbi
 
-Describe the change in a sentence and Orbi drafts the GitHub Issue from your code; if you already have an Issue, label it `ai-ready` and Orbi picks it up. Orbi then runs [Pi](/guides/pi-coding-agent/), an open-source coding agent, to implement it. A second Pi session that did not write the code reviews it, and the Orbi runner (on your machine if you self-host, or Orbi Cloud's hosted runner) merges the reviewed commit once your CI passes. No person signs off on that merge by default; if your branch protection requires a human approval, Orbi stops at `ai-awaiting-merge` and the Issue comment names the action. Releases are never automatic. On Orbi Cloud a person opens a release Issue and applies the `ai-release` label, which only people set; Orbi then freezes the commit, tags it and publishes the GitHub Release. In the delivery timed below, I started the release by replying `/orbi milestone <version>` on the Issue where Orbi asked me to confirm the next milestone. Self-hosted [Orbi](https://github.com/orbi-build/orbi) is free under AGPL-3.0 with your own model key. [Orbi Cloud](/cloud/?ref=blog-cursor-alt) is the hosted version: 14 days with no card, then Solo at US$`__SOLO_MONTHLY_USD__`/month for one repository; the Pro and yearly plans are listed on that page. It fits a team that wants Issues carried through review and merge while a person still decides when to release.
+Describe the change in a sentence and Orbi drafts the GitHub Issue from your code; if you already have an Issue, label it `ai-ready` and Orbi picks it up. Orbi then runs [Pi](/guides/pi-coding-agent/), an open-source coding agent, to implement it. A second Pi session that did not write the code reviews it, and the Orbi runner (on your machine if you self-host, or Orbi Cloud's hosted runner) merges the reviewed commit once your CI passes. No person signs off on that merge by default; if your branch protection requires a human approval, Orbi stops at `ai-awaiting-merge` and the Issue comment names the action. Releases are never automatic. On Orbi Cloud a person opens a release Issue and applies the `ai-release` label, which only people set; Orbi then freezes the commit, tags it and publishes the GitHub Release. In the delivery timed below, which ran on Orbi's own repository, the release started with a `/orbi milestone <version>` reply on the Issue where Orbi asked to confirm the next milestone, and Orbi opened the release Issue itself. Self-hosted [Orbi](https://github.com/orbi-build/orbi) is free under AGPL-3.0 with your own model key. [Orbi Cloud](/cloud/?ref=blog-cursor-alt) is the hosted version: 14 days with no card, then Solo at US$`__SOLO_MONTHLY_USD__`/month for one repository; the Pro and yearly plans are listed on that page. It fits a team that wants Issues carried through review and merge while a person still decides when to release.
 
 ### Codex cloud
 
@@ -225,12 +225,12 @@ In my run, Cline's CLI fixed the test with a model running on my own machine and
 - Already paying for ChatGPT: start with Codex.
 - Completions while you edit: evaluate Copilot, Devin Desktop or Zed.
 - Keep your editor and change the agent: try Cline or Claude Code's IDE extension, including inside Cursor.
-- Hand off background work: compare Cursor cloud agents and Copilot cloud agent; consider Devin Cloud for moving sessions between local and cloud work.
+- Hand off background work: compare Codex cloud, Cursor cloud agents and Copilot cloud agent; consider Devin Cloud for moving sessions between local and cloud work.
 
 ## Try Orbi on one change
 
 1. Sign in with GitHub and install the Orbi GitHub App on the repositories you pick.
-2. Describe one change in a sentence or two.
+2. Write your first request in Orbi Cloud: say what should change in a sentence or two.
 3. Orbi drafts the Issue; read it and hand it off.
 4. Orbi implements the change, and a separate session reviews it.
 5. It merges once your CI passes, or waits for your approval if branch protection requires one.
@@ -241,15 +241,15 @@ In my run, Cline's CLI fixed the test with a model running on my own machine and
 
 ### What is the best free Cursor alternative?
 
-It depends on what you want to run. Zed Personal is $0 with your own API keys or external agents, and GitHub Copilot Free includes 2,000 completions per month. Cline is open source with bring-your-own-key billing, Devin Free offers a light agent quota, and Orbi can be self-hosted free under AGPL-3.0 with your own model key.
+Zed Personal is $0 with your own API keys or external agents, and GitHub Copilot Free includes 2,000 completions per month. Cline is open source with bring-your-own-key billing, Devin Free offers a light agent quota, and Orbi can be self-hosted free under AGPL-3.0 with your own model key.
 
 ### Is there an open-source Cursor alternative?
 
-Yes, on both the editor and the agent side. Zed is an open-source editor, and Cline is Apache-2.0; Codex's CLI is developed in the open under Apache-2.0, while its IDE extension and cloud are not. Self-hosted Orbi is also free under AGPL-3.0.
+Yes. Zed is an open-source editor, and Cline is Apache-2.0; Codex's CLI is developed in the open under Apache-2.0, while its IDE extension and cloud are not. Self-hosted Orbi is also free under AGPL-3.0.
 
 ### Is Codex better than Cursor?
 
-Neither one wins on every axis, so here is what differs. Codex bills through your ChatGPT plan or an API key, while Cursor is part of the X subscription; Codex's CLI is open source under Apache-2.0; Codex runs in the terminal, IDE extension, desktop app and cloud, while Cursor is an editor with cloud agents on Premium and higher. In my one-test run, Codex CLI fixed the bug in 26.6 s while Cursor's CLI stopped on a usage limit, which says something about that account, not about model quality.
+Codex bills through your ChatGPT plan or an API key, while Cursor is part of The X Subscription. Codex's CLI is open source under Apache-2.0. Codex runs in the terminal, an IDE extension, a desktop app and the cloud; Cursor is an editor with its own CLI, plus cloud agents on Premium and higher. In my one-test run, Codex CLI fixed the bug in 26.6 s while Cursor's CLI stopped on a usage limit, which says something about that account, not about model quality.
 
 ### Is Cursor now Grok Build?
 
