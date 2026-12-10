@@ -3,16 +3,16 @@ title: Cline vs Claude Code（2026）：同一模型实测对比
 date: 2026-11-18
 updated: 2026-12-10
 review: pending
-summary: Cline vs Claude Code 对比：审批与撤销点、模型与价格、MCP 和 IDE 支持各有什么差别，外加同一模型下的无头实测，附 token 用量、测试费用和可复现命令。
+summary: Cline vs Claude Code 对比：审批与撤销、模型与价格、MCP 和 IDE 支持各有什么差别，外加同一模型下的无头实测，附 token 用量、测试费用和可复现命令。
 lang: zh
 author: Larry 🍀 Orbi
 image: /img/blog-cline-vs-claude-code-card.png
 mirror: cline-vs-claude-code
 ---
 
-Cline 是[采用 Apache-2.0 许可的开源编程 agent](https://github.com/cline/cline/blob/main/LICENSE)，有 [VS Code 扩展、JetBrains 插件、命令行、桌面应用等形态](https://docs.cline.bot/getting-started/installing-cline)。Claude Code 是 [Anthropic 的终端编程 agent](https://code.claude.com/docs/en/headless)，也有 [VS Code 和 JetBrains 插件、桌面应用与网页版](https://code.claude.com/docs/en/overview)。正在两者之间选的话，这篇 Cline vs Claude Code 对比会讲清它们在审批与撤销、模型与价格、MCP 与扩展、IDE 支持上的差别，最后是我用同一个模型做的无头实测（不开交互界面，直接在脚本里跑），命令可以照着复现。
+Cline 是[采用 Apache-2.0 许可的开源编程 agent](https://github.com/cline/cline/blob/main/LICENSE)，有 [VS Code 扩展、JetBrains 插件、命令行、桌面应用等形态](https://docs.cline.bot/getting-started/installing-cline)。Claude Code 是 [Anthropic 的终端编程 agent](https://code.claude.com/docs/en/headless)，也有 [VS Code 和 JetBrains 插件、桌面应用与网页版](https://code.claude.com/docs/en/overview)。正在两者之间选的话，这篇 Cline vs Claude Code 对比会讲清它们在审批与撤销、模型与价格、MCP 与扩展、IDE 支持上的差别，最后是我让两者接同一个 DeepSeek 模型做的无头实测（不开交互界面，直接在脚本里跑），命令可以照着复现。
 
-我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 接收一句话描述的改动，读你的仓库、起草 GitHub Issue，在自己的工作副本里实现并跑测试；另一个会话评审这份工作，不达标就打回去修；代码要等 CI 在包含最新基线的提交上通过才合并。本文这两款工具跑完以后，核对的活都留给你：改了什么、测试过没过、PR 谁来评审和合并。Orbi 把这部分替你做掉。Orbi 自己用的 agent 是 Pi，也是开源的编程 agent。[试用 14 天，不用绑卡](https://orbi.build/zh/cloud/?ref=blog-cline-vs-cc)。
+我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 接收一句话描述的改动，读你的仓库、起草 GitHub Issue，在自己的工作副本里实现并跑测试；另一个没参与写这段代码的会话评审这份工作，不达标就打回去修；评审过的代码要等 CI 在包含最新基线的提交上通过，才由 Orbi 合并。用 Cline 或 Claude Code，评审和合并还是你的事：跑完以后，改了什么、测试过没过要你去核对，PR 也得有人评审和合并。Orbi 把这部分替你做掉。Orbi 自己用的 agent 是 Pi，也是开源的编程 agent。[试用 14 天，不用绑卡](https://orbi.build/zh/cloud/?ref=blog-cline-vs-cc)，第一步是用 GitHub 登录、选一个仓库。
 
 ## Cline vs Claude Code 一览
 
@@ -29,14 +29,14 @@ Cline 是[采用 Apache-2.0 许可的开源编程 agent](https://github.com/clin
 | | Cline | Claude Code |
 |---|---|---|
 | 许可 | Apache-2.0，开源 | 专有软件；[使用受 Anthropic 商业条款约束](https://github.com/anthropics/claude-code/blob/main/LICENSE.md) |
-| 运行形态 | VS Code 扩展、JetBrains 插件、命令行、桌面应用（Windows 版还是 beta）、SDK、Kanban（预览版） | 终端 CLI、VS Code 扩展、JetBrains 插件、桌面应用、网页版 |
+| 运行形态 | VS Code 扩展、JetBrains 插件、命令行、桌面应用（macOS；Windows 版还是 beta）、SDK、Kanban（预览版） | 终端 CLI、VS Code 扩展、JetBrains 插件、桌面应用、网页版 |
 | 默认审批 | 扩展：每个动作都要你明确批准。命令行：[`--auto-approve` 默认为 true](https://docs.cline.bot/cli/cli-reference) | [交互式终端和 VS Code 会话从 auto 模式开始](https://code.claude.com/docs/en/permission-modes)；`claude -p` 不指定模式时从 Manual 开始，拒绝需要审批的调用 |
 | 撤销 | [每次工具调用后建检查点（checkpoint，撤销点）](https://docs.cline.bot/core-workflows/checkpoints)；命令行的 `/undo` 用你自己仓库里的 stash | [每条用户提示词建检查点](https://code.claude.com/docs/en/checkpointing)；`/rewind`；只由 Bash 命令做的改动不被跟踪 |
-| 模型 | [Anthropic、OpenAI、DeepSeek 和本地模型都用自己的密钥](https://docs.cline.bot/getting-started/authorizing-with-cline)，另有 [30 多个服务商](https://docs.cline.bot/provider-config/other-30-plus-providers)；[Cline 按用量计费](https://docs.cline.bot/getting-started/cline-provider)；[ClinePass](https://docs.cline.bot/getting-started/clinepass)；[你的 Claude 订阅](https://docs.cline.bot/provider-config/anthropic) | Anthropic 模型；[Amazon Bedrock、Google Cloud 和 Microsoft Foundry](https://code.claude.com/docs/en/third-party-integrations)；网关走 `ANTHROPIC_BASE_URL` |
+| 模型 | [Anthropic、OpenAI、DeepSeek 用你自己的密钥，本地模型走 Ollama 或 LM Studio](https://docs.cline.bot/getting-started/authorizing-with-cline)，另有 [30 多个服务商](https://docs.cline.bot/provider-config/other-30-plus-providers)；[Cline 按用量计费](https://docs.cline.bot/getting-started/cline-provider)；[ClinePass](https://docs.cline.bot/getting-started/clinepass)；[你的 Claude 订阅](https://docs.cline.bot/provider-config/anthropic) | Anthropic 模型；[Amazon Bedrock、Google Cloud 和 Microsoft Foundry](https://code.claude.com/docs/en/third-party-integrations)；网关走 `ANTHROPIC_BASE_URL` |
 | 起步价格 | 软件免费，按推理用量付费；可选 ClinePass 每月 $9.99 | [Claude Free 不含 Claude Code](https://claude.com/pricing)；Pro 每月 $20 起 |
 | MCP | 支持，有 [MCP Marketplace](https://cline.bot/mcp-marketplace) | 支持，有[本地、项目和用户三个作用域](https://code.claude.com/docs/en/mcp)；[插件可以捆绑 MCP 服务器](https://code.claude.com/docs/en/plugins) |
 
-下文的实测走 DeepSeek API 计费，不使用 Claude 订阅提供的模型和额度。在这一个小任务上，只要权限允许，两者都修好了 bug。要比较编辑器，可以看 [Cursor vs Claude Code](/zh/blog/cursor-vs-claude-code/)。
+下文的实测走 DeepSeek API 计费，不使用 Claude 订阅提供的模型和额度。在这一个小任务上，各用默认设置时只有 Cline CLI 改了文件；权限放开以后，两者都修好了 bug。要比较编辑器，可以看 [Cursor vs Claude Code](/zh/blog/cursor-vs-claude-code/)。
 
 ## 审批与撤销
 
@@ -50,22 +50,22 @@ Cline IDE 扩展从另一端起步。它的[概览](https://docs.cline.bot/cline
 
 | 运行 | 我做了什么 | `src/slug.js` | shell 命令写的 `NOTES.md` | 会话开始前的未跟踪文件 |
 |---|---|---|---|---|
-| Claude Code C1、C8、C9 | `/rewind`，选提示词 1，Restore code（恢复代码） | 已恢复；测试回到 2 过 2 不过 | 还在 | 还在（C8、C9） |
-| Cline CLI C2、C6、C7 | `/undo`，选提示词 1，Restore chat and workspace（恢复对话和工作区） | 已恢复；2 过 2 不过 | 被删了 | 还在（C6、C7） |
+| Claude Code C1、C8、C9 | `/rewind`，选提示词 1，Restore code（恢复代码） | 已恢复；测试回到 2 过 2 不过 | 还在 | 还在（C8、C9；C1 没放这个文件） |
+| Cline CLI C2、C6、C7 | `/undo`，选提示词 1，Restore chat and workspace（恢复对话和工作区） | 已恢复；2 过 2 不过 | 被删了 | 还在（C6、C7；C2 没放这个文件） |
 | Cline CLI C4、C5 | 会话前有一次未提交的手动修改和一个未跟踪文件，只跑提示词 1，再做同样的恢复 | 已恢复 | （无） | 未提交的修改和未跟踪文件都还在 |
 | Cline CLI C3、C10、C11 | 和 C4、C5 相同，但 git 没设 `user.name` 和 `user.email` | 已恢复 | （无） | 未提交的修改和未跟踪文件都从工作区消失了 |
 
-Claude Code 的菜单恢复前会警告："Restored files go back whole, losing later changes by anyone. Bash changes to other files are not undone."（恢复的文件会整体回退，任何人之后的改动都会丢，Bash 对其他文件的改动不会被撤销。）提示词 2 那一项显示 `Code changes unknown`。Cline CLI 3.0.76 只有两个选项："Restore chat only"（只恢复对话）和 "Restore chat and workspace"（恢复对话和工作区）；没有 IDE 扩展文档里说的那种只恢复文件。Cline 恢复之后，`git reflog` 多了 `cline: checkpoint restore` 和 `reset: moving to HEAD`，`git fsck` 显示了名为 `cline checkpoint ...` 的悬空 stash 提交。CLI 用 git stash 在你自己的仓库里建检查点，不是 IDE 文档说的那个影子仓库。IDE 扩展我没有测。
+Claude Code 的菜单恢复前会警告："Restored files go back whole, losing later changes by anyone. Bash changes to other files are not undone."（恢复的文件会整体回退，任何人之后的改动都会丢，Bash 对其他文件的改动不会被撤销。）第一屏菜单里，提示词 2 那一项标着 `Code changes unknown`，它唯一的改动来自 Bash 命令。Cline CLI 3.0.76 只有两个选项："Restore chat only"（只恢复对话）和 "Restore chat and workspace"（恢复对话和工作区）；没有 IDE 扩展文档里说的那种只恢复文件。Cline 恢复之后，`git reflog` 多了 `cline: checkpoint restore` 和 `reset: moving to HEAD`，`git fsck` 显示了名为 `cline checkpoint ...` 的悬空 stash 提交。CLI 用 git stash 在你自己的仓库里建检查点，不是 IDE 文档说的那个影子仓库。IDE 扩展我没有测。
 
-有三次运行里 git 没配 `user.name` 和 `user.email`，也就是新建容器或 CI 镜像里的常见状态，"Restore chat and workspace" 把我自己未提交的修改和未跟踪文件也一并删了。它们只能以悬空 stash 提交的形式留在仓库里，`git fsck` 还能找到。配好 git 身份后，同样的恢复不动它们：C4、C5 保住了未提交的修改和未跟踪文件，只有未跟踪文件的 C6、C7 也保住了。C3 是我第一次碰到这个现象的那次；C10、C11 照 C4、C5 重跑了一遍，只去掉 git 身份，别的没动。在 Cline CLI 里依赖 `/undo` 之前，先设好 `user.name` 和 `user.email`，并把自己的工作提交掉。每行只有 2 到 3 次运行，只覆盖一个版本和一份小仓库。
+有三次运行里 git 没配 `user.name` 和 `user.email`，也就是新建容器或 CI 镜像里的常见状态，"Restore chat and workspace" 把我自己未提交的修改和未跟踪文件也一并删了。它们只能以悬空 stash 提交的形式留在仓库里，`git fsck` 还能找到。配好 git 身份后，同样的恢复不动它们：C4、C5 保住了未提交的修改和未跟踪文件，只有未跟踪文件的 C6、C7 也保住了。C3 是我第一次碰到这个现象的那次；C10、C11 照 C4、C5 重跑了一遍，只去掉 git 身份，别的没动。原因我还没去 Cline 的代码里查。在 Cline CLI 里依赖 `/undo` 之前，先设好 `user.name` 和 `user.email`，并把自己的工作提交掉。每行只有 2 到 3 次运行，只覆盖一个版本和一份小仓库。
 
-两套撤销都不能代替版本控制，也都覆盖不了没人盯着的会话。检查点只帮到坐在那台终端前的人。运行发生在无人值守时，安全网只能是评审和合并闸门：Orbi 的独立评审会话检查工作，CI 必须在包含最新基线的提交上通过，代码才能合并。这部分是 [Orbi 替你做的](https://orbi.build/zh/cloud/?ref=blog-cline-vs-cc)。
+两套撤销都不能代替版本控制，无人值守的运行结束后，它们也不会自己把东西撤回去。检查点是手动恢复用的，得有人打开那个会话去回退。没人盯着的运行，需要的是评审和合并闸门：Orbi 的独立评审会话检查工作，CI 必须在包含最新基线的提交上通过，代码才能合并。这部分是 [Orbi 替你做的](https://orbi.build/zh/cloud/?ref=blog-cline-vs-cc)。
 
 ## 模型与价格
 
 Claude Code 跑 Anthropic 的模型，用 [`/model`](https://code.claude.com/docs/en/model-config) 加别名切换：`sonnet`、`opus`、`haiku`，还有 `opusplan`（用 Opus 做规划、切到 Sonnet 执行）。`default` 别名在 Pro、Max、Ultra、Team、Enterprise 和 Anthropic API 上指向 Opus 5.5；v2.1.280 之前它在 Pro 上指向 Sonnet 5。在 Anthropic API 上，`sonnet` 是 Sonnet 5.5。
 
-Cline 的模型由你指向哪就用哪。[自带密钥](https://docs.cline.bot/getting-started/authorizing-with-cline)可以接 Anthropic、OpenAI、Google Gemini、OpenRouter、AWS Bedrock 或 DeepSeek，也可以通过 Ollama 或 LM Studio 跑本地模型；文档列了[30 多个其他服务商](https://docs.cline.bot/provider-config/other-30-plus-providers)。Cline 也[自己按用量计费](https://docs.cline.bot/getting-started/cline-provider)，用 credits，文档称可以 "access to 100+ models"（用 100 多个模型），其中一些标 FREE。[ClinePass](https://docs.cline.bot/getting-started/clinepass) 面向开放权重模型，每月 $9.99；文档列了 15 个，包括 DeepSeek V4.1 Flash、GLM 5.3、Kimi K3 和 Qwen3.8 Max，用量按 5 小时滚动、每周、每月窗口计量。文档说额度相当于按标准 API 价格付费所得用量的 "2-5x"（2 到 5 倍）。Cline 还有 [Claude Code 服务商](https://docs.cline.bot/provider-config/anthropic)：装好并登录 Claude CLI，在 Cline 里选这个服务商，指向 `claude` 的路径，Cline 就走你的 Claude Pro 或 Max 额度，而不是 API 计费。文档注明这样响应可能不是逐 token 流式的，图片上传和 prompt 缓存也受限。这个服务商我没有测。
+Cline 用哪个模型由你自己配置。[自带密钥](https://docs.cline.bot/getting-started/authorizing-with-cline)可以接 Anthropic、OpenAI、Google Gemini、OpenRouter、AWS Bedrock 或 DeepSeek，也可以通过 Ollama 或 LM Studio 跑本地模型；文档列了[30 多个其他服务商](https://docs.cline.bot/provider-config/other-30-plus-providers)。Cline 也[自己按用量计费](https://docs.cline.bot/getting-started/cline-provider)，用 credits，文档称可以 "access to 100+ models"（用 100 多个模型），其中一些标 FREE。[ClinePass](https://docs.cline.bot/getting-started/clinepass) 面向开放权重模型，每月 $9.99；文档列了 15 个，包括 DeepSeek V4.1 Flash、GLM 5.3、Kimi K3 和 Qwen3.8 Max，用量按 5 小时滚动、每周、每月窗口计量。文档说额度相当于按标准 API 价格付费所得用量的 "2-5x"（2 到 5 倍）。Cline 还有 [Claude Code 服务商](https://docs.cline.bot/provider-config/anthropic)：装好并登录 Claude CLI，在 Cline 里选这个服务商，指向 `claude` 的路径，Cline 就走你的 Claude Pro 或 Max 额度，而不是 API 计费。文档注明这样响应可能不是逐 token 流式的，图片上传和 prompt 缓存也受限。这个服务商我没有测。
 
 Anthropic 的 [API 标价](https://platform.claude.com/docs/en/about-claude/pricing)按每百万 token：Sonnet 5.5 输入 $2、输出 $10；Opus 5.5 输入 $4、输出 $20。这两个模型的缓存命中按基础输入价的 0.05 倍计费。
 
@@ -86,9 +86,9 @@ Anthropic 的 [API 标价](https://platform.claude.com/docs/en/about-claude/pric
 
 ## MCP 与扩展
 
-两个 agent 都支持 MCP。在 [Cline IDE 扩展](https://docs.cline.bot/mcp/mcp-overview)里，你在 MCP Servers 面板添加服务器：Configure 标签编辑 JSON，Remote Servers 标签添加远程服务器，推荐的传输是 Streamable HTTP，SSE 已标为旧版。在 CLI 里，服务器放在 `~/.cline/data/settings/cline_mcp_settings.json`，`cline mcp` 向导带你逐个添加，也可以用脚本：本地 stdio 服务器用 `cline mcp add <name> --yes -- <command> [args]`，远程的用 `cline mcp add <name> <url> --transport http --header "..." --yes`，删除用 `cline mcp remove <name>`，列出用 `cline config mcp --json`。每个服务器可以带一个 `autoApprove` 列表，Auto Approve 里也有 "Use MCP servers" 这一类。
+两个 agent 都支持 MCP（Model Context Protocol），也就是让 agent 接外部工具的开放标准。在 [Cline IDE 扩展](https://docs.cline.bot/mcp/mcp-overview)里，你在 MCP Servers 面板添加服务器：Configure 标签编辑 JSON，Remote Servers 标签添加远程服务器，推荐的传输是 Streamable HTTP，SSE 已标为旧版。在 CLI 里，服务器放在 `~/.cline/data/settings/cline_mcp_settings.json`，`cline mcp` 向导带你逐个添加，也可以用脚本：本地 stdio 服务器用 `cline mcp add <name> --yes -- <command> [args]`，远程的用 `cline mcp add <name> <url> --transport http --header "..." --yes`，删除用 `cline mcp remove <name>`，列出用 `cline config mcp --json`。每个服务器可以带一个 `autoApprove` 列表，Auto Approve 里也有 "Use MCP servers" 这一类。
 
-[Claude Code 的 MCP 文档](https://code.claude.com/docs/en/mcp)给了三个作用域：`local`（默认，存在项目下的 `~/.claude.json`）、`project`（仓库根目录的 `.mcp.json`，可以提交给团队共用）和 `user`。项目作用域的服务器在交互式会话里需要你批准，`claude mcp list` 会把它们显示为 "Pending approval"（待批准）。文档明说 `claude -p` 弹不出这个询问，会不加确认地加载项目服务器；要挡住，用 `disabledMcpjsonServers`、`--setting-sources` 或 `--strict-mcp-config`。MCP 工具权限的命名是 `mcp__<server>__<tool>`。SSE 传输已标为弃用。
+[Claude Code 的 MCP 文档](https://code.claude.com/docs/en/mcp)给了三个作用域：`local`（默认：只有你自己能用，只在添加它的那个项目里加载，配置存放在家目录的 `~/.claude.json` 里）、`project`（仓库根目录的 `.mcp.json`，可以提交给团队共用）和 `user`。项目作用域的服务器在交互式会话里需要你批准，`claude mcp list` 会把它们显示为 "Pending approval"（待批准）。文档明说 `claude -p` 弹不出这个询问，会不加确认地加载项目服务器；要挡住，先用 `--strict-mcp-config`，它只加载你用 `--mcp-config` 传进去的服务器；文档还列了 `disabledMcpjsonServers` 和 `--setting-sources`。MCP 工具权限的命名是 `mcp__<server>__<tool>`。SSE 传输已标为弃用。
 
 我在 2026 年 12 月 10 日（Claude Code 2.1.331、Cline CLI 3.0.76）用自己写的本地 stdio 服务器测了两者：无依赖，只暴露一个 `ping` 工具，返回一个提示词里没有的固定字符串。回复里出现这个字符串，就说明工具真的跑了。
 
@@ -129,9 +129,9 @@ MCP 之外，Cline 还带 [rules](https://docs.cline.bot/customization/cline-rul
 | 终端 | CLI 带 TUI（`/undo`、Shift+Tab 自动批准）、无头 `--json`，以及给 Zed、Neovim 和 Emacs 用的 [ACP](https://docs.cline.bot/usage/acp)，命令是 `cline --acp` | 原生终端 CLI；无头运行用 `claude -p` |
 | 其他形态 | 桌面应用（macOS；Windows 版还是 beta）、SDK、Kanban（预览版）、定时运行 | 桌面应用、网页版 |
 
-Cline 的 JetBrains 插件，两处官方说法对不上。[Cline 文档](https://docs.cline.bot/getting-started/installing-cline)给了安装步骤（Settings、Plugins、Marketplace、搜 Cline），[JetBrains Marketplace 的页面](https://plugins.jetbrains.com/plugin/28247-cline)标插件免费。但 Cline 自己的[价格页](https://cline.bot/pricing)把 "JetBrains Extension" 放在 Enterprise 一栏，FAQ 说 Enterprise "includes JetBrains extension"（包含 JetBrains 扩展）。我没有装 JetBrains 去核实。安装前先看价格页。Claude Code 这边，JetBrains 插件要单独装 CLI，且标为 beta；我也没测。
+Cline 的 JetBrains 插件，JetBrains Marketplace 页面和 Cline 价格页的说法对不上。[Cline 文档](https://docs.cline.bot/getting-started/installing-cline)给了安装步骤（Settings、Plugins、Marketplace、搜 Cline），[JetBrains Marketplace 的页面](https://plugins.jetbrains.com/plugin/28247-cline)标插件免费。但 Cline 自己的[价格页](https://cline.bot/pricing)把 "JetBrains Extension" 放在 Enterprise 一栏，FAQ 说 Enterprise "includes JetBrains extension"（包含 JetBrains 扩展）。我没有装 JetBrains 去核实。安装前先看价格页。Claude Code 这边，JetBrains 插件要单独装 CLI，且标为 beta；我也没测。
 
-两大编辑器之外，Cline 的 [ACP 支持](https://docs.cline.bot/usage/acp)用 `cline --acp` 把 Zed、Neovim 和 Emacs 接到 CLI，JetBrains AI Assistant 也可以用同样的方式连。ACP 下默认什么都不自动批准，要用会话开关或 `--auto-approve true` 放开。Claude Code 的终端工作流就是 CLI 本身，下面的无头测试跑的就是它。
+其他编辑器这边，Cline 的 [ACP 支持](https://docs.cline.bot/usage/acp)用 `cline --acp` 把 Zed、Neovim 和 Emacs 接到 CLI。JetBrains AI Assistant 也能通过 ACP 接 Cline。ACP 下默认什么都不自动批准，要用会话开关或 `--auto-approve true` 放开。Claude Code 的终端工作流就是 CLI 本身，下面的无头测试跑的就是它。
 
 ## 测试任务与复现命令
 
@@ -221,7 +221,7 @@ git status --short && npm test && git diff --name-only
 | Cline，`--auto-approve false` | E5 | 工具被拦，测试没修好，运行中止 | 0 |
 | Cline，`--plan` | E8 | 没有文件改动 | 0 |
 
-Claude Code 的默认运行分别记录了 9 次和 16 次权限拒绝，尝试过的 Edit、Write 和 Bash 调用全部被拒绝。它在回答里写出了正确修复，但文件没有变化，JSON 仍报告 `is_error: false`。退出码和 `is_error` 都看不出修复根本没落地，唯一的线索是那串权限拒绝记录，无人值守的任务只能自己检查文件。Orbi 把这个检查做进了交付流程：一个没参与写这段代码的评审会话检查 diff 和测试，PR 要等 CI 在包含最新基线的提交上通过才合并。[试用 14 天，不用绑卡](https://orbi.build/zh/cloud/?ref=blog-cline-vs-cc)。
+Claude Code 的默认运行分别记录了 9 次和 16 次权限拒绝，尝试过的 Edit、Write 和 Bash 调用全部被拒绝。它在回答里写出了正确修复，但文件没有变化，JSON 仍报告 `is_error: false`。退出码和 `is_error` 都看不出修复根本没落地，JSON 里最直接的信号是那串权限拒绝记录，无人值守的任务只能自己检查文件。Orbi 把这个检查做进了交付流程：一个没参与写这段代码的评审会话检查 diff 和测试，PR 要等 CI 在包含最新基线的提交上通过才合并。[试用 14 天，不用绑卡](https://orbi.build/zh/cloud/?ref=blog-cline-vs-cc)。
 
 关掉自动批准后，Cline 提示要在 TTY 会话，也就是交互式终端里批准工具调用。它随后发出了提问，但当时没有人能回答。下面是 Claude Code 和 Cline 未完成修复时各自的结果字段：
 
@@ -301,21 +301,21 @@ codex exec -s workspace-write "The tests fail. Fix the bug in src/slug.js so tha
 
 ## 该选哪个
 
-你想把 Issue 交出去，回头收已评审、已合并的 PR。先从 [Orbi](https://orbi.build/zh/cloud/?ref=blog-cline-vs-cc) 开始。你说一句需求，它起草 Issue、实现、跑测试，再经独立评审，CI 在包含最新基线的提交上通过后合并。
+你想把 Issue 交出去，回头收已评审、已合并的 PR。先从 [Orbi](https://orbi.build/zh/cloud/?ref=blog-cline-vs-cc) 开始。你用一两句话说清要改什么，它起草 Issue、实现、跑测试，再经独立评审，CI 在包含最新基线的提交上通过后合并。
 
 你想要开源、自己的模型密钥或本地模型，还要一个 VS Code 面板。选 Cline。它也有 JetBrains 插件，先按上面说的看价格页。它是 Apache-2.0，接 30 多个服务商，加本地 Ollama 和 LM Studio；ClinePass 固定每月 $9.99，用的是开放权重模型。
 
-你已经在付 Claude 订阅，想要 Anthropic 自家模型跑在终端工作流里，CI 里用严格权限。选 Claude Code。Pro 每月 $20 就包含它，`dontAsk` 加明确的允许清单能把无人值守运行管紧，JetBrains 和 VS Code 插件照顾编辑器用户。
+你已经在付 Claude 订阅，想要 Anthropic 自家模型跑在终端工作流里，CI 里用严格权限。选 Claude Code。Pro 每月 $20 就包含它，`dontAsk` 加明确的允许清单能把无人值守运行管紧，VS Code 扩展和还在 beta 的 JetBrains 插件照顾编辑器用户。
 
-两个都想要也可以：Cline 的 [Claude Code 服务商](https://docs.cline.bot/provider-config/anthropic)让 Cline 走你的 Claude 订阅，一份套餐能驱动任一工具。
+两个都想要：按文档，Cline 的 [Claude Code 服务商](https://docs.cline.bot/provider-config/anthropic)让 Cline 走你的 Claude 订阅，一份套餐两个工具都能用。这个服务商我没有测。
 
 ## Orbi 能接哪部分工作
 
 用 Cline 你可以自己把运行自动化，包括用 `cline schedule create ... --cron` 做[定时运行](https://github.com/cline/cline/blob/main/apps/cli/README.md)；用 Claude Code 你可以脚本化 `claude -p`。但不管哪种，diff 还是得有人评审、有人合并。Orbi 的循环是这样的：
 
 1. 用 GitHub 登录，安装 Orbi GitHub App，选仓库。
-2. 用一两句话描述改动。Orbi 读仓库、起草 Issue，要一两分钟。已有的 Issue 也行，交出去就开始交付。
-3. 你确认后，Orbi 在自己的工作副本里实现改动并跑测试。
+2. 用一两句话描述改动。Orbi 读仓库、起草 Issue，要一两分钟。已有的 Issue 也行。Issue 交出去之前，不会开始交付。
+3. 交出去以后，Orbi 在自己的工作副本里实现改动并跑测试，不用你盯着。
 4. 另一个没参与写这段代码的会话评审这份工作，不达标就打回去修。
 5. 评审过的代码要等 CI 在包含最新基线的提交上通过才合并。想自己批准合并，就在分支保护里要求有人批准（approving review），Orbi 会停下等。
 
@@ -325,7 +325,7 @@ codex exec -s workspace-write "The tests fail. Fix the bug in src/slug.js so tha
 cline skill add orbi-build/orbi --skill write-ai-ready-issue -y
 ```
 
-它把 `write-ai-ready-issue` 复制到 `./.agents/skills/write-ai-ready-issue`，这是 skills CLI 给 Cline 用的目录。装好后，你可以让 Cline 用它把任务写成 Issue；这份 skill 也能在 Codex、Copilot 和 Cursor 里加载。[Orbi 对比 Claude Code](/zh/compare/claude-code/)介绍了交接方式。Orbi Cloud Solo 标价每月 US$29，模型用量包含在内（创始会员折扣 US$14.50，名额有限），试用 14 天，不用绑卡。
+它把 `write-ai-ready-issue` 复制到 `./.agents/skills/write-ai-ready-issue`，这是 skills CLI 给 Cline 用的目录。装好后，你可以让 Cline 用它把任务写成 Issue。按插件说明，这份 skill 也能在 Codex、Copilot 和 Cursor 里加载。[Orbi 对比 Claude Code](/zh/compare/claude-code/)介绍了交接方式。Orbi Cloud Solo 标价每月 US$29，模型用量包含在内（创始会员折扣 US$14.50，名额有限），试用 14 天，不用绑卡。
 
 [试用 14 天，不用绑卡](https://orbi.build/zh/cloud/?ref=blog-cline-vs-cc)。
 
