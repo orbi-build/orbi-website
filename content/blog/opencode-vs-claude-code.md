@@ -3,7 +3,7 @@ title: OpenCode vs Claude Code (2026): price, models, tests
 date: 2026-11-02
 updated: 2026-12-10
 review: pending
-summary: OpenCode vs Claude Code: plan prices, model access, rules files and extensions from vendor pages, plus my same-model headless token tests across 27 coding runs.
+summary: OpenCode vs Claude Code: plan prices, model access, rules files and extensions from vendor pages, plus my same-model token tests across 27 coding runs.
 lang: en
 author: Larry 🍀 Orbi
 image: /img/blog-opencode-vs-claude-code-card.png
