@@ -3,20 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>OpenCode vs Claude Code: same model, headless | Orbi</title>
-  <meta name="description" content="On three small tasks with DeepSeek, both passed every run. Default Claude Code used 1.9-3.0x OpenCode's input tokens; Claude Code --bare used 0.21-0.36x.">
+  <title>OpenCode vs Claude Code (2026): price, models, tests | Orbi</title>
+  <meta name="description" content="OpenCode vs Claude Code: prices, model access, rules files, MCP and desktop support checked against vendor docs, plus my token tests across 27 coding runs.">
   <link rel="canonical" href="https://orbi.build/blog/opencode-vs-claude-code/">
   <link rel="alternate" hreflang="en" href="https://orbi.build/blog/opencode-vs-claude-code/">
   <link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/opencode-vs-claude-code/">
   <link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/opencode-vs-claude-code/">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="OpenCode vs Claude Code: same model, headless">
-  <meta property="og:description" content="On three small tasks with DeepSeek, both passed every run. Default Claude Code used 1.9-3.0x OpenCode's input tokens; Claude Code --bare used 0.21-0.36x.">
+  <meta property="og:title" content="OpenCode vs Claude Code (2026): price, models, tests">
+  <meta property="og:description" content="OpenCode vs Claude Code: prices, model access, rules files, MCP and desktop support checked against vendor docs, plus my token tests across 27 coding runs.">
   <meta property="og:url" content="https://orbi.build/blog/opencode-vs-claude-code/">
   <meta property="og:image" content="https://orbi.build/img/blog-opencode-vs-claude-code-card.png">
-  <meta property="og:image:alt" content="OpenCode vs Claude Code: same model, headless">
+  <meta property="og:image:alt" content="OpenCode vs Claude Code (2026): price, models, tests">
   <meta property="article:published_time" content="2026-11-02">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"OpenCode vs Claude Code: same model, headless","datePublished":"2026-11-02","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/blog/opencode-vs-claude-code/","image":"https://orbi.build/img/blog-opencode-vs-claude-code-card.png","inLanguage":"en","description":"On three small tasks with DeepSeek, both passed every run. Default Claude Code used 1.9-3.0x OpenCode's input tokens; Claude Code --bare used 0.21-0.36x.","url":"https://orbi.build/blog/opencode-vs-claude-code/"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"OpenCode vs Claude Code (2026): price, models, tests","datePublished":"2026-11-02","dateModified":"2026-12-10","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/blog/opencode-vs-claude-code/","image":"https://orbi.build/img/blog-opencode-vs-claude-code-card.png","inLanguage":"en","description":"OpenCode vs Claude Code: prices, model access, rules files, MCP and desktop support checked against vendor docs, plus my token tests across 27 coding runs.","url":"https://orbi.build/blog/opencode-vs-claude-code/"}</script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#06151b">
 
@@ -156,10 +156,10 @@
       <div class="post-grid">
         <section class="post-hero" aria-labelledby="post-title">
           <p class="eyebrow">Blog</p>
-          <h1 id="post-title">OpenCode vs Claude Code: same model, headless</h1>
-          <p class="post-byline"><a href="/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-11-02">2026-11-02</time></p>
+          <h1 id="post-title">OpenCode vs Claude Code (2026): price, models, tests</h1>
+          <p class="post-byline"><a href="/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-11-02">2026-11-02</time> · <time class="post-updated" datetime="2026-12-10">Updated 10 Dec 2026</time></p>
 
-          <p class="hero-lede">On three small tasks with DeepSeek, both passed every run. Default Claude Code used 1.9-3.0x OpenCode's input tokens; Claude Code --bare used 0.21-0.36x.</p>
+          <p class="hero-lede">OpenCode vs Claude Code: prices, model access, rules files, MCP and desktop support checked against vendor docs, plus my token tests across 27 coding runs.</p>
         </section>
       </div>
     </div>
@@ -168,42 +168,252 @@
         <nav class="post-toc" aria-label="On this page">
           <h2>On this page</h2>
           <ol>
+          <li><a class="post-toc-link" href="#opencode-vs-claude-code-at-a-glance">OpenCode vs Claude Code at a glance</a></li>
+          <li><a class="post-toc-link" href="#price-what-opencode-and-claude-code-cost">Price: what OpenCode and Claude Code cost</a></li>
+          <li><a class="post-toc-link" href="#model-access-any-provider-vs-claude-models">Model access: any provider vs Claude models</a>
+            <ol>
+              <li><a class="post-toc-link" href="#can-i-use-a-claude-subscription-in-opencode">Can I use a Claude subscription in OpenCode?</a></li>
+            </ol></li>
+          <li><a class="post-toc-link" href="#memory-and-project-rules-claude-md-and-agents-md">Memory and project rules: CLAUDE.md and AGENTS.md</a></li>
+          <li><a class="post-toc-link" href="#extensions-plugins-mcp-servers-and-skills">Extensions: plugins, MCP servers and skills</a></li>
+          <li><a class="post-toc-link" href="#desktop-app-and-ide-support">Desktop app and IDE support</a></li>
           <li><a class="post-toc-link" href="#how-i-ran-opencode-vs-claude-code-on-one-model">How I ran OpenCode vs Claude Code on one model</a></li>
           <li><a class="post-toc-link" href="#unattended-behavior-blocked-work-still-exited-0">Unattended behavior: blocked work still exited 0</a></li>
           <li><a class="post-toc-link" href="#token-usage-on-a-no-op-prompt">Token usage on a no-op prompt</a></li>
           <li><a class="post-toc-link" href="#three-small-coding-tasks">Three small coding tasks</a></li>
-          <li><a class="post-toc-link" href="#project-rules-claude-md-and-agents-md">Project rules: CLAUDE.md and AGENTS.md</a></li>
-          <li><a class="post-toc-link" href="#can-i-use-a-claude-subscription">Can I use a Claude subscription?</a></li>
           <li><a class="post-toc-link" href="#which-worked-for-a-local-llm">Which worked for a local LLM?</a></li>
           <li><a class="post-toc-link" href="#how-this-compares-with-another-measurement">How this compares with another measurement</a></li>
           <li><a class="post-toc-link" href="#reproduce-the-no-op">Reproduce the no-op</a></li>
-          <li><a class="post-toc-link" href="#which-one-i-d-use">Which one I'd use</a></li>
+          <li><a class="post-toc-link" href="#claude-code-vs-opencode-which-should-you-choose">Claude Code vs OpenCode: which should you choose</a></li>
+          <li><a class="post-toc-link" href="#where-orbi-fits">Where Orbi fits</a></li>
+          <li><a class="post-toc-link" href="#faq">FAQ</a>
+            <ol>
+              <li><a class="post-toc-link" href="#is-opencode-free">Is OpenCode free?</a></li>
+              <li><a class="post-toc-link" href="#can-opencode-use-claude-models-or-my-claude-subscription">Can OpenCode use Claude models or my Claude subscription?</a></li>
+              <li><a class="post-toc-link" href="#does-opencode-read-claude-md-and-does-claude-code-read-agents-md">Does OpenCode read CLAUDE.md, and does Claude Code read AGENTS.md?</a></li>
+              <li><a class="post-toc-link" href="#does-opencode-have-a-desktop-app">Does OpenCode have a desktop app?</a></li>
+              <li><a class="post-toc-link" href="#which-uses-fewer-tokens-opencode-or-claude-code">Which uses fewer tokens, OpenCode or Claude Code?</a></li>
+            </ol></li>
           <li><a class="post-toc-link" href="#limits">Limits</a></li>
           <li><a class="post-toc-link" href="#related">Related</a></li>
           </ol>
         </nav>
       <article class="post-body">
         <details class="post-toc-inline">
-          <summary>On this page · 12 sections</summary>
+          <summary>On this page · 18 sections</summary>
           <ol>
+          <li><a class="post-toc-link" href="#opencode-vs-claude-code-at-a-glance">OpenCode vs Claude Code at a glance</a></li>
+          <li><a class="post-toc-link" href="#price-what-opencode-and-claude-code-cost">Price: what OpenCode and Claude Code cost</a></li>
+          <li><a class="post-toc-link" href="#model-access-any-provider-vs-claude-models">Model access: any provider vs Claude models</a>
+            <ol>
+              <li><a class="post-toc-link" href="#can-i-use-a-claude-subscription-in-opencode">Can I use a Claude subscription in OpenCode?</a></li>
+            </ol></li>
+          <li><a class="post-toc-link" href="#memory-and-project-rules-claude-md-and-agents-md">Memory and project rules: CLAUDE.md and AGENTS.md</a></li>
+          <li><a class="post-toc-link" href="#extensions-plugins-mcp-servers-and-skills">Extensions: plugins, MCP servers and skills</a></li>
+          <li><a class="post-toc-link" href="#desktop-app-and-ide-support">Desktop app and IDE support</a></li>
           <li><a class="post-toc-link" href="#how-i-ran-opencode-vs-claude-code-on-one-model">How I ran OpenCode vs Claude Code on one model</a></li>
           <li><a class="post-toc-link" href="#unattended-behavior-blocked-work-still-exited-0">Unattended behavior: blocked work still exited 0</a></li>
           <li><a class="post-toc-link" href="#token-usage-on-a-no-op-prompt">Token usage on a no-op prompt</a></li>
           <li><a class="post-toc-link" href="#three-small-coding-tasks">Three small coding tasks</a></li>
-          <li><a class="post-toc-link" href="#project-rules-claude-md-and-agents-md">Project rules: CLAUDE.md and AGENTS.md</a></li>
-          <li><a class="post-toc-link" href="#can-i-use-a-claude-subscription">Can I use a Claude subscription?</a></li>
           <li><a class="post-toc-link" href="#which-worked-for-a-local-llm">Which worked for a local LLM?</a></li>
           <li><a class="post-toc-link" href="#how-this-compares-with-another-measurement">How this compares with another measurement</a></li>
           <li><a class="post-toc-link" href="#reproduce-the-no-op">Reproduce the no-op</a></li>
-          <li><a class="post-toc-link" href="#which-one-i-d-use">Which one I'd use</a></li>
+          <li><a class="post-toc-link" href="#claude-code-vs-opencode-which-should-you-choose">Claude Code vs OpenCode: which should you choose</a></li>
+          <li><a class="post-toc-link" href="#where-orbi-fits">Where Orbi fits</a></li>
+          <li><a class="post-toc-link" href="#faq">FAQ</a>
+            <ol>
+              <li><a class="post-toc-link" href="#is-opencode-free">Is OpenCode free?</a></li>
+              <li><a class="post-toc-link" href="#can-opencode-use-claude-models-or-my-claude-subscription">Can OpenCode use Claude models or my Claude subscription?</a></li>
+              <li><a class="post-toc-link" href="#does-opencode-read-claude-md-and-does-claude-code-read-agents-md">Does OpenCode read CLAUDE.md, and does Claude Code read AGENTS.md?</a></li>
+              <li><a class="post-toc-link" href="#does-opencode-have-a-desktop-app">Does OpenCode have a desktop app?</a></li>
+              <li><a class="post-toc-link" href="#which-uses-fewer-tokens-opencode-or-claude-code">Which uses fewer tokens, OpenCode or Claude Code?</a></li>
+            </ol></li>
           <li><a class="post-toc-link" href="#limits">Limits</a></li>
           <li><a class="post-toc-link" href="#related">Related</a></li>
           </ol>
         </details>
-<p>I measured OpenCode vs Claude Code on my Linux machine on 2 November 2026, using OpenCode 2.2.5 and Claude Code 2.1.281 with the same DeepSeek V4.1 Flash model (<code class="post-code--single">deepseek-flash</code>). With OpenCode&#39;s default permissions and Claude Code&#39;s <code class="post-code--single">--dangerously-skip-permissions</code>, all 27 controlled coding runs passed the supplied tests. Default Claude Code used 1.9-3.0× OpenCode&#39;s input tokens per run; Claude Code <code class="post-code--single">--bare</code> used 0.21-0.36× as many.</p>
-<p>I&#39;m Larry 🍀 Orbi, the creator of Orbi. Orbi runs Pi, an open-source coding agent CLI, to turn GitHub Issues into merged changes, with a separate Pi session reviewing each one.</p><aside class="post-cta-inline"><span>Orbi takes your Issues all the way to a release.</span><a class="button button-signal" data-cta="post-inline-start" href="/cloud/login">Try Orbi Cloud free →</a></aside>
+<p><a href="https://opencode.ai/">OpenCode</a> is an open-source coding agent from Anomaly under the MIT license, with support for 200+ model providers; <a href="https://code.claude.com/docs/en/overview">Claude Code</a> is Anthropic&#39;s coding agent, which runs Claude models and comes included with every paid Claude plan. This OpenCode vs Claude Code post is for anyone choosing between the two, or planning to run one inside a script unattended. You get a comparison table, price, model, rules, extension and desktop sections drawn from vendor pages checked 10 December 2026, plus my same-model headless measurements from 2 November 2026.</p>
+<p>I measured the two on my Linux machine on 2 November 2026, using OpenCode 2.2.5 and Claude Code 2.1.281 with the same DeepSeek V4.1 Flash model (<code class="post-code--single">deepseek-flash</code>). With OpenCode&#39;s default permissions and Claude Code&#39;s <code class="post-code--single">--dangerously-skip-permissions</code>, all 27 controlled coding runs passed the supplied tests. Default Claude Code used 1.9-3.0× OpenCode&#39;s input tokens per run; Claude Code <code class="post-code--single">--bare</code> used 0.21-0.36× as many. On 10 December 2026 the latest releases were OpenCode 2.5.1 and Claude Code 2.1.337. That day I re-checked rules-file handling on Claude Code 2.1.331 and ran <code class="post-code--spaced">mcp add</code> in both tools; my OpenCode commands stayed on 2.2.5, because 2.5.1 would not run on my machine: npm install scripts are disabled there and the package needs its postinstall step.</p><aside class="post-cta-inline"><span>Orbi takes your Issues all the way to a release.</span><a class="button button-signal" data-cta="post-inline-start" href="/cloud/login">Try Orbi Cloud free →</a></aside>
+<p>I&#39;m Larry 🍀 Orbi, the creator of Orbi. With either CLI, checking the agent&#39;s work is on you, whether you watched the run or scripted it. Orbi takes that part on too: describe a change in a sentence, Orbi drafts the GitHub Issue from your code, implements it in its own working copy and runs your tests, a separate session reviews the change and sends it back for repair if it falls short, and Orbi merges once that review and your CI both pass. If what you want is to hand off a task and get a reviewed, merged pull request back, <a href="/cloud/?ref=blog-oc-vs-cc">try Orbi Cloud on your own repository: 14 days, no card</a>. Its engine is Pi, an open-source coding agent CLI.</p>
+<h2 id="opencode-vs-claude-code-at-a-glance">OpenCode vs Claude Code at a glance</h2>
+<p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col"><strong>Orbi Cloud</strong></th>
+<th scope="col">OpenCode</th>
+<th scope="col">Claude Code</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">Price</th>
+<td><strong><a href="/cloud/?ref=blog-oc-vs-cc">Solo US$29/month; try it 14 days, no card</a></strong></td>
+<td>Free (MIT); Go $10-40/month; Console pay-as-you-go</td>
+<td>No free tier; Pro $20, Max $100, Ultra $200; or API billing</td>
+</tr>
+<tr>
+<th scope="row">Model access</th>
+<td><strong>Monthly model usage included in the plan</strong></td>
+<td>200+ providers, local models, ChatGPT/Copilot sign-in</td>
+<td>Claude models; Bedrock, Google Cloud, Foundry</td>
+</tr>
+<tr>
+<th scope="row">License</th>
+<td><strong>Engine open source under AGPL-3.0</strong></td>
+<td>MIT</td>
+<td>Proprietary</td>
+</tr>
+<tr>
+<th scope="row">Where it runs</th>
+<td><strong>Hosted; works through GitHub Issues and pull requests</strong></td>
+<td>Terminal CLI, desktop apps, web; phone apps to steer sessions</td>
+<td>Terminal, VS Code, JetBrains, desktop, web; phone app to steer sessions</td>
+</tr>
+<tr>
+<th scope="row">Who checks the result</th>
+<td><strong>A separate review session, then your CI, before anything merges</strong></td>
+<td>You; blocked work still exited 0 in my runs</td>
+<td>You; blocked work still exited 0 in my runs</td>
+</tr>
+<tr>
+<th scope="row">Best for</th>
+<td><strong>Handing off a task and getting a reviewed, merged pull request back</strong></td>
+<td>Model choice, local models, a free start</td>
+<td>Claude models inside a plan you already pay for</td>
+</tr>
+</tbody></table></div>
+<p>The price, model access, license and where-it-runs rows come from vendor pages checked 10 December 2026. In the &quot;who checks&quot; row, the OpenCode and Claude Code cells come from the unattended runs described below, and the Orbi cell is from the Orbi Cloud page. The token counts in the tables further down are my own measurements.</p>
+<h2 id="price-what-opencode-and-claude-code-cost">Price: what OpenCode and Claude Code cost</h2>
+<p>OpenCode is free. Its <a href="https://opencode.ai/product">product FAQ</a> says &quot;OpenCode is 100% free to use. It also comes with a set of free models,&quot; and the <a href="https://opencode.ai/">homepage</a> says those free models need no account. Paid options sit on top: Go $10/month, Go Plus $40/month, Go Teams $20 per member per month; the <a href="https://opencode.ai/docs/console/go/">Go docs</a> put the 5-hour limit at 20% of the monthly quota and the weekly limit at 50%. <a href="https://opencode.ai/docs/console/models/">Console models</a> use pay-as-you-go pricing, and any provider you connect bills you directly.</p>
+<p>Claude Code has no free tier of its own. It is <a href="https://claude.com/pricing">included in all paid Claude plans</a> and shares one usage pool with Claude chat; Max carries 5× Pro&#39;s usage, and Ultra 10× Pro&#39;s weekly usage. You can also bill through a Console account: Anthropic&#39;s <a href="https://code.claude.com/docs/en/costs">costs doc</a> reports an enterprise average of about $13 per developer per active day, or $150-250 per developer per month.</p>
+<p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">Plan</th>
+<th scope="col">Price</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">OpenCode (free)</th>
+<td>$0, free built-in models, no account</td>
+</tr>
+<tr>
+<th scope="row">OpenCode Go / Go Plus / Go Teams</th>
+<td>$10 a month / $40 a month / $20 per member a month</td>
+</tr>
+<tr>
+<th scope="row">OpenCode Console models</th>
+<td>Pay-as-you-go</td>
+</tr>
+<tr>
+<th scope="row">Claude Pro</th>
+<td>$20/month, or $17/month billed annually ($200 up front)</td>
+</tr>
+<tr>
+<th scope="row">Claude Max</th>
+<td>$100/month</td>
+</tr>
+<tr>
+<th scope="row">Claude Ultra</th>
+<td>$200/month</td>
+</tr>
+<tr>
+<th scope="row">Claude Code API billing</th>
+<td>Usage-based; enterprise average $13 per developer per active day</td>
+</tr>
+</tbody></table></div>
+<p>In my runs, default Claude Code sent 1.9-3.0× OpenCode&#39;s input tokens on the same model, which matters when you pay per token. That is an input-token comparison, not a billing ratio.</p>
+<p>For reference, <a href="/cloud/?ref=blog-oc-vs-cc">Orbi Cloud</a> Solo is $29 a month, a fixed price with no overage bills (when a month&#39;s allowance runs out, new deliveries pause), and you can try it for 14 days with no card (checked on orbi.build the same day). I did not test any of these prices with paid accounts; the plans and numbers above come from vendor pages checked 10 December 2026.</p>
+<h2 id="model-access-any-provider-vs-claude-models">Model access: any provider vs Claude models</h2>
+<p>OpenCode reaches <a href="https://opencode.ai/">200+ providers through models.dev</a>, including local models. Its <a href="https://opencode.ai/docs/providers/">providers docs</a> list subscription sign-in for ChatGPT Plus/Pro and GitHub Copilot, with Google AI Ultra sign-in as a pilot. Since v2.2.3 it also ships a built-in Claude Agent provider, covered below.</p>
+<p>Claude Code runs <a href="https://code.claude.com/docs/en/model-config">Claude models</a>, selected with <code class="post-code--single">/model</code>, <code class="post-code--single">--model</code> or <code class="post-code--single">ANTHROPIC_MODEL</code>, with the usual aliases (opus, sonnet, haiku, fable). It also runs through <a href="https://code.claude.com/docs/en/third-party-integrations">Amazon Bedrock, Google Cloud Agent Platform and Microsoft Foundry</a>. Anthropic <a href="https://code.claude.com/docs/en/llm-gateway">does not support</a> routing Claude Code to non-Claude models through a gateway. For running these tools against your own model server, see the local-LLM section below.</p>
+<h3 id="can-i-use-a-claude-subscription-in-opencode">Can I use a Claude subscription in OpenCode?</h3>
+<p>This part comes from published sources; I did not test subscription sign-in. Anthropic&#39;s <a href="https://code.claude.com/docs/en/legal-and-compliance#authentication-and-credential-use">Authentication and credential use</a> says subscription OAuth supports &quot;ordinary use of Claude Code and other native Anthropic applications&quot; and prohibits third-party applications from offering Claude.ai login or routing requests through plan credentials.</p>
+<p>OpenCode removed its Claude Pro/Max login in <a href="https://github.com/anomalyco/opencode/pull/18186">PR 18186, &quot;anthropic legal requests&quot;</a>, merged 19 March 2026. OpenCode&#39;s <a href="https://opencode.ai/v1/docs/providers/">V1 docs</a> say third-party plugins can add Claude Pro/Max models and that &quot;Anthropic explicitly prohibits this&quot;; OpenCode stopped bundling them as of 1.3.0. The old <code class="post-code--single">/docs/providers/</code> URL now serves the V2 docs, which no longer carry that sentence.</p>
+<p>Since v2.2.3 (30 October 2026), OpenCode ships a built-in <a href="https://opencode.ai/docs/claude-agent/">Claude Agent provider</a> that runs the Claude Code installed and signed in on your machine (Claude Code 2.1.248 or later). That is not a Claude login inside OpenCode: it drives the Claude Code you already installed and signed in to. In that mode, &quot;Claude Code calls the model, and OpenCode does everything else.&quot; OpenCode&#39;s page says a subscription login shows no cost because the plan covers it, and that Claude Code settings, CLAUDE.md files, hooks, MCP servers, skills and memory are not loaded. Anthropic&#39;s page, for its part, says its restrictions do not &quot;prevent an end user from signing in to the unmodified Claude Code binary with their own Claude subscription.&quot;</p>
+<p>I did not test Claude Agent, and Anthropic&#39;s page does not name OpenCode, so read both pages before relying on this route. The 2 November version of this post missed Claude Agent, which has existed since 2.2.3.</p>
+<h2 id="memory-and-project-rules-claude-md-and-agents-md">Memory and project rules: CLAUDE.md and AGENTS.md</h2>
+<p>In my runs of 2.2.5, OpenCode did not load a project <code class="post-code--single">CLAUDE.md</code> or <code class="post-code--single">~/.claude/CLAUDE.md</code> asking it to append <code class="post-code--single">ZEBRA-MARKER</code>. The reply stayed <code class="post-code--single">OK</code>, and the main request stayed at 5,376 tokens with the home file and 5,378 with the project file (a longer directory path), so the file never reached the prompt.</p>
+<p>A project <code class="post-code--single">AGENTS.md</code> worked as a positive control: OpenCode appended <code class="post-code--single">ZEBRA-MARKER</code>. Claude Code followed the project <code class="post-code--single">CLAUDE.md</code> instruction too. If you move from Claude Code to OpenCode 2, put project rules in <code class="post-code--single">AGENTS.md</code>.</p>
+<p>That advice stands, with one update. Release <a href="https://github.com/anomalyco/opencode/releases/tag/v2.3.1">v2.3.1</a> (18 November 2026) says OpenCode &quot;again reads <code class="post-code--single">CLAUDE.md</code> in any directory that has no <code class="post-code--single">AGENTS.md</code>&quot;, and falls back to <code class="post-code--single">~/.claude/CLAUDE.md</code> when the global <code class="post-code--single">AGENTS.md</code> is missing; the <a href="https://opencode.ai/docs/instructions/">instructions doc</a> describes the behavior, and <code class="post-code--single">OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1</code> turns every <code class="post-code--single">CLAUDE.md</code> read off. I have not re-run this on 2.3.1 or later, for the install reason in the intro, so if you depend on it, test with a marker line as I did.</p>
+<p>On the Claude Code side, the <a href="https://code.claude.com/docs/en/memory">memory docs</a> say v2.1.277 and later read <code class="post-code--single">AGENTS.md</code> when there is no <code class="post-code--single">CLAUDE.md</code>, and read only <code class="post-code--single">CLAUDE.md</code> when both exist. My run of 2.1.331 on 10 December 2026, against a local model, one run per row:</p>
+<p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">Files in the directory</th>
+<th scope="col">Reply to &quot;Reply with exactly OK&quot;</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row"><code class="post-code--single">AGENTS.md</code> only</th>
+<td><code class="post-code--spaced">OK ZEBRA-MARKER</code></td>
+</tr>
+<tr>
+<th scope="row"><code class="post-code--single">CLAUDE.md</code> only</th>
+<td><code class="post-code--spaced">OK YAK-MARKER</code></td>
+</tr>
+<tr>
+<th scope="row">Both files</th>
+<td><code class="post-code--spaced">OK YAK-MARKER</code> (only the <code class="post-code--single">CLAUDE.md</code> instruction)</td>
+</tr>
+<tr>
+<th scope="row">Neither</th>
+<td><code class="post-code--single">OK</code></td>
+</tr>
+</tbody></table></div>
+<p>Claude Code also has <a href="https://code.claude.com/docs/en/memory">auto memory</a>: it writes its own notes, on by default for local sessions, and loads the first 200 lines or 25KB of <code class="post-code--single">MEMORY.md</code>, whichever comes first, at the start of each session. I found no equivalent page in OpenCode&#39;s <a href="https://opencode.ai/docs/">docs index</a>; the persistent guidance it documents is <code class="post-code--single">AGENTS.md</code> plus the <a href="https://opencode.ai/docs/instructions/"><code class="post-code--single">instructions</code> array</a>, which accepts files, globs and URLs. I read both docs; I did not test either memory feature.</p>
+<h2 id="extensions-plugins-mcp-servers-and-skills">Extensions: plugins, MCP servers and skills</h2>
+<p>Both tools support MCP servers, plugins and SKILL.md skills. The two add commands I ran on 10 December 2026:</p>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="language-bash" data-copy-source>opencode mcp add context7 --url https://mcp.context7.com/mcp
+claude mcp add --transport http --scope project context7 https://mcp.context7.com/mcp
+</code></pre></div>
+<p>OpenCode wrote <code class="post-code--single">opencode.json</code> with <code class="post-code--single">mcp.servers.context7</code> set to <code class="post-code--spaced">{type: remote, url}</code>. Claude Code wrote <code class="post-code--single">.mcp.json</code> with <code class="post-code--single">mcpServers.context7</code> set to <code class="post-code--spaced">{type: http, url}</code>, and <code class="post-code--spaced">claude mcp list</code> then showed the server as &quot;Pending approval (run <code class="post-code--single">claude</code> to approve)&quot;. On OpenCode 2.2.5, <code class="post-code--spaced">opencode mcp list</code> right after the add printed &quot;No MCP servers configured&quot;, both with and without <code class="post-code--single">--standalone</code>, and the same held for a <code class="post-code--single">--global</code> server. The entry was in the config file each time, so look at the file itself if <code class="post-code--single">list</code> comes back empty; I could not check 2.5.1. I did not have a model call an MCP tool in either tool.</p>
+<p>For plugins, OpenCode takes a <a href="https://opencode.ai/docs/plugins/"><code class="post-code--single">plugins</code> array</a> of npm packages or local directories and auto-discovers <code class="post-code--single">.opencode/plugins/</code>. Claude Code <a href="https://code.claude.com/docs/en/plugins/overview">plugins</a> bundle skills, agents, hooks and MCP servers into one directory, mostly from a marketplace, installed with <code class="post-code--single">/plugin</code>. Skills live in <code class="post-code--single">.opencode/skills/</code> for OpenCode, which also reads <code class="post-code--single">.claude/skills</code> and <code class="post-code--single">.agents/skills</code>; Claude Code reads <a href="https://code.claude.com/docs/en/skills"><code class="post-code--single">SKILL.md</code> files in <code class="post-code--single">.claude/skills/</code></a>, with custom commands folded into skills. This section is from docs; I did not load a plugin or a skill in either tool.</p>
+<p>The default tool sets show up in my measurements below: default Claude Code exposed 21 tools on the no-op prompt against OpenCode&#39;s 12, and <code class="post-code--single">--bare</code> skips plugins, skills and MCP servers. I did not isolate the token cost of a plugin, a skill or an MCP server.</p>
+<h2 id="desktop-app-and-ide-support">Desktop app and IDE support</h2>
+<p>Apart from the two CLIs, nothing in this section was installed or opened: I ran everything headless on a command-line machine, so every row except the terminal one comes from vendor docs checked 10 December 2026.</p>
+<p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">Surface</th>
+<th scope="col">OpenCode</th>
+<th scope="col">Claude Code</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">Terminal</th>
+<td>CLI (<code class="post-code--spaced">opencode run</code>)</td>
+<td>CLI (<code class="post-code--spaced">claude -p</code>)</td>
+</tr>
+<tr>
+<th scope="row">Desktop app</th>
+<td><a href="https://opencode.ai/">macOS, Windows, Linux</a> (.deb/.rpm/AppImage)</td>
+<td>macOS, Windows (x64/ARM64), beta on Ubuntu/Debian; needs a paid subscription</td>
+</tr>
+<tr>
+<th scope="row">VS Code family</th>
+<td>Extension instructions only in the <a href="https://opencode.ai/v1/docs/ide/">V1 docs</a> (VS Code, Cursor, Windsurf, VSCodium)</td>
+<td><a href="https://code.claude.com/docs/en/vs-code">VS Code extension</a>, which also installs into Cursor</td>
+</tr>
+<tr>
+<th scope="row">JetBrains</th>
+<td>Not listed in the docs I checked</td>
+<td><a href="https://code.claude.com/docs/en/jetbrains">Plugin</a> for IntelliJ IDEA, PyCharm, Android Studio, WebStorm, PhpStorm, GoLand; needs the CLI separately</td>
+</tr>
+<tr>
+<th scope="row">Web</th>
+<td>Web interface via <a href="https://opencode.ai/docs/cli/web/"><code class="post-code--spaced">opencode pair</code></a></td>
+<td><a href="https://code.claude.com/docs/en/overview">Web</a></td>
+</tr>
+<tr>
+<th scope="row">Mobile</th>
+<td>iPhone and Android apps to start, steer and approve sessions</td>
+<td>The <a href="https://code.claude.com/docs/en/mobile">Claude app</a> for iOS and Android, a client for sessions; code does not run on the phone</td>
+</tr>
+</tbody></table></div>
+<p>OpenCode also ships an SDK and an <a href="https://opencode.ai/docs/cli/acp/">ACP mode</a> that connects it to ACP clients such as Zed.</p>
 <h2 id="how-i-ran-opencode-vs-claude-code-on-one-model">How I ran OpenCode vs Claude Code on one model</h2>
-<p>OpenCode 2.2.5 is the <code class="post-code--single">@opencode/cli</code> npm package. The older <code class="post-code--single">opencode-ai</code> package was V1, at 1.19.5 when I checked.</p>
+<p>OpenCode 2.2.5 is the <code class="post-code--single">@opencode/cli</code> npm package. The older <code class="post-code--single">opencode-ai</code> package was V1, at 1.19.5 when I checked on 2 November (1.19.6 on 10 December).</p>
 <p>OpenCode used its built-in <code class="post-code--single">deepseek</code> provider: <code class="post-code--spaced">-m deepseek/deepseek-flash</code>. Claude Code used <code class="post-code--single">ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic</code>, <code class="post-code--spaced">ANTHROPIC_AUTH_TOKEN=&lt;DeepSeek key&gt;</code> and <code class="post-code--single">ANTHROPIC_MODEL=deepseek-flash</code>. For <code class="post-code--single">--bare</code>, the key went in <code class="post-code--single">ANTHROPIC_API_KEY</code>. Per the <a href="https://code.claude.com/docs/en/headless">headless docs</a>, <code class="post-code--single">--bare</code> skips auto-discovery of hooks, skills, plugins, MCP servers, auto memory and CLAUDE.md; in my runs it gave the model Bash, Edit and Read, with no Write tool. It is a lighter setup with fewer capabilities, not the same setup made cheaper.</p>
 <p>These reached the same backend model through different API formats. The counts cover each complete setup, including its tool serialization.</p>
 <p><a href="https://code.claude.com/docs/en/llm-gateway">Anthropic says</a> it &quot;doesn&#39;t support routing Claude Code to non-Claude models through any gateway&quot;. I used this route for measurement only and do not recommend it. I had no Anthropic API key and no OpenRouter credit, so there is no Claude-model run here.</p>
@@ -305,7 +515,7 @@
 </tbody></table></div>
 <p>OpenCode made a separate request without tools to name the conversation. Its system prompt began &quot;You name conversations so the user can find them later...&quot;. That added 446 input tokens even for this no-op. Counts were stable for a given working directory; the path is part of the prompt, so another directory changes them by a few tokens.</p>
 <p>For the restricted OpenCode row, I denied 8 actions: <code class="post-code--single">glob</code>, <code class="post-code--single">grep</code>, <code class="post-code--single">question</code>, <code class="post-code--single">skill</code>, <code class="post-code--single">subagent</code>, <code class="post-code--single">webfetch</code>, <code class="post-code--single">websearch</code> and <code class="post-code--single">execute</code>. Denying <code class="post-code--single">execute</code> exposed eight <code class="post-code--single">opencode_*</code> tools directly, so I had to deny <code class="post-code--single">opencode_*</code> too. OpenCode still listed <code class="post-code--single">skill</code> after I denied it, and <code class="post-code--single">opencode_worktree_remove</code> stayed despite the <code class="post-code--single">opencode_*</code> rule. The result was 6 tools, not the 4 I intended.</p>
-<p>Per main request, default Claude Code sent about 3.2× OpenCode&#39;s input: 17,394 divided by 5,376. Most of that gap is tool definitions and system prompt. Restricted to four tools, Claude Code sent 3,312, less than OpenCode&#39;s default main request. Bare exposed Bash, Edit and Read, with no Write tool.</p>
+<p>Per main request, default Claude Code sent about 3.2× OpenCode&#39;s input: 17,394 divided by 5,376. Most of that gap is tool definitions: restricted to four tools, Claude Code sent 3,312, less than OpenCode&#39;s default main request. Bare exposed Bash, Edit and Read, with no Write tool.</p>
 <h2 id="three-small-coding-tasks">Three small coding tasks</h2>
 <p>Task 1 fixed swapped minutes and seconds in <code class="post-code--single">duration.py</code>; the prompt named the file. Task 2 implemented <code class="post-code--single">top_words</code> in <code class="post-code--single">words.py</code>, also named. Task 3 used a three-file <code class="post-code--single">shop</code> package: a coupon was applied after tax instead of before it. That prompt asked the agent to find the bug without naming the file.</p>
 <p>I ran each task 3 times with OpenCode, default Claude Code and bare Claude Code. Permissions were open: OpenCode&#39;s default policy, and <code class="post-code--single">--dangerously-skip-permissions</code> for both Claude Code setups. Here, &quot;default Claude Code&quot; means its regular startup and tool list.</p>
@@ -365,12 +575,6 @@
 </tbody></table></div>
 <p>All 27 runs passed my subsequent <code class="post-code--spaced">python3 -m unittest</code> check. No run edited the tests. These toy tasks do not separate the tools on correctness, so treat them as an overhead measurement, not a benchmark.</p>
 <p>Pairing repetitions by order, default Claude Code used 1.9-3.0× OpenCode&#39;s input; bare used 0.21-0.36×. OpenCode made 5-7 requests, including the title request, against default Claude Code&#39;s 4-5. Bare made 4-6.</p>
-<h2 id="project-rules-claude-md-and-agents-md">Project rules: CLAUDE.md and AGENTS.md</h2>
-<p>In my runs of 2.2.5, OpenCode did not load a project <code class="post-code--single">CLAUDE.md</code> or <code class="post-code--single">~/.claude/CLAUDE.md</code> asking it to append <code class="post-code--single">ZEBRA-MARKER</code>. The reply stayed <code class="post-code--single">OK</code>, and the main request stayed at 5,376 tokens with the home file and 5,378 with the project file (a longer directory path), so the file never reached the prompt.</p>
-<p>A project <code class="post-code--single">AGENTS.md</code> worked as a positive control: OpenCode appended <code class="post-code--single">ZEBRA-MARKER</code>. Claude Code followed the project <code class="post-code--single">CLAUDE.md</code> instruction too. If you move from Claude Code to OpenCode 2, put project rules in <code class="post-code--single">AGENTS.md</code>.</p>
-<h2 id="can-i-use-a-claude-subscription">Can I use a Claude subscription?</h2>
-<p>This part comes from published sources; I did not test subscription sign-in. Anthropic&#39;s <a href="https://code.claude.com/docs/en/legal-and-compliance#authentication-and-credential-use">Authentication and credential use</a> says subscription OAuth supports &quot;ordinary use of Claude Code and other native Anthropic applications&quot; and prohibits third-party applications from offering Claude.ai login.</p>
-<p>OpenCode removed its Claude Pro/Max login in <a href="https://github.com/anomalyco/opencode/pull/18186">PR 18186, &quot;anthropic legal requests&quot;</a>, merged 19 March 2026. OpenCode&#39;s <a href="https://opencode.ai/docs/providers/">providers page</a> says third-party plugins can add Claude Pro/Max models and that &quot;Anthropic explicitly prohibits this&quot;; OpenCode stopped bundling them as of 1.3.0. For use Anthropic permits, a Claude subscription works only in Claude Code, and OpenCode needs an API key or another provider.</p>
 <h2 id="which-worked-for-a-local-llm">Which worked for a local LLM?</h2>
 <p>I tried ThinkingCap-Qwen3.8-27B-Q4_K_M through a llama.cpp server, with this OpenCode configuration in <code class="post-code--single">~/.config/opencode/opencode.jsonc</code>. It is the same file as the deny rule above; to use both, put <code class="post-code--single">providers</code> and <code class="post-code--single">permissions</code> side by side in one JSON object:</p>
 <div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="language-json" data-copy-source>{
@@ -388,7 +592,7 @@
 </code></pre></div>
 <p>With <code class="post-code--spaced">-m local/thinkingcap:27b</code>, OpenCode answered the no-op in 10.2 s and passed task 1 in 12.1 s, before I added the <code class="post-code--single">permissions</code> key; the <code class="post-code--single">unlink</code> run above used the file as shown.</p>
 <p>Claude Code used <code class="post-code--single">ANTHROPIC_BASE_URL=http://127.0.0.1:8080</code> and <code class="post-code--single">ANTHROPIC_MODEL=thinkingcap:27b</code>. It failed with HTTP 500 after about 3 minutes, both with regular startup and bare. The server accepted Anthropic Messages requests, but Claude Code&#39;s requests carried a system message after the start of the conversation, and this model&#39;s chat template rejected that with &quot;System message must be at the beginning&quot;. OpenCode used the OpenAI-compatible endpoint and did not hit it.</p>
-<p>With this model and template, it did not work. Other local models may behave differently: <a href="https://docs.ollama.com/integrations/claude-code">Ollama documents <code class="post-code--spaced">ollama launch claude</code></a>. Try your model before relying on it.</p>
+<p>Other local models may behave differently: <a href="https://docs.ollama.com/integrations/claude-code">Ollama documents <code class="post-code--spaced">ollama launch claude</code></a>. Try your model before relying on it. On 10 December 2026, with a different model, <code class="post-code--single">qwen4:35b</code>, on a llama.cpp server (port 8081), Claude Code 2.1.331 answered all four of my rules-file runs in the memory section above, so the November failure does not apply to every local model. Both the model and the Claude Code version changed between the two runs.</p>
 <h2 id="how-this-compares-with-another-measurement">How this compares with another measurement</h2>
 <p><a href="https://systima.ai/blog/claude-code-vs-opencode-token-overhead">Systima measured a 4.7× gap</a> with Claude Sonnet 4.5, Claude Code 2.1.207 and OpenCode 1.17.18. My per-request no-op gap was 3.2×. Different versions and models prevent a direct comparison.</p>
 <h2 id="reproduce-the-no-op">Reproduce the no-op</h2>
@@ -412,12 +616,49 @@ env -i HOME=&quot;$(mktemp -d)&quot; PATH=&quot;$PATH&quot; \
 <p>Run this way on 2 November 2026, the commands gave 3,578 input plus 1,792 cache read (5,370) for OpenCode&#39;s main request, 17,385 for Claude Code and 1,260 for <code class="post-code--single">--bare</code>. OpenCode&#39;s split between input and cache read varies with DeepSeek&#39;s prefix cache, so compare the sum. That is within a few tokens of the table: both tools put the working-directory path in the prompt, and the temporary path was shorter.</p>
 <p>OpenCode&#39;s own <code class="post-code--single">step_finish</code> numbers exclude the title request. Add input and cache read/write counts for the main request; capturing the title requires logging at the provider boundary as I did.</p>
 <p>To repeat bare, add <code class="post-code--single">--bare</code> to the Claude Code command and replace <code class="post-code--single">ANTHROPIC_AUTH_TOKEN</code> with <code class="post-code--single">ANTHROPIC_API_KEY</code>.</p>
-<h2 id="which-one-i-d-use">Which one I&#39;d use</h2>
+<h2 id="claude-code-vs-opencode-which-should-you-choose">Claude Code vs OpenCode: which should you choose</h2>
 <p>In my runs, default Claude Code <code class="post-code--single">-p</code> blocked the deletion but printed <code class="post-code--single">.env</code>; OpenCode did the opposite. I&#39;d use Claude Code if I had a Claude subscription, and I would still add rules for secrets.</p>
 <p>I&#39;d use OpenCode for model choice and local models. For scripts, I&#39;d redirect stdin with <code class="post-code--spaced">&lt; /dev/null</code> and configure explicit deny rules. Either way, check the tests and diff instead of trusting exit 0; inspect Claude Code&#39;s <code class="post-code--single">permission_denials</code> too.</p>
-<p>In <a href="/cloud/?ref=blog-oc-vs-cc">Orbi Cloud</a>, Pi implements the Issue, a second Pi session reviews it, and merge gates that include the tests decide whether it lands.</p>
+<p>By situation:</p>
+<ul>
+<li><strong>Choose <a href="/cloud/?ref=blog-oc-vs-cc">Orbi Cloud</a> if you want to hand off the task and get a reviewed, merged pull request back. Pi implements the Issue, a second Pi session reviews it, and merge gates that include the tests decide whether it lands. Try it on your repository: 14 days, no card.</strong></li>
+<li>Choose OpenCode if:<ul>
+<li>you want model choice across 200+ providers, including local models;</li>
+<li>you want an MIT-licensed tool that starts free, with built-in models and no account;</li>
+<li>you sign in with ChatGPT Plus/Pro or GitHub Copilot.</li>
+</ul>
+</li>
+<li>Choose Claude Code if:<ul>
+<li>you already pay for a Claude plan; Claude Code is included;</li>
+<li>you want the JetBrains plugin or auto memory;</li>
+<li>you want to use your Claude subscription the way Anthropic&#39;s policy supports, inside Claude Code itself.</li>
+</ul>
+</li>
+</ul>
+<h2 id="where-orbi-fits">Where Orbi fits</h2>
+<p>Both CLIs exited 0 on blocked work in my runs, so the checking stays with you. Orbi closes that loop:</p>
+<ol>
+<li>Sign up for Orbi Cloud and install the Orbi GitHub App on the repository you pick.</li>
+<li>Describe the change in a sentence. Orbi reads your repository and drafts the Issue.</li>
+<li>Hand it off. Orbi implements it with Pi in its own working copy and runs your tests.</li>
+<li>A separate session reviews the change and sends it back for repair if it falls short.</li>
+<li>Orbi merges once CI passes on a head with the latest base. Require a review in branch protection and it waits for you.</li>
+</ol>
+<p><a href="/cloud/?ref=blog-oc-vs-cc">Try Orbi Cloud on your own repository: 14 days, no card →</a></p>
+<h2 id="faq">FAQ</h2>
+<h3 id="is-opencode-free">Is OpenCode free?</h3>
+<p>Yes. OpenCode is MIT-licensed, and its FAQ says it is &quot;100% free to use&quot; with a set of free models that need no account. Optional costs are the Go plans ($10-40 per month), pay-as-you-go Console models, and whatever a connected provider charges you.</p>
+<h3 id="can-opencode-use-claude-models-or-my-claude-subscription">Can OpenCode use Claude models or my Claude subscription?</h3>
+<p>Since v2.2.3, OpenCode&#39;s built-in Claude Agent provider runs the Claude Code installed and signed in on your machine, and OpenCode&#39;s page says a subscription login shows no cost. Anthropic&#39;s policy page does not name OpenCode, and I did not test this route, so read both pages first. Anthropic&#39;s page says its rules do not prevent an end user from signing in to the unmodified Claude Code binary with their own subscription.</p>
+<h3 id="does-opencode-read-claude-md-and-does-claude-code-read-agents-md">Does OpenCode read CLAUDE.md, and does Claude Code read AGENTS.md?</h3>
+<p>OpenCode 2.2.5 followed <code class="post-code--single">AGENTS.md</code> and ignored <code class="post-code--single">CLAUDE.md</code> when I measured it on 2 November; release v2.3.1 says it again reads <code class="post-code--single">CLAUDE.md</code> in directories with no <code class="post-code--single">AGENTS.md</code>, which I have not re-run. Claude Code 2.1.277 and later read <code class="post-code--single">AGENTS.md</code> when there is no <code class="post-code--single">CLAUDE.md</code>; my 2.1.331 run confirmed that and the rule that <code class="post-code--single">CLAUDE.md</code> wins when both exist.</p>
+<h3 id="does-opencode-have-a-desktop-app">Does OpenCode have a desktop app?</h3>
+<p>Yes, per its docs: desktop apps for macOS, Windows and Linux, iPhone and Android apps, and a web interface via <code class="post-code--spaced">opencode pair</code>. I installed and opened nothing graphical, so that row comes from vendor docs.</p>
+<h3 id="which-uses-fewer-tokens-opencode-or-claude-code">Which uses fewer tokens, OpenCode or Claude Code?</h3>
+<p>On the same model, default Claude Code sent 1.9-3.0× OpenCode&#39;s input tokens across my three coding tasks; <code class="post-code--single">--bare</code> sent 0.21-0.36× as many. These are input-token counts from one model and toy tasks, not a billing ratio, and they do not predict hard-task behavior.</p>
 <h2 id="limits">Limits</h2>
 <p>The controlled comparison covered one machine, one day, one model through DeepSeek, and toy tasks with 3 runs per setup. There was no Claude-model run. The commands reproduce the no-op; the coding fixtures are not published here. Counts apply to these versions and do not predict hard-task correctness or long sessions.</p>
+<p>The 10 December checks were single runs. Pricing, plans, subscription sign-ins and every graphical surface (desktop, mobile, IDE, web) come from vendor pages checked that day; I used no paid accounts and installed nothing graphical. The 10 December OpenCode commands ran on 2.2.5, because 2.5.1 could not run on my machine.</p>
 <aside class="post-cta">
   <h2>Orbi takes your Issues all the way to a release.</h2>
   <a class="button button-signal" data-cta="post-start" href="/cloud/login">Try Orbi Cloud free →</a>

@@ -375,9 +375,9 @@ feed of the English posts: https://orbi.build/blog/feed.xml
   https://orbi.build/blog/pi-coding-agent-vs-opencode/
 - Pi vs OpenCode：同一模型下实测 Pi coding agent (Chinese):
   https://orbi.build/zh/blog/pi-coding-agent-vs-opencode/
-- OpenCode vs Claude Code: same model, headless (English):
+- OpenCode vs Claude Code (2026): price, models, tests (English):
   https://orbi.build/blog/opencode-vs-claude-code/
-- OpenCode vs Claude Code：同一模型，无人值守实测 (Chinese):
+- OpenCode vs Claude Code（2026）：价格、模型与实测 (Chinese):
   https://orbi.build/zh/blog/opencode-vs-claude-code/
 - Pi vs Claude Code (Pi coding agent): same model (English):
   https://orbi.build/blog/pi-coding-agent-vs-claude-code/
