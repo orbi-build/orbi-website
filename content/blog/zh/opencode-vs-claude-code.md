@@ -14,7 +14,7 @@ mirror: opencode-vs-claude-code
 
 2026 年 11 月 2 日我在自己的 Linux 机器上测了这两个工具：OpenCode 2.2.5，Claude Code 2.1.281，模型同为 DeepSeek V4.1 Flash（`deepseek-flash`）。OpenCode 用默认权限，Claude Code 加 `--dangerously-skip-permissions`，27 次受控编程运行全部通过了给定的测试。默认 Claude Code 每次运行的输入 token 是 OpenCode 的 1.9–3.0 倍；加 `--bare` 后是 0.21–0.36 倍。2026 年 12 月 10 日，两边的最新版本是 OpenCode 2.5.1 和 Claude Code 2.1.337。那天我在 Claude Code 2.1.331 上重新核对了规则文件的处理，并在两个工具里各跑了一次 `mcp add`；OpenCode 这边的命令还是在 2.2.5 上跑的：我的机器禁用了 npm 安装脚本，而 2.5.1 的包要跑 postinstall，装不起来。
 
-我是 Larry 🍀 Orbi，Orbi 的创始人。用哪个 CLI，agent 干完的活都要你自己核对，不管你是守着它跑还是写了脚本。Orbi 把这一段也接了过去：一句话说要改什么，Orbi 读你的代码起草 GitHub Issue，在自己的工作副本里实现、跑你的测试，另一个会话评审改动，不达标打回去修，CI 通过才合并。如果你要的是把任务交出去、拿回一个评审过、合并好的 PR，[在自己的仓库上试用 Orbi Cloud：14 天，不用绑卡](/zh/cloud/?ref=blog-oc-vs-cc)。它的引擎是开源编程 agent 命令行工具 Pi。
+我是 Larry 🍀 Orbi，Orbi 的创始人。用哪个 CLI，agent 干完的活都要你自己核对，不管你是守着它跑还是写了脚本。Orbi 把这一段也接了过去：一句话说要改什么，Orbi 读你的代码起草 GitHub Issue，在自己的工作副本里实现、跑你的测试，另一个会话评审改动，不达标打回去修，评审和你的 CI 都通过才合并。如果你要的是把任务交出去、拿回一个评审过、合并好的 PR，[在自己的仓库上试用 Orbi Cloud：14 天，不用绑卡](/zh/cloud/?ref=blog-oc-vs-cc)。它的引擎是开源编程 agent 命令行工具 Pi。
 
 ## OpenCode vs Claude Code 一表看懂
 
@@ -23,7 +23,7 @@ mirror: opencode-vs-claude-code
 | 价格 | **[Solo 每月 $29；试用 14 天，不用绑卡](/zh/cloud/?ref=blog-oc-vs-cc)** | 免费（MIT）；Go 每月 $10-40；Console 按量付费 | 无免费档；Pro $20、Max $100、Ultra $200；或用 API 计费 |
 | 模型接入 | **套餐内含每月模型用量** | 200 多个提供商、本地模型、ChatGPT/Copilot 登录 | Claude 模型；Bedrock、Google Cloud、Foundry |
 | 许可证 | **引擎开源，AGPL-3.0** | MIT | 专有 |
-| 在哪运行 | **托管；通过 GitHub Issue 和 PR 干活** | 终端 CLI、桌面应用、手机应用、网页 | 终端、VS Code、JetBrains、桌面、网页 |
+| 在哪运行 | **托管；通过 GitHub Issue 和 PR 干活** | 终端 CLI、桌面应用、网页；手机应用可遥控会话 | 终端、VS Code、JetBrains、桌面、网页；手机应用可遥控会话 |
 | 谁来核对结果 | **独立的评审会话，之后过你的 CI，才合并** | 你；我的运行里被拦的活也以 0 退出 | 你；我的运行里被拦的活也以 0 退出 |
 | 适合谁 | **把任务交出去，拿回评审过、已合并的 PR** | 选模型、本地模型、免费起步 | 已付费套餐里用 Claude 模型 |
 
@@ -47,7 +47,7 @@ Claude Code 没有自己的免费档。它[包含在所有付费 Claude 套餐�
 
 在我的运行里，同一个模型上默认 Claude Code 的输入 token 是 OpenCode 的 1.9–3.0 倍，按 token 付费时这一点有影响。这是输入 token 的比较，不能当成账单比例。
 
-作为参照，[Orbi Cloud](/zh/cloud/?ref=blog-oc-vs-cc) Solo 档每月 $29，固定价格，没有超额账单，可以先试用 14 天，不用绑卡（同一天在 orbi.build 核对）。这些价格我都没有用付费账号实测；上面的套餐和数字来自 2026 年 12 月 10 日核对的官方页面。
+作为参照，[Orbi Cloud](/zh/cloud/?ref=blog-oc-vs-cc) Solo 档每月 $29，固定价格，没有超额账单（当月用量用完后，新的交付会暂停），可以先试用 14 天，不用绑卡（同一天在 orbi.build 核对）。这些价格我都没有用付费账号实测；上面的套餐和数字来自 2026 年 12 月 10 日核对的官方页面。
 
 ## 模型接入：随便选提供商还是只用 Claude 模型
 
@@ -61,7 +61,7 @@ Claude Code 跑 [Claude 模型](https://code.claude.com/docs/en/model-config)，
 
 OpenCode 在 [PR 18186，"anthropic legal requests"](https://github.com/anomalyco/opencode/pull/18186) 中移除了 Claude Pro/Max 登录，该 PR 于 2026 年 3 月 19 日合并。OpenCode 的 [V1 文档](https://opencode.ai/v1/docs/providers/)说，第三方插件可以添加 Claude Pro/Max 模型，但 "Anthropic explicitly prohibits this"；OpenCode 从 1.3.0 起不再捆绑它们。旧的 `/docs/providers/` 网址现在指向 V2 文档，那里已经没有这句话了。
 
-从 v2.2.3（2026 年 10 月 30 日）起，OpenCode 内置了 [Claude Agent 提供商](https://opencode.ai/docs/claude-agent/)，调用你机器上已安装、已登录的 Claude Code（要求 2.1.248 或更新）。那个模式下，"Claude Code calls the model, and OpenCode does everything else." OpenCode 的页面说，订阅登录不显示费用，因为套餐已经覆盖；Claude Code 的设置、CLAUDE.md 文件、hooks、MCP 服务器、技能和记忆都不会加载。Anthropic 的页面则说，它的限制不 "prevent an end user from signing in to the unmodified Claude Code binary with their own Claude subscription."
+从 v2.2.3（2026 年 10 月 30 日）起，OpenCode 内置了 [Claude Agent 提供商](https://opencode.ai/docs/claude-agent/)，调用你机器上已安装、已登录的 Claude Code（要求 2.1.248 或更新）。这不是在 OpenCode 里登录 Claude：它驱动的是你已经装好、登录好的 Claude Code。那个模式下，"Claude Code calls the model, and OpenCode does everything else." OpenCode 的页面说，订阅登录不显示费用，因为套餐已经覆盖；Claude Code 的设置、CLAUDE.md 文件、hooks、MCP 服务器、技能和记忆都不会加载。Anthropic 的页面则说，它的限制不 "prevent an end user from signing in to the unmodified Claude Code binary with their own Claude subscription."
 
 Claude Agent 我没有测，Anthropic 的页面也没有点名 OpenCode，依赖这条路之前先把两边页面都读一遍。本文 11 月 2 日的版本漏掉了 Claude Agent，它从 2.2.3 起就有。
 
@@ -82,7 +82,7 @@ Claude Code 这边，[memory 文档](https://code.claude.com/docs/en/memory)说 
 | 两个文件都有 | `OK YAK-MARKER`（只执行 `CLAUDE.md` 的指令） |
 | 都没有 | `OK` |
 
-Claude Code 还有[自动记忆](https://code.claude.com/docs/en/memory)：它自己写笔记，本地会话默认开启，每次会话开始加载 `MEMORY.md` 的前 200 行或 25KB，以先到者为准。OpenCode 的[文档索引](https://opencode.ai/docs/)没有对应的页面；那边的持久指引是 `AGENTS.md` 加 [`instructions` 数组](https://opencode.ai/docs/instructions/)，接受文件、glob 和 URL。两份文档我都读了，两种记忆功能我都没测。
+Claude Code 还有[自动记忆](https://code.claude.com/docs/en/memory)：它自己写笔记，本地会话默认开启，每次会话开始加载 `MEMORY.md` 的前 200 行或 25KB，以先到者为准。在 OpenCode 的[文档索引](https://opencode.ai/docs/)里我没找到对应的页面；它文档里写到的持久指引是 `AGENTS.md` 加 [`instructions` 数组](https://opencode.ai/docs/instructions/)，接受文件、glob 和 URL。两份文档我都读了，两种记忆功能我都没测。
 
 ## 扩展：插件、MCP 服务器和技能
 
@@ -93,7 +93,7 @@ opencode mcp add context7 --url https://mcp.context7.com/mcp
 claude mcp add --transport http --scope project context7 https://mcp.context7.com/mcp
 ```
 
-OpenCode 写入了 `opencode.json`，`mcp.servers.context7` 是 `{type: remote, url}`。Claude Code 写入了 `.mcp.json`，`mcpServers.context7` 是 `{type: http, url}`，之后 `claude mcp list` 显示这个服务器 "Pending approval (run `claude` to approve)"。在 OpenCode 2.2.5 上，添加之后马上跑 `opencode mcp list` 打印的是 "No MCP servers configured"，加不加 `--standalone` 都一样，`--global` 的服务器也一样；2.5.1 我没法核对。两个工具里我都还没有让模型调用过 MCP 工具。
+OpenCode 写入了 `opencode.json`，`mcp.servers.context7` 是 `{type: remote, url}`。Claude Code 写入了 `.mcp.json`，`mcpServers.context7` 是 `{type: http, url}`，之后 `claude mcp list` 显示这个服务器 "Pending approval (run `claude` to approve)"。在 OpenCode 2.2.5 上，添加之后马上跑 `opencode mcp list` 打印的是 "No MCP servers configured"，加不加 `--standalone` 都一样，`--global` 的服务器也一样。每次配置文件里都有这一项，所以 `list` 显示为空时直接看文件；2.5.1 我没法核对。两个工具里我都还没有让模型调用过 MCP 工具。
 
 插件方面，OpenCode 接受 [`plugins` 数组](https://opencode.ai/docs/plugins/)，里面是 npm 包或本地目录，还会自动发现 `.opencode/plugins/`。Claude Code 的[插件](https://code.claude.com/docs/en/plugins/overview)把技能、agents、hooks 和 MCP 服务器打进一个目录，多数来自插件市场，用 `/plugin` 安装。技能在 OpenCode 放 `.opencode/skills/`，它也读 `.claude/skills` 和 `.agents/skills`；Claude Code 读 [`.claude/skills/` 里的 `SKILL.md`](https://code.claude.com/docs/en/skills)，自定义命令并入了技能。这一节来自文档；插件和技能我都没有在两个工具里加载过。
 
@@ -101,7 +101,7 @@ OpenCode 写入了 `opencode.json`，`mcp.servers.context7` 是 `{type: remote, 
 
 ## 桌面端与 IDE 支持
 
-这一节没有安装或打开任何东西：我在命令行机器上全程 headless 运行，每一行都来自 2026 年 12 月 10 日核对的官方文档。
+除了两个命令行工具，这一节没有安装或打开任何东西：我在命令行机器上全程 headless 运行，除终端那一行外，每一行都来自 2026 年 12 月 10 日核对的官方文档。
 
 | 平台 | OpenCode | Claude Code |
 |---|---|---|
@@ -110,7 +110,7 @@ OpenCode 写入了 `opencode.json`，`mcp.servers.context7` 是 `{type: remote, 
 | VS Code 系 | 扩展说明只在 [V1 文档](https://opencode.ai/v1/docs/ide/)里（VS Code、Cursor、Windsurf、VSCodium） | [VS Code 扩展](https://code.claude.com/docs/en/vs-code)，也能装进 Cursor |
 | JetBrains | 我核对的文档里没有列出 | [插件](https://code.claude.com/docs/en/jetbrains)支持 IntelliJ IDEA、PyCharm、Android Studio、WebStorm、PhpStorm、GoLand；需要另装 CLI |
 | 网页 | 通过 [`opencode pair`](https://opencode.ai/docs/cli/web/) 的网页界面 | [Web](https://code.claude.com/docs/en/overview) |
-| 手机 | iPhone 和 Android 应用 | 这次没有核对 |
+| 手机 | iPhone 和 Android 应用，可发起、跟进和批准会话 | iOS 和 Android 的 [Claude 应用](https://code.claude.com/docs/en/mobile)，是会话的客户端，代码不在手机上跑 |
 
 OpenCode 还有 SDK 和 [ACP 模式](https://opencode.ai/docs/cli/acp/)，能把它接进 Zed 这类 ACP 客户端。
 

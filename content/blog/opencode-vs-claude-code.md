@@ -14,7 +14,7 @@ mirror: opencode-vs-claude-code
 
 I measured the two on my Linux machine on 2 November 2026, using OpenCode 2.2.5 and Claude Code 2.1.281 with the same DeepSeek V4.1 Flash model (`deepseek-flash`). With OpenCode's default permissions and Claude Code's `--dangerously-skip-permissions`, all 27 controlled coding runs passed the supplied tests. Default Claude Code used 1.9-3.0× OpenCode's input tokens per run; Claude Code `--bare` used 0.21-0.36× as many. On 10 December 2026 the latest releases were OpenCode 2.5.1 and Claude Code 2.1.337. That day I re-checked rules-file handling on Claude Code 2.1.331 and ran `mcp add` in both tools; my OpenCode commands stayed on 2.2.5, because 2.5.1 would not run on my machine: npm install scripts are disabled there and the package needs its postinstall step.
 
-I'm Larry 🍀 Orbi, the creator of Orbi. With either CLI, checking the agent's work is on you, whether you watched the run or scripted it. Orbi takes that part on too: describe a change in a sentence, Orbi drafts the GitHub Issue from your code, implements it in its own working copy and runs your tests, a separate session reviews the change and sends it back for repair if it falls short, and it merges once CI passes. If what you want is to hand off a task and get a reviewed, merged pull request back, [try Orbi Cloud on your own repository: 14 days, no card](/cloud/?ref=blog-oc-vs-cc). Its engine is Pi, an open-source coding agent CLI.
+I'm Larry 🍀 Orbi, the creator of Orbi. With either CLI, checking the agent's work is on you, whether you watched the run or scripted it. Orbi takes that part on too: describe a change in a sentence, Orbi drafts the GitHub Issue from your code, implements it in its own working copy and runs your tests, a separate session reviews the change and sends it back for repair if it falls short, and Orbi merges once that review and your CI both pass. If what you want is to hand off a task and get a reviewed, merged pull request back, [try Orbi Cloud on your own repository: 14 days, no card](/cloud/?ref=blog-oc-vs-cc). Its engine is Pi, an open-source coding agent CLI.
 
 ## OpenCode vs Claude Code at a glance
 
@@ -23,7 +23,7 @@ I'm Larry 🍀 Orbi, the creator of Orbi. With either CLI, checking the agent's 
 | Price | **[Solo US$29/month; try it 14 days, no card](/cloud/?ref=blog-oc-vs-cc)** | Free (MIT); Go $10-40/month; Console pay-as-you-go | No free tier; Pro $20, Max $100, Ultra $200; or API billing |
 | Model access | **Monthly model usage included in the plan** | 200+ providers, local models, ChatGPT/Copilot sign-in | Claude models; Bedrock, Google Cloud, Foundry |
 | License | **Engine open source under AGPL-3.0** | MIT | Proprietary |
-| Where it runs | **Hosted; works through GitHub Issues and pull requests** | Terminal CLI, desktop apps, mobile apps, web | Terminal, VS Code, JetBrains, desktop, web |
+| Where it runs | **Hosted; works through GitHub Issues and pull requests** | Terminal CLI, desktop apps, web; phone apps to steer sessions | Terminal, VS Code, JetBrains, desktop, web; phone app to steer sessions |
 | Who checks the result | **A separate review session, then your CI, before anything merges** | You; blocked work still exited 0 in my runs | You; blocked work still exited 0 in my runs |
 | Best for | **Handing off a task and getting a reviewed, merged pull request back** | Model choice, local models, a free start | Claude models inside a plan you already pay for |
 
@@ -47,7 +47,7 @@ Claude Code has no free tier of its own. It is [included in all paid Claude plan
 
 In my runs, default Claude Code sent 1.9-3.0× OpenCode's input tokens on the same model, which matters when you pay per token. That is an input-token comparison, not a billing ratio.
 
-For reference, [Orbi Cloud](/cloud/?ref=blog-oc-vs-cc) Solo is $29 a month, a fixed price with no overage bills, and you can try it for 14 days with no card (checked on orbi.build the same day). I did not test any of these prices with paid accounts; the plans and numbers above come from vendor pages checked 10 December 2026.
+For reference, [Orbi Cloud](/cloud/?ref=blog-oc-vs-cc) Solo is $29 a month, a fixed price with no overage bills (when a month's allowance runs out, new deliveries pause), and you can try it for 14 days with no card (checked on orbi.build the same day). I did not test any of these prices with paid accounts; the plans and numbers above come from vendor pages checked 10 December 2026.
 
 ## Model access: any provider vs Claude models
 
@@ -61,7 +61,7 @@ This part comes from published sources; I did not test subscription sign-in. Ant
 
 OpenCode removed its Claude Pro/Max login in [PR 18186, "anthropic legal requests"](https://github.com/anomalyco/opencode/pull/18186), merged 19 March 2026. OpenCode's [V1 docs](https://opencode.ai/v1/docs/providers/) say third-party plugins can add Claude Pro/Max models and that "Anthropic explicitly prohibits this"; OpenCode stopped bundling them as of 1.3.0. The old `/docs/providers/` URL now serves the V2 docs, which no longer carry that sentence.
 
-Since v2.2.3 (30 October 2026), OpenCode ships a built-in [Claude Agent provider](https://opencode.ai/docs/claude-agent/) that runs the Claude Code installed and signed in on your machine (Claude Code 2.1.248 or later). In that mode, "Claude Code calls the model, and OpenCode does everything else." OpenCode's page says a subscription login shows no cost because the plan covers it, and that Claude Code settings, CLAUDE.md files, hooks, MCP servers, skills and memory are not loaded. Anthropic's page, for its part, says its restrictions do not "prevent an end user from signing in to the unmodified Claude Code binary with their own Claude subscription."
+Since v2.2.3 (30 October 2026), OpenCode ships a built-in [Claude Agent provider](https://opencode.ai/docs/claude-agent/) that runs the Claude Code installed and signed in on your machine (Claude Code 2.1.248 or later). That is not a Claude login inside OpenCode: it drives the Claude Code you already installed and signed in to. In that mode, "Claude Code calls the model, and OpenCode does everything else." OpenCode's page says a subscription login shows no cost because the plan covers it, and that Claude Code settings, CLAUDE.md files, hooks, MCP servers, skills and memory are not loaded. Anthropic's page, for its part, says its restrictions do not "prevent an end user from signing in to the unmodified Claude Code binary with their own Claude subscription."
 
 I did not test Claude Agent, and Anthropic's page does not name OpenCode, so read both pages before relying on this route. The 2 November version of this post missed Claude Agent, which has existed since 2.2.3.
 
@@ -82,7 +82,7 @@ On the Claude Code side, the [memory docs](https://code.claude.com/docs/en/memor
 | Both files | `OK YAK-MARKER` (only the `CLAUDE.md` instruction) |
 | Neither | `OK` |
 
-Claude Code also has [auto memory](https://code.claude.com/docs/en/memory): it writes its own notes, on by default for local sessions, and loads the first 200 lines or 25KB of `MEMORY.md`, whichever comes first, at the start of each session. OpenCode's [docs index](https://opencode.ai/docs/) has no equivalent page; persistent guidance there is `AGENTS.md` plus the [`instructions` array](https://opencode.ai/docs/instructions/), which accepts files, globs and URLs. I read both docs; I did not test either memory feature.
+Claude Code also has [auto memory](https://code.claude.com/docs/en/memory): it writes its own notes, on by default for local sessions, and loads the first 200 lines or 25KB of `MEMORY.md`, whichever comes first, at the start of each session. I found no equivalent page in OpenCode's [docs index](https://opencode.ai/docs/); the persistent guidance it documents is `AGENTS.md` plus the [`instructions` array](https://opencode.ai/docs/instructions/), which accepts files, globs and URLs. I read both docs; I did not test either memory feature.
 
 ## Extensions: plugins, MCP servers and skills
 
@@ -93,7 +93,7 @@ opencode mcp add context7 --url https://mcp.context7.com/mcp
 claude mcp add --transport http --scope project context7 https://mcp.context7.com/mcp
 ```
 
-OpenCode wrote `opencode.json` with `mcp.servers.context7` set to `{type: remote, url}`. Claude Code wrote `.mcp.json` with `mcpServers.context7` set to `{type: http, url}`, and `claude mcp list` then showed the server as "Pending approval (run `claude` to approve)". On OpenCode 2.2.5, `opencode mcp list` right after the add printed "No MCP servers configured", both with and without `--standalone`, and the same held for a `--global` server; I could not check 2.5.1. I did not have a model call an MCP tool in either tool.
+OpenCode wrote `opencode.json` with `mcp.servers.context7` set to `{type: remote, url}`. Claude Code wrote `.mcp.json` with `mcpServers.context7` set to `{type: http, url}`, and `claude mcp list` then showed the server as "Pending approval (run `claude` to approve)". On OpenCode 2.2.5, `opencode mcp list` right after the add printed "No MCP servers configured", both with and without `--standalone`, and the same held for a `--global` server. The entry was in the config file each time, so look at the file itself if `list` comes back empty; I could not check 2.5.1. I did not have a model call an MCP tool in either tool.
 
 For plugins, OpenCode takes a [`plugins` array](https://opencode.ai/docs/plugins/) of npm packages or local directories and auto-discovers `.opencode/plugins/`. Claude Code [plugins](https://code.claude.com/docs/en/plugins/overview) bundle skills, agents, hooks and MCP servers into one directory, mostly from a marketplace, installed with `/plugin`. Skills live in `.opencode/skills/` for OpenCode, which also reads `.claude/skills` and `.agents/skills`; Claude Code reads [`SKILL.md` files in `.claude/skills/`](https://code.claude.com/docs/en/skills), with custom commands folded into skills. This section is from docs; I did not load a plugin or a skill in either tool.
 
@@ -101,7 +101,7 @@ The default tool sets show up in my measurements below: default Claude Code expo
 
 ## Desktop app and IDE support
 
-Nothing in this section was installed or opened: I ran everything headless on a command-line machine, so every row comes from vendor docs checked 10 December 2026.
+Apart from the two CLIs, nothing in this section was installed or opened: I ran everything headless on a command-line machine, so every row except the terminal one comes from vendor docs checked 10 December 2026.
 
 | Surface | OpenCode | Claude Code |
 |---|---|---|
@@ -110,7 +110,7 @@ Nothing in this section was installed or opened: I ran everything headless on a 
 | VS Code family | Extension instructions only in the [V1 docs](https://opencode.ai/v1/docs/ide/) (VS Code, Cursor, Windsurf, VSCodium) | [VS Code extension](https://code.claude.com/docs/en/vs-code), which also installs into Cursor |
 | JetBrains | Not listed in the docs I checked | [Plugin](https://code.claude.com/docs/en/jetbrains) for IntelliJ IDEA, PyCharm, Android Studio, WebStorm, PhpStorm, GoLand; needs the CLI separately |
 | Web | Web interface via [`opencode pair`](https://opencode.ai/docs/cli/web/) | [Web](https://code.claude.com/docs/en/overview) |
-| Mobile | iPhone and Android apps | Not checked for this post |
+| Mobile | iPhone and Android apps to start, steer and approve sessions | The [Claude app](https://code.claude.com/docs/en/mobile) for iOS and Android, a client for sessions; code does not run on the phone |
 
 OpenCode also ships an SDK and an [ACP mode](https://opencode.ai/docs/cli/acp/) that connects it to ACP clients such as Zed.
 

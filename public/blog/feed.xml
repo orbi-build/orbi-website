@@ -202,11 +202,11 @@
       <description>Pi vs OpenCode retested (Pi 1.7.0, OpenCode 2.4.3) on one model: no-op main request 1,552 vs 6,523 tokens; Pi's JSON mode still exits 0 on a bad API key.</description>
     </item>
     <item>
-      <title>OpenCode vs Claude Code: same model, headless</title>
+      <title>OpenCode vs Claude Code (2026): price, models, tests</title>
       <link>https://orbi.build/blog/opencode-vs-claude-code/</link>
       <guid isPermaLink="true">https://orbi.build/blog/opencode-vs-claude-code/</guid>
       <pubDate>Mon, 02 Nov 2026 00:00:00 GMT</pubDate>
-      <description>On three small tasks with DeepSeek, both passed every run. Default Claude Code used 1.9-3.0x OpenCode's input tokens; Claude Code --bare used 0.21-0.36x.</description>
+      <description>OpenCode vs Claude Code: prices, model access, rules files, MCP and desktop support checked against vendor docs, plus my token tests across 27 coding runs.</description>
     </item>
     <item>
       <title>Pi vs Claude Code (Pi coding agent): same model</title>
