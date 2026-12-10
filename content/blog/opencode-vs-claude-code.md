@@ -264,7 +264,7 @@ OpenCode's own `step_finish` numbers exclude the title request. Add input and ca
 
 To repeat bare, add `--bare` to the Claude Code command and replace `ANTHROPIC_AUTH_TOKEN` with `ANTHROPIC_API_KEY`.
 
-## OpenCode or Claude Code: which should you choose
+## Claude Code vs OpenCode: which should you choose
 
 In my runs, default Claude Code `-p` blocked the deletion but printed `.env`; OpenCode did the opposite. I'd use Claude Code if I had a Claude subscription, and I would still add rules for secrets.
 
