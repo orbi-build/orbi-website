@@ -73,7 +73,7 @@ Anthropic 的 [API 标价](https://platform.claude.com/docs/en/about-claude/pric
 
 | 使用方式 | 价格与权限 |
 |---|---|
-| **[Orbi Cloud](https://orbi.build/zh/cloud/?ref=blog-cline-vs-cc)** | **Solo 标价每月 US$29，页面上的创始会员折扣期间为 US$14.50（名额有限）；模型用量包含在内（每月 4 亿 token；额度用完新交付暂停，不按 token 超额计费）；14 天试用，不用绑卡** |
+| **[Orbi Cloud](https://orbi.build/zh/cloud/?ref=blog-cline-vs-cc)** | **Solo 标价每月 US$29，页面上的创始会员折扣期间为 US$14.50（名额有限）；模型用量包含在内，额度以价格页为准（用完后新交付暂停，不按 token 超额计费）；14 天试用，不用绑卡** |
 | [Cline 个人使用](https://cline.bot/pricing) | 软件免费，模型推理按用量付费，也可用自己的服务商密钥 |
 | [ClinePass](https://docs.cline.bot/getting-started/clinepass) | 可选的固定订阅，每月 $9.99；本次没测 |
 | [Cline Enterprise](https://cline.bot/pricing) | 定制报价 |

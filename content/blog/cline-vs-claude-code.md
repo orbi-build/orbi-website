@@ -73,7 +73,7 @@ I rechecked these prices on 10 December 2026. The table shows what each route gi
 
 | Route | Price and access |
 |---|---|
-| **[Orbi Cloud](https://orbi.build/cloud/?ref=blog-cline-vs-cc)** | **Solo lists at US$29/month, or US$14.50 with the founding-member discount shown on the page while places last; model use included (400M tokens a month; new deliveries pause when the allowance runs out, with no per-token overage); 14-day trial, no card** |
+| **[Orbi Cloud](https://orbi.build/cloud/?ref=blog-cline-vs-cc)** | **Solo lists at US$29/month, or US$14.50 with the founding-member discount shown on the page while places last; model use included up to the monthly token allowance on the pricing page (new deliveries pause when it runs out, with no per-token overage); 14-day trial, no card** |
 | [Cline for individuals](https://cline.bot/pricing) | Free software; pay for inference usage, including through your own provider key |
 | [ClinePass](https://docs.cline.bot/getting-started/clinepass) | Optional $9.99/month flat subscription; not tested here |
 | [Cline Enterprise](https://cline.bot/pricing) | Custom pricing |

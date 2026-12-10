@@ -118,11 +118,11 @@
       <description>How Orbi resumes interrupted tasks, waits for GitHub and applies maintainer decisions, with rules for keeping agent delivery running between sessions.</description>
     </item>
     <item>
-      <title>Cline vs Claude Code: same model, headless test</title>
+      <title>Cline vs Claude Code (2026): tested on the same model</title>
       <link>https://orbi.build/blog/cline-vs-claude-code/</link>
       <guid isPermaLink="true">https://orbi.build/blog/cline-vs-claude-code/</guid>
       <pubDate>Wed, 18 Nov 2026 00:00:00 GMT</pubDate>
-      <description>Cline vs Claude Code tested on the same DeepSeek model, with commands, permission settings, exit codes, token counts and prices for unattended coding runs.</description>
+      <description>Cline vs Claude Code compared on approvals and checkpoints, model pricing, MCP and IDE support, plus a headless test of both agents on the same model.</description>
     </item>
     <item>
       <title>OpenCode vs Cursor: CLI, pricing and unattended runs</title>
