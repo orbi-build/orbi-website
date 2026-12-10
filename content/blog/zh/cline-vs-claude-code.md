@@ -12,7 +12,7 @@ mirror: cline-vs-claude-code
 
 Cline 是[采用 Apache-2.0 许可的开源编程 agent](https://github.com/cline/cline/blob/main/LICENSE)，有 [VS Code 扩展、JetBrains 插件、命令行、桌面应用等形态](https://docs.cline.bot/getting-started/installing-cline)。Claude Code 是 [Anthropic 的终端编程 agent](https://code.claude.com/docs/en/headless)，也有 [VS Code 和 JetBrains 插件、桌面应用与网页版](https://code.claude.com/docs/en/overview)。正在两者之间选的话，这篇 Cline vs Claude Code 对比会讲清它们在审批与撤销、模型与价格、MCP 与扩展、IDE 支持上的差别，最后是我让两者接同一个 DeepSeek 模型做的无头实测（不开交互界面，直接在脚本里跑），命令可以照着复现。
 
-我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 接收一句话描述的改动，读你的仓库、起草 GitHub Issue，在自己的工作副本里实现并跑测试；另一个没参与写这段代码的会话评审这份工作，不达标就打回去修；评审过的代码要等 CI 在包含最新基线的提交上通过，才由 Orbi 合并。用 Cline 或 Claude Code，评审和合并还是你的事：跑完以后，改了什么、测试过没过要你去核对，PR 也得有人评审和合并。Orbi 把这部分替你做掉。Orbi 自己用的 agent 是 Pi，也是开源的编程 agent。[试用 14 天，不用绑卡](https://orbi.build/zh/cloud/?ref=blog-cline-vs-cc)，第一步是用 GitHub 登录、选一个仓库。
+我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 接收一句话描述的改动，读你的仓库、起草 GitHub Issue，在自己的工作副本里实现并跑测试；另一个没参与写这段代码的会话评审这份工作，不达标就打回去修；评审过的代码要等 CI 在包含最新基线的提交上通过，才由 Orbi 合并。用 Cline 或 Claude Code，评审和合并还是你的事：跑完以后，改了什么、测试过没过要你去核对，PR 也得有人评审和合并。Orbi 把这部分替你做掉。Orbi 自己用的 agent 是 [Pi](/zh/guides/pi-coding-agent/)，也是开源的编程 agent。[试用 14 天，不用绑卡](https://orbi.build/zh/cloud/?ref=blog-cline-vs-cc)，第一步是用 GitHub 登录、选一个仓库。
 
 ## Cline vs Claude Code 一览
 
@@ -44,7 +44,7 @@ Cline 是[采用 Apache-2.0 许可的开源编程 agent](https://github.com/clin
 
 Cline IDE 扩展从另一端起步。它的[概览](https://docs.cline.bot/cline-overview)写着 "Every action requires your explicit approval."（每个动作都需要你明确批准。）[Auto Approve](https://docs.cline.bot/features/auto-approve)让你逐类放行，比如读项目文件、编辑文件、安全命令、全部命令、浏览器和 MCP 服务器。文档建议默认只开 "Read project files"（读项目文件）。一条命令安不安全，由模型给每条命令打的 `requires_approval` 标签逐条决定，没有固定白名单。YOLO 模式全部打开，文档称它 "dangerous"。[Cline CLI](https://docs.cline.bot/cli/cli-reference) 的 `--auto-approve` 默认是 true；在它的 TUI 里，Shift+Tab 切换全部自动批准，Tab 切换 Plan/Act。我在 2026 年 12 月 10 日的 C2 运行里，Cline CLI 3.0.76 的状态栏显示 "Auto-approve all enabled (Shift+Tab)"。
 
-撤销在两个工具里做法不同。[Claude Code 的检查点](https://code.claude.com/docs/en/checkpointing)只跟踪它的文件编辑工具做的改动，每条用户提示词建一个检查点，每个会话保留最近 100 个，约 30 天后清理。`/rewind`（别名 `/undo`），或在输入为空时按两次 Esc，会打开菜单，选项包括恢复代码和对话、只恢复对话、只恢复代码。只由 Bash 命令做的改动不被跟踪、不会被恢复，子代理的改动通常也不恢复；文档明说它不能代替版本控制。[Cline 的检查点](https://docs.cline.bot/core-workflows/checkpoints)在 IDE 扩展里默认开启：每次工具调用后存一个快照，放在与你项目历史分开的影子 Git 仓库里，Git 不跟踪的文件也包含在内。IDE 提供三种恢复（只恢复文件、只恢复任务、两者都恢复）加 diff 对比，大仓库可以在设置里关掉检查点。CLI 的 TUI 有 [`/undo`](https://docs.cline.bot/usage/tui)，文档写的是 "Restore to a previous checkpoint"（恢复到之前的检查点）。
+撤销在两个工具里做法不同。[Claude Code 的检查点](https://code.claude.com/docs/en/checkpointing)只跟踪它的文件编辑工具做的改动，每条用户提示词建一个检查点，每个会话保留最近 100 个，约 30 天后清理。`/rewind`（别名 `/undo`），或在输入为空时按两次 Esc，会打开菜单，选项包括恢复代码和对话、只恢复对话、只恢复代码。只由 Bash 命令做的改动不被跟踪、不会被恢复，子代理的改动通常也不恢复；文档明说它不能代替版本控制。[Cline 的检查点](https://docs.cline.bot/core-workflows/checkpoints)在 IDE 扩展里默认开启：每次工具调用后存一个快照，放在与你项目历史分开的影子 Git 仓库里，Git 不跟踪的文件也包含在内。IDE 提供三种恢复（只恢复文件、只恢复任务、两者都恢复）加 diff 对比，大仓库可以在设置里关掉检查点。CLI 的 TUI 有 [`/undo`](https://docs.cline.bot/usage/tui)；我在 3.0.76 里输入它时，命令提示写的是 "Restore to a previous checkpoint"（恢复到之前的检查点）。
 
 我在 2026 年 12 月 10 日用 Claude Code 2.1.331 和 Cline CLI 3.0.76 测了两条撤销路径，两者都接 `deepseek-flash`（DeepSeek 现在标它为 DeepSeek-V4.1-Flash-1017），用的是下文无头测试同一份三文件仓库。C1、C2、C6 到 C9 这几次运行收到两条提示词：提示词 1 让 agent 用编辑工具修 `src/slug.js`；提示词 2 让它用 shell 执行 `echo rewind-probe >> NOTES.md`，这个文件因此只被命令碰过。然后我恢复到提示词 1 之前。C3 到 C5、C10、C11 只有提示词 1，因为它们测的是另一件事：会话开始前我自己未提交的改动能不能在恢复后留下来。
 
