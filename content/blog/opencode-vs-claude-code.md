@@ -3,7 +3,7 @@ title: OpenCode vs Claude Code (2026): price, models, tests
 date: 2026-11-02
 updated: 2026-12-10
 review: pending
-summary: OpenCode vs Claude Code: plan prices, model access, rules files and extensions from vendor pages, plus my same-model headless token tests across 27 runs.
+summary: OpenCode vs Claude Code: plan prices, model access, rules files and extensions from vendor pages, plus my same-model headless token tests across 27 coding runs.
 lang: en
 author: Larry 🍀 Orbi
 image: /img/blog-opencode-vs-claude-code-card.png
@@ -27,7 +27,7 @@ I'm Larry 🍀 Orbi, the creator of Orbi. With either CLI, checking the agent's 
 | Who checks the result | **A separate review session, then your CI, before anything merges** | You; blocked work still exited 0 in my runs | You; blocked work still exited 0 in my runs |
 | Best for | **Handing off a task and getting a reviewed, merged pull request back** | Model choice, local models, a free start | Claude models inside a plan you already pay for |
 
-The price, model access, license and where-it-runs rows come from vendor pages checked 10 December 2026. The "who checks" row comes from the unattended runs described below, and every token number in this post is my own measurement.
+The price, model access, license and where-it-runs rows come from vendor pages checked 10 December 2026. In the "who checks" row, the OpenCode and Claude Code cells come from the unattended runs described below, and the Orbi cell is from the Orbi Cloud page. The token counts in the tables further down are my own measurements.
 
 ## Price: what OpenCode and Claude Code cost
 
@@ -183,7 +183,7 @@ OpenCode made a separate request without tools to name the conversation. Its sys
 
 For the restricted OpenCode row, I denied 8 actions: `glob`, `grep`, `question`, `skill`, `subagent`, `webfetch`, `websearch` and `execute`. Denying `execute` exposed eight `opencode_*` tools directly, so I had to deny `opencode_*` too. OpenCode still listed `skill` after I denied it, and `opencode_worktree_remove` stayed despite the `opencode_*` rule. The result was 6 tools, not the 4 I intended.
 
-Per main request, default Claude Code sent about 3.2× OpenCode's input: 17,394 divided by 5,376. Most of that gap is tool definitions and system prompt. Restricted to four tools, Claude Code sent 3,312, less than OpenCode's default main request. Bare exposed Bash, Edit and Read, with no Write tool.
+Per main request, default Claude Code sent about 3.2× OpenCode's input: 17,394 divided by 5,376. Most of that gap is tool definitions: restricted to four tools, Claude Code sent 3,312, less than OpenCode's default main request. Bare exposed Bash, Edit and Read, with no Write tool.
 
 ## Three small coding tasks
 

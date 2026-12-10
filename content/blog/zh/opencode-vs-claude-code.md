@@ -3,7 +3,7 @@ title: OpenCode vs Claude Code（2026）：价格、模型与实测
 date: 2026-11-02
 updated: 2026-12-10
 review: pending
-summary: OpenCode 和 Claude Code 的价格、模型接入、规则文件、扩展和桌面端对比（官方页面，2026 年 12 月 10 日核对），加上同一模型 27 次无人值守运行的 token 实测。
+summary: OpenCode 和 Claude Code 的价格、模型接入、规则文件、扩展和桌面端对比（官方页面，2026 年 12 月 10 日核对），加上同一模型 27 次编程运行的 token 实测。
 lang: zh
 author: Larry 🍀 Orbi
 image: /img/blog-opencode-vs-claude-code-card.png
@@ -27,7 +27,7 @@ mirror: opencode-vs-claude-code
 | 谁来核对结果 | **独立的评审会话，之后过你的 CI，才合并** | 你；我的运行里被拦的活也以 0 退出 | 你；我的运行里被拦的活也以 0 退出 |
 | 适合谁 | **把任务交出去，拿回评审过、已合并的 PR** | 选模型、本地模型、免费起步 | 已付费套餐里用 Claude 模型 |
 
-价格、模型接入、许可证和运行位置这几行来自 2026 年 12 月 10 日核对的官方页面。「谁来核对结果」一行来自下文描述的无人值守运行，全文的 token 数字都是我自己测的。
+价格、模型接入、许可证和运行位置这几行来自 2026 年 12 月 10 日核对的官方页面。「谁来核对结果」一行里，OpenCode 和 Claude Code 两格来自下文描述的无人值守运行，Orbi 那一格来自 Orbi Cloud 页面。后面各表里的 token 计数都是我自己测的。
 
 ## 价格：OpenCode 和 Claude Code 各花多少钱
 
@@ -183,7 +183,7 @@ OpenCode 会另发一次不带工具的请求，为会话起标题。那条 syst
 
 限制 OpenCode 操作的那一行，我禁用了 8 个 action：`glob`、`grep`、`question`、`skill`、`subagent`、`webfetch`、`websearch` 和 `execute`。禁用 `execute` 后，8 个 `opencode_*` 工具直接出现在工具清单里，所以我还得禁用 `opencode_*`。不过禁用 `skill` 后它仍出现在清单里，`opencode_worktree_remove` 也没被 `opencode_*` 规则去掉，这是 OpenCode 自己的行为。最后是 6 个工具，没达到我预期的 4 个。
 
-只看主请求，默认 Claude Code 的输入约为 OpenCode 的 3.2 倍，即 17,394 除以 5,376。差距主要来自工具定义和系统提示：把 Claude Code 限制到 4 个工具后是 3,312，比 OpenCode 默认的主请求还少。bare 暴露的是 Bash、Edit 和 Read，没有 Write。
+只看主请求，默认 Claude Code 的输入约为 OpenCode 的 3.2 倍，即 17,394 除以 5,376。差距主要来自工具定义：把 Claude Code 限制到 4 个工具后是 3,312，比 OpenCode 默认的主请求还少。bare 暴露的是 Bash、Edit 和 Read，没有 Write。
 
 ## 三个小编程任务
 
