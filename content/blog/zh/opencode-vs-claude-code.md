@@ -2,7 +2,6 @@
 title: OpenCode vs Claude Code（2026）：价格、模型与实测
 date: 2026-11-02
 updated: 2026-12-10
-review: pending
 summary: OpenCode 和 Claude Code 怎么选：价格、模型接入、规则文件、MCP 和桌面端按 2026 年 12 月 10 日的官方文档核对，另有同一模型 27 次编程运行的 token 实测。
 lang: zh
 author: Larry 🍀 Orbi

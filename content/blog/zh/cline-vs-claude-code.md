@@ -2,7 +2,6 @@
 title: Cline vs Claude Code（2026）：同一模型实测对比
 date: 2026-11-18
 updated: 2026-12-10
-review: pending
 summary: Cline vs Claude Code 对比：审批与撤销、模型与价格、MCP 和 IDE 支持各有什么差别，外加同一模型下的无头实测，附 token 用量、测试费用和可复现命令。
 lang: zh
 author: Larry 🍀 Orbi
