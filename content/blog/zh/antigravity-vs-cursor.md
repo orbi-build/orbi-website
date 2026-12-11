@@ -6,7 +6,6 @@ lang: zh
 author: Larry 🍀 Orbi
 image: /img/blog-antigravity-vs-cursor-card.png
 mirror: antigravity-vs-cursor
-review: pending
 ---
 
 [Antigravity](https://antigravity.google/docs/cli/headless) 是谷歌的代理式编程产品，带桌面应用和命令行 `agy`；Cursor 是 AI 代码编辑器，2026 年 11 月 30 日[改名 Grok Build](https://forum.cursor.com/t/cursor-is-now-grok-build/179623)；那份公告说命令行自动化「照原样继续能用」，所以终端 CLI `cursor-agent` 还在。这篇 Antigravity vs Cursor 写给想把其中一个放进脚本或 CI 的人，回答一个问题：没人点批准的时候，它们各自会怎么卡住。下面有 9 次 `agy` 无头运行的实测表、一份用存档回放验证过的门禁脚本，以及 Cursor 文档里的运行模式。
