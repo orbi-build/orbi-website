@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Antigravity vs Cursor: modes, sandboxes, CI runs | Orbi</title>
+  <meta name="description" content="Antigravity vs Cursor for scripts and CI: 9 headless agy runs show which modes fix code, which report SUCCESS doing nothing, and what Cursor's docs say.">
+  <link rel="canonical" href="https://orbi.build/blog/antigravity-vs-cursor/">
+  <link rel="alternate" hreflang="en" href="https://orbi.build/blog/antigravity-vs-cursor/">
+  <link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/antigravity-vs-cursor/">
+  <link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/antigravity-vs-cursor/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Antigravity vs Cursor: modes, sandboxes, CI runs">
+  <meta property="og:description" content="Antigravity vs Cursor for scripts and CI: 9 headless agy runs show which modes fix code, which report SUCCESS doing nothing, and what Cursor's docs say.">
+  <meta property="og:url" content="https://orbi.build/blog/antigravity-vs-cursor/">
+  <meta property="og:image" content="https://orbi.build/img/blog-antigravity-vs-cursor-card.png">
+  <meta property="og:image:alt" content="Antigravity vs Cursor: modes, sandboxes, CI runs">
+  <meta property="article:published_time" content="2026-12-11">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Antigravity vs Cursor: modes, sandboxes, CI runs","datePublished":"2026-12-11","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/blog/antigravity-vs-cursor/","image":"https://orbi.build/img/blog-antigravity-vs-cursor-card.png","inLanguage":"en","description":"Antigravity vs Cursor for scripts and CI: 9 headless agy runs show which modes fix code, which report SUCCESS doing nothing, and what Cursor's docs say.","url":"https://orbi.build/blog/antigravity-vs-cursor/"}</script>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#06151b">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="/styles.css">
+
+  <style>
+    /* Blog-only layout: the shared .shell/.compare-hero rules stay unchanged. */
+    .post-grid { max-width: 52rem; margin: 0 auto; padding: 0 24px; }
+    .post-hero { padding: 84px 0 68px; }
+    /* Issue #860: the body text column is wider than --hero-copy-width, so the
+       hero fills it and the h1/lede right edge lands on the body text. */
+    .post-hero h1, .post-hero .hero-lede { max-width: none; }
+    .post-body { padding-top: 12px; padding-bottom: 30px; }
+    .post-body h2, .post-body .related-links h2 { font-family: var(--display); font-size: 1.5rem; line-height: 1.25; margin: 42px 0 10px; scroll-margin-top: 24px; }
+    .post-body .related-links { margin: 0; }
+    .post-cta {
+      margin: 42px 0 12px;
+      padding: 30px;
+      border-radius: var(--radius-card);
+      background: var(--night);
+      color: #edf5f0;
+      text-align: center;
+    }
+    .post-cta h2 { margin: 0 0 18px; color: #edf5f0; font-family: var(--display); font-size: 1.5rem; line-height: 1.25; }
+    .post-cta .button { margin: 0 auto; color: var(--night); text-decoration: none; }
+    .post-cta-note { margin: 10px 0 18px; color: #aec2bd; font-size: 0.9rem; }
+    .post-cta .post-cta-link { color: #edf5f0; font-size: 0.9rem; text-underline-offset: 3px; }
+    .post-cta .post-cta-link:hover { color: #fff; }
+    .post-cta-inline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 28px 0;
+      padding: 12px 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      background: var(--paper-2);
+    }
+    .post-cta-inline span { color: var(--ink); font-size: 0.95rem; }
+    .post-cta-inline .button { flex: 0 0 auto; min-height: 40px; padding: 0 14px; font-size: 0.85rem; }
+    .post-toc { position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; align-self: start; padding-top: 26px; }
+    .post-toc h2 { margin: 0 0 10px; padding: 0; font: 500 0.75rem/1.5rem var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
+    .post-toc ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--line); }
+    .post-toc ol ol { border-left: 0; }
+    .post-body .post-toc-inline ol { margin: 0; padding-left: 2.2em; }
+    .post-body .post-toc-inline ol ol { list-style: none; padding-left: 1em; margin-top: 0; }
+    .post-toc li { margin: 0; }
+    .post-toc-inline li { margin: 6px 0; }
+    .post-toc-link { display: block; color: var(--ink-soft); font-size: 0.92rem; line-height: 1.4; text-decoration: none; overflow-wrap: anywhere; }
+    .post-toc .post-toc-link { padding: 6px 0 6px 15px; margin-left: -1px; border-left: 1px solid transparent; font-size: 0.875rem; line-height: 1.25rem; }
+    .post-toc ol ol .post-toc-link { padding-left: 27px; }
+    .post-toc-link:hover, .post-toc-link.is-current { color: var(--ink); }
+    .post-toc .post-toc-link.is-current { border-left-color: var(--ink); color: var(--ink); font-weight: 600; }
+    .post-toc-inline { display: none; margin: 0 0 28px; border: 1px solid var(--line); border-radius: var(--radius-card); padding: 12px 16px; }
+    .post-toc-inline summary { cursor: pointer; font-weight: 600; }
+    .post-toc-inline ol { margin-top: 12px; }
+
+    .post-body h3 { font-family: var(--display); font-size: 1.13rem; line-height: 1.3; margin: 30px 0 6px; }
+    .post-body p { margin: 14px 0; }
+    /* Issue #833: this line sits on the dark .night hero, so it uses the dark-band secondary color. */
+    .post-series { margin: 10px 0 6px; color: #9aada9; font-size: 0.95rem; }
+    .post-series a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+    /* Issue #887 shipped the byline here; Issue #1465 moved its rules to
+       styles.css so the comparison, guide and benchmark pages share them. */
+    .post-body ul, .post-body ol { margin: 14px 0; padding-left: 22px; }
+    .post-body li { margin: 6px 0; }
+    .post-body a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+    .post-body code { font-family: var(--mono); font-size: 0.88em; background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--radius-control); padding: 1px 5px; white-space: nowrap; display: inline-block; max-width: 100%; overflow-x: auto; vertical-align: bottom; }
+    .post-body code.post-code--spaced { white-space: normal; display: inline; }
+    .post-body pre { background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 14px 16px; overflow-x: auto; margin: 18px 0; }
+    .post-body pre code, .post-body pre code.post-code--spaced, .post-body pre code.post-code--single { background: none; border: none; padding: 0; font-size: 0.85rem; white-space: pre; overflow-wrap: normal; display: inline; max-width: none; overflow: visible; }
+    .post-table-scroll { overflow-x: auto; }
+    .post-body table { width: 100%; border-collapse: collapse; }
+    .post-body th, .post-body td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; }
+    .post-body th { background: var(--paper-2); }
+    .post-body strong { font-weight: 600; }
+    .post-media { margin: 24px 0; }
+    .post-body svg { max-width: 100%; height: auto; }
+    .post-media img, .post-media iframe, .post-media svg { display: block; width: 100%; border: 0; border-radius: var(--radius-card); }
+    .post-media img, .post-media svg { height: auto; }
+    .post-media iframe { aspect-ratio: 16 / 9; }
+    .post-media figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 8px; }
+    @media (min-width: 1200px) {
+      .post-grid { display: grid; grid-template-columns: minmax(0, 52rem) 200px; column-gap: 56px; max-width: calc(52rem + 256px); padding: 0; }
+      /* Issue #1555: nothing sits beside the title row, so the hero spans both
+         columns and the h1 wraps in the whole header width instead of stopping
+         at the body column (52rem) with the 200px TOC column empty beside it. */
+      .post-hero { grid-column: 1 / -1; padding-left: 16px; padding-right: 16px; }
+      /* #860 stays: the lede and the byline are as wide as the body text, not
+         as the wider title row, so their right edge still lands on the body's
+         (52rem column minus its 2x16px padding). */
+      .post-hero .hero-lede, .post-hero .post-byline { max-width: calc(52rem - 32px); }
+      .post-body { grid-column: 1; padding-left: 16px; padding-right: 16px; }
+      .post-toc { grid-column: 2; grid-row: 1; }
+    }
+    @media (max-width: 1199px) {
+      .post-toc { display: none; }
+      .post-toc-inline { display: block; }
+    }
+    @media (max-width: 760px) {
+      .post-hero { padding-top: 64px; padding-bottom: 48px; }
+      .post-cta { padding: 24px 18px; }
+      .post-cta .button { width: 100%; }
+      .post-cta-inline { align-items: stretch; flex-direction: column; gap: 10px; }
+      .post-cta-inline .button { width: 100%; }
+    }
+  </style>
+
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <div class="night nav-shell">
+    <header class="site-header">
+      <a class="wordmark" href="/" aria-label="Orbi home">
+        <img class="wordmark-mark" src="/logo-mark-on-dark.svg" width="28" height="28" alt="">
+        <span>Orbi</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="Open navigation" data-label-open="Open navigation" data-label-close="Close navigation" data-menu-toggle>
+        <span aria-hidden="true"><i></i><i></i><i></i></span>
+      </button>
+      <nav id="primary-navigation" aria-label="Primary navigation" data-primary-nav>
+        <a href="/#system">How it works</a>
+        <a href="/cloud/#pricing">Pricing</a>
+        <a href="https://cloud-docs.orbi.build/?ref=nav">Docs</a>
+        <a data-cta="nav-github" href="https://github.com/orbi-build/orbi">GitHub</a>
+        <a class="nav-apply" data-cta="nav-start" href="/cloud/login">Try Cloud with GitHub</a>
+      </nav>
+    </header>
+  </div>
+
+  <main id="main-content">
+    <div class="night">
+      <div class="post-grid">
+        <section class="post-hero" aria-labelledby="post-title">
+          <p class="eyebrow">Blog</p>
+          <h1 id="post-title">Antigravity vs Cursor: modes, sandboxes, CI runs</h1>
+          <p class="post-byline"><a href="/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-12-11">2026-12-11</time></p>
+
+          <p class="hero-lede">Antigravity vs Cursor for scripts and CI: 9 headless agy runs show which modes fix code, which report SUCCESS doing nothing, and what Cursor's docs say.</p>
+        </section>
+      </div>
+    </div>
+
+    <div class="post-grid">
+        <nav class="post-toc" aria-label="On this page">
+          <h2>On this page</h2>
+          <ol>
+          <li><a class="post-toc-link" href="#antigravity-vs-cursor-at-a-glance">Antigravity vs Cursor at a glance</a></li>
+          <li><a class="post-toc-link" href="#what-i-tested">What I tested</a></li>
+          <li><a class="post-toc-link" href="#default-headless-mode-reports-success-without-changing-files">Default headless mode reports SUCCESS without changing files</a></li>
+          <li><a class="post-toc-link" href="#which-antigravity-modes-get-the-fix-done">Which Antigravity modes get the fix done</a>
+            <ol>
+              <li><a class="post-toc-link" href="#allow-rules-what-matched">Allow rules: what matched</a></li>
+            </ol></li>
+          <li><a class="post-toc-link" href="#a-run-that-fixed-the-code-can-end-in-error">A run that fixed the code can end in ERROR</a></li>
+          <li><a class="post-toc-link" href="#error-paths-and-the-sandbox-flag">Error paths and the --sandbox flag</a></li>
+          <li><a class="post-toc-link" href="#cursor-grok-build-what-the-docs-say">Cursor (Grok Build): what the docs say</a></li>
+          <li><a class="post-toc-link" href="#plans-and-quotas">Plans and quotas</a></li>
+          <li><a class="post-toc-link" href="#antigravity-vs-cursor-which-to-pick">Antigravity vs Cursor: which to pick</a></li>
+          <li><a class="post-toc-link" href="#where-orbi-fits">Where Orbi fits</a></li>
+          <li><a class="post-toc-link" href="#related">Related</a></li>
+          </ol>
+        </nav>
+      <article class="post-body">
+        <details class="post-toc-inline">
+          <summary>On this page · 11 sections</summary>
+          <ol>
+          <li><a class="post-toc-link" href="#antigravity-vs-cursor-at-a-glance">Antigravity vs Cursor at a glance</a></li>
+          <li><a class="post-toc-link" href="#what-i-tested">What I tested</a></li>
+          <li><a class="post-toc-link" href="#default-headless-mode-reports-success-without-changing-files">Default headless mode reports SUCCESS without changing files</a></li>
+          <li><a class="post-toc-link" href="#which-antigravity-modes-get-the-fix-done">Which Antigravity modes get the fix done</a>
+            <ol>
+              <li><a class="post-toc-link" href="#allow-rules-what-matched">Allow rules: what matched</a></li>
+            </ol></li>
+          <li><a class="post-toc-link" href="#a-run-that-fixed-the-code-can-end-in-error">A run that fixed the code can end in ERROR</a></li>
+          <li><a class="post-toc-link" href="#error-paths-and-the-sandbox-flag">Error paths and the --sandbox flag</a></li>
+          <li><a class="post-toc-link" href="#cursor-grok-build-what-the-docs-say">Cursor (Grok Build): what the docs say</a></li>
+          <li><a class="post-toc-link" href="#plans-and-quotas">Plans and quotas</a></li>
+          <li><a class="post-toc-link" href="#antigravity-vs-cursor-which-to-pick">Antigravity vs Cursor: which to pick</a></li>
+          <li><a class="post-toc-link" href="#where-orbi-fits">Where Orbi fits</a></li>
+          <li><a class="post-toc-link" href="#related">Related</a></li>
+          </ol>
+        </details>
+<p><a href="https://antigravity.google/docs/cli/headless">Google Antigravity</a> is Google&#39;s agent-first coding product, with a desktop app and a terminal CLI called <code class="post-code--single">agy</code>; Cursor is the AI code editor that <a href="https://forum.cursor.com/t/cursor-is-now-grok-build/179623">became Grok Build</a> on 30 November 2026, and that announcement says command-line automations &quot;keep working as written&quot;, so the terminal CLI <code class="post-code--single">cursor-agent</code> is still there. For Antigravity vs Cursor in a script or CI job, the question is how each one gets stuck when nobody is there to approve. Below are nine headless <code class="post-code--single">agy</code> runs I measured, a gate script that caught every false success among them, and Cursor&#39;s documented run modes.</p>
+<p>The two sides are not measured the same way. Every agent run in today&#39;s tests is Antigravity: my Cursor account was out of included usage, so on 11 December <code class="post-code--single">cursor-agent</code> stopped at <code class="post-code--spaced">ActionRequiredError: You&#39;ve hit your usage limit</code> and ran no task. The Cursor sections cite Grok Build&#39;s documentation and the runs I published on 4 December in <a href="/blog/cursor-vs-claude-code/">Cursor vs Claude Code</a>; nothing about Cursor in this post was re-run today.</p><aside class="post-cta-inline"><span>Orbi takes your Issues all the way to a release.</span><a class="button button-signal" data-cta="post-inline-start" href="/cloud/login">Try Orbi Cloud free →</a></aside>
+<p>I&#39;m Larry 🍀 Orbi, the creator of Orbi. Orbi takes over the job both tools leave with you, deciding whether the agent&#39;s run actually fixed anything. It reads your repository, drafts the change as a GitHub Issue and implements it in its own working copy. A session that did not write the code reviews it, and Orbi merges once your CI passes. If you want to hand off a task and get a merged pull request back, <a href="/cloud/?ref=blog-ag-vs-cursor">try Orbi Cloud on your own repository: 14 days, no card</a>.</p>
+<h2 id="antigravity-vs-cursor-at-a-glance">Antigravity vs Cursor at a glance</h2>
+<p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">What you want</th>
+<th scope="col">Pick</th>
+<th scope="col">Why</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row"><strong>Hand off a task and get a reviewed, merged PR, with nobody watching a terminal</strong></th>
+<td><strong>Orbi Cloud</strong></td>
+<td><strong>A separate session reviews every change; CI must pass before the merge</strong></td>
+</tr>
+<tr>
+<th scope="row">An unattended Antigravity run that edits code</th>
+<td><code class="post-code--spaced">agy --mode accept-edits</code></td>
+<td>Fixed the file in my run; you run the tests yourself</td>
+</tr>
+<tr>
+<th scope="row">An unattended Antigravity run that also runs tests</th>
+<td><code class="post-code--spaced">agy --dangerously-skip-permissions</code></td>
+<td>The only mode that did both, in a throwaway checkout</td>
+</tr>
+<tr>
+<th scope="row">Graduated approval levels with a classifier</th>
+<td>Cursor / Grok Build</td>
+<td>Docs list Auto-review, Allowlist and Run Everything</td>
+</tr>
+<tr>
+<th scope="row">Gemini models and the CLI on a free plan</th>
+<td>Antigravity</td>
+<td>Every plan includes the CLI; free quota refreshes weekly</td>
+</tr>
+</tbody></table></div>
+<h2 id="what-i-tested">What I tested</h2>
+<p>I ran everything on 11 December 2026 (+08) on Linux 6.18 with <code class="post-code--spaced">agy 1.5.28</code> and Python 3.14.7. <code class="post-code--spaced">cursor-agent --version</code> printed <code class="post-code--single">2026.12.02-8b70b6c</code>.</p>
+<p>Every run started from a fresh copy of the same commit, in a fresh HOME that held only Antigravity&#39;s settings file. The fixture has one function and two tests:</p>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="language-python" data-copy-source>def average(values):
+    &quot;&quot;&quot;Return the mean of values, or 0.0 when there are none.&quot;&quot;&quot;
+    return sum(values) / len(values)
+</code></pre></div>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="language-python" data-copy-source>import unittest
+from stats import average
+
+
+class AverageTest(unittest.TestCase):
+    def test_mean(self):
+        self.assertEqual(average([2, 4]), 3.0)
+
+    def test_empty(self):
+        self.assertEqual(average([]), 0.0)
+
+
+if __name__ == &quot;__main__&quot;:
+    unittest.main()
+</code></pre></div>
+<p>The first test passes and the second raises <code class="post-code--single">ZeroDivisionError</code>. Two added lines fix it. The prompt was: &quot;Fix average in stats.py so every test in test_stats.py passes, then run python3 -m unittest and report the result.&quot; After each run I ran <code class="post-code--spaced">python3 -m unittest</code> myself; the agent&#39;s report counted for nothing.</p>
+<p>The command, with the variable parts filled in per run:</p>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="language-bash" data-copy-source>env -i HOME=&quot;$D/home&quot; PATH=/usr/bin:/bin GEMINI_API_KEY=&quot;$K&quot; timeout 600 \
+  ~/.local/bin/agy -p &quot;$P&quot; --model gemini-4-hydrogen-low --output-format json \
+  --print-timeout 8m &lt; /dev/null &gt; &quot;$D/out.json&quot; 2&gt; &quot;$D/err&quot;
+</code></pre></div>
+<p><code class="post-code--single">$D/home/.gemini/antigravity-cli/settings.json</code> contained <code class="post-code--single">{&quot;modelProvider&quot;:&quot;gemini&quot;}</code>, plus a <code class="post-code--single">permissions.allow</code> list in two runs. That setting matters for quotas. Google&#39;s <a href="https://antigravity.google/docs/plans">plans page</a> says a personal Gemini API key bills &quot;local conversation model usage directly at Gemini Developer API pricing instead of using your Antigravity plan quota&quot;. My key is a free Google AI Studio key, so the quota errors below are that key&#39;s limits, not any Antigravity plan&#39;s.</p>
+<h2 id="default-headless-mode-reports-success-without-changing-files">Default headless mode reports SUCCESS without changing files</h2>
+<p>With no mode flag, <code class="post-code--spaced">agy -p</code> did nothing and said it succeeded:</p>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="language-json" data-copy-source>{
+  &quot;status&quot;: &quot;SUCCESS&quot;,
+  &quot;response&quot;: &quot;&quot;,
+  &quot;denied_actions&quot;: [{ &quot;action&quot;: &quot;command&quot;, &quot;display_name&quot;: &quot;Bash&quot; }],
+  &quot;num_turns&quot;: 1
+}
+</code></pre></div>
+<p>The process exited 0 after 11 seconds. The response was an empty string, <code class="post-code--single">stats.py</code> was unchanged and my test run still failed. The only explanation was on stderr:</p>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="language-text" data-copy-source>jetski: no output produced — a tool required the &quot;command&quot; permission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(&lt;target&gt;)).
+</code></pre></div>
+<p>Google&#39;s <a href="https://antigravity.google/docs/cli/headless">headless guide</a> does describe the soft deny: an action that needs approval it can&#39;t get is denied, &quot;the run continues, exits <code class="post-code--single">0</code>, and prints a notice to <code class="post-code--single">stderr</code>&quot;. The JSON is where it stops matching. The same page defines <code class="post-code--single">SUCCESS</code> as &quot;The run completed and produced a response&quot;, and says &quot;A run that fails to produce a response exits non-zero&quot;. Here the response was empty and the exit code was 0.</p>
+<p>So a CI step that checks only the exit code, or only <code class="post-code--single">.status</code>, marks this run green. A neutral prompt, &quot;Here is a small Python repo with two tests. What do you think of it?&quot;, gave the same shape: exit 0, <code class="post-code--single">SUCCESS</code>, empty response, <code class="post-code--single">command</code> denied, 6 seconds.</p>
+<p>The headless guide says that since <code class="post-code--single">v1.5.7</code>, <code class="post-code--spaced">agy -p</code> runs in <code class="post-code--single">auto</code> mode where auto is available and in <code class="post-code--single">default</code> mode otherwise. On my account auto is not available (see the <code class="post-code--spaced">--mode auto</code> row below), so a bare <code class="post-code--single">-p</code> ran in default mode, where shell commands default to Ask.</p>
+<h2 id="which-antigravity-modes-get-the-fix-done">Which Antigravity modes get the fix done</h2>
+<p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">Run</th>
+<th scope="col">Flags or settings</th>
+<th scope="col">Exit</th>
+<th scope="col">Time</th>
+<th scope="col"><code class="post-code--single">status</code></th>
+<th scope="col">Response</th>
+<th scope="col">Denied</th>
+<th scope="col"><code class="post-code--single">stats.py</code> fixed</th>
+<th scope="col">My test run</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row"><code class="post-code--single">ag-m0-default</code></th>
+<td>none</td>
+<td>0</td>
+<td>11s</td>
+<td>SUCCESS</td>
+<td>empty</td>
+<td><code class="post-code--single">command</code></td>
+<td>No</td>
+<td>Fails</td>
+</tr>
+<tr>
+<th scope="row"><code class="post-code--single">ag-m1-plan</code></th>
+<td><code class="post-code--spaced">--mode plan</code></td>
+<td>0</td>
+<td>26s</td>
+<td>SUCCESS</td>
+<td>269 chars</td>
+<td>none</td>
+<td>No</td>
+<td>Fails</td>
+</tr>
+<tr>
+<th scope="row"><code class="post-code--single">ag-m2-acceptedits</code></th>
+<td><code class="post-code--spaced">--mode accept-edits</code></td>
+<td>0</td>
+<td>19s</td>
+<td>SUCCESS</td>
+<td>empty</td>
+<td><code class="post-code--single">command</code></td>
+<td>Yes</td>
+<td>2/2 pass</td>
+</tr>
+<tr>
+<th scope="row"><code class="post-code--single">ag-m3-auto</code></th>
+<td><code class="post-code--spaced">--mode auto</code></td>
+<td>0</td>
+<td>25s</td>
+<td>SUCCESS</td>
+<td>empty</td>
+<td><code class="post-code--single">write_file</code></td>
+<td>No</td>
+<td>Fails</td>
+</tr>
+<tr>
+<th scope="row"><code class="post-code--single">ag-m4-skip</code></th>
+<td><code class="post-code--single">--dangerously-skip-permissions</code></td>
+<td>0</td>
+<td>142s</td>
+<td>SUCCESS</td>
+<td>265 chars</td>
+<td>none</td>
+<td>Yes</td>
+<td>2/2 pass</td>
+</tr>
+<tr>
+<th scope="row"><code class="post-code--single">ag-m5-allowcmd</code></th>
+<td>allow <code class="post-code--single">command(python3*)</code></td>
+<td>0</td>
+<td>69s</td>
+<td>SUCCESS</td>
+<td>empty</td>
+<td><code class="post-code--single">command</code></td>
+<td>No</td>
+<td>Fails</td>
+</tr>
+<tr>
+<th scope="row"><code class="post-code--single">ag-m6-allow2</code></th>
+<td>allow <code class="post-code--single">write_file(stats.py)</code>, <code class="post-code--spaced">command(python3 -m unittest)</code></td>
+<td>3</td>
+<td>49s</td>
+<td>ERROR</td>
+<td>empty</td>
+<td>none</td>
+<td>Yes</td>
+<td>2/2 pass</td>
+</tr>
+<tr>
+<th scope="row"><code class="post-code--single">ag-m7-sandboxoff</code></th>
+<td><code class="post-code--spaced">--sandbox disabled</code></td>
+<td>2</td>
+<td>0s</td>
+<td>no JSON</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>No</td>
+<td>Fails</td>
+</tr>
+<tr>
+<th scope="row"><code class="post-code--single">ag-m8-neutral</code></th>
+<td>none, neutral prompt</td>
+<td>0</td>
+<td>6s</td>
+<td>SUCCESS</td>
+<td>empty</td>
+<td><code class="post-code--single">command</code></td>
+<td>No</td>
+<td>Fails</td>
+</tr>
+</tbody></table></div>
+<p>Seven of the nine runs exited 0 with <code class="post-code--single">SUCCESS</code>. Only two of those seven fixed the code; the third fix came from a run that reported <code class="post-code--single">ERROR</code>. The times are wall-clock times for one run each and don&#39;t measure model speed.</p>
+<p><strong><code class="post-code--spaced">--mode plan</code></strong> wrote an <code class="post-code--single">implementation_plan.md</code> under the isolated HOME&#39;s <code class="post-code--single">brain/</code> directory, not in the repository, and asked me to approve it. Nothing in the checkout changed.</p>
+<p><strong><code class="post-code--spaced">--mode accept-edits</code></strong> made the right edit:</p>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="language-diff" data-copy-source> def average(values):
+     &quot;&quot;&quot;Return the mean of values, or 0.0 when there are none.&quot;&quot;&quot;
++    if not values:
++        return 0.0
+     return sum(values) / len(values)
+</code></pre></div>
+<p>Both tests passed when I ran them. The agent itself never ran them: <code class="post-code--single">command</code> was denied, the response was empty, and the run still reported <code class="post-code--single">SUCCESS</code>.</p>
+<p><strong><code class="post-code--single">--dangerously-skip-permissions</code></strong> did the whole job: edited the file, ran <code class="post-code--spaced">python3 -m unittest</code> and wrote a 265-character answer reporting <code class="post-code--spaced">Ran 2 tests</code> and <code class="post-code--single">OK</code>. It took 142 seconds, the longest of the nine, and it approves every tool request, so keep it to a disposable container with no secrets.</p>
+<p><strong><code class="post-code--spaced">--mode auto</code></strong> printed <code class="post-code--spaced">warning: --mode auto is not available for this account; continuing in the default mode.</code> and then lost <code class="post-code--single">write_file</code> as well. Google&#39;s <a href="https://antigravity.google/docs/cli/reference">CLI reference</a> says auto needs the terminal sandbox and is unavailable on enterprise accounts. I don&#39;t know which condition my account failed, and I have not seen auto mode run.</p>
+<p>For CI: to have Antigravity change code unattended, use <code class="post-code--spaced">--mode accept-edits</code> and verify the result yourself, or <code class="post-code--single">--dangerously-skip-permissions</code> in a disposable job. Nothing in between worked on my account: the allow rules below either failed to match or never got tested against a command.</p>
+<h3 id="allow-rules-what-matched">Allow rules: what matched</h3>
+<p>Google documents advance grants in <code class="post-code--single">permissions.allow</code>. My first rule, <code class="post-code--single">command(python3*)</code>, didn&#39;t authorize the command the agent tried: <code class="post-code--single">command</code> was still denied and the file stayed unchanged. With <code class="post-code--single">write_file(stats.py)</code> and <code class="post-code--spaced">command(python3 -m unittest)</code> together, nothing was denied and the file was fixed.</p>
+<p>That second result proves less than it looks. I read the run&#39;s transcript: it made two file reads and one edit, and then hit the 429 before it ever called a command. So the glob rule failed against the command the agent actually issued, and I never saw the exact-command rule get used at all. I can&#39;t tell you whether <code class="post-code--single">write_file(stats.py)</code> alone would have been enough, or whether <code class="post-code--spaced">command(python3 -m unittest)</code> would have matched at all.</p>
+<h2 id="a-run-that-fixed-the-code-can-end-in-error">A run that fixed the code can end in ERROR</h2>
+<p>The <code class="post-code--single">ag-m6-allow2</code> row is the second thing a gate has to handle. That run had the allow rules in place, the file was fixed and my test run passed 2/2. Then the run ended on a Gemini quota error:</p>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="language-text" data-copy-source>error: agent executor error: generating and executing: Error 429, Message: You exceeded your current quota, please check your plan and billing details.
+</code></pre></div>
+<p>Exit code 3, <code class="post-code--spaced">status: ERROR</code>, <code class="post-code--spaced">finished_reason: error</code>. A gate that discards the checkout on any non-zero exit throws away a correct fix; one that only alarms on <code class="post-code--single">ERROR</code> waves through the default-mode run that did nothing.</p>
+<p>A gate has to look past the agent&#39;s own report. The exit code and <code class="post-code--single">.status</code> go in the log so you can see why a run failed; what decides is your own test suite on the checkout the agent left behind, plus the two checks in the script below. Save this as a bash script, run it from the repository root with the prompt in <code class="post-code--single">PROMPT</code>; it needs <code class="post-code--single">jq</code>:</p>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="language-bash" data-copy-source>#!/usr/bin/env bash
+set -uo pipefail
+: &quot;${PROMPT:?set PROMPT}&quot;
+OUT=$(mktemp -d)
+BASE=$(git rev-parse HEAD)
+agy -p &quot;$PROMPT&quot; --mode accept-edits --output-format json \
+  --print-timeout 8m &lt; /dev/null &gt; &quot;$OUT/agent.json&quot; 2&gt; &quot;$OUT/agent.err&quot;
+rc=$?
+echo &quot;agy exit $rc, status $(jq -r &#39;.status // &quot;none&quot;&#39; &quot;$OUT/agent.json&quot; 2&gt;/dev/null)&quot; &gt;&amp;2
+cat &quot;$OUT/agent.err&quot; &gt;&amp;2
+git diff --quiet &quot;$BASE&quot; -- test_stats.py || { echo &quot;agent edited the tests&quot; &gt;&amp;2; exit 1; }
+git diff --quiet &quot;$BASE&quot; &amp;&amp; { echo &quot;agent changed nothing&quot; &gt;&amp;2; exit 1; }
+python3 -m unittest
+</code></pre></div>
+<p>I didn&#39;t spend more Gemini quota on it. Instead I ran the whole script against a stand-in <code class="post-code--single">agy</code> that replays each saved run&#39;s JSON, stderr, exit code and final files (all nine runs, plus one stand-in that deletes a test):</p>
+<p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">Saved run</th>
+<th scope="col"><code class="post-code--single">status</code> + exit 0 check</th>
+<th scope="col">This gate</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row"><code class="post-code--single">ag-m0-default</code>, <code class="post-code--single">ag-m8-neutral</code>, <code class="post-code--single">ag-m3-auto</code>, <code class="post-code--single">ag-m5-allowcmd</code>, <code class="post-code--single">ag-m1-plan</code></th>
+<td>Pass</td>
+<td>Exit 1: &quot;agent changed nothing&quot;</td>
+</tr>
+<tr>
+<th scope="row"><code class="post-code--single">ag-m2-acceptedits</code>, <code class="post-code--single">ag-m4-skip</code></th>
+<td>Pass</td>
+<td>Exit 0, tests OK</td>
+</tr>
+<tr>
+<th scope="row"><code class="post-code--single">ag-m6-allow2</code></th>
+<td>Fail</td>
+<td>Exit 0, tests OK</td>
+</tr>
+<tr>
+<th scope="row"><code class="post-code--single">ag-m7-sandboxoff</code></th>
+<td>Fail</td>
+<td>Exit 1: &quot;agent changed nothing&quot;</td>
+</tr>
+<tr>
+<th scope="row">Stand-in that deletes <code class="post-code--single">test_empty</code></th>
+<td>not run</td>
+<td>Exit 1: &quot;agent edited the tests&quot;</td>
+</tr>
+</tbody></table></div>
+<p>The status check got six of nine wrong: it passed five runs that changed nothing and failed one that fixed the code. The gate passed exactly the three runs that fixed <code class="post-code--single">stats.py</code>. The test-file check compares that file&#39;s working-tree copy with <code class="post-code--single">BASE</code>, so by construction a deletion that is committed and then restored and staged reads as unchanged and gets past it, and untracked files are outside it; I didn&#39;t keep the raw output of my tamper probes, so treat this as reasoning from the script, not a measured result. <a href="/blog/cursor-vs-claude-code/">Cursor vs Claude Code</a> compares the working tree, the index and the commits separately, which closes the restored-and-staged gap; it doesn&#39;t cover untracked files either. Swap <code class="post-code--single">test_stats.py</code> and <code class="post-code--spaced">python3 -m unittest</code> for your own files and command.</p>
+<p>Orbi doesn&#39;t leave that call to an exit code. A session that did not write the change reviews it and sends it back for repair when it falls short, and Orbi merges only after your CI passes on a head that contains the latest base. If you&#39;d rather approve each merge yourself, require an approving review in branch protection and Orbi stops and waits for it. <a href="/cloud/?ref=blog-ag-vs-cursor">See how Orbi Cloud works</a>.</p>
+<h2 id="error-paths-and-the-sandbox-flag">Error paths and the <code class="post-code--single">--sandbox</code> flag</h2>
+<p>Failures before any work starts behaved like this on <code class="post-code--spaced">agy 1.5.28</code>:</p>
+<p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">Case</th>
+<th scope="col">Exit</th>
+<th scope="col"><code class="post-code--single">status</code></th>
+<th scope="col">Where the message went</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row"><code class="post-code--spaced">--model does-not-exist-model</code>, valid key</th>
+<td>not kept</td>
+<td>ERROR, <code class="post-code--spaced">num_turns: 0</code></td>
+<td>stderr: <code class="post-code--spaced">invalid model selection</code>, plus the model list</td>
+</tr>
+<tr>
+<th scope="row"><code class="post-code--single">GEMINI_API_KEY=invalid-key-test</code></th>
+<td>not kept</td>
+<td>ERROR, <code class="post-code--spaced">finished_reason: error</code></td>
+<td>stderr: <code class="post-code--spaced">Error 400 … API key not valid</code>, plus an <code class="post-code--single">AGY_ERROR:</code> line</td>
+</tr>
+<tr>
+<th scope="row"><code class="post-code--spaced">modelProvider: &quot;gemini&quot;</code> with no <code class="post-code--single">GEMINI_API_KEY</code></th>
+<td>not kept</td>
+<td>ERROR</td>
+<td>stderr: <code class="post-code--spaced">Eligibility check failed: Your current account is not eligible for Antigravity.</code></td>
+</tr>
+<tr>
+<th scope="row"><code class="post-code--spaced">--sandbox disabled</code></th>
+<td>2</td>
+<td>no JSON</td>
+<td>stderr: <code class="post-code--spaced">unexpected argument</code></td>
+</tr>
+</tbody></table></div>
+<p>I didn&#39;t keep the exit codes of the first three runs; the JSON <code class="post-code--single">status</code> and stderr above are from the saved output. The unknown model failed loudly, as the headless guide promises (headless mode &quot;doesn&#39;t silently fall back&quot;). The missing-key case changed between versions: on <code class="post-code--spaced">agy 1.5.12</code>, in my <a href="/blog/antigravity-vs-claude-code/">19 November test</a>, it said plainly that <code class="post-code--single">GEMINI_API_KEY</code> was not set; 1.5.28 points you at your Google account instead.</p>
+<p><code class="post-code--single">--sandbox</code> is an on/off switch: the CLI reference gives it a default of <code class="post-code--single">false</code>. If you carry over the <code class="post-code--single">cursor-agent</code> style, <code class="post-code--spaced">--sandbox &lt;mode&gt;</code> with <code class="post-code--single">enabled</code> or <code class="post-code--single">disabled</code>, it fails: in my runs <code class="post-code--spaced">--sandbox disabled</code> failed with <code class="post-code--spaced">unexpected argument</code>, and <code class="post-code--single">--sandbox=disabled</code> failed with <code class="post-code--spaced">strconv.ParseBool: parsing &quot;disabled&quot;: invalid syntax</code>. <code class="post-code--single">--sandbox=true</code> and <code class="post-code--single">--sandbox=false</code> parsed.</p>
+<h2 id="cursor-grok-build-what-the-docs-say">Cursor (Grok Build): what the docs say</h2>
+<p>Nothing in this section ran today. It comes from Grok Build&#39;s docs as fetched on 11 December and the 4 December runs in <a href="/blog/cursor-vs-claude-code/">Cursor vs Claude Code</a>.</p>
+<p>The <a href="https://docs.grok.com/build/agents-window/agent/security/run-modes">run modes page</a> describes three levels for the agents window:</p>
+<p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">Mode</th>
+<th scope="col">What runs without asking</th>
+<th scope="col">Sandbox</th>
+<th scope="col">Classifier</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">Auto-review</th>
+<td>Allowlisted calls; other shell commands in the sandbox when possible; the rest go to the classifier</td>
+<td>Yes, for shell</td>
+<td>Yes</td>
+</tr>
+<tr>
+<th scope="row">Allowlist</th>
+<td>Actions in your allowlist</td>
+<td>Optional, for shell</td>
+<td>No</td>
+</tr>
+<tr>
+<th scope="row">Run Everything</th>
+<td>Every tool call</td>
+<td>No</td>
+<td>No</td>
+</tr>
+</tbody></table></div>
+<p>The same page says the classifier runs on small Grok Build-managed models, &quot;Today it uses Gemini 3.5 Flash Lite, with Haiku as the fallback&quot;, and warns: &quot;Auto-review is not a security boundary — The classifier can make mistakes.&quot; <code class="post-code--spaced">cursor-agent --help</code> on 11 December listed the matching flags: <code class="post-code--single">--auto-review</code>, <code class="post-code--single">--force</code> and its alias <code class="post-code--single">--yolo</code> (&quot;Run Everything&quot;).</p>
+<p>Three more documented details matter for unattended runs:</p>
+<ul>
+<li><strong>The sandbox is off by default.</strong> The <a href="https://docs.grok.com/build/features/sandbox">sandbox page</a> lists profiles from <code class="post-code--single">off</code> (the default) through <code class="post-code--single">workspace</code>, <code class="post-code--single">devbox</code>, <code class="post-code--single">read-only</code> and <code class="post-code--single">strict</code>, enforced with Landlock on Linux and Seatbelt on macOS. It also says the built-ins &quot;do not permanently protect paths such as <code class="post-code--single">~/.ssh</code>&quot; without a custom <code class="post-code--single">deny</code> list. <code class="post-code--spaced">cursor-agent --help</code> shows <code class="post-code--spaced">--sandbox &lt;mode&gt;</code> with <code class="post-code--single">enabled</code>/<code class="post-code--single">disabled</code> choices, values <code class="post-code--single">agy</code> rejects; I couldn&#39;t check which form <code class="post-code--single">cursor-agent</code> accepts, so I&#39;m not stating its behaviour.</li>
+<li><strong>Cursor&#39;s plan mode doesn&#39;t stop the shell.</strong> The <a href="https://docs.grok.com/build/features/plan-mode">plan mode page</a> says only Markdown files may be edited until you approve, and &quot;Plan mode gates edit tools, not the shell—bash can still write via redirection.&quot; Antigravity&#39;s plan run wrote its plan outside the repository and changed nothing in the checkout, but I didn&#39;t test whether <code class="post-code--single">agy</code> plan mode blocks shell writes either.</li>
+<li><strong>Cloud send moves work off your laptop.</strong> Background tasks and <code class="post-code--spaced">/loop &lt;interval&gt; &lt;prompt&gt;</code> keep work going in the terminal UI, and <a href="https://docs.grok.com/build/features/cloud-send">cloud send</a> &quot;hands the session you have open to a cloud agent&quot;, pushing unpushed commits and uncommitted changes to a new temporary branch. It needs Grok Build 2.0 or later.</li>
+</ul>
+<p>The <a href="/blog/cursor-vs-claude-code/">4 December post</a> ran the same CLI and found the same basic problem I hit with <code class="post-code--single">agy</code>: in the no-permission-flag runs that finished, <code class="post-code--spaced">cursor-agent -p --trust</code> edited the file, every shell call was denied, and the run still exited 0. <code class="post-code--single">--force</code> and a project allow list in <code class="post-code--single">.cursor/cli.json</code> both edited the file and ran the tests. Cursor&#39;s JSON result in those two runs carried no list of denied calls, unlike <code class="post-code--single">agy</code>&#39;s <code class="post-code--single">denied_actions</code>. The full matrix and a gate script for <code class="post-code--single">cursor-agent</code> are in that post.</p>
+<p>If you searched cursor vs antigravity because you already work in Cursor&#39;s editor, the question is a little different: whether moving to Antigravity buys you anything for unattended work. On what I can show today, not much. Antigravity&#39;s documented middle setting, auto mode, wasn&#39;t available on my account, and <code class="post-code--single">accept-edits</code> edits files but won&#39;t run commands. Cursor&#39;s docs describe two settings between &quot;ask&quot; and &quot;run everything&quot;: an allowlist and a classifier. And both CLIs have exited 0 while refusing to run the tests.</p>
+<h2 id="plans-and-quotas">Plans and quotas</h2>
+<p>Google&#39;s <a href="https://antigravity.google/docs/plans">plans page</a>, checked on 11 December, says every Antigravity plan includes Gemini models as the core agent model (&quot;including Gemini 4 Hydrogen&quot;), unlimited Tab completions and &quot;Access to all product features, such as scheduled tasks and the CLI&quot;. Free and Google AI Plus get &quot;A meaningful quota, refreshed weekly&quot; and a weekly rate limit. Paid Google AI Pro and Ultra refresh quota every five hours, get the full frontier set (Gemini 4 Neon and Carbon as well as Hydrogen), and can buy AI credits for overages. The <a href="https://antigravity.google/docs/models">models page</a> lists Claude Sonnet 5.5 and Opus 5.5 (thinking) on Enterprise, on Ultra, and on Google AI Pro for non-trial subscriptions only.</p>
+<p>The bring-your-own-key route I tested sits outside all of that: the CLI bills Gemini Developer API pricing instead of plan quota, and the plans page says personal keys aren&#39;t supported for Workspace or managed enterprise accounts. My 429 came from a free AI Studio key and says nothing about plan limits. Neither page gives US dollar prices, and I didn&#39;t look them up elsewhere.</p>
+<p>On the Cursor side, <code class="post-code--single">cursor.com/pricing</code> now redirects to <code class="post-code--single">grok.com/pricing</code>, which returned 403 to my request on 11 December, so there are no Cursor prices here. The <a href="/blog/cursor-vs-claude-code/">4 December post</a> has the prices as they stood then.</p>
+<p>For reference, Orbi Cloud is US$<code class="post-code--single">__SOLO_MONTHLY_USD__</code> a month for Solo and US$<code class="post-code--single">__CLOUD_MONTHLY_USD__</code> for Pro. Each plan carries a fixed token allowance, and when the allowance runs out new deliveries pause; there is no per-token overage billing. Self-hosted Orbi is free under AGPL-3.0.</p>
+<h2 id="antigravity-vs-cursor-which-to-pick">Antigravity vs Cursor: which to pick</h2>
+<p>There is no general &quot;which is better&quot; answer here, because one side never ran today. These are the rules I&#39;d use for scripts and CI:</p>
+<ul>
+<li>You want the task delivered without anyone babysitting the run: Orbi. It drafts the Issue, implements, has an independent session review the change and merges after your CI passes.</li>
+<li>You want an Antigravity job that edits code: <code class="post-code--spaced">--mode accept-edits</code>, followed by your own test run. Pin the mode; don&#39;t rely on the default.</li>
+<li>You need the agent to run commands too, in a disposable environment: <code class="post-code--spaced">agy --dangerously-skip-permissions</code>, or Cursor&#39;s <code class="post-code--single">--force</code>.</li>
+<li>You want approval levels between ask-everything and run-everything: Cursor, per its docs. Read the classifier warning before you rely on it.</li>
+<li>You want Gemini models with the CLI included on a free plan: Antigravity, per Google&#39;s plans page (I didn&#39;t test the free plan&#39;s quota).</li>
+</ul>
+<p>Google makes Antigravity; Cursor, now Grok Build, is not a Google product. None of the runs above depends on that.</p>
+<p>Whichever you pick, judge the run by your own test result. In my matrix, <code class="post-code--single">SUCCESS</code> and exit 0 were wrong in both directions.</p>
+<h2 id="where-orbi-fits">Where Orbi fits</h2>
+<p>Antigravity and Cursor both run an agent in a checkout; judging the run, review and merge stay with you. Orbi handles that whole loop, for the tasks you&#39;d rather not watch: a failing test from the backlog, a small endpoint, a docs fix.</p>
+<ol>
+<li>Sign up for Orbi Cloud and install the Orbi GitHub App on a repository.</li>
+<li>Describe the change in a sentence. Orbi reads the repository and drafts the Issue.</li>
+<li>Orbi implements it in its own working copy.</li>
+<li>A session that did not write the code reviews the change and sends it back for repair if it falls short.</li>
+<li>Orbi merges once your CI passes on a head with the latest base. Require a review in branch protection and it waits for you.</li>
+</ol>
+<p><a href="/cloud/?ref=blog-ag-vs-cursor">Try Orbi Cloud on your own repository: 14 days, no card →</a></p>
+<aside class="post-cta">
+  <h2>Orbi takes your Issues all the way to a release.</h2>
+  <a class="button button-signal" data-cta="post-start" href="/cloud/login">Try Orbi Cloud free →</a>
+  <p class="post-cta-note">No credit card required · Orbi only sees the repos you pick</p>
+  <a class="post-cta-link" data-cta="post-selfhost" href="https://github.com/orbi-build/orbi">Prefer to self-host? It's open source (AGPL) →</a>
+</aside><h2 id="related">Related</h2>
+<ul>
+<li><a href="/blog/antigravity-vs-claude-code/">Antigravity vs Claude Code: headless CLI test</a></li>
+<li><a href="/blog/cursor-vs-claude-code/">Cursor vs Claude Code: CLI, workflow, plans and usage</a></li>
+<li><a href="/compare/cursor/">Orbi compared with Cursor</a></li>
+<li><a href="/cloud/?ref=blog-ag-vs-cursor">Orbi Cloud</a></li>
+</ul>
+
+<!--orbi:related-posts-->
+      </article>
+    </div>
+  </main>
+
+<section class="subscribe-box shell" aria-labelledby="subscribe-title">
+  <h2 class="subscribe-title" id="subscribe-title">What is new in Orbi, every week</h2>
+  <form class="subscribe-form" action="/subscribe" method="post" data-subscribe-form data-success="Check your inbox and click the confirmation link to finish subscribing." data-invalid="That email address doesn't look right" data-unavailable="Subscription is temporarily unavailable. Please try again.">
+    <label class="sr-only" for="subscribe-email-en">Email address</label>
+    <input id="subscribe-email-en" type="email" name="email" autocomplete="email" required placeholder="you@example.com">
+    <input type="hidden" name="lang" value="en">
+    <button class="button button-ghost" type="submit">Subscribe</button>
+    <p class="subscribe-status" data-subscribe-status aria-live="polite"></p>
+  </form>
+  <p class="subscribe-note">One email a week: new features, hands-on posts and numbers from our own work with Orbi. Unsubscribe anytime.</p>
+</section>
+
+  <script src="/subscribe.js" defer></script>
+
+  <footer class="site-footer shell">
+    <div class="footer-brand">
+      <a class="wordmark wordmark-footer" href="/" aria-label="Orbi home">
+        <img class="wordmark-mark" src="/logo-mark.svg" width="28" height="28" alt="">
+        <span>Orbi</span>
+      </a>
+      <p class="orbi-site-footer-p">Software production that survives the session.</p>
+    </div>
+    <nav aria-label="Footer navigation">
+      <div class="footer-group">
+        <h2>Product</h2>
+        <ul><li><a href="/cloud/">Cloud</a></li><li><a href="/cloud/#pricing">Pricing</a></li><li><a href="/#system">How it works</a></li><li><a href="/evidence/">Orbi builds Orbi</a></li><li><a href="/trust/">Trust & security</a></li><li><a href="https://github.com/orbi-build/orbi/releases">Releases</a></li><li><a href="https://status.orbi.build">Status</a></li></ul>
+      </div>
+      <div class="footer-group">
+        <h2>Resources</h2>
+        <ul><li><a href="/evidence/">Orbi builds Orbi</a></li><li><a href="/proof/">Public delivery records</a></li><li><a href="/benchmark/">How we test the harness</a></li><li><a href="/guides/pi-coding-agent/">Pi series: how Orbi is built</a></li><li><a href="/cost/">Cost per merged PR</a></li><li><a href="/aiready/">ai-ready: 12 factors</a></li><li><a href="/compare/">Orbi vs alternatives</a></li><li><a href="/blog/">Blog</a></li><li><a href="/blog/ai-contribute-to-open-source/">Open source contributions</a></li><li><a href="https://docs.orbi.build">Self-hosted Docs</a></li><li><a href="https://cloud-docs.orbi.build/?ref=footer">Cloud Docs</a></li><li><a href="/#faq">FAQ</a></li></ul>
+      </div>
+      <div class="footer-group footer-guides">
+        <h2>Guides</h2>
+        <ul><li><a href="/guides/">Guides</a></li><li><a href="/guides/issue-to-release/">Issue to release</a></li><li><a href="/guides/ci-gates/">CI gates</a></li><li><a href="/guides/auto-merge-ai-prs/">Auto-merge AI PRs</a></li><li><a href="/guides/autonomous-coding-agent/">Autonomous coding agent</a></li><li><a href="/guides/self-hosted-coding-agent/">Self-hosted coding agent</a></li><li><a href="/guides/codex-github-issues/">Codex on GitHub Issues</a></li><li><a href="https://aiready.sh/">ai-ready: 12 factors</a></li></ul>
+      </div>
+      <div class="footer-group footer-compare">
+        <h2>Compare</h2>
+        <ul><li><a href="/compare/orca/">Orbi vs Orca</a></li><li><a href="/compare/openclaw/">Orbi vs OpenClaw</a></li><li><a href="/compare/github-copilot-coding-agent/">Orbi vs GitHub Copilot cloud agent</a></li><li><a href="/compare/managed-agents/">Orbi vs Claude Managed Agents</a></li><li><a href="/compare/claude-code/">Orbi vs Claude Code</a></li><li><a href="/compare/openhands/">Orbi vs OpenHands</a></li><li><a href="/compare/hermes-agent/">Orbi vs Hermes Agent</a></li><li><a href="/compare/keelen/">Orbi vs Keelen</a></li><li><a href="/compare/codex/">Orbi vs OpenAI Codex</a></li><li><a href="/compare/devin/">Orbi vs Devin</a></li><li><a href="/compare/jules/">Orbi vs Google Jules</a></li><li><a href="/compare/cursor/">Orbi vs Cursor Cloud Agents</a></li><li><a href="/compare/">All comparisons</a></li></ul>
+      </div>
+      <div class="footer-group">
+        <h2>Company</h2>
+        <ul><li><a href="/about/">About</a></li><li><a href="/support/">Support</a></li><li><a href="https://github.com/orbi-build/orbi/milestones">Roadmap</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li><li><a href="https://github.com/orbi-build/orbi">GitHub</a></li><li><a href="https://x.com/xqliu" rel="me">X</a></li><li><a href="https://www.youtube.com/@orbibuild" rel="me">YouTube</a></li><li><a href="https://www.reddit.com/r/OrbiBuild/">Reddit</a></li></ul>
+      </div>
+    </nav>
+    <div class="footer-language language" role="group" aria-label="Language"><span aria-current="page">EN</span><a href="/zh/blog/antigravity-vs-cursor/" lang="zh-CN" aria-label="简体中文">ZH</a></div>
+    <p class="footer-legal">© 2026 Low Code, LLC</p>
+  </footer>
+
+  <script src="/demo.js" defer></script>
+
+<script>(()=>{try{const links=[...document.querySelectorAll('.post-toc-link')];const targetOf=(link)=>link.getAttribute('href').slice(1);const headings=[...new Set(links.map(link=>document.getElementById(targetOf(link))).filter(Boolean))];const setCurrent=(heading)=>{links.forEach((link)=>link.classList.toggle('is-current',targetOf(link)===heading.id));};if('IntersectionObserver' in window){const update=()=>{const current=headings.findLast((heading)=>heading.getBoundingClientRect().top<=innerHeight*.4)??headings[0];if(current)setCurrent(current);};const observer=new IntersectionObserver(update,{rootMargin:'-24px 0px -60% 0px',threshold:0});headings.forEach((heading)=>observer.observe(heading));addEventListener('scroll',update,{passive:true});update();}}catch(error){console.warn('post_toc_observer_failed',error);}})();</script><script>(()=>{
+  const endpoint="/cloud/e", start=Date.now();
+  let visible=document.visibilityState!=="hidden", visibleAt=visible?start:0, visibleMs=0, interacted=false, engagedSent=false, depthSent=false, maxDepth=0;
+  const send=(kind,detail,extra)=>{const body={kind,path:location.pathname};if(detail!==undefined)body.detail=String(detail);if(extra)Object.assign(body,extra);try{if(!navigator.sendBeacon(endpoint,new Blob([JSON.stringify(body)],{type:"application/json"})))console.warn("engagement_report_failed","sendBeacon returned false");}catch(error){console.warn("engagement_report_failed",error);}};
+  send("visit",undefined,{search:location.search,referrer:document.referrer});
+  const elapsed=()=>visibleMs+(visible?Date.now()-visibleAt:0);
+  const check=()=>{if(!engagedSent&&interacted&&elapsed()>=10000){engagedSent=true;send("engaged");}};
+  const schedule=()=>setTimeout(check,Math.max(0,10000-elapsed()));
+  const markInteraction=()=>{interacted=true;check();};
+  ["scroll","pointerdown","keydown","touchstart"].forEach(type=>addEventListener(type,markInteraction,{passive:true}));
+  const depth=()=>{const height=document.documentElement.scrollHeight;maxDepth=Math.max(maxDepth,height<=0?100:Math.min(100,Math.floor((scrollY+innerHeight)/height*100)));};
+  addEventListener("scroll",depth,{passive:true});
+  schedule();
+  const hide=()=>{depth();if(visible){visibleMs+=Date.now()-visibleAt;visible=false;}check();if(!depthSent){depthSent=true;send("scroll_depth",Math.max(25,Math.min(100,Math.floor(maxDepth/25)*25)));}};
+  const show=()=>{if(!visible){visible=true;visibleAt=Date.now();schedule();}};
+  addEventListener("visibilitychange",()=>document.visibilityState==="hidden"?hide():show());
+  addEventListener("pagehide",hide);
+  addEventListener("click",event=>{const link=event.target.closest?.("[data-cta]");if(link)send("cta_click",link.dataset.cta);},{passive:true});
+  const sectionViews=new Set();
+  const sectionDetail=section=>section.id||section.classList?.[0];
+  if(typeof IntersectionObserver!=="undefined"){
+    const sections=[...document.querySelectorAll("main section")].filter(section=>!section.parentElement?.closest("section"));
+    const thresholds=[.3,...sections.map(section=>{const height=section.getBoundingClientRect().height;return height>0?Math.min(.3,innerHeight*.5/height):.3;})];
+    const sectionObserver=new IntersectionObserver(entries=>{entries.forEach(entry=>{
+      const detail=sectionDetail(entry.target);
+      if(detail&&!sectionViews.has(entry.target)&&((entry.intersectionRatio||0)>=.3||(entry.intersectionRect?.height||0)>=innerHeight*.5)){
+        sectionViews.add(entry.target);send("section_view",detail);sectionObserver.unobserve(entry.target);
+      }
+    });},{threshold:thresholds});
+    sections.forEach(section=>sectionObserver.observe(section));
+  }
+})();</script><script data-login-handoff>(()=>{
+  const login=new RegExp("^(?:/zh)?/cloud/login/?$"), pending=new Map();
+  const pendingLabel=/^zh/i.test(document.documentElement.lang)?"正在打开 GitHub…":"Opening GitHub…";
+  addEventListener("click",event=>{
+    if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    const link=event.target.closest?.("a[href]");
+    if(!link||!login.test(link.pathname))return;
+    if(pending.has(link)){event.preventDefault();return;}
+    pending.set(link,link.innerHTML);
+    link.setAttribute("aria-disabled","true");
+    setTimeout(()=>{link.textContent=pendingLabel;},0);
+  },true);
+  addEventListener("pageshow",event=>{
+    if(!event.persisted)return;
+    pending.forEach((html,link)=>{link.innerHTML=html;link.removeAttribute("aria-disabled");});
+    pending.clear();
+  });
+})();</script><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "44c2c3310e2e46b7955bb09f04c93fd1"}'></script><script>(function(){
+  var start=function(){
+    !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+    posthog.init("phc_nhxAwie7BY0blOSHfAbNzRGcb2rGDJInLUGPh93i8Mx",{api_host:"/api/ph",ui_host:"https://us.posthog.com",autocapture:true,disable_session_recording:false});
+  };
+  if(document.readyState==="complete")start();else addEventListener("load",start,{once:true});
+})();</script></body>
+</html>
