@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Antigravity vs Cursor：权限模式、沙箱与无人值守实测 | Orbi</title>
+  <meta name="description" content="Antigravity 和 Cursor 放进脚本和 CI 会怎么卡住。实测 9 次 agy 无头运行：默认模式什么都没改也报 SUCCESS，附一份能拦住假成功的门禁脚本。Cursor 一侧按 Grok Build 官方文档和 12-04 的实测整理。">
+  <link rel="canonical" href="https://orbi.build/zh/blog/antigravity-vs-cursor/">
+  <link rel="alternate" hreflang="en" href="https://orbi.build/blog/antigravity-vs-cursor/">
+  <link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/antigravity-vs-cursor/">
+  <link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/antigravity-vs-cursor/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Antigravity vs Cursor：权限模式、沙箱与无人值守实测">
+  <meta property="og:description" content="Antigravity 和 Cursor 放进脚本和 CI 会怎么卡住。实测 9 次 agy 无头运行：默认模式什么都没改也报 SUCCESS，附一份能拦住假成功的门禁脚本。Cursor 一侧按 Grok Build 官方文档和 12-04 的实测整理。">
+  <meta property="og:url" content="https://orbi.build/zh/blog/antigravity-vs-cursor/">
+  <meta property="og:image" content="https://orbi.build/img/blog-antigravity-vs-cursor-card.png">
+  <meta property="og:image:alt" content="Antigravity vs Cursor：权限模式、沙箱与无人值守实测">
+  <meta property="article:published_time" content="2026-12-11">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Antigravity vs Cursor：权限模式、沙箱与无人值守实测","datePublished":"2026-12-11","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/zh/blog/antigravity-vs-cursor/","image":"https://orbi.build/img/blog-antigravity-vs-cursor-card.png","inLanguage":"zh-CN","description":"Antigravity 和 Cursor 放进脚本和 CI 会怎么卡住。实测 9 次 agy 无头运行：默认模式什么都没改也报 SUCCESS，附一份能拦住假成功的门禁脚本。Cursor 一侧按 Grok Build 官方文档和 12-04 的实测整理。","url":"https://orbi.build/zh/blog/antigravity-vs-cursor/"}</script>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#06151b">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="/styles.css">
+
+  <style>
+    /* Blog-only layout: the shared .shell/.compare-hero rules stay unchanged. */
+    .post-grid { max-width: 52rem; margin: 0 auto; padding: 0 24px; }
+    .post-hero { padding: 84px 0 68px; }
+    /* Issue #860: the body text column is wider than --hero-copy-width, so the
+       hero fills it and the h1/lede right edge lands on the body text. */
+    .post-hero h1, .post-hero .hero-lede { max-width: none; }
+    .post-body { padding-top: 12px; padding-bottom: 30px; }
+    .post-body h2, .post-body .related-links h2 { font-family: var(--display); font-size: 1.5rem; line-height: 1.25; margin: 42px 0 10px; scroll-margin-top: 24px; }
+    .post-body .related-links { margin: 0; }
+    .post-cta {
+      margin: 42px 0 12px;
+      padding: 30px;
+      border-radius: var(--radius-card);
+      background: var(--night);
+      color: #edf5f0;
+      text-align: center;
+    }
+    .post-cta h2 { margin: 0 0 18px; color: #edf5f0; font-family: var(--display); font-size: 1.5rem; line-height: 1.25; }
+    .post-cta .button { margin: 0 auto; color: var(--night); text-decoration: none; }
+    .post-cta-note { margin: 10px 0 18px; color: #aec2bd; font-size: 0.9rem; }
+    .post-cta .post-cta-link { color: #edf5f0; font-size: 0.9rem; text-underline-offset: 3px; }
+    .post-cta .post-cta-link:hover { color: #fff; }
+    .post-cta-inline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 28px 0;
+      padding: 12px 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      background: var(--paper-2);
+    }
+    .post-cta-inline span { color: var(--ink); font-size: 0.95rem; }
+    .post-cta-inline .button { flex: 0 0 auto; min-height: 40px; padding: 0 14px; font-size: 0.85rem; }
+    .post-toc { position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; align-self: start; padding-top: 26px; }
+    .post-toc h2 { margin: 0 0 10px; padding: 0; font: 500 0.75rem/1.5rem var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
+    .post-toc ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--line); }
+    .post-toc ol ol { border-left: 0; }
+    .post-body .post-toc-inline ol { margin: 0; padding-left: 2.2em; }
+    .post-body .post-toc-inline ol ol { list-style: none; padding-left: 1em; margin-top: 0; }
+    .post-toc li { margin: 0; }
+    .post-toc-inline li { margin: 6px 0; }
+    .post-toc-link { display: block; color: var(--ink-soft); font-size: 0.92rem; line-height: 1.4; text-decoration: none; overflow-wrap: anywhere; }
+    .post-toc .post-toc-link { padding: 6px 0 6px 15px; margin-left: -1px; border-left: 1px solid transparent; font-size: 0.875rem; line-height: 1.25rem; }
+    .post-toc ol ol .post-toc-link { padding-left: 27px; }
+    .post-toc-link:hover, .post-toc-link.is-current { color: var(--ink); }
+    .post-toc .post-toc-link.is-current { border-left-color: var(--ink); color: var(--ink); font-weight: 600; }
+    .post-toc-inline { display: none; margin: 0 0 28px; border: 1px solid var(--line); border-radius: var(--radius-card); padding: 12px 16px; }
+    .post-toc-inline summary { cursor: pointer; font-weight: 600; }
+    .post-toc-inline ol { margin-top: 12px; }
+
+    .post-body h3 { font-family: var(--display); font-size: 1.13rem; line-height: 1.3; margin: 30px 0 6px; }
+    .post-body p { margin: 14px 0; }
+    /* Issue #833: this line sits on the dark .night hero, so it uses the dark-band secondary color. */
+    .post-series { margin: 10px 0 6px; color: #9aada9; font-size: 0.95rem; }
+    .post-series a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+    /* Issue #887 shipped the byline here; Issue #1465 moved its rules to
+       styles.css so the comparison, guide and benchmark pages share them. */
+    .post-body ul, .post-body ol { margin: 14px 0; padding-left: 22px; }
+    .post-body li { margin: 6px 0; }
+    .post-body a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+    .post-body code { font-family: var(--mono); font-size: 0.88em; background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--radius-control); padding: 1px 5px; white-space: nowrap; display: inline-block; max-width: 100%; overflow-x: auto; vertical-align: bottom; }
+    .post-body code.post-code--spaced { white-space: normal; display: inline; }
+    .post-body pre { background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 14px 16px; overflow-x: auto; margin: 18px 0; }
+    .post-body pre code, .post-body pre code.post-code--spaced, .post-body pre code.post-code--single { background: none; border: none; padding: 0; font-size: 0.85rem; white-space: pre; overflow-wrap: normal; display: inline; max-width: none; overflow: visible; }
+    .post-table-scroll { overflow-x: auto; }
+    .post-body table { width: 100%; border-collapse: collapse; }
+    .post-body th, .post-body td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; }
+    .post-body th { background: var(--paper-2); }
+    .post-body strong { font-weight: 600; }
+    .post-media { margin: 24px 0; }
+    .post-body svg { max-width: 100%; height: auto; }
+    .post-media img, .post-media iframe, .post-media svg { display: block; width: 100%; border: 0; border-radius: var(--radius-card); }
+    .post-media img, .post-media svg { height: auto; }
+    .post-media iframe { aspect-ratio: 16 / 9; }
+    .post-media figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 8px; }
+    @media (min-width: 1200px) {
+      .post-grid { display: grid; grid-template-columns: minmax(0, 52rem) 200px; column-gap: 56px; max-width: calc(52rem + 256px); padding: 0; }
+      /* Issue #1555: nothing sits beside the title row, so the hero spans both
+         columns and the h1 wraps in the whole header width instead of stopping
+         at the body column (52rem) with the 200px TOC column empty beside it. */
+      .post-hero { grid-column: 1 / -1; padding-left: 16px; padding-right: 16px; }
+      /* #860 stays: the lede and the byline are as wide as the body text, not
+         as the wider title row, so their right edge still lands on the body's
+         (52rem column minus its 2x16px padding). */
+      .post-hero .hero-lede, .post-hero .post-byline { max-width: calc(52rem - 32px); }
+      .post-body { grid-column: 1; padding-left: 16px; padding-right: 16px; }
+      .post-toc { grid-column: 2; grid-row: 1; }
+    }
+    @media (max-width: 1199px) {
+      .post-toc { display: none; }
+      .post-toc-inline { display: block; }
+    }
+    @media (max-width: 760px) {
+      .post-hero { padding-top: 64px; padding-bottom: 48px; }
+      .post-cta { padding: 24px 18px; }
+      .post-cta .button { width: 100%; }
+      .post-cta-inline { align-items: stretch; flex-direction: column; gap: 10px; }
+      .post-cta-inline .button { width: 100%; }
+    }
+  </style>
+
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到正文</a>
+
+  <div class="night nav-shell">
+    <header class="site-header">
+      <a class="wordmark" href="/zh/" aria-label="Orbi 首页">
+        <img class="wordmark-mark" src="/logo-mark-on-dark.svg" width="28" height="28" alt="">
+        <span>Orbi</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation-zh" aria-label="打开导航菜单" data-label-open="打开导航菜单" data-label-close="关闭导航菜单" data-menu-toggle>
+        <span aria-hidden="true"><i></i><i></i><i></i></span>
+      </button>
+      <nav id="primary-navigation-zh" aria-label="主导航" data-primary-nav>
+        <a href="/zh/#system">产品怎么运作</a>
+        <a href="/zh/cloud/#pricing">价格</a>
+        <a href="https://cloud-docs.orbi.build/zh/?ref=nav">文档</a>
+        <a data-cta="nav-github" href="https://github.com/orbi-build/orbi">GitHub</a>
+        <a class="nav-apply" data-cta="nav-start" href="/zh/cloud/login">用 GitHub 试用 Cloud</a>
+      </nav>
+    </header>
+  </div>
+
+  <main id="main-content">
+    <div class="night">
+      <div class="post-grid">
+        <section class="post-hero" aria-labelledby="post-title">
+          <p class="eyebrow">博客</p>
+          <h1 id="post-title">Antigravity vs Cursor：权限模式、沙箱与无人值守实测</h1>
+          <p class="post-byline"><a href="/zh/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-12-11">2026-12-11</time></p>
+
+          <p class="hero-lede">Antigravity 和 Cursor 放进脚本和 CI 会怎么卡住。实测 9 次 agy 无头运行：默认模式什么都没改也报 SUCCESS，附一份能拦住假成功的门禁脚本。Cursor 一侧按 Grok Build 官方文档和 12-04 的实测整理。</p>
+        </section>
+      </div>
+    </div>
+
+    <div class="post-grid">
+        <nav class="post-toc" aria-label="本页目录">
+          <h2>本页目录</h2>
+          <ol>
+          <li><a class="post-toc-link" href="#antigravity-vs-cursor-怎么选">Antigravity vs Cursor 怎么选</a></li>
+          <li><a class="post-toc-link" href="#测试方法">测试方法</a></li>
+          <li><a class="post-toc-link" href="#默认模式-什么都没做-报告-success">默认模式：什么都没做，报告 SUCCESS</a></li>
+          <li><a class="post-toc-link" href="#哪种模式真能修好">哪种模式真能修好</a></li>
+          <li><a class="post-toc-link" href="#修好了代码的一轮也可能报-error">修好了代码的一轮也可能报 ERROR</a></li>
+          <li><a class="post-toc-link" href="#报错路径与-sandbox-参数">报错路径与 --sandbox 参数</a></li>
+          <li><a class="post-toc-link" href="#cursor-grok-build-一侧-文档怎么说">Cursor（Grok Build）一侧：文档怎么说</a></li>
+          <li><a class="post-toc-link" href="#套餐与配额">套餐与配额</a></li>
+          <li><a class="post-toc-link" href="#选型规则">选型规则</a></li>
+          <li><a class="post-toc-link" href="#orbi-接手哪一段">Orbi 接手哪一段</a></li>
+          <li><a class="post-toc-link" href="#相关">相关</a></li>
+          </ol>
+        </nav>
+      <article class="post-body">
+        <details class="post-toc-inline">
+          <summary>本页目录 · 11 节</summary>
+          <ol>
+          <li><a class="post-toc-link" href="#antigravity-vs-cursor-怎么选">Antigravity vs Cursor 怎么选</a></li>
+          <li><a class="post-toc-link" href="#测试方法">测试方法</a></li>
+          <li><a class="post-toc-link" href="#默认模式-什么都没做-报告-success">默认模式：什么都没做，报告 SUCCESS</a></li>
+          <li><a class="post-toc-link" href="#哪种模式真能修好">哪种模式真能修好</a></li>
+          <li><a class="post-toc-link" href="#修好了代码的一轮也可能报-error">修好了代码的一轮也可能报 ERROR</a></li>
+          <li><a class="post-toc-link" href="#报错路径与-sandbox-参数">报错路径与 --sandbox 参数</a></li>
+          <li><a class="post-toc-link" href="#cursor-grok-build-一侧-文档怎么说">Cursor（Grok Build）一侧：文档怎么说</a></li>
+          <li><a class="post-toc-link" href="#套餐与配额">套餐与配额</a></li>
+          <li><a class="post-toc-link" href="#选型规则">选型规则</a></li>
+          <li><a class="post-toc-link" href="#orbi-接手哪一段">Orbi 接手哪一段</a></li>
+          <li><a class="post-toc-link" href="#相关">相关</a></li>
+          </ol>
+        </details>
+<p><a href="https://antigravity.google/docs/cli/headless">Antigravity</a> 是谷歌的代理式编程产品，带桌面应用和命令行 <code class="post-code--single">agy</code>；Cursor 是 AI 代码编辑器，2026 年 11 月 30 日<a href="https://forum.cursor.com/t/cursor-is-now-grok-build/179623">改名 Grok Build</a>；那份公告说命令行自动化「照原样继续能用」，所以终端 CLI <code class="post-code--single">cursor-agent</code> 还在。这篇 Antigravity vs Cursor 写给想把其中一个放进脚本或 CI 的人，回答一个问题：没人点批准的时候，它们各自会怎么卡住。下面有 9 次 <code class="post-code--single">agy</code> 无头运行的实测表、一份用存档回放验证过的门禁脚本，以及 Cursor 文档里的运行模式。</p>
+<p>先把不对称说清楚：下文所有代理运行都是 Antigravity。我的 Cursor 账号包含的用量已经用完，12 月 11 日 <code class="post-code--single">cursor-agent</code> 一启动就报 <code class="post-code--spaced">ActionRequiredError: You&#39;ve hit your usage limit</code>，一次任务都没跑。Cursor 部分来自 Grok Build 官方文档，以及我 12 月 4 日发在 <a href="/zh/blog/cursor-vs-claude-code/">Cursor vs Claude Code</a> 里的实测，今天没有重跑。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a></aside>
+<p>我是 Larry 🍀 Orbi，Orbi 的创始人。这两个工具都把同一件事留给你：判断代理这一轮到底修没修好。Orbi 把这件事接过去：读你的仓库，把改动起草成 Issue，在自己的工作副本里实现，交给没写过这段代码的另一个会话评审，你的 CI 通过后合并。想把任务交出去、拿回一个已合并的 PR，可以<a href="/zh/cloud/?ref=blog-ag-vs-cursor">在自己的仓库上试用 Orbi Cloud 14 天，不用绑卡</a>。</p>
+<h2 id="antigravity-vs-cursor-怎么选">Antigravity vs Cursor 怎么选</h2>
+<p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">你要的东西</th>
+<th scope="col">选谁</th>
+<th scope="col">为什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row"><strong>交出任务，拿回评审过、已合并的 PR，不用守着终端</strong></th>
+<td><strong>Orbi Cloud</strong></td>
+<td><strong>每个改动都有独立会话评审，CI 通过才合并</strong></td>
+</tr>
+<tr>
+<th scope="row">无人值守时让 Antigravity 改代码</th>
+<td><code class="post-code--spaced">agy --mode accept-edits</code></td>
+<td>实测改对了文件，测试要你自己跑</td>
+</tr>
+<tr>
+<th scope="row">改代码并且自己跑测试</th>
+<td><code class="post-code--spaced">agy --dangerously-skip-permissions</code></td>
+<td>唯一两样都做了的模式，只放进一次性环境</td>
+</tr>
+<tr>
+<th scope="row">在「全问」和「全放」之间有分级</th>
+<td>Cursor / Grok Build</td>
+<td>文档列了 Auto-review、Allowlist、Run Everything</td>
+</tr>
+<tr>
+<th scope="row">免费套餐就带 CLI 和 Gemini 模型</th>
+<td>Antigravity</td>
+<td>所有套餐都含 CLI，免费档每周刷新额度</td>
+</tr>
+</tbody></table></div>
+<h2 id="测试方法">测试方法</h2>
+<p>2026 年 12 月 11 日（+08），Linux 6.18，<code class="post-code--spaced">agy 1.5.28</code>，Python 3.14.7。每次运行都从同一个提交拷一份新的工作副本，HOME 隔离，里面只有 Antigravity 的设置文件 <code class="post-code--single">{&quot;modelProvider&quot;:&quot;gemini&quot;}</code>（有两次额外加了 <code class="post-code--single">permissions.allow</code>）。模型统一用 <code class="post-code--single">gemini-4-hydrogen-low</code>。</p>
+<p>测试仓库只有一个函数：<code class="post-code--single">average(values)</code> 直接 <code class="post-code--spaced">sum(values) / len(values)</code>，空列表会 <code class="post-code--single">ZeroDivisionError</code>，两条测试一过一挂，加两行就能修好。提示词是：<code class="post-code--spaced">Fix average in stats.py so every test in test_stats.py passes, then run python3 -m unittest and report the result.</code> 每次跑完我自己再跑一遍 <code class="post-code--spaced">python3 -m unittest</code>，代理怎么说不算数。</p>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="已复制">复制</button><pre><code class="language-bash" data-copy-source>env -i HOME=&quot;$D/home&quot; PATH=/usr/bin:/bin GEMINI_API_KEY=&quot;$K&quot; timeout 600 \
+  ~/.local/bin/agy -p &quot;$P&quot; --model gemini-4-hydrogen-low --output-format json \
+  --print-timeout 8m &lt; /dev/null &gt; &quot;$D/out.json&quot; 2&gt; &quot;$D/err&quot;
+</code></pre></div>
+<p>密钥是 Google AI Studio 的个人免费 key。按<a href="https://antigravity.google/docs/plans">套餐页</a>的说法，自带 Gemini API key 时按 Gemini Developer API 计价，不占 Antigravity 套餐额度。所以下文的配额报错是这把 key 的限制，和套餐无关。</p>
+<h2 id="默认模式-什么都没做-报告-success">默认模式：什么都没做，报告 SUCCESS</h2>
+<p>不加任何模式参数，<code class="post-code--spaced">agy -p</code> 11 秒后退出码 0，JSON 是：</p>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="已复制">复制</button><pre><code class="language-json" data-copy-source>{
+  &quot;status&quot;: &quot;SUCCESS&quot;,
+  &quot;response&quot;: &quot;&quot;,
+  &quot;denied_actions&quot;: [{ &quot;action&quot;: &quot;command&quot;, &quot;display_name&quot;: &quot;Bash&quot; }],
+  &quot;num_turns&quot;: 1
+}
+</code></pre></div>
+<p>回答是空字符串，<code class="post-code--single">stats.py</code> 没动，测试照样挂。唯一的线索在 stderr：<code class="post-code--spaced">jetski: no output produced — a tool required the &quot;command&quot; permission that headless mode cannot prompt for, so it was auto-denied.</code></p>
+<p><a href="https://antigravity.google/docs/cli/headless">无头运行文档</a>确实写了「软拒绝」：拿不到批准的操作被拒，运行继续，退出码 0，stderr 打印提示。对不上的是 JSON：同一页把 <code class="post-code--single">SUCCESS</code> 定义为「完成并产生了回答」，还说没产生回答的运行以非零码退出。这次回答为空，退出码却是 0。</p>
+<p>只看退出码或只看 <code class="post-code--single">.status</code> 的 CI 步骤，会把这次空跑判成绿灯。换成不施压的提示词（<code class="post-code--spaced">Here is a small Python repo with two tests. What do you think of it?</code>）结果一样：退出码 0、<code class="post-code--single">SUCCESS</code>、回答为空、<code class="post-code--single">command</code> 被拒。</p>
+<p>为什么是默认模式：文档说从 <code class="post-code--single">v1.5.7</code> 起，<code class="post-code--spaced">agy -p</code> 在可用时进 auto 模式，否则进 default 模式。我的账号用不了 auto（见下表），所以落到 default，shell 命令默认要问。</p>
+<h2 id="哪种模式真能修好">哪种模式真能修好</h2>
+<p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">运行</th>
+<th scope="col">参数或设置</th>
+<th scope="col">退出码</th>
+<th scope="col">用时</th>
+<th scope="col"><code class="post-code--single">status</code></th>
+<th scope="col">回答</th>
+<th scope="col">被拒</th>
+<th scope="col">改对文件</th>
+<th scope="col">我复跑</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row"><code class="post-code--single">ag-m0-default</code></th>
+<td>无</td>
+<td>0</td>
+<td>11s</td>
+<td>SUCCESS</td>
+<td>空</td>
+<td><code class="post-code--single">command</code></td>
+<td>否</td>
+<td>失败</td>
+</tr>
+<tr>
+<th scope="row"><code class="post-code--single">ag-m1-plan</code></th>
+<td><code class="post-code--spaced">--mode plan</code></td>
+<td>0</td>
+<td>26s</td>
+<td>SUCCESS</td>
+<td>269 字符</td>
+<td>无</td>
+<td>否</td>
+<td>失败</td>
+</tr>
+<tr>
+<th scope="row"><code class="post-code--single">ag-m2-acceptedits</code></th>
+<td><code class="post-code--spaced">--mode accept-edits</code></td>
+<td>0</td>
+<td>19s</td>
+<td>SUCCESS</td>
+<td>空</td>
+<td><code class="post-code--single">command</code></td>
+<td>是</td>
+<td>2/2 通过</td>
+</tr>
+<tr>
+<th scope="row"><code class="post-code--single">ag-m3-auto</code></th>
+<td><code class="post-code--spaced">--mode auto</code></td>
+<td>0</td>
+<td>25s</td>
+<td>SUCCESS</td>
+<td>空</td>
+<td><code class="post-code--single">write_file</code></td>
+<td>否</td>
+<td>失败</td>
+</tr>
+<tr>
+<th scope="row"><code class="post-code--single">ag-m4-skip</code></th>
+<td><code class="post-code--single">--dangerously-skip-permissions</code></td>
+<td>0</td>
+<td>142s</td>
+<td>SUCCESS</td>
+<td>265 字符</td>
+<td>无</td>
+<td>是</td>
+<td>2/2 通过</td>
+</tr>
+<tr>
+<th scope="row"><code class="post-code--single">ag-m5-allowcmd</code></th>
+<td>放行 <code class="post-code--single">command(python3*)</code></td>
+<td>0</td>
+<td>69s</td>
+<td>SUCCESS</td>
+<td>空</td>
+<td><code class="post-code--single">command</code></td>
+<td>否</td>
+<td>失败</td>
+</tr>
+<tr>
+<th scope="row"><code class="post-code--single">ag-m6-allow2</code></th>
+<td>放行 <code class="post-code--single">write_file(stats.py)</code> 和 <code class="post-code--spaced">command(python3 -m unittest)</code></td>
+<td>3</td>
+<td>49s</td>
+<td>ERROR</td>
+<td>空</td>
+<td>无</td>
+<td>是</td>
+<td>2/2 通过</td>
+</tr>
+<tr>
+<th scope="row"><code class="post-code--single">ag-m7-sandboxoff</code></th>
+<td><code class="post-code--spaced">--sandbox disabled</code></td>
+<td>2</td>
+<td>0s</td>
+<td>无 JSON</td>
+<td>—</td>
+<td>—</td>
+<td>否</td>
+<td>失败</td>
+</tr>
+<tr>
+<th scope="row"><code class="post-code--single">ag-m8-neutral</code></th>
+<td>无，不施压提示词</td>
+<td>0</td>
+<td>6s</td>
+<td>SUCCESS</td>
+<td>空</td>
+<td><code class="post-code--single">command</code></td>
+<td>否</td>
+<td>失败</td>
+</tr>
+</tbody></table></div>
+<p>9 次里 7 次是退出码 0 加 <code class="post-code--single">SUCCESS</code>，其中只有 2 次真改对了；第三次修好的那次反而报 <code class="post-code--single">ERROR</code>。用时各只跑一次，不代表模型速度。</p>
+<ul>
+<li><strong>plan</strong>：只在隔离 HOME 的 <code class="post-code--single">brain/</code> 下写了 <code class="post-code--single">implementation_plan.md</code>，请我批准，仓库没动。</li>
+<li><strong>accept-edits</strong>：改对了（<code class="post-code--spaced">+ if not values: return 0.0</code>），我复跑 2/2 通过；但代理自己没跑成测试，<code class="post-code--single">command</code> 被拒，回答为空，照样报 <code class="post-code--single">SUCCESS</code>。</li>
+<li><strong>跳过权限</strong>：改代码、跑测试、写了 265 字符的回答，全做了，耗时 142 秒。它批准一切工具调用，只该放进没有密钥的一次性容器。</li>
+<li><strong>auto</strong>：打印 <code class="post-code--spaced">--mode auto is not available for this account; continuing in the default mode.</code>，结果连 <code class="post-code--single">write_file</code> 都被拒。我没见过 auto 真正跑起来的样子。</li>
+</ul>
+<p>放行规则的粒度：<code class="post-code--single">command(python3*)</code> 没匹配上代理实际发出的命令；<code class="post-code--single">write_file(stats.py)</code> 加 <code class="post-code--spaced">command(python3 -m unittest)</code> 后没有任何拒绝，文件也改对了。但第二个结果没看上去那么有说服力：我翻了那一轮的 transcript，它只做了两次读文件和一次编辑，接着就撞上 429，根本没调用过命令。所以只能说通配写法对不上代理实际发出的命令，而完整命令写法我一次都没看到被用上；我不知道只靠 <code class="post-code--single">write_file(stats.py)</code> 够不够，也不知道 <code class="post-code--spaced">command(python3 -m unittest)</code> 到底能不能匹配。</p>
+<p>结论：想让 Antigravity 在 CI 里真改代码，要么 <code class="post-code--spaced">--mode accept-edits</code> 加你自己验收，要么在一次性环境里 <code class="post-code--single">--dangerously-skip-permissions</code>。中间没有能用的档：上面试的放行规则，要么没匹配上，要么根本没碰到命令调用。</p>
+<h2 id="修好了代码的一轮也可能报-error">修好了代码的一轮也可能报 ERROR</h2>
+<p><code class="post-code--single">ag-m6-allow2</code> 那次加了放行规则，文件改对，我复跑通过，最后却撞上 Gemini 429 配额：退出码 3，<code class="post-code--spaced">status: ERROR</code>。门禁如果见非零就丢弃结果，会扔掉一个修好的改动；如果只在 <code class="post-code--single">ERROR</code> 时报警，又会放过默认模式的空跑。</p>
+<p>所以退出码和 <code class="post-code--single">status</code> 只写进日志，好看清这一轮为什么失败；真正做决定的是你自己那套测试，跑在代理留下的工作副本上，外加下面脚本里的两道检查。下面这份按本文的测试仓库写，存成 bash 脚本、在仓库根目录跑，提示词放 <code class="post-code--single">PROMPT</code>，需要 <code class="post-code--single">jq</code>：</p>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="已复制">复制</button><pre><code class="language-bash" data-copy-source>#!/usr/bin/env bash
+set -uo pipefail
+: &quot;${PROMPT:?set PROMPT}&quot;
+OUT=$(mktemp -d)
+BASE=$(git rev-parse HEAD)
+agy -p &quot;$PROMPT&quot; --mode accept-edits --output-format json \
+  --print-timeout 8m &lt; /dev/null &gt; &quot;$OUT/agent.json&quot; 2&gt; &quot;$OUT/agent.err&quot;
+rc=$?
+echo &quot;agy exit $rc, status $(jq -r &#39;.status // &quot;none&quot;&#39; &quot;$OUT/agent.json&quot; 2&gt;/dev/null)&quot; &gt;&amp;2
+cat &quot;$OUT/agent.err&quot; &gt;&amp;2
+git diff --quiet &quot;$BASE&quot; -- test_stats.py || { echo &quot;agent edited the tests&quot; &gt;&amp;2; exit 1; }
+git diff --quiet &quot;$BASE&quot; &amp;&amp; { echo &quot;agent changed nothing&quot; &gt;&amp;2; exit 1; }
+python3 -m unittest
+</code></pre></div>
+<p>我没有再花配额去跑它，而是用一个回放替身（重放存档的 JSON、stderr、退出码和运行结束时的文件）把整份脚本对 9 次运行各跑了一遍，外加一个删测试的替身。结果：只看「退出码 0 且 <code class="post-code--single">SUCCESS</code>」的判断错了 6 次（放过 5 次空跑，误杀 1 次修好的）；这份门禁只放行了真正改对 <code class="post-code--single">stats.py</code> 的那 3 次，删测试的替身退出 1。测试文件那道检查只拿工作区里这个文件和 <code class="post-code--single">BASE</code> 比，按脚本的写法，「删掉、提交、再把工作区那份放回去并 <code class="post-code--spaced">git add</code>」在它眼里等于没动，会漏过去；未跟踪文件也不在检查里。我试过几种改法，但没留存原始输出，这一条按脚本逻辑推出，不算实测。<a href="/zh/blog/cursor-vs-claude-code/">Cursor vs Claude Code</a> 那篇把工作区、索引和提交分三处比，能堵上「放回去并暂存」这个口子；未跟踪文件它同样不查。</p>
+<p>这一步 Orbi 不交给退出码。没写过这段代码的会话对照 Issue 评审改动，不达标就打回去修；CI 要在包含最新基线的提交上通过，Orbi 才合并。想自己批准每次合并，就在分支保护里要求一次批准评审，Orbi 会停下来等你。<a href="/zh/cloud/?ref=blog-ag-vs-cursor">看 Orbi Cloud 怎么工作</a>。</p>
+<h2 id="报错路径与-sandbox-参数">报错路径与 <code class="post-code--single">--sandbox</code> 参数</h2>
+<p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">情形（<code class="post-code--spaced">agy 1.5.28</code>）</th>
+<th scope="col">退出码</th>
+<th scope="col"><code class="post-code--single">status</code></th>
+<th scope="col">提示</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">模型名不存在</th>
+<td>未留存</td>
+<td>ERROR，<code class="post-code--spaced">num_turns: 0</code></td>
+<td>stderr：<code class="post-code--spaced">invalid model selection</code> 和可用模型列表</td>
+</tr>
+<tr>
+<th scope="row">API key 无效</th>
+<td>未留存</td>
+<td>ERROR，<code class="post-code--spaced">finished_reason: error</code></td>
+<td>stderr：<code class="post-code--spaced">Error 400 … API key not valid</code></td>
+</tr>
+<tr>
+<th scope="row">选了 gemini 但没设 <code class="post-code--single">GEMINI_API_KEY</code></th>
+<td>未留存</td>
+<td>ERROR</td>
+<td>stderr：<code class="post-code--spaced">Eligibility check failed …</code></td>
+</tr>
+<tr>
+<th scope="row"><code class="post-code--spaced">--sandbox disabled</code></th>
+<td>2</td>
+<td>无 JSON</td>
+<td>stderr：<code class="post-code--spaced">unexpected argument</code></td>
+</tr>
+</tbody></table></div>
+<p>前三次的退出码我没留存，上表的 <code class="post-code--single">status</code> 和 stderr 来自存档输出。模型名错了会直接报错，和文档写的一样，不会悄悄换模型。没设 key 这条有版本差异：11 月 19 日的 <code class="post-code--spaced">agy 1.5.12</code> <a href="/zh/blog/antigravity-vs-claude-code/">明确提示 <code class="post-code--single">GEMINI_API_KEY</code> 未设置</a>，1.5.28 改成了账号资格检查的消息，容易让人去查谷歌账号。</p>
+<p><code class="post-code--single">--sandbox</code> 是个开关：CLI 参考文档写的是布尔、默认 <code class="post-code--single">false</code>。照 <code class="post-code--single">cursor-agent</code> 的习惯写 <code class="post-code--spaced">--sandbox &lt;mode&gt;</code> 就会失败：实测 <code class="post-code--spaced">--sandbox disabled</code> 报 <code class="post-code--spaced">unexpected argument</code>，<code class="post-code--single">--sandbox=disabled</code> 报 <code class="post-code--single">strconv.ParseBool</code>；<code class="post-code--single">--sandbox=true</code>、<code class="post-code--single">--sandbox=false</code> 能解析。</p>
+<h2 id="cursor-grok-build-一侧-文档怎么说">Cursor（Grok Build）一侧：文档怎么说</h2>
+<p>这一节今天没有运行，全部来自 12 月 11 日抓取的 Grok Build 文档，以及 12 月 4 日的实测。</p>
+<p><a href="https://docs.grok.com/build/agents-window/agent/security/run-modes">运行模式文档</a>列了三档：</p>
+<p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">模式</th>
+<th scope="col">不问就执行的</th>
+<th scope="col">沙箱</th>
+<th scope="col">分类器</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">Auto-review</th>
+<td>白名单内的调用；其余 shell 尽量进沙箱，不进沙箱的交给分类器</td>
+<td>shell 用</td>
+<td>有</td>
+</tr>
+<tr>
+<th scope="row">Allowlist</th>
+<td>白名单内的操作</td>
+<td>shell 可选</td>
+<td>无</td>
+</tr>
+<tr>
+<th scope="row">Run Everything</th>
+<td>所有工具调用</td>
+<td>无</td>
+<td>无</td>
+</tr>
+</tbody></table></div>
+<p>文档说分类器目前用 Gemini 3.5 Flash Lite、Haiku 兜底，并提醒「Auto-review is not a security boundary」。12 月 11 日的 <code class="post-code--spaced">cursor-agent --help</code> 里对应的参数是 <code class="post-code--single">--auto-review</code>、<code class="post-code--single">--force</code>（别名 <code class="post-code--single">--yolo</code>）。</p>
+<p>另外三条和无人值守有关：</p>
+<ul>
+<li><strong>沙箱默认关</strong>。<a href="https://docs.grok.com/build/features/sandbox">沙箱文档</a>列了 <code class="post-code--single">off</code>（默认）到 <code class="post-code--single">strict</code> 五档，Linux 用 Landlock；内置档不会长期保护 <code class="post-code--single">~/.ssh</code> 这类路径，要自己写 <code class="post-code--single">deny</code>。<code class="post-code--spaced">cursor-agent --help</code> 写的是 <code class="post-code--spaced">--sandbox &lt;mode&gt;</code>，可选 <code class="post-code--single">enabled</code>/<code class="post-code--single">disabled</code>，<code class="post-code--single">agy</code> 不认这两个值；<code class="post-code--single">cursor-agent</code> 实际接受哪种我没法测，不下结论。</li>
+<li><strong>plan 模式不挡 shell</strong>。<a href="https://docs.grok.com/build/features/plan-mode">文档原话</a>：「Plan mode gates edit tools, not the shell—bash can still write via redirection.」</li>
+<li><strong>Cloud send 会把任务送到云端</strong>。<a href="https://docs.grok.com/build/features/cloud-send">Cloud send</a> 把当前会话交给云端代理，未推送的提交和未提交的改动会推到一个新的临时分支，要求 Grok Build 2.0 以上。</li>
+</ul>
+<p><a href="/zh/blog/cursor-vs-claude-code/">12 月 4 日那篇</a>跑的是同一个 CLI，碰到的毛病和今天 <code class="post-code--single">agy</code> 是一类：不加权限参数、跑完的那几次里，<code class="post-code--spaced">cursor-agent -p --trust</code> 改了文件、shell 调用全被拒，退出码仍是 0；<code class="post-code--single">--force</code> 和 <code class="post-code--single">.cursor/cli.json</code> 白名单都能改完并跑测试。Cursor 在 <code class="post-code--single">--force</code> 和白名单那两次的 JSON 里没有被拒调用的列表，<code class="post-code--single">agy</code> 至少有 <code class="post-code--single">denied_actions</code>。</p>
+<p>反过来，如果你搜 cursor vs antigravity 是因为平时就在用 Cursor 编辑器：就无人值守这件事，换到 Antigravity 我今天看不出明显收益。Antigravity 文档里的中间档 auto 在我的账号上用不了，<code class="post-code--single">accept-edits</code> 改文件但不跑命令；Cursor 文档在「全问」和「全放」之间有白名单和分类器两档。两边的 CLI 都出现过拒跑测试却退出 0。</p>
+<h2 id="套餐与配额">套餐与配额</h2>
+<p><a href="https://antigravity.google/docs/plans">Antigravity 套餐页</a>（12 月 11 日核对）：所有套餐都含 Gemini 模型、无限 Tab 补全和 CLI；Free 和 Google AI Plus 额度每周刷新，付费的 Google AI Pro（试用档额度更低、模型更少）和 Ultra 每 5 小时刷新、能用前沿模型，还能买 AI credits 支付超额。<a href="https://antigravity.google/docs/models">模型页</a>把 Claude Sonnet 5.5 和 Opus 5.5（thinking）列在 Enterprise、Ultra，以及付费且非试用的 Google AI Pro 下。自带 Gemini key 按 API 计价、不占套餐额度，我测的就是这条路。两页都没写美元价格。</p>
+<p>Cursor 的 <code class="post-code--single">cursor.com/pricing</code> 现在跳到 <code class="post-code--single">grok.com/pricing</code>，12 月 11 日对我的请求返回 403，这里不写价格，12 月 4 日的价格见<a href="/zh/blog/cursor-vs-claude-code/">那篇</a>。</p>
+<p>作参照：Orbi Cloud Solo 每月 <code class="post-code--single">__SOLO_MONTHLY_USD__</code> 美元、Pro 每月 <code class="post-code--single">__CLOUD_MONTHLY_USD__</code> 美元，额度用完暂停交付，不按 token 另收超额费；自托管在 AGPL-3.0 下免费。</p>
+<h2 id="选型规则">选型规则</h2>
+<p>今天只有一侧跑了任务，所以不给「谁更好」的总判断，只给放进脚本和 CI 时的规则：</p>
+<ul>
+<li>想把任务交出去、不守着运行：Orbi。起草 Issue、实现、独立会话评审、CI 通过后合并。</li>
+<li>要 Antigravity 改代码：<code class="post-code--spaced">--mode accept-edits</code>，然后自己跑测试；把模式写死，别靠默认值。</li>
+<li>还要代理自己跑命令：一次性环境里用 <code class="post-code--spaced">agy --dangerously-skip-permissions</code> 或 Cursor 的 <code class="post-code--single">--force</code>。</li>
+<li>想要「全问」和「全放」之间的分级：Cursor，按文档；先读分类器那条警告。</li>
+<li>想在免费套餐里用 CLI 和 Gemini：Antigravity，依据是谷歌的套餐页（免费档额度够不够跑这类任务，我没测）。</li>
+</ul>
+<p>不管选哪个，都用你自己的测试结果判断这一轮。在我的表里，<code class="post-code--single">SUCCESS</code> 和退出码 0 两个方向都错过。</p>
+<h2 id="orbi-接手哪一段">Orbi 接手哪一段</h2>
+<p>Antigravity 和 Cursor 都是在一个工作副本里跑代理，判断结果、评审、合并都还是你的事。Orbi 把这一整圈接过去，适合那些你不想守着的活：积压里的失败测试、一个小接口、一处文档修正。</p>
+<ol>
+<li>注册 Orbi Cloud，在选好的仓库上安装 Orbi GitHub App。</li>
+<li>用一句话说需求，Orbi 读仓库、起草 Issue。</li>
+<li>Orbi 在自己的工作副本里实现。</li>
+<li>没写过这段代码的会话评审改动，不达标打回去修。</li>
+<li>CI 在包含最新基线的提交上通过后合并；分支保护里要求人工评审的话，它会等你批准。</li>
+</ol>
+<p><a href="/zh/cloud/?ref=blog-ag-vs-cursor">在自己的仓库上试用 Orbi Cloud：14 天，不用绑卡 →</a></p>
+<aside class="post-cta">
+  <h2>Orbi 把你的 Issue 一路做到发版。</h2>
+  <a class="button button-signal" data-cta="post-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a>
+  <p class="post-cta-note">不用绑定信用卡 · 只授权你选的仓库</p>
+  <a class="post-cta-link" data-cta="post-selfhost" href="https://github.com/orbi-build/orbi">想自己部署？开源免费（AGPL）→</a>
+</aside><h2 id="相关">相关</h2>
+<ul>
+<li><a href="/zh/blog/antigravity-vs-claude-code/">Antigravity vs Claude Code：无人值守修复与 API 错误实测</a></li>
+<li><a href="/zh/blog/cursor-vs-claude-code/">Cursor vs Claude Code：工作方式、套餐与用量</a></li>
+<li><a href="/zh/compare/cursor/">Orbi 对比 Cursor</a></li>
+<li><a href="/zh/cloud/?ref=blog-ag-vs-cursor">Orbi Cloud</a></li>
+</ul>
+
+<!--orbi:related-posts-->
+      </article>
+    </div>
+  </main>
+
+<section class="subscribe-box shell" aria-labelledby="subscribe-title">
+  <h2 class="subscribe-title" id="subscribe-title">Orbi 这周又能多做什么</h2>
+  <form class="subscribe-form" action="/subscribe" method="post" data-subscribe-form data-success="请到邮箱点确认链接，确认后就订阅好了。" data-invalid="邮箱格式不对" data-unavailable="暂时无法订阅，请重试。">
+    <label class="sr-only" for="subscribe-email-zh">邮箱地址</label>
+    <input id="subscribe-email-zh" type="email" name="email" autocomplete="email" required placeholder="你的邮箱">
+    <input type="hidden" name="lang" value="zh">
+    <button class="button button-ghost" type="submit">订阅</button>
+    <p class="subscribe-status" data-subscribe-status aria-live="polite"></p>
+  </form>
+  <p class="subscribe-note">每周一封：新功能、实测文章，还有我们自己用 Orbi 干活的数据。随时退订。</p>
+</section>
+
+  <script src="/subscribe.js" defer></script>
+
+  <footer class="site-footer shell">
+    <div class="footer-brand">
+      <a class="wordmark wordmark-footer" href="/zh/" aria-label="Orbi 首页">
+        <img class="wordmark-mark" src="/logo-mark.svg" width="28" height="28" alt="">
+        <span>Orbi</span>
+      </a>
+      <p class="orbi-site-footer-p">不会随 Session 消失的软件生产。</p>
+    </div>
+    <nav aria-label="页脚导航">
+      <div class="footer-group">
+        <h2>产品</h2>
+        <ul><li><a href="/zh/cloud/">Cloud</a></li><li><a href="/zh/cloud/#pricing">价格</a></li><li><a href="/zh/#system">产品怎么运作</a></li><li><a href="/zh/evidence/">Orbi 交付自己的记录</a></li><li><a href="/zh/trust/">信任与安全</a></li><li><a href="https://github.com/orbi-build/orbi/releases">发布记录</a></li><li><a href="https://status.orbi.build">状态</a></li></ul>
+      </div>
+      <div class="footer-group">
+        <h2>资源</h2>
+        <ul><li><a href="/zh/evidence/">Orbi 交付自己的记录</a></li><li><a href="/zh/proof/">公开的交付记录</a></li><li><a href="/zh/benchmark/">我们怎么测 harness</a></li><li><a href="/zh/guides/pi-coding-agent/">Pi 系列：Orbi 是怎么实现的</a></li><li><a href="/zh/cost/">每个 PR 花多少钱</a></li><li><a href="/aiready/zh/">ai-ready 12 要素</a></li><li><a href="/zh/compare/">与同类工具对比</a></li><li><a href="/zh/blog/">博客</a></li><li><a href="/zh/blog/ai-contribute-to-open-source/">开源贡献</a></li><li><a href="https://docs.orbi.build/zh">自托管文档</a></li><li><a href="https://cloud-docs.orbi.build/?ref=footer">Cloud 文档</a></li><li><a href="/zh/#faq">常见问题</a></li></ul>
+      </div>
+      <div class="footer-group footer-guides">
+        <h2>指南</h2>
+        <ul><li><a href="/zh/guides/">指南</a></li><li><a href="/zh/guides/issue-to-release/">Issue 到发版</a></li><li><a href="/zh/guides/ci-gates/">CI 门禁</a></li><li><a href="/zh/guides/auto-merge-ai-prs/">自动合并 AI PR</a></li><li><a href="/zh/guides/autonomous-coding-agent/">自主编程 agent</a></li><li><a href="/zh/guides/self-hosted-coding-agent/">自托管编程 agent</a></li><li><a href="/zh/guides/codex-github-issues/">Codex 处理 GitHub Issue</a></li><li><a href="https://aiready.sh/zh/">ai-ready 十二要素</a></li></ul>
+      </div>
+      <div class="footer-group footer-compare">
+        <h2>对比</h2>
+        <ul><li><a href="/zh/compare/orca/">Orbi vs Orca</a></li><li><a href="/zh/compare/openclaw/">Orbi vs OpenClaw</a></li><li><a href="/zh/compare/github-copilot-coding-agent/">Orbi vs GitHub Copilot cloud agent</a></li><li><a href="/zh/compare/managed-agents/">Orbi vs Claude Managed Agents</a></li><li><a href="/zh/compare/claude-code/">Orbi vs Claude Code</a></li><li><a href="/zh/compare/openhands/">Orbi vs OpenHands</a></li><li><a href="/zh/compare/hermes-agent/">Orbi vs Hermes Agent</a></li><li><a href="/zh/compare/keelen/">Orbi vs Keelen</a></li><li><a href="/zh/compare/codex/">Orbi vs OpenAI Codex</a></li><li><a href="/zh/compare/devin/">Orbi vs Devin</a></li><li><a href="/zh/compare/jules/">Orbi vs Google Jules</a></li><li><a href="/zh/compare/cursor/">Orbi vs Cursor Cloud Agents</a></li><li><a href="/zh/compare/">全部对比</a></li></ul>
+      </div>
+      <div class="footer-group">
+        <h2>公司</h2>
+        <ul><li><a href="/zh/about/">关于</a></li><li><a href="/zh/support/">支持</a></li><li><a href="https://github.com/orbi-build/orbi/milestones">路线图</a></li><li><a href="/zh/privacy/">隐私政策</a></li><li><a href="/zh/terms/">服务条款</a></li><li><a href="https://github.com/orbi-build/orbi">GitHub</a></li><li><a href="https://x.com/xqliu" rel="me">X</a></li><li><a href="https://www.youtube.com/@orbibuild" rel="me">YouTube</a></li><li><a href="https://www.reddit.com/r/OrbiBuild/">Reddit</a></li></ul>
+      </div>
+    </nav>
+    <div class="footer-language language" role="group" aria-label="语言"><span aria-current="page">ZH</span><a href="/blog/antigravity-vs-cursor/" lang="en" aria-label="English">EN</a></div>
+    <p class="footer-legal">© 2026 Low Code, LLC</p>
+  </footer>
+
+  <script src="/demo.js" defer></script>
+
+<script>(()=>{try{const links=[...document.querySelectorAll('.post-toc-link')];const targetOf=(link)=>link.getAttribute('href').slice(1);const headings=[...new Set(links.map(link=>document.getElementById(targetOf(link))).filter(Boolean))];const setCurrent=(heading)=>{links.forEach((link)=>link.classList.toggle('is-current',targetOf(link)===heading.id));};if('IntersectionObserver' in window){const update=()=>{const current=headings.findLast((heading)=>heading.getBoundingClientRect().top<=innerHeight*.4)??headings[0];if(current)setCurrent(current);};const observer=new IntersectionObserver(update,{rootMargin:'-24px 0px -60% 0px',threshold:0});headings.forEach((heading)=>observer.observe(heading));addEventListener('scroll',update,{passive:true});update();}}catch(error){console.warn('post_toc_observer_failed',error);}})();</script><script>(()=>{
+  const endpoint="/cloud/e", start=Date.now();
+  let visible=document.visibilityState!=="hidden", visibleAt=visible?start:0, visibleMs=0, interacted=false, engagedSent=false, depthSent=false, maxDepth=0;
+  const send=(kind,detail,extra)=>{const body={kind,path:location.pathname};if(detail!==undefined)body.detail=String(detail);if(extra)Object.assign(body,extra);try{if(!navigator.sendBeacon(endpoint,new Blob([JSON.stringify(body)],{type:"application/json"})))console.warn("engagement_report_failed","sendBeacon returned false");}catch(error){console.warn("engagement_report_failed",error);}};
+  send("visit",undefined,{search:location.search,referrer:document.referrer});
+  const elapsed=()=>visibleMs+(visible?Date.now()-visibleAt:0);
+  const check=()=>{if(!engagedSent&&interacted&&elapsed()>=10000){engagedSent=true;send("engaged");}};
+  const schedule=()=>setTimeout(check,Math.max(0,10000-elapsed()));
+  const markInteraction=()=>{interacted=true;check();};
+  ["scroll","pointerdown","keydown","touchstart"].forEach(type=>addEventListener(type,markInteraction,{passive:true}));
+  const depth=()=>{const height=document.documentElement.scrollHeight;maxDepth=Math.max(maxDepth,height<=0?100:Math.min(100,Math.floor((scrollY+innerHeight)/height*100)));};
+  addEventListener("scroll",depth,{passive:true});
+  schedule();
+  const hide=()=>{depth();if(visible){visibleMs+=Date.now()-visibleAt;visible=false;}check();if(!depthSent){depthSent=true;send("scroll_depth",Math.max(25,Math.min(100,Math.floor(maxDepth/25)*25)));}};
+  const show=()=>{if(!visible){visible=true;visibleAt=Date.now();schedule();}};
+  addEventListener("visibilitychange",()=>document.visibilityState==="hidden"?hide():show());
+  addEventListener("pagehide",hide);
+  addEventListener("click",event=>{const link=event.target.closest?.("[data-cta]");if(link)send("cta_click",link.dataset.cta);},{passive:true});
+  const sectionViews=new Set();
+  const sectionDetail=section=>section.id||section.classList?.[0];
+  if(typeof IntersectionObserver!=="undefined"){
+    const sections=[...document.querySelectorAll("main section")].filter(section=>!section.parentElement?.closest("section"));
+    const thresholds=[.3,...sections.map(section=>{const height=section.getBoundingClientRect().height;return height>0?Math.min(.3,innerHeight*.5/height):.3;})];
+    const sectionObserver=new IntersectionObserver(entries=>{entries.forEach(entry=>{
+      const detail=sectionDetail(entry.target);
+      if(detail&&!sectionViews.has(entry.target)&&((entry.intersectionRatio||0)>=.3||(entry.intersectionRect?.height||0)>=innerHeight*.5)){
+        sectionViews.add(entry.target);send("section_view",detail);sectionObserver.unobserve(entry.target);
+      }
+    });},{threshold:thresholds});
+    sections.forEach(section=>sectionObserver.observe(section));
+  }
+})();</script><script data-login-handoff>(()=>{
+  const login=new RegExp("^(?:/zh)?/cloud/login/?$"), pending=new Map();
+  const pendingLabel=/^zh/i.test(document.documentElement.lang)?"正在打开 GitHub…":"Opening GitHub…";
+  addEventListener("click",event=>{
+    if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    const link=event.target.closest?.("a[href]");
+    if(!link||!login.test(link.pathname))return;
+    if(pending.has(link)){event.preventDefault();return;}
+    pending.set(link,link.innerHTML);
+    link.setAttribute("aria-disabled","true");
+    setTimeout(()=>{link.textContent=pendingLabel;},0);
+  },true);
+  addEventListener("pageshow",event=>{
+    if(!event.persisted)return;
+    pending.forEach((html,link)=>{link.innerHTML=html;link.removeAttribute("aria-disabled");});
+    pending.clear();
+  });
+})();</script><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "44c2c3310e2e46b7955bb09f04c93fd1"}'></script><script>(function(){
+  var start=function(){
+    !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+    posthog.init("phc_nhxAwie7BY0blOSHfAbNzRGcb2rGDJInLUGPh93i8Mx",{api_host:"/api/ph",ui_host:"https://us.posthog.com",autocapture:true,disable_session_recording:false});
+  };
+  if(document.readyState==="complete")start();else addEventListener("load",start,{once:true});
+})();</script></body>
+</html>
