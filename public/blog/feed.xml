@@ -13,6 +13,13 @@
       <description>Antigravity vs Cursor for scripts and CI: 9 headless agy runs show which modes fix code, which report SUCCESS doing nothing, and what Cursor's docs say.</description>
     </item>
     <item>
+      <title>Orbi weekly #10: see why merged work gets reworked</title>
+      <link>https://orbi.build/blog/orbi-weekly-10/</link>
+      <guid isPermaLink="true">https://orbi.build/blog/orbi-weekly-10/</guid>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+      <description>New: delivery reviews. Every week Orbi shows which merged deliveries were reworked, and why.</description>
+    </item>
+    <item>
       <title>Kiro vs Claude Code: headless tests and real limits</title>
       <link>https://orbi.build/blog/kiro-vs-claude-code/</link>
       <guid isPermaLink="true">https://orbi.build/blog/kiro-vs-claude-code/</guid>

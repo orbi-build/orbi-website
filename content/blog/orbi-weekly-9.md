@@ -69,6 +69,7 @@ Founder, Orbi
 ## Related
 
 - Previous issue: [Orbi weekly #8: attach screenshots to requests](/blog/orbi-weekly-8/)
+- Next issue: [Orbi weekly #10: see why merged work gets reworked](/blog/orbi-weekly-10/)
 - [Orbi weekly, every issue](/guides/newsletter/)
 - [How Orbi compares with other coding agents](/compare/)
 - [Orbi Cloud](/cloud/?ref=blog-nl09)

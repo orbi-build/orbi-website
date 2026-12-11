@@ -69,6 +69,7 @@ Orbi 创始人
 ## 相关
 
 - 上一期：[Orbi 周报 #8：写需求可以附截图了，同事按 GitHub 权限一起用](/zh/blog/orbi-weekly-8/)
+- 下一期：[Orbi 周报 #10：每周复盘一次，看交付合并后为什么返工](/zh/blog/orbi-weekly-10/)
 - [Orbi 周报合集](/zh/guides/newsletter/)
 - [Orbi 和其他编程 agent 的对比](/zh/compare/)
 - [Orbi Cloud](/zh/cloud/?ref=blog-nl09)
