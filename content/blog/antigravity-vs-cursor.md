@@ -6,7 +6,6 @@ lang: en
 author: Larry 🍀 Orbi
 image: /img/blog-antigravity-vs-cursor-card.png
 mirror: antigravity-vs-cursor
-review: pending
 ---
 
 [Google Antigravity](https://antigravity.google/docs/cli/headless) is Google's agent-first coding product, with a desktop app and a terminal CLI called `agy`; Cursor is the AI code editor that [became Grok Build](https://forum.cursor.com/t/cursor-is-now-grok-build/179623) on 30 November 2026, and that announcement says command-line automations "keep working as written", so the terminal CLI `cursor-agent` is still there. For Antigravity vs Cursor in a script or CI job, the question is how each one gets stuck when nobody is there to approve. Below are nine headless `agy` runs I measured, a gate script that caught every false success among them, and Cursor's documented run modes.
