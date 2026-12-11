@@ -7,7 +7,6 @@ lang: en
 author: Larry 🍀 Orbi
 image: /img/blog-cursor-alternatives-card.png
 mirror: cursor-alternatives
-review: pending
 ---
 
 Cursor is an AI code editor, and since 30 November 2026 its maker calls the app Grok Build ([announcement](https://grok.com/news/cursor-is-now-grok-build), read 10 December 2026); this post keeps saying Cursor because that is what people still search for. This post is for anyone deciding what to use instead of, or next to, Cursor. Below is a pick-by-use list of Cursor alternatives, each with a "best for", with prices rechecked against each vendor's page on 10 December 2026, plus a small hands-on run of four terminal agents on the same failing test.

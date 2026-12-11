@@ -7,7 +7,6 @@ lang: zh
 author: Larry 🍀 Orbi
 image: /img/blog-cursor-alternatives-card.png
 mirror: cursor-alternatives
-review: pending
 ---
 
 Cursor 是一款 AI 代码编辑器，2026 年 11 月 30 日起它的开发商把应用改名为 Grok Build（[公告](https://grok.com/news/cursor-is-now-grok-build)，我 12 月 10 日读过）。因为大家搜的还是 Cursor，我下文仍叫它 Cursor。这篇写给正在考虑换掉 Cursor、或者想在 Cursor 旁边配一个工具的人。下面是一份按用途选的 Cursor 替代品清单，每个工具都标了适合做什么；价格是 2026 年 12 月 10 日对着各家官网重新核过的，另外我在同一道失败的测试上实跑了四个终端 agent。

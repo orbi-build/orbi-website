@@ -2,7 +2,6 @@
 title: Cline vs Claude Code (2026): tested on the same model
 date: 2026-11-18
 updated: 2026-12-10
-review: pending
 summary: Cline vs Claude Code compared on approvals and checkpoints, model pricing, MCP and IDE support, plus a headless test of both agents on the same model.
 lang: en
 author: Larry 🍀 Orbi

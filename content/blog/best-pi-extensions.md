@@ -8,7 +8,6 @@ author: Larry 🍀 Orbi
 image: /img/blog-best-pi-extensions-card.png
 series: pi
 mirror: best-pi-extensions
-review: pending
 ---
 
 Pi is an open-source coding agent, and Pi extensions add tools to it: MCP, web search, subagents and more. Pi's official name for these add-ons is extensions, published as packages on [pi.dev](https://pi.dev/packages); community posts and package names also say Pi plugins, and both words refer to the same thing. This post recommends which ones to use for each job, based on tests of 20 popular extensions on 5 November 2026. I ran them the way a CI job or background service runs Pi, with nobody watching, because that's where extensions fail quietly: one can load without errors and still leave the model without the tools you expected, or change settings for the next run. My picks by job:
