@@ -2024,6 +2024,36 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1641: launchedink.com's free submit (checked 2026-12-11) requires its
+  // linked badge and accepts followed links, so the official snippet ships
+  // without its rel="nofollow" — href, image, alt and width verbatim — and
+  // dofollow: no nofollow/ugc/sponsored. The row renders on the two language
+  // homes only (Issue #1466), which is the page set the directory checks.
+  it("carries the LaunchedInk badge in the footer badge row, on en and zh (Issue #1641)", () => {
+    const badgeHref = "https://launchedink.com/directory/";
+    const badge = '<a href="https://launchedink.com/directory/"><img src="https://launchedink.com/brand/launchedink/launchedink-badge-directory-yellow.svg" width="240" alt="Find us on LaunchedInk — The Flash Book"></a>';
+    for (const output of ["index.html", "zh/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      const occurrences = footer.split(badge).length - 1;
+      expect(occurrences, `${output}: the LaunchedInk badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, badgeHref);
+      // The snippet carries no rel at all: that is what makes it dofollow, and
+      // it keeps the anchor identical to the official snippet minus nofollow.
+      expect(tag, `${output}: the LaunchedInk backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the badge must keep the official anchor`)
+        .toBe(badge.slice(0, badge.indexOf(">") + 1));
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(track, `${output}: the LaunchedInk badge belongs in the badge track`).toContain(badge);
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no badge-row backlink`)
+        .not.toContain("launchedink.com");
+    }
+  });
+
   // Issue #1466: the directory badge row stays on the two language homes, so the
   // remaining pages pay no backlink to any directory. The assertion derives the
   // row's links from the shipped home footers — never a hand-kept page list — and
