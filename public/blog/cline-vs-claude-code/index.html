@@ -3,20 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cline vs Claude Code: same model, headless test | Orbi</title>
-  <meta name="description" content="Cline vs Claude Code tested on the same DeepSeek model, with commands, permission settings, exit codes, token counts and prices for unattended coding runs.">
+  <title>Cline vs Claude Code (2026): tested on the same model | Orbi</title>
+  <meta name="description" content="Cline vs Claude Code compared on approvals and checkpoints, model pricing, MCP and IDE support, plus a headless test of both agents on the same model.">
   <link rel="canonical" href="https://orbi.build/blog/cline-vs-claude-code/">
   <link rel="alternate" hreflang="en" href="https://orbi.build/blog/cline-vs-claude-code/">
   <link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/cline-vs-claude-code/">
   <link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/cline-vs-claude-code/">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Cline vs Claude Code: same model, headless test">
-  <meta property="og:description" content="Cline vs Claude Code tested on the same DeepSeek model, with commands, permission settings, exit codes, token counts and prices for unattended coding runs.">
+  <meta property="og:title" content="Cline vs Claude Code (2026): tested on the same model">
+  <meta property="og:description" content="Cline vs Claude Code compared on approvals and checkpoints, model pricing, MCP and IDE support, plus a headless test of both agents on the same model.">
   <meta property="og:url" content="https://orbi.build/blog/cline-vs-claude-code/">
   <meta property="og:image" content="https://orbi.build/img/blog-cline-vs-claude-code-card.png">
-  <meta property="og:image:alt" content="Cline vs Claude Code: same model, headless test">
+  <meta property="og:image:alt" content="Cline vs Claude Code (2026): tested on the same model">
   <meta property="article:published_time" content="2026-11-18">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Cline vs Claude Code: same model, headless test","datePublished":"2026-11-18","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/blog/cline-vs-claude-code/","image":"https://orbi.build/img/blog-cline-vs-claude-code-card.png","inLanguage":"en","description":"Cline vs Claude Code tested on the same DeepSeek model, with commands, permission settings, exit codes, token counts and prices for unattended coding runs.","url":"https://orbi.build/blog/cline-vs-claude-code/"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Cline vs Claude Code (2026): tested on the same model","datePublished":"2026-11-18","dateModified":"2026-12-10","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/blog/cline-vs-claude-code/","image":"https://orbi.build/img/blog-cline-vs-claude-code-card.png","inLanguage":"en","description":"Cline vs Claude Code compared on approvals and checkpoints, model pricing, MCP and IDE support, plus a headless test of both agents on the same model.","url":"https://orbi.build/blog/cline-vs-claude-code/"}</script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#06151b">
 
@@ -156,10 +156,10 @@
       <div class="post-grid">
         <section class="post-hero" aria-labelledby="post-title">
           <p class="eyebrow">Blog</p>
-          <h1 id="post-title">Cline vs Claude Code: same model, headless test</h1>
-          <p class="post-byline"><a href="/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-11-18">2026-11-18</time></p>
+          <h1 id="post-title">Cline vs Claude Code (2026): tested on the same model</h1>
+          <p class="post-byline"><a href="/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-11-18">2026-11-18</time> · <time class="post-updated" datetime="2026-12-10">Updated 10 Dec 2026</time></p>
 
-          <p class="hero-lede">Cline vs Claude Code tested on the same DeepSeek model, with commands, permission settings, exit codes, token counts and prices for unattended coding runs.</p>
+          <p class="hero-lede">Cline vs Claude Code compared on approvals and checkpoints, model pricing, MCP and IDE support, plus a headless test of both agents on the same model.</p>
         </section>
       </div>
     </div>
@@ -169,6 +169,10 @@
           <h2>On this page</h2>
           <ol>
           <li><a class="post-toc-link" href="#cline-vs-claude-code-at-a-glance">Cline vs Claude Code at a glance</a></li>
+          <li><a class="post-toc-link" href="#approvals-checkpoints-and-undo">Approvals, checkpoints and undo</a></li>
+          <li><a class="post-toc-link" href="#models-and-pricing">Models and pricing</a></li>
+          <li><a class="post-toc-link" href="#mcp-and-extensions">MCP and extensions</a></li>
+          <li><a class="post-toc-link" href="#ide-support-in-vs-code-and-jetbrains">IDE support in VS Code and JetBrains</a></li>
           <li><a class="post-toc-link" href="#the-task-and-commands-to-repeat-it">The task and commands to repeat it</a>
             <ol>
               <li><a class="post-toc-link" href="#claude-code-through-deepseek">Claude Code through DeepSeek</a></li>
@@ -179,17 +183,31 @@
               <li><a class="post-toc-link" href="#bad-credentials-fail-differently">Bad credentials fail differently</a></li>
             </ol></li>
           <li><a class="post-toc-link" href="#token-use-on-the-same-model">Token use on the same model</a></li>
-          <li><a class="post-toc-link" href="#pricing">Pricing</a></li>
+          <li><a class="post-toc-link" href="#what-the-test-runs-cost">What the test runs cost</a></li>
           <li><a class="post-toc-link" href="#cline-vs-codex">Cline vs Codex</a></li>
+          <li><a class="post-toc-link" href="#which-should-you-choose">Which should you choose</a></li>
           <li><a class="post-toc-link" href="#where-orbi-fits">Where Orbi fits</a></li>
+          <li><a class="post-toc-link" href="#faq">FAQ</a>
+            <ol>
+              <li><a class="post-toc-link" href="#is-cline-free">Is Cline free?</a></li>
+              <li><a class="post-toc-link" href="#can-i-use-cline-with-a-claude-pro-or-max-subscription">Can I use Cline with a Claude Pro or Max subscription?</a></li>
+              <li><a class="post-toc-link" href="#does-claude-code-have-a-free-tier">Does Claude Code have a free tier?</a></li>
+              <li><a class="post-toc-link" href="#cline-vs-claude-code-in-vs-code-which-extension-should-i-install">Cline vs Claude Code in VS Code: which extension should I install?</a></li>
+              <li><a class="post-toc-link" href="#does-cline-have-a-cli">Does Cline have a CLI?</a></li>
+              <li><a class="post-toc-link" href="#which-uses-fewer-tokens-cline-or-claude-code">Which uses fewer tokens, Cline or Claude Code?</a></li>
+            </ol></li>
           <li><a class="post-toc-link" href="#related">Related</a></li>
           </ol>
         </nav>
       <article class="post-body">
         <details class="post-toc-inline">
-          <summary>On this page · 8 sections</summary>
+          <summary>On this page · 14 sections</summary>
           <ol>
           <li><a class="post-toc-link" href="#cline-vs-claude-code-at-a-glance">Cline vs Claude Code at a glance</a></li>
+          <li><a class="post-toc-link" href="#approvals-checkpoints-and-undo">Approvals, checkpoints and undo</a></li>
+          <li><a class="post-toc-link" href="#models-and-pricing">Models and pricing</a></li>
+          <li><a class="post-toc-link" href="#mcp-and-extensions">MCP and extensions</a></li>
+          <li><a class="post-toc-link" href="#ide-support-in-vs-code-and-jetbrains">IDE support in VS Code and JetBrains</a></li>
           <li><a class="post-toc-link" href="#the-task-and-commands-to-repeat-it">The task and commands to repeat it</a>
             <ol>
               <li><a class="post-toc-link" href="#claude-code-through-deepseek">Claude Code through DeepSeek</a></li>
@@ -200,14 +218,24 @@
               <li><a class="post-toc-link" href="#bad-credentials-fail-differently">Bad credentials fail differently</a></li>
             </ol></li>
           <li><a class="post-toc-link" href="#token-use-on-the-same-model">Token use on the same model</a></li>
-          <li><a class="post-toc-link" href="#pricing">Pricing</a></li>
+          <li><a class="post-toc-link" href="#what-the-test-runs-cost">What the test runs cost</a></li>
           <li><a class="post-toc-link" href="#cline-vs-codex">Cline vs Codex</a></li>
+          <li><a class="post-toc-link" href="#which-should-you-choose">Which should you choose</a></li>
           <li><a class="post-toc-link" href="#where-orbi-fits">Where Orbi fits</a></li>
+          <li><a class="post-toc-link" href="#faq">FAQ</a>
+            <ol>
+              <li><a class="post-toc-link" href="#is-cline-free">Is Cline free?</a></li>
+              <li><a class="post-toc-link" href="#can-i-use-cline-with-a-claude-pro-or-max-subscription">Can I use Cline with a Claude Pro or Max subscription?</a></li>
+              <li><a class="post-toc-link" href="#does-claude-code-have-a-free-tier">Does Claude Code have a free tier?</a></li>
+              <li><a class="post-toc-link" href="#cline-vs-claude-code-in-vs-code-which-extension-should-i-install">Cline vs Claude Code in VS Code: which extension should I install?</a></li>
+              <li><a class="post-toc-link" href="#does-cline-have-a-cli">Does Cline have a CLI?</a></li>
+              <li><a class="post-toc-link" href="#which-uses-fewer-tokens-cline-or-claude-code">Which uses fewer tokens, Cline or Claude Code?</a></li>
+            </ol></li>
           <li><a class="post-toc-link" href="#related">Related</a></li>
           </ol>
         </details>
-<p>Cline is an <a href="https://github.com/cline/cline/blob/main/LICENSE">Apache-2.0 open-source coding agent</a> with a VS Code extension and a CLI; Claude Code is <a href="https://code.claude.com/docs/en/headless">Anthropic&#39;s terminal coding agent</a>. If you are choosing between them for scripts or unattended runs, this Cline vs Claude Code test gives you results from both agents on the same DeepSeek model and the same failing test, plus the commands to repeat it.</p>
-<p>I&#39;m Larry 🍀 Orbi, the creator of Orbi. Orbi turns GitHub Issues into reviewed, merged PRs using Pi, a different open-source agent; it does not run Cline or Claude Code.</p><aside class="post-cta-inline"><span>Orbi takes your Issues all the way to a release.</span><a class="button button-signal" data-cta="post-inline-start" href="/cloud/login">Try Orbi Cloud free →</a></aside>
+<p>Cline is an <a href="https://github.com/cline/cline/blob/main/LICENSE">Apache-2.0 open-source coding agent</a> that runs as a <a href="https://docs.cline.bot/getting-started/installing-cline">VS Code extension, JetBrains plugin, CLI, desktop app and more</a>. Claude Code is <a href="https://code.claude.com/docs/en/headless">Anthropic&#39;s terminal coding agent</a>, also available as a <a href="https://code.claude.com/docs/en/overview">VS Code and JetBrains plugin, desktop app and web client</a>. If you are choosing between the two, this Cline vs Claude Code comparison covers approvals and undo, models and pricing, MCP and extensions, and IDE support, and adds my headless test of both on the same DeepSeek model, with commands you can repeat.</p>
+<p>I&#39;m Larry 🍀 Orbi, the creator of Orbi. Orbi takes one sentence describing the change you want, reads your repository and drafts the GitHub Issue, implements it and runs tests in its own working copy, and a separate session that did not write the code reviews the work and sends it back for fixes if it falls short. Orbi merges the reviewed code only after CI passes on a commit that contains the latest base. With Cline or Claude Code, the review and the merge are still yours: after a run, you check what changed and whether the tests passed, and someone has to review and merge the PR. Orbi does that part for you. Its own agent is <a href="/guides/pi-coding-agent/">Pi</a>, another open-source coding agent. <a href="https://orbi.build/cloud/?ref=blog-cline-vs-cc">Try it 14 days, no card</a>; you start by signing in with GitHub and picking a repository.</p><aside class="post-cta-inline"><span>Orbi takes your Issues all the way to a release.</span><a class="button button-signal" data-cta="post-inline-start" href="/cloud/login">Try Orbi Cloud free →</a></aside>
 <h2 id="cline-vs-claude-code-at-a-glance">Cline vs Claude Code at a glance</h2>
 <p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
 <thead>
@@ -218,6 +246,11 @@
 </tr>
 </thead>
 <tbody><tr>
+<th scope="row">An Issue taken to a reviewed, merged PR while you do something else</th>
+<td><strong>Orbi</strong></td>
+<td>Drafts the Issue from one sentence, implements, independent review, merges after CI passes</td>
+</tr>
+<tr>
 <th scope="row">Open-source agent in VS Code and a CLI</th>
 <td>Cline</td>
 <td>Provider configuration and tool approvals</td>
@@ -228,14 +261,19 @@
 <td>Plan access and subscription allowance</td>
 </tr>
 <tr>
-<th scope="row">Want tools auto-approved</th>
+<th scope="row">Want tools auto-approved in a script</th>
 <td>Cline CLI</td>
 <td>Its one-shot runs auto-approve tools</td>
 </tr>
 <tr>
-<th scope="row">Approve tools one by one</th>
+<th scope="row">Approve every action by default in the editor</th>
+<td>Cline IDE extension</td>
+<td>Release categories one at a time in Auto Approve</td>
+</tr>
+<tr>
+<th scope="row">A strict allow-list for unattended or CI runs</th>
 <td>Claude Code</td>
-<td>Set a mode and allow the tools your task needs</td>
+<td><code class="post-code--single">dontAsk</code> mode plus <code class="post-code--single">--allowedTools</code></td>
 </tr>
 <tr>
 <th scope="row">A fix your script can verify</th>
@@ -243,9 +281,248 @@
 <td>Inspect the diff and run tests independently</td>
 </tr>
 </tbody></table></div>
-<p>The measurements below use DeepSeek API billing, outside Claude subscription models and allowances. On one small task, both fixed the bug once permissions allowed it. For an editor comparison, see <a href="/blog/cursor-vs-claude-code/">Cursor vs Claude Code</a>.</p>
+<p>Here are the two tools side by side.</p>
+<p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col">Cline</th>
+<th scope="col">Claude Code</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">License</th>
+<td>Apache-2.0, open source</td>
+<td>Proprietary; <a href="https://github.com/anthropics/claude-code/blob/main/LICENSE.md">use is under Anthropic&#39;s commercial terms</a></td>
+</tr>
+<tr>
+<th scope="row">Where it runs</th>
+<td>VS Code extension, JetBrains plugin, CLI, desktop app (macOS; Windows in beta), SDK, Kanban preview</td>
+<td>Terminal CLI, VS Code extension, JetBrains plugin, desktop app, web</td>
+</tr>
+<tr>
+<th scope="row">Default approvals</th>
+<td>Extension: every action needs your explicit approval. CLI: <a href="https://docs.cline.bot/cli/cli-reference"><code class="post-code--single">--auto-approve</code> defaults to true</a></td>
+<td><a href="https://code.claude.com/docs/en/permission-modes">Interactive terminal and VS Code sessions start in auto mode</a>; <code class="post-code--spaced">claude -p</code> without a mode starts in Manual and denies calls needing approval</td>
+</tr>
+<tr>
+<th scope="row">Undo</th>
+<td><a href="https://docs.cline.bot/core-workflows/checkpoints">Checkpoints</a> after each tool call; CLI <code class="post-code--single">/undo</code> stashes inside your own repository</td>
+<td><a href="https://code.claude.com/docs/en/checkpointing">Checkpoints per user prompt</a>; <code class="post-code--single">/rewind</code>; changes made only by Bash commands are not tracked</td>
+</tr>
+<tr>
+<th scope="row">Models</th>
+<td><a href="https://docs.cline.bot/getting-started/authorizing-with-cline">Your own keys for Anthropic, OpenAI and DeepSeek, or local models through Ollama and LM Studio</a>, plus <a href="https://docs.cline.bot/provider-config/other-30-plus-providers">30+ more providers</a>; <a href="https://docs.cline.bot/getting-started/cline-provider">Cline usage billing</a>; <a href="https://docs.cline.bot/getting-started/clinepass">ClinePass</a>; <a href="https://docs.cline.bot/provider-config/anthropic">your Claude subscription</a></td>
+<td>Anthropic models; <a href="https://code.claude.com/docs/en/third-party-integrations">Amazon Bedrock, Google Cloud and Microsoft Foundry</a>; gateways via <code class="post-code--single">ANTHROPIC_BASE_URL</code></td>
+</tr>
+<tr>
+<th scope="row">Price to start</th>
+<td>Free software, pay for inference usage; optional ClinePass at $9.99/month</td>
+<td><a href="https://claude.com/pricing">Claude Free does not include Claude Code</a>; Pro from $20/month</td>
+</tr>
+<tr>
+<th scope="row">MCP</th>
+<td>Yes, with an <a href="https://cline.bot/mcp-marketplace">MCP Marketplace</a></td>
+<td>Yes, with <a href="https://code.claude.com/docs/en/mcp">local, project and user scopes</a>; <a href="https://code.claude.com/docs/en/plugins">plugins can bundle servers</a></td>
+</tr>
+</tbody></table></div>
+<p>The measurements further down use DeepSeek API billing, outside Claude subscription models and allowances. On one small task, with each tool&#39;s defaults, only the Cline CLI edited the file; once permissions allowed it, both fixed the bug. For an editor comparison, see <a href="/blog/cursor-vs-claude-code/">Cursor vs Claude Code</a>.</p>
+<h2 id="approvals-checkpoints-and-undo">Approvals, checkpoints and undo</h2>
+<p><a href="https://code.claude.com/docs/en/permission-modes">Claude Code&#39;s permission modes</a> are <code class="post-code--single">default</code> (Manual), <code class="post-code--single">acceptEdits</code>, <code class="post-code--single">plan</code>, <code class="post-code--single">auto</code>, <code class="post-code--single">dontAsk</code> and <code class="post-code--single">bypassPermissions</code>. Since v2.1.283, interactive terminal and VS Code sessions start in auto mode, which the docs describe as &quot;Everything, with background safety checks&quot;. <code class="post-code--spaced">claude -p</code> without a permission mode starts in Manual, so calls needing approval are denied. You widen access by naming modes and allowed tools, up to <code class="post-code--single">bypassPermissions</code> for isolated containers.</p>
+<p>The Cline IDE extension starts from the other end. Its <a href="https://docs.cline.bot/cline-overview">overview</a> says &quot;Every action requires your explicit approval.&quot; <a href="https://docs.cline.bot/features/auto-approve">Auto Approve</a> then lets you release categories one at a time, such as reading project files, editing files, safe commands, all commands, the browser and MCP servers. The docs suggest keeping only &quot;Read project files&quot; on by default. Whether a command is safe is decided per command by a <code class="post-code--single">requires_approval</code> tag from the model, not a fixed whitelist. YOLO mode turns everything on, and the docs call it &quot;dangerous&quot;. The <a href="https://docs.cline.bot/cli/cli-reference">Cline CLI</a> defaults to <code class="post-code--spaced">--auto-approve true</code>; in its TUI, Shift+Tab toggles auto-approve all and Tab switches Plan/Act. In my run C2 on 10 December 2026, the Cline CLI 3.0.76 status bar read &quot;Auto-approve all enabled (Shift+Tab)&quot;.</p>
+<p>Undo works differently in each tool. <a href="https://code.claude.com/docs/en/checkpointing">Claude Code&#39;s checkpointing</a> tracks changes made with its file-editing tools, creates a checkpoint for each user prompt, keeps the last 100 per session, and cleans up after about 30 days. <code class="post-code--single">/rewind</code> (alias <code class="post-code--single">/undo</code>), or two Esc presses on an empty input, opens the menu with options to restore code and conversation, conversation only, or code only. Changes made only by Bash commands are not tracked and not restored, subagent changes usually are not restored, and the docs say plainly that this is not a replacement for version control. <a href="https://docs.cline.bot/core-workflows/checkpoints">Cline&#39;s checkpoints</a> are on by default in the IDE extension: a snapshot after each tool call, stored in a shadow Git repository separate from your project history, including files Git does not track. The IDE offers three restores (files only, task only, or both) plus a diff compare, and you can turn checkpoints off in settings for large repositories. The CLI TUI has <a href="https://docs.cline.bot/usage/tui"><code class="post-code--single">/undo</code></a>; when I typed it in 3.0.76, the command hint read &quot;Restore to a previous checkpoint&quot;.</p>
+<p>I tested both undo paths on 10 December 2026 with Claude Code 2.1.331 and Cline CLI 3.0.76, both on <code class="post-code--single">deepseek-flash</code> (which DeepSeek now labels DeepSeek-V4.1-Flash-1017), in the same three-file fixture as the headless test further down. Runs C1, C2 and C6 to C9 got two prompts: prompt 1 asked the agent to fix <code class="post-code--single">src/slug.js</code> with its edit tool; prompt 2 asked it to run <code class="post-code--spaced">echo rewind-probe &gt;&gt; NOTES.md</code> through the shell, so that file was only ever touched by a command. Then I restored to before prompt 1. Runs C3 to C5, C10 and C11 got prompt 1 only, because they test something else: whether my own uncommitted work from before the session survives the restore.</p>
+<p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">Run</th>
+<th scope="col">What I did</th>
+<th scope="col"><code class="post-code--single">src/slug.js</code></th>
+<th scope="col"><code class="post-code--single">NOTES.md</code> from the shell command</th>
+<th scope="col">Untracked file from before the session</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">Claude Code C1, C8, C9</th>
+<td><code class="post-code--single">/rewind</code>, pick prompt 1, Restore code</td>
+<td>Restored; tests back to 2 pass, 2 fail</td>
+<td>Still there</td>
+<td>Still there (C8, C9; C1 had none)</td>
+</tr>
+<tr>
+<th scope="row">Cline CLI C2, C6, C7</th>
+<td><code class="post-code--single">/undo</code>, pick prompt 1, Restore chat and workspace</td>
+<td>Restored; 2 pass, 2 fail</td>
+<td>Deleted</td>
+<td>Still there (C6, C7; C2 had none)</td>
+</tr>
+<tr>
+<th scope="row">Cline CLI C4, C5</th>
+<td>One uncommitted manual edit plus an untracked file before the session, prompt 1 only, then the same restore</td>
+<td>Restored</td>
+<td>(none)</td>
+<td>Uncommitted edit and untracked file both still there</td>
+</tr>
+<tr>
+<th scope="row">Cline CLI C3, C10, C11</th>
+<td>Same as C4 and C5, but git had no <code class="post-code--single">user.name</code> or <code class="post-code--single">user.email</code> set</td>
+<td>Restored</td>
+<td>(none)</td>
+<td>Uncommitted edit and untracked file both gone from the working tree</td>
+</tr>
+</tbody></table></div>
+<p>Claude Code&#39;s menu warns before it restores: &quot;Restored files go back whole, losing later changes by anyone. Bash changes to other files are not undone.&quot; In the first menu, the entry for prompt 2 is labeled <code class="post-code--spaced">Code changes unknown</code>; its only change came from a Bash command. Cline CLI 3.0.76 offers only two options, &quot;Restore chat only&quot; and &quot;Restore chat and workspace&quot;; there is no files-only restore like the IDE extension docs describe. After a Cline restore, <code class="post-code--spaced">git reflog</code> gained <code class="post-code--spaced">cline: checkpoint restore</code> and <code class="post-code--spaced">reset: moving to HEAD</code>, and <code class="post-code--spaced">git fsck</code> showed dangling stash commits named <code class="post-code--spaced">cline checkpoint ...</code>. The CLI builds its checkpoints inside your own repository with git stash, not the shadow repository the IDE docs describe. I did not test the IDE extension.</p>
+<p>In three runs where git had no <code class="post-code--single">user.name</code> or <code class="post-code--single">user.email</code> configured, which is what you get in a fresh container or CI image, &quot;Restore chat and workspace&quot; also removed my own uncommitted edit and my untracked file. Both survived only as dangling stash commits that <code class="post-code--spaced">git fsck</code> could still find. With a git identity set, the same restore left them alone: C4 and C5 kept both the uncommitted edit and the untracked file, and C6 and C7, which had only an untracked file, kept it. C3 is where I first saw this. C10 and C11 then repeated C4 and C5 with the git identity removed and nothing else changed. I have not traced the cause in Cline&#39;s code. Set <code class="post-code--single">user.name</code> and <code class="post-code--single">user.email</code>, and commit your own work, before you rely on <code class="post-code--single">/undo</code> in the Cline CLI. These are 2 to 3 runs per row, on one version and one small fixture.</p>
+<p>Neither undo system is version control, and neither rolls anything back by itself after an unattended run. A checkpoint is a manual recovery tool: someone has to open the session and rewind. For runs nobody watches, you need a review and a merge gate instead: Orbi&#39;s separate reviewer session checks the work and CI must pass on a commit containing the latest base before anything merges. That is the part <a href="https://orbi.build/cloud/?ref=blog-cline-vs-cc">Orbi does for you</a>.</p>
+<h2 id="models-and-pricing">Models and pricing</h2>
+<p>Claude Code runs Anthropic&#39;s models, and you switch between them with <a href="https://code.claude.com/docs/en/model-config"><code class="post-code--single">/model</code></a> and an alias: <code class="post-code--single">sonnet</code>, <code class="post-code--single">opus</code>, <code class="post-code--single">haiku</code>, or <code class="post-code--single">opusplan</code>, which plans with Opus and switches to Sonnet for execution. The <code class="post-code--single">default</code> alias points at Opus 5.5 on Pro, Max, Ultra, Team, Enterprise and the Anthropic API; before v2.1.280 it pointed at Sonnet 5 on Pro. On the Anthropic API, <code class="post-code--single">sonnet</code> is Sonnet 5.5.</p>
+<p>Cline takes models from wherever you point it. <a href="https://docs.cline.bot/getting-started/authorizing-with-cline">Bring your own key</a> for Anthropic, OpenAI, Google Gemini, OpenRouter, AWS Bedrock or DeepSeek, or run local models through Ollama or LM Studio; the docs list <a href="https://docs.cline.bot/provider-config/other-30-plus-providers">30+ more providers</a>. Cline also <a href="https://docs.cline.bot/getting-started/cline-provider">bills usage itself</a> in credits, with what the docs call &quot;access to 100+ models&quot; and some marked FREE. <a href="https://docs.cline.bot/getting-started/clinepass">ClinePass</a> is $9.99/month for open-weight models; the docs list 15 of them, including DeepSeek V4.1 Flash, GLM 5.3, Kimi K3 and Qwen3.8 Max, with usage metered in rolling 5-hour, weekly and monthly windows. The docs put the allowance at &quot;2-5x the usage&quot; you would get paying standard API rates. And Cline has a <a href="https://docs.cline.bot/provider-config/anthropic">Claude Code provider</a>: install and log in to the Claude CLI, pick that provider in Cline, point it at the <code class="post-code--single">claude</code> path, and Cline runs on your Claude Pro or Max allowance instead of API billing. The docs note that responses may not stream token by token and that image upload and prompt caching are limited this way. I did not test that provider.</p>
+<p>Anthropic&#39;s <a href="https://platform.claude.com/docs/en/about-claude/pricing">API list prices</a> per million tokens: Sonnet 5.5 is $2 in and $10 out; Opus 5.5 is $4 in and $20 out. For those two models, cache hits cost 0.05x the base input price.</p>
+<p>I rechecked these prices on 10 December 2026. The table shows what each route gives you access to; model usage is billed on top unless the row says it is included.</p>
+<p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">Route</th>
+<th scope="col">Price and access</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row"><strong><a href="https://orbi.build/cloud/?ref=blog-cline-vs-cc">Orbi Cloud</a></strong></th>
+<td><strong>Solo lists at US$29/month, or US$14.50 with the founding-member discount shown on the page while places last; model use included up to the monthly token allowance on the pricing page (new deliveries pause when it runs out, with no per-token overage); 14-day trial, no card</strong></td>
+</tr>
+<tr>
+<th scope="row"><a href="https://cline.bot/pricing">Cline for individuals</a></th>
+<td>Free software; pay for inference usage, including through your own provider key</td>
+</tr>
+<tr>
+<th scope="row"><a href="https://docs.cline.bot/getting-started/clinepass">ClinePass</a></th>
+<td>Optional $9.99/month flat subscription; not tested here</td>
+</tr>
+<tr>
+<th scope="row"><a href="https://cline.bot/pricing">Cline Enterprise</a></th>
+<td>Custom pricing</td>
+</tr>
+<tr>
+<th scope="row"><a href="https://claude.com/pricing">Claude Free</a></th>
+<td>Does not include Claude Code</td>
+</tr>
+<tr>
+<th scope="row"><a href="https://claude.com/pricing">Claude Pro</a></th>
+<td>$20/month billed monthly; $17/month on annual billing; includes Claude Code</td>
+</tr>
+<tr>
+<th scope="row"><a href="https://claude.com/pricing">Claude Max / Ultra</a></th>
+<td>Max from $100/month; Ultra $200/month; include Claude Code</td>
+</tr>
+<tr>
+<th scope="row">Claude Code with an API key or gateway</th>
+<td>Usage billed through that route; my tests used DeepSeek</td>
+</tr>
+</tbody></table></div>
+<p><a href="/blog/claude-code-pricing/">Claude Code pricing</a> explains the subscription and API routes.</p>
+<h2 id="mcp-and-extensions">MCP and extensions</h2>
+<p>Both agents speak MCP (Model Context Protocol), the open standard for connecting an agent to external tools. In the <a href="https://docs.cline.bot/mcp/mcp-overview">Cline IDE extension</a> you add servers in the MCP Servers panel: the Configure tab edits JSON, the Remote Servers tab adds remote servers, and Streamable HTTP is the recommended transport with SSE marked legacy. In the CLI, servers live in <code class="post-code--single">~/.cline/data/settings/cline_mcp_settings.json</code>, a <code class="post-code--spaced">cline mcp</code> wizard walks you through adding one, and you can script it: <code class="post-code--spaced">cline mcp add &lt;name&gt; --yes -- &lt;command&gt; [args]</code> for local stdio servers, <code class="post-code--spaced">cline mcp add &lt;name&gt; &lt;url&gt; --transport http --header &quot;...&quot; --yes</code> for remote ones, <code class="post-code--spaced">cline mcp remove &lt;name&gt;</code> to delete, and <code class="post-code--spaced">cline config mcp --json</code> to list. Each server can carry an <code class="post-code--single">autoApprove</code> list, and Auto Approve has a &quot;Use MCP servers&quot; category.</p>
+<p><a href="https://code.claude.com/docs/en/mcp">Claude Code&#39;s MCP docs</a> give three scopes: <code class="post-code--single">local</code> (the default: private to you, loaded only in the project where you added it, and stored in <code class="post-code--single">~/.claude.json</code> in your home directory), <code class="post-code--single">project</code> (a <code class="post-code--single">.mcp.json</code> in the repository root that you can commit for the team) and <code class="post-code--single">user</code>. Project-scoped servers need your approval in an interactive session, and <code class="post-code--spaced">claude mcp list</code> shows them as &quot;Pending approval&quot;. The docs say plainly that <code class="post-code--spaced">claude -p</code> cannot show that prompt and loads project servers without asking; to block that, start with <code class="post-code--single">--strict-mcp-config</code>, which loads only the servers you pass with <code class="post-code--single">--mcp-config</code>. The docs also list <code class="post-code--single">disabledMcpjsonServers</code> and <code class="post-code--single">--setting-sources</code>. MCP tool permissions are named <code class="post-code--single">mcp__&lt;server&gt;__&lt;tool&gt;</code>. The SSE transport is marked deprecated.</p>
+<p>I tested both on 10 December 2026 (Claude Code 2.1.331, Cline CLI 3.0.76) with a local stdio server I wrote myself, dependency-free, exposing a single <code class="post-code--single">ping</code> tool that returns a fixed string absent from the prompt. If the string shows up in the reply, the tool really ran.</p>
+<p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">Run</th>
+<th scope="col">Setup</th>
+<th scope="col">Result</th>
+<th scope="col">Exit</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">Cline M1</th>
+<td><code class="post-code--spaced">cline mcp add lab --yes -- node &lt;path&gt;/lab-server.mjs</code></td>
+<td>Printed <code class="post-code--spaced">Installed MCP server lab.</code>; wrote <code class="post-code--single">~/.cline/data/settings/cline_mcp_settings.json</code></td>
+<td>0</td>
+</tr>
+<tr>
+<th scope="row">Cline M1a</th>
+<td>Headless (<code class="post-code--single">--json</code>), default approvals</td>
+<td>Tool called; fixed string returned; 3.6s</td>
+<td>0</td>
+</tr>
+<tr>
+<th scope="row">Cline M1b</th>
+<td>Headless, <code class="post-code--spaced">--auto-approve false</code></td>
+<td>Tool blocked: <code class="post-code--spaced">Tool &quot;lab__ping&quot; requires approval in a TTY session</code>; no fixed string; <code class="post-code--single">finishReason</code> was <code class="post-code--single">completed</code></td>
+<td>0</td>
+</tr>
+<tr>
+<th scope="row">Claude Code M2</th>
+<td><code class="post-code--spaced">claude mcp add lab -- node &lt;path&gt;/lab-server.mjs</code> (local scope)</td>
+<td><code class="post-code--spaced">claude mcp list</code> showed <code class="post-code--spaced">✔ Connected</code></td>
+<td>0</td>
+</tr>
+<tr>
+<th scope="row">Claude Code M2a</th>
+<td><code class="post-code--spaced">claude -p</code>, no permission flags</td>
+<td>Tool call denied; <code class="post-code--single">permission_denials</code> listed <code class="post-code--single">mcp__lab__ping</code>; <code class="post-code--spaced">is_error: false</code></td>
+<td>0</td>
+</tr>
+<tr>
+<th scope="row">Claude Code M2b</th>
+<td><code class="post-code--spaced">claude -p --allowedTools &quot;mcp__lab__ping&quot;</code></td>
+<td>Fixed string returned</td>
+<td>0</td>
+</tr>
+<tr>
+<th scope="row">Claude Code M2c, M2d, M2e</th>
+<td><code class="post-code--spaced">claude mcp add --scope project ...</code> (writes <code class="post-code--single">.mcp.json</code>); <code class="post-code--spaced">claude mcp list</code> showed <code class="post-code--spaced">⏸ Pending approval (run claude to approve)</code>; then <code class="post-code--spaced">claude -p --allowedTools &quot;mcp__lab__ping&quot;</code></td>
+<td>All 3 connected without asking and returned the fixed string; the stream-json init event showed the server <code class="post-code--spaced">status: connected, source: project</code>, matching the docs</td>
+<td>0</td>
+</tr>
+</tbody></table></div>
+<p>Compare M1b with run E5 further down, which used Cline CLI 3.0.74 in November. There the blocked run ended with <code class="post-code--single">finishReason</code> <code class="post-code--single">aborted</code>; here, on 3.0.76, it ended <code class="post-code--single">completed</code>. Both exited 0. Neither the exit code nor the finish reason proves a tool ran.</p>
+<p>These are the commands I ran. Replace <code class="post-code--single">./server.js</code> with your own stdio MCP server, and <code class="post-code--single">ping</code> with one of its tools:</p>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="language-bash" data-copy-source># Cline
+cline mcp add lab --yes -- node ./server.js
+cline config mcp --json
+cline mcp remove lab
+# Claude Code
+claude mcp add lab -- node ./server.js
+claude mcp list
+claude -p &quot;Call the ping tool on the lab MCP server and reply with exactly the text it returns.&quot; --allowedTools &quot;mcp__lab__ping&quot;
+claude mcp remove lab
+</code></pre></div>
+<p>Beyond MCP, Cline ships <a href="https://docs.cline.bot/customization/cline-rules">rules</a>, <a href="https://docs.cline.bot/customization/skills">skills</a>, <a href="https://docs.cline.bot/customization/plugins">plugins</a>, hooks, subagents and scheduling, and its <a href="https://cline.bot/mcp-marketplace">MCP Marketplace</a> lists servers you can install. Claude Code bundles capabilities into <a href="https://code.claude.com/docs/en/plugins">plugins</a>: one plugin is a directory that can carry skills, subagents, hooks and MCP servers, installed from a marketplace through <code class="post-code--single">/plugin</code>. <a href="https://claude.ai/directory">Anthropic&#39;s Directory</a> lists reviewed connectors, and any remote server in it can be added with <code class="post-code--spaced">claude mcp add</code>.</p>
+<h2 id="ide-support-in-vs-code-and-jetbrains">IDE support in VS Code and JetBrains</h2>
+<p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col">Cline</th>
+<th scope="col">Claude Code</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">VS Code</th>
+<td>Extension; the <a href="https://docs.cline.bot/getting-started/installing-cline">install page</a> also lists Cursor, Windsurf, VSCodium and Antigravity</td>
+<td><a href="https://code.claude.com/docs/en/vs-code">Extension</a> for VS Code 1.94.0+, bundles its own Claude Code so you do not install the CLI; also installable in Cursor and other VS Code-based editors via Open VSX</td>
+</tr>
+<tr>
+<th scope="row">JetBrains</th>
+<td><a href="https://plugins.jetbrains.com/plugin/28247-cline">Plugin</a> with install steps in the Cline docs; the Marketplace lists it free, version 2.0.10 as of 2026-12-03</td>
+<td><a href="https://code.claude.com/docs/en/jetbrains">Plugin</a> for IntelliJ IDEA, PyCharm, Android Studio, WebStorm, PhpStorm, GoLand and more; runs <code class="post-code--single">claude</code> in the IDE&#39;s integrated terminal, so you install the CLI separately; shows diffs, shares the current selection and diagnostics; listed as &quot;[Beta]&quot; on the Marketplace</td>
+</tr>
+<tr>
+<th scope="row">Terminal</th>
+<td>CLI with a TUI (<code class="post-code--single">/undo</code>, Shift+Tab auto-approve), headless <code class="post-code--single">--json</code>, and <a href="https://docs.cline.bot/usage/acp">ACP</a> for Zed, Neovim and Emacs via <code class="post-code--spaced">cline --acp</code></td>
+<td>Native terminal CLI; headless with <code class="post-code--spaced">claude -p</code></td>
+</tr>
+<tr>
+<th scope="row">Other shapes</th>
+<td>Desktop app (macOS; Windows in beta), SDK, Kanban preview, scheduled runs</td>
+<td>Desktop app, web</td>
+</tr>
+</tbody></table></div>
+<p>For Cline on JetBrains, the Marketplace listing and Cline&#39;s pricing page disagree. The <a href="https://docs.cline.bot/getting-started/installing-cline">Cline docs</a> give install steps (Settings, Plugins, Marketplace, search Cline), and the <a href="https://plugins.jetbrains.com/plugin/28247-cline">JetBrains Marketplace listing</a> marks the plugin free. But Cline&#39;s own <a href="https://cline.bot/pricing">pricing page</a> puts the &quot;JetBrains Extension&quot; in the Enterprise column, and its FAQ says Enterprise &quot;includes JetBrains extension&quot;. I did not install JetBrains to settle it. Look at the pricing page before you install. For Claude Code, the JetBrains plugin needs the CLI installed separately and is marked beta; I did not test it either.</p>
+<p>For other editors, Cline&#39;s <a href="https://docs.cline.bot/usage/acp">ACP support</a> connects Zed, Neovim and Emacs to the CLI with <code class="post-code--spaced">cline --acp</code>. JetBrains AI Assistant can connect to Cline over ACP too. Under ACP nothing is auto-approved by default; you open it up with a session toggle or <code class="post-code--spaced">--auto-approve true</code>. Claude Code&#39;s terminal workflow is the CLI itself, which is what the headless test below runs.</p>
 <h2 id="the-task-and-commands-to-repeat-it">The task and commands to repeat it</h2>
-<p>I tested on 18 November 2026 on Linux with Node <code class="post-code--single">v22.23.1</code>, Claude Code <code class="post-code--single">2.1.322</code> and Cline CLI <code class="post-code--single">3.0.74</code>. Both used <code class="post-code--single">deepseek-flash</code>, identified by DeepSeek as DeepSeek-V4.1-Flash. I ran everything under an isolated HOME, with configuration directories created new for this test and shared by all runs of the same agent, so my own instructions and permission settings could not affect the results.</p>
+<p>The headless test is older than the sections above. I ran it on 18 November 2026 on Linux with Node <code class="post-code--single">v22.23.1</code>, Claude Code <code class="post-code--single">2.1.322</code> and Cline CLI <code class="post-code--single">3.0.74</code>. Both used <code class="post-code--single">deepseek-flash</code>, identified by DeepSeek as DeepSeek-V4.1-Flash. I ran everything under an isolated HOME, with configuration directories created new for this test and shared by all runs of the same agent, so my own instructions and permission settings could not affect the results.</p>
 <p>The fixture was a three-file Node repository. <code class="post-code--spaced">npm test</code> ran <code class="post-code--spaced">node --test</code>; two of four tests initially failed. The function replaced each separator individually and left hyphens at the edges.</p>
 <p>Save the files below in a throwaway checkout and commit the failing version. Start each attempt from that version. These short commands use your installed versions and user settings; to compare defaults, use the tested versions and fresh settings described above.</p>
 <p><code class="post-code--single">package.json</code>:</p>
@@ -339,7 +616,7 @@ cline -P deepseek -k &quot;$DEEPSEEK_API_KEY&quot; -m deepseek-flash --json \
 <td>0</td>
 </tr>
 </tbody></table></div>
-<p>Claude Code&#39;s default runs recorded 9 and 16 permission denials. Every attempted Edit, Write or Bash call was denied. It printed the correct fix in its answer, but the file stayed unchanged, and its JSON reported <code class="post-code--spaced">is_error: false</code>.</p>
+<p>Claude Code&#39;s default runs recorded 9 and 16 permission denials. Every attempted Edit, Write or Bash call was denied. It printed the correct fix in its answer, but the file stayed unchanged, and its JSON reported <code class="post-code--spaced">is_error: false</code>. Neither the exit code nor <code class="post-code--single">is_error</code> tells you the fix never landed. The clearest signal in the JSON is the list of permission denials, so an unattended job has to check the files itself. Orbi builds that check into delivery: a reviewer session that did not write the code inspects the diff and tests, and the PR merges only after CI passes on a commit containing the latest base. <a href="https://orbi.build/cloud/?ref=blog-cline-vs-cc">Try it 14 days, no card</a>.</p>
 <p>With auto-approval disabled, Cline said its tools needed approval in a TTY session, or interactive terminal. It then asked a question that nobody was there to answer. These fields came from the failed attempts:</p>
 <div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="language-text" data-copy-source>Claude Code E1a: &quot;is_error&quot;: false
 Cline E5: &quot;type&quot;: &quot;run_result&quot;, &quot;finishReason&quot;: &quot;aborted&quot;
@@ -403,46 +680,8 @@ Cline E5: &quot;type&quot;: &quot;run_result&quot;, &quot;finishReason&quot;: &q
 <p>Each column shows its own lowest and highest value across the runs, so the endpoints in one column may come from a different run than those in the next.</p>
 <p>For Claude Code, I added <code class="post-code--single">input_tokens</code> and cache-read tokens: E3 was 12,734 + 46,976; E14 was 13,242 + 61,184. Cline&#39;s <code class="post-code--single">inputTokens</code> already includes cache reads, so adding them again would double-count them.</p>
 <p>With the minimal prompt <code class="post-code--spaced">reply ok</code> in the isolated setup, Claude Code used 11,162 input tokens and Cline used 5,325. The input includes the agent&#39;s context even for a prompt this short. Cline used fewer input tokens in this setup; a larger repository still needs its own measurement.</p>
-<h2 id="pricing">Pricing</h2>
-<p>I checked these prices on 18 November 2026. Compare tool access separately from the model bill.</p>
-<p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
-<thead>
-<tr>
-<th scope="col">Route</th>
-<th scope="col">Price and access</th>
-</tr>
-</thead>
-<tbody><tr>
-<th scope="row"><a href="https://cline.bot/pricing">Cline for individuals</a></th>
-<td>Free software; pay for inference usage, including through your own provider key</td>
-</tr>
-<tr>
-<th scope="row"><a href="https://docs.cline.bot/">ClinePass</a></th>
-<td>Optional $9.99/month flat subscription; not tested here</td>
-</tr>
-<tr>
-<th scope="row"><a href="https://cline.bot/pricing">Cline Enterprise</a></th>
-<td>Custom pricing</td>
-</tr>
-<tr>
-<th scope="row"><a href="https://claude.com/pricing">Claude Free</a></th>
-<td>Does not include Claude Code</td>
-</tr>
-<tr>
-<th scope="row"><a href="https://claude.com/pricing">Claude Pro</a></th>
-<td>$20/month billed monthly; $17/month on annual billing; includes Claude Code</td>
-</tr>
-<tr>
-<th scope="row"><a href="https://claude.com/pricing">Claude Max / Ultra</a></th>
-<td>Max from $100/month; Ultra $200/month; include Claude Code</td>
-</tr>
-<tr>
-<th scope="row">Claude Code with an API key or gateway</th>
-<td>Usage billed through that route; my tests used DeepSeek</td>
-</tr>
-</tbody></table></div>
-<p><a href="/blog/claude-code-pricing/">Claude Code pricing</a> explains the subscription and API routes.</p>
-<p><a href="https://api-docs.deepseek.com/quick_start/pricing">DeepSeek&#39;s <code class="post-code--single">deepseek-flash</code> list prices</a>, per million tokens:</p>
+<h2 id="what-the-test-runs-cost">What the test runs cost</h2>
+<p><a href="https://api-docs.deepseek.com/quick_start/pricing">DeepSeek&#39;s <code class="post-code--single">deepseek-flash</code> list prices</a>, per million tokens. I rechecked them on 10 December 2026; they are unchanged:</p>
 <p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
 <thead>
 <tr>
@@ -477,15 +716,39 @@ Cline E5: &quot;type&quot;: &quot;run_result&quot;, &quot;finishReason&quot;: &q
 <p>With fresh configuration, the default sandbox was read-only and approval was <code class="post-code--single">never</code>. It changed nothing, exited 0 and took 28 seconds. Allowing workspace writes fixed the source and passed all four tests in 15 seconds:</p>
 <div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="language-bash" data-copy-source>codex exec -s workspace-write &quot;The tests fail. Fix the bug in src/slug.js so that npm test passes. Do not change the tests.&quot;
 </code></pre></div>
-<p>On the same fixture, Cline&#39;s default one-shot run needed no extra flag: it auto-approved its tools and fixed the bug (4/4 passing), while Codex&#39;s default changed nothing until I allowed workspace writes. Codex&#39;s read-only default is the safer one until you have watched a script run. Since both returned 0 even when they made no changes, the script also needs to check the files. <a href="/blog/opencode-vs-codex/">OpenCode vs Codex</a> has a separate headless comparison; <a href="/blog/codex-usage-limits/">Codex usage limits</a> covers allowance questions.</p>
+<p>On the same fixture, Cline&#39;s default one-shot run needed no extra flag: it auto-approved its tools and fixed the bug (4/4 passing), while Codex&#39;s default changed nothing until I allowed workspace writes. Codex&#39;s read-only default is the safer one until you have watched a script run. Since Codex&#39;s default run here, like Cline&#39;s <code class="post-code--single">--plan</code> and blocked runs earlier, returned 0 without changing a file, the script also needs to check the files. <a href="/blog/opencode-vs-codex/">OpenCode vs Codex</a> has a separate headless comparison; <a href="/blog/codex-usage-limits/">Codex usage limits</a> covers allowance questions.</p>
+<h2 id="which-should-you-choose">Which should you choose</h2>
+<p>You want to hand off Issues and come back to reviewed, merged PRs. Start with <a href="https://orbi.build/cloud/?ref=blog-cline-vs-cc">Orbi</a>. You describe the change in a sentence or two. It drafts the Issue, implements, runs tests, gets an independent review, and merges after CI passes on a commit containing the latest base.</p>
+<p>You want open source, your own model keys or local models, and a panel in VS Code. Choose Cline. It has a JetBrains plugin too; check the pricing page first, as noted above. It is Apache-2.0, connects to 30+ providers plus local Ollama and LM Studio, and ClinePass is a flat $9.99/month for open-weight models.</p>
+<p>You already pay for a Claude subscription and want Anthropic&#39;s own models in a terminal workflow with strict permissions in CI. Choose Claude Code. Pro at $20/month includes it, <code class="post-code--single">dontAsk</code> plus an explicit allow-list keeps unattended runs tight, and the VS Code extension and the beta JetBrains plugin cover editor users.</p>
+<p>You want both. Per the docs, Cline&#39;s <a href="https://docs.cline.bot/provider-config/anthropic">Claude Code provider</a> routes Cline through your Claude subscription, so one plan can drive either tool. I did not test that provider.</p>
 <h2 id="where-orbi-fits">Where Orbi fits</h2>
-<p>You can use Cline and Claude Code while coding or run them through automation you configure, including <a href="https://github.com/cline/cline/blob/main/apps/cli/README.md">Cline&#39;s scheduled runs</a> via <code class="post-code--spaced">cline schedule create ... --cron</code>. You still need to configure PR review and merging.</p>
-<p>Orbi starts from a GitHub Issue labelled <code class="post-code--single">ai-ready</code>, implements with Pi, has a separate session review the work, and merges when review passes and CI is green.</p>
-<p>In Claude Code, the <a href="https://github.com/orbi-build/orbi/blob/main/integrations/claude-plugin/README.md">Orbi plugin</a> provides <code class="post-code--single">/orbi:ship</code> to write the current task as an Issue. In a repository Orbi delivers, it adds <code class="post-code--single">ai-ready</code> after confirmation. <code class="post-code--single">/orbi:status</code> checks status.</p>
-<p>For Cline, I verified this skill installation:</p>
+<p>With Cline you can automate runs yourself, including <a href="https://github.com/cline/cline/blob/main/apps/cli/README.md">scheduled runs</a> via <code class="post-code--spaced">cline schedule create ... --cron</code>, and with Claude Code you can script <code class="post-code--spaced">claude -p</code>. Either way, someone still has to review the diff and merge. Here is the loop with Orbi, step by step:</p>
+<ol>
+<li>Sign in with GitHub, install the Orbi GitHub App, and pick the repository.</li>
+<li>Describe the change in a sentence or two. Orbi reads the repository and drafts the Issue, which takes a minute or two. Existing Issues work too. Nothing is delivered until you hand the Issue off.</li>
+<li>After the handoff, Orbi implements the change in its own working copy and runs the tests. You do not need to watch.</li>
+<li>A separate session that did not write the code reviews the work. It sends the work back for fixes when it falls short.</li>
+<li>CI has to pass on a commit that contains the latest base before the reviewed code merges. If you want to approve merges yourself, require an approving review in branch protection and Orbi stops and waits.</li>
+</ol>
+<p>From Claude Code you can hand work to Orbi without leaving the editor: the <a href="https://github.com/orbi-build/orbi/blob/main/integrations/claude-plugin/README.md">Orbi plugin</a> provides <code class="post-code--single">/orbi:ship</code>, which writes the current task as an Issue and, in a repository Orbi delivers, hands it to Orbi once you confirm. <code class="post-code--single">/orbi:status</code> lists the deliveries in progress. Those <code class="post-code--single">/orbi:</code> commands load in Claude Code and Cursor. For Cline, I verified this skill installation:</p>
 <div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="language-bash" data-copy-source>cline skill add orbi-build/orbi --skill write-ai-ready-issue -y
 </code></pre></div>
-<p>It copied <code class="post-code--single">write-ai-ready-issue</code> into <code class="post-code--single">./.agents/skills/write-ai-ready-issue</code>, the folder the skills CLI uses for Cline. Once installed, the skill lets you ask Cline to write the task as an Issue. I verified that the skill installed; I did not test a full Cline-to-Orbi delivery. According to the plugin README, the skill also loads in Codex, Copilot and Cursor, and the <code class="post-code--single">/orbi:</code> commands load only in Claude Code and Cursor. <a href="/compare/claude-code/">Orbi compared with Claude Code</a> explains the handoff; Orbi is a poor fit when you want an agent to pair with you live.</p>
+<p>It copied <code class="post-code--single">write-ai-ready-issue</code> into <code class="post-code--single">./.agents/skills/write-ai-ready-issue</code>, the folder the skills CLI uses for Cline. Once installed, the skill lets you ask Cline to write the task as an Issue. According to the plugin README, the same skill also loads in Codex, Copilot and Cursor. <a href="/compare/claude-code/">Orbi compared with Claude Code</a> explains the handoff. Orbi Cloud Solo lists at US$29/month with model use included (US$14.50 with the founding-member discount while places last), and the trial is 14 days with no card.</p>
+<p><a href="https://orbi.build/cloud/?ref=blog-cline-vs-cc">Try it 14 days, no card</a>.</p>
+<h2 id="faq">FAQ</h2>
+<h3 id="is-cline-free">Is Cline free?</h3>
+<p>The software is free and <a href="https://github.com/cline/cline/blob/main/LICENSE">Apache-2.0</a>. You pay for inference: through your own provider key, through Cline&#39;s usage billing, or through <a href="https://docs.cline.bot/getting-started/clinepass">ClinePass</a> at $9.99/month for open-weight models. Enterprise is custom pricing.</p>
+<h3 id="can-i-use-cline-with-a-claude-pro-or-max-subscription">Can I use Cline with a Claude Pro or Max subscription?</h3>
+<p>Per the docs, yes. Cline has a <a href="https://docs.cline.bot/provider-config/anthropic">Claude Code provider</a>: install and log in to the Claude CLI, select that provider in Cline and point it at the <code class="post-code--single">claude</code> path, and Cline runs on your subscription allowance instead of API billing. The docs note limited streaming, image upload and prompt caching this way. I did not test this provider.</p>
+<h3 id="does-claude-code-have-a-free-tier">Does Claude Code have a free tier?</h3>
+<p>No. The <a href="https://claude.com/pricing">Claude Free plan</a> does not include Claude Code. You need a paid plan (Pro $20/month, Max from $100/month, Ultra $200/month) or a Claude Console account billed by API usage.</p>
+<h3 id="cline-vs-claude-code-in-vs-code-which-extension-should-i-install">Cline vs Claude Code in VS Code: which extension should I install?</h3>
+<p>Both ship a VS Code extension. The <a href="https://code.claude.com/docs/en/vs-code">Claude Code extension</a> needs VS Code 1.94.0+, bundles its own Claude Code, and requires a paid Claude plan or Console account. The <a href="https://docs.cline.bot/getting-started/installing-cline">Cline extension</a> is open source, asks approval for every action by default, and works with whatever model keys you bring. If you already pay for Claude, the Claude Code extension is the shorter path; if you want open source and your own models, install Cline.</p>
+<h3 id="does-cline-have-a-cli">Does Cline have a CLI?</h3>
+<p>Yes. <code class="post-code--single">cline</code> runs a TUI with <code class="post-code--single">/undo</code> and Shift+Tab auto-approve, <code class="post-code--single">--json</code> runs headless for scripts, <code class="post-code--spaced">cline mcp</code> manages MCP servers, and <a href="https://docs.cline.bot/usage/acp"><code class="post-code--spaced">cline --acp</code></a> exposes it to Zed, Neovim and Emacs. The headless test in this post uses it.</p>
+<h3 id="which-uses-fewer-tokens-cline-or-claude-code">Which uses fewer tokens, Cline or Claude Code?</h3>
+<p>In my 18 November test on the same model, Cline used less. On the fix task, Cline&#39;s three runs took 33,588 to 42,217 input tokens against Claude Code&#39;s 59,710 to 74,426, and on a minimal <code class="post-code--spaced">reply ok</code> prompt, 5,325 against 11,162. That is one small task and a handful of runs, too small to serve as a benchmark.</p>
 <aside class="post-cta">
   <h2>Orbi takes your Issues all the way to a release.</h2>
   <a class="button button-signal" data-cta="post-start" href="/cloud/login">Try Orbi Cloud free →</a>

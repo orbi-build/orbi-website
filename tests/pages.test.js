@@ -1905,6 +1905,155 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1626: collectai.tools' agent guide (https://collectai.tools/submit.md,
+  // checked 2026-12-09) accepts "any normal link to https://collectai.tools" in
+  // the server-sent homepage HTML with no nofollow/ugc/sponsored. The example
+  // anchor ships verbatim and dofollow; the row renders on the two language
+  // homes only (Issue #1466), exactly the page set the directory verifies.
+  it("carries the CollectAI text backlink in the footer badge row, on en and zh (Issue #1626)", () => {
+    const anchor = '<a href="https://collectai.tools">CollectAI</a>';
+    for (const output of ["index.html", "zh/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      const occurrences = footer.split(anchor).length - 1;
+      expect(occurrences, `${output}: the CollectAI backlink must ship exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, "https://collectai.tools");
+      // The snippet carries no rel at all: that is what makes it dofollow,
+      // and it keeps the anchor identical to the guide's example.
+      expect(tag, `${output}: the CollectAI backlink must be dofollow`)
+        .toBe(anchor.slice(0, anchor.indexOf(">") + 1));
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(track, `${output}: the backlink belongs in the badge track`).toContain(anchor);
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no badge-row backlink`)
+        .not.toContain('href="https://collectai.tools"');
+    }
+  });
+
+  // Issue #1627: aitrustlist.com's free Community Queue requires this backlink
+  // badge on the homepage before the free submit (checked 2026-12-09) — snippet
+  // verbatim, target/rel="noopener noreferrer" kept, and dofollow: no
+  // nofollow/ugc/sponsored. The row renders on the two language homes only
+  // (Issue #1466), which is exactly the page set the directory verifies.
+  it("carries the AITrustList badge in the footer badge row, on en and zh (Issue #1627)", () => {
+    const badgeHref = "https://aitrustlist.com/?utm_source=orbi.build";
+    const badge = '<a href="https://aitrustlist.com/?utm_source=orbi.build" target="_blank" rel="noopener noreferrer"><img src="https://aitrustlist.com/badge-light.svg" alt="Featured on AITrustList" style="height: 54px; width: auto;" /></a>';
+    for (const output of ["index.html", "zh/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      const occurrences = footer.split(badge).length - 1;
+      expect(occurrences, `${output}: the AITrustList badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, badgeHref);
+      // The official snippet carries none of the uncrawlable rel values; adding
+      // one would break the backlink the free listing is verified against.
+      expect(tag, `${output}: the AITrustList backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the badge must keep the official anchor attributes`)
+        .toBe(badge.slice(0, badge.indexOf(">") + 1));
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(track, `${output}: the AITrustList badge belongs in the badge track`).toContain(badge);
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no badge-row backlink`)
+        .not.toContain("aitrustlist.com");
+    }
+  });
+
+  // Issue #1628: popwebtools.com's free submit (checked 2026-12-09 on
+  // https://www.popwebtools.com/submit) requires a backlink to PopWebTools and
+  // asks for the URL of the page carrying it. Its badge-code generator hands out
+  // this light-theme snippet with target/rel="noopener noreferrer" — official,
+  // and dofollow: the nofollow the free listing itself records lives on their
+  // side, not in our link. So the snippet ships verbatim and dofollow, and the
+  // row renders on the two language homes only (Issue #1466), which is exactly
+  // the page set that gets submitted.
+  it("carries the PopWebTools badge in the footer badge row, on en and zh (Issue #1628)", () => {
+    const badgeHref = "https://www.popwebtools.com";
+    const badge = '<a href="https://www.popwebtools.com" target="_blank" rel="noopener noreferrer"><img src="https://www.popwebtools.com/images/featured-badge-light.png" alt="Featured on PopWebTools" width="240" height="86" style="display:block;border:0;" /></a>';
+    for (const output of ["index.html", "zh/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      const occurrences = footer.split(badge).length - 1;
+      expect(occurrences, `${output}: the PopWebTools badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, badgeHref);
+      // The official snippet carries none of the uncrawlable rel values; adding
+      // one would break the backlink the free submit is verified against.
+      expect(tag, `${output}: the PopWebTools backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the badge must keep the official anchor attributes`)
+        .toBe(badge.slice(0, badge.indexOf(">") + 1));
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(track, `${output}: the PopWebTools badge belongs in the badge track`).toContain(badge);
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no badge-row backlink`)
+        .not.toContain("popwebtools.com");
+    }
+  });
+
+  // Issue #1640: tools-ai.cn's free submit page (https://www.tools-ai.cn/shoulu/,
+  // checked 2026-12-11) states 「请先把本站 AI工具导航 加为友情链接，未加的不予通过。」
+  // and shows the example anchor with target/rel="noopener" only — dofollow. The
+  // snippet ships verbatim; the row renders on the two language homes only
+  // (Issue #1466), exactly the page set the directory verifies.
+  it("carries the tools-ai.cn text backlink in the footer badge row, on en and zh (Issue #1640)", () => {
+    const anchor = '<a href="https://www.tools-ai.cn" target="_blank" rel="noopener">AI工具导航</a>';
+    for (const output of ["index.html", "zh/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      const occurrences = footer.split(anchor).length - 1;
+      expect(occurrences, `${output}: the tools-ai.cn backlink must ship exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, "https://www.tools-ai.cn");
+      // The snippet carries target/rel="noopener" and none of the uncrawlable
+      // rel values, so the directory's check sees a dofollow link.
+      expect(tag, `${output}: the tools-ai.cn backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the backlink must keep the official anchor attributes`)
+        .toBe(anchor.slice(0, anchor.indexOf(">") + 1));
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(track, `${output}: the backlink belongs in the badge track`).toContain(anchor);
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no badge-row backlink`)
+        .not.toContain('href="https://www.tools-ai.cn"');
+    }
+  });
+
+  // Issue #1641: launchedink.com's free submit (checked 2026-12-11) requires its
+  // linked badge and accepts followed links, so the official snippet ships
+  // without its rel="nofollow" — href, image, alt and width verbatim — and
+  // dofollow: no nofollow/ugc/sponsored. The row renders on the two language
+  // homes only (Issue #1466), which is the page set the directory checks.
+  it("carries the LaunchedInk badge in the footer badge row, on en and zh (Issue #1641)", () => {
+    const badgeHref = "https://launchedink.com/directory/";
+    const badge = '<a href="https://launchedink.com/directory/"><img src="https://launchedink.com/brand/launchedink/launchedink-badge-directory-yellow.svg" width="240" alt="Find us on LaunchedInk — The Flash Book"></a>';
+    for (const output of ["index.html", "zh/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      const occurrences = footer.split(badge).length - 1;
+      expect(occurrences, `${output}: the LaunchedInk badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, badgeHref);
+      // The snippet carries no rel at all: that is what makes it dofollow, and
+      // it keeps the anchor identical to the official snippet minus nofollow.
+      expect(tag, `${output}: the LaunchedInk backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the badge must keep the official anchor`)
+        .toBe(badge.slice(0, badge.indexOf(">") + 1));
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(track, `${output}: the LaunchedInk badge belongs in the badge track`).toContain(badge);
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no badge-row backlink`)
+        .not.toContain("launchedink.com");
+    }
+  });
+
   // Issue #1466: the directory badge row stays on the two language homes, so the
   // remaining pages pay no backlink to any directory. The assertion derives the
   // row's links from the shipped home footers — never a hand-kept page list — and

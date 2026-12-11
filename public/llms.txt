@@ -327,9 +327,9 @@ feed of the English posts: https://orbi.build/blog/feed.xml
   https://orbi.build/zh/blog/antigravity-vs-claude-code/
 - Orbi 的高频开发：让自动交付持续运行 (Chinese):
   https://orbi.build/zh/blog/high-frequency-agent-development/
-- Cline vs Claude Code: same model, headless test (English):
+- Cline vs Claude Code (2026): tested on the same model (English):
   https://orbi.build/blog/cline-vs-claude-code/
-- Cline vs Claude Code：用同一模型测试无人值守运行 (Chinese):
+- Cline vs Claude Code（2026）：同一模型实测对比 (Chinese):
   https://orbi.build/zh/blog/cline-vs-claude-code/
 - OpenCode vs Cursor: CLI, pricing and unattended runs (English):
   https://orbi.build/blog/opencode-vs-cursor/
@@ -355,9 +355,9 @@ feed of the English posts: https://orbi.build/blog/feed.xml
   https://orbi.build/blog/systemd-to-launchd/
 - systemd 到 launchd：1,548 次 macOS CI 查出了什么 (Chinese):
   https://orbi.build/zh/blog/systemd-to-launchd/
-- Cursor alternatives: editors, agents and who merges (English):
+- Cursor alternatives (2026): what each is best for (English):
   https://orbi.build/blog/cursor-alternatives/
-- Cursor 替代品怎么选：编辑器、后台 agent 与合并发版 (Chinese):
+- Cursor 替代品（2026）：7 个工具各适合做什么 (Chinese):
   https://orbi.build/zh/blog/cursor-alternatives/
 - Best Pi extensions for unattended runs: 20 tested (English):
   https://orbi.build/blog/best-pi-extensions/
@@ -375,9 +375,9 @@ feed of the English posts: https://orbi.build/blog/feed.xml
   https://orbi.build/blog/pi-coding-agent-vs-opencode/
 - Pi vs OpenCode：同一模型下实测 Pi coding agent (Chinese):
   https://orbi.build/zh/blog/pi-coding-agent-vs-opencode/
-- OpenCode vs Claude Code: same model, headless (English):
+- OpenCode vs Claude Code (2026): price, models, tests (English):
   https://orbi.build/blog/opencode-vs-claude-code/
-- OpenCode vs Claude Code：同一模型，无人值守实测 (Chinese):
+- OpenCode vs Claude Code（2026）：价格、模型与实测 (Chinese):
   https://orbi.build/zh/blog/opencode-vs-claude-code/
 - Pi vs Claude Code (Pi coding agent): same model (English):
   https://orbi.build/blog/pi-coding-agent-vs-claude-code/

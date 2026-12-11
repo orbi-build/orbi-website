@@ -1,7 +1,7 @@
 ---
 title: Best Pi extensions for unattended runs: 20 tested
 date: 2026-11-05
-updated: 2026-11-22
+updated: 2026-12-09
 summary: 20 Pi coding agent extensions tested without a terminal or desktop bus: which to use for MCP, web search and subagents, and which change config.
 lang: en
 author: Larry 🍀 Orbi
@@ -10,21 +10,26 @@ series: pi
 mirror: best-pi-extensions
 ---
 
-Pi is an open-source coding agent, and Pi extensions add tools to it: MCP, web search, subagents and more. This post recommends which ones to use for each job, based on tests of 20 popular extensions on 5 November 2026. I ran them the way a CI job or background service runs Pi, with nobody watching, because that's where extensions fail quietly: one can load without errors and still leave the model without the tools you expected, or change settings for the next run. My picks by job:
+Pi is an open-source coding agent, and Pi extensions add tools to it: MCP, web search, subagents and more. Pi's official name for these add-ons is extensions, published as packages on [pi.dev](https://pi.dev/packages); community posts and package names also say Pi plugins, and both words refer to the same thing. This post recommends which ones to use for each job, based on tests of 20 popular extensions on 5 November 2026. I ran them the way a CI job or background service runs Pi, with nobody watching, because that's where extensions fail quietly: one can load without errors and still leave the model without the tools you expected, or change settings for the next run. My picks by job:
 
+- **Hand a whole task to an unattended Pi run: Orbi.** It runs Pi on your Issues, has a separate session review the change, and merges only after CI passes.
 - Web search: `pi-web-access` or `pi-web-search`, the two that worked without a search key.
 - Subagents: `pi-subagents`, `@tintinweb/pi-subagents` or `pi-ptc-subagents`; all three returned a result. `pi-subagent-manager` also works, except when sessions are turned off with `--no-session`.
-- MCP: `pi-mcp-extension` or `@fitchmultz/pi-mcp-adapter`. Both loaded cleanly and left your settings alone; I didn't connect either to an MCP server, so check that part with your own server. The most installed one, `pi-mcp-adapter`, also works but rewrites your settings, so give each run a fresh agent directory.
-- Task lists: `rpiv-todo`.
-- Command guards: `cc-safety-net`; use `pi-permission-system` only with an explicit configuration.
+- MCP: Pi's built-in support first (`pi mcp add`, checked on Pi 1.7.0); as extensions, `pi-mcp-extension` or `@fitchmultz/pi-mcp-adapter`. Both loaded cleanly and left your settings alone; I didn't connect either to an MCP server, so check that part with your own server. The most installed one, `pi-mcp-adapter`, also works but rewrites your settings, so give each run a fresh agent directory.
+- Task lists: `@juicesharp/rpiv-todo`.
+- Command guards: `cc-safety-net`; use `@gotgenes/pi-permission-system` only with an explicit configuration.
 
-The results below explain those choices. You can test any package yourself with the script later in the post.
+The results below explain those choices. You can test any package yourself with the script later in the post. Orbi is the delivery agent I build: you describe the change in one sentence, Orbi reads the code and drafts a GitHub Issue, implements it with Pi in its own working copy and runs the tests, a separate session reviews the change and sends it back for fixes until it meets the bar, and Orbi merges only after CI passes on a commit that includes the latest base. Its runner is Pi, and it loads the extensions you pin in `orbi.toml` instead of whatever npm serves that day. If you would rather hand a whole task over, [try Orbi Cloud on your own repository: 14 days, no card](/cloud/?ref=blog-pi-ext).
 
 ## Which are the best Pi extensions for unattended use?
 
+### What is the best Pi plugin?
+
+It depends on the job you need it for. For unattended runs, my tested picks: `pi-web-access` for web search (it worked without a search key), `@tintinweb/pi-subagents` or `pi-subagents` for subagents, and for MCP you may not need a plugin at all. Pi has built-in MCP support since 0.99.0, and `pi mcp add` configures it. The table below lists all 20 and what each one actually did.
+
 ### Pi MCP extensions
 
-You may not need an extension for MCP. Pi agent MCP support has been built in since Pi 0.99.0 ([changelog](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/CHANGELOG.md)), and `pi mcp add` writes the server into `~/.pi/agent/mcp.json`. On Pi 1.6.0 I added a local stdio server and a remote one, then checked both:
+You may not need an extension for MCP. Pi agent MCP support has been built in since Pi 0.99.0 ([changelog](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/CHANGELOG.md)), and `pi mcp add` writes the server into `~/.pi/agent/mcp.json`. In a separate check on 9 December 2026, on Pi 1.7.0 (the tests of the 20 extensions above used Pi 1.5.0), I added a local stdio server and a remote one, then checked both:
 
 ```bash
 pi mcp add everything -- npx -y @modelcontextprotocol/server-everything stdio
@@ -32,7 +37,7 @@ pi mcp add deepwiki --url https://mcp.deepwiki.com/mcp
 pi mcp list
 ```
 
-`pi mcp list` printed `everything: connected, 17 tools` and `deepwiki: connected, 3 tools`. With an unreachable server in the file it exited 1, so it works as a pre-flight check before an unattended run. In a `pi -p` session the model called the `everything` server's `get-sum` tool and returned 5; with `--no-mcp` it had no such tool. `-l` writes to the project's `.pi/mcp.json` instead, which Pi reads only in trusted projects, and `pi mcp login` handles servers that need OAuth.
+`pi mcp list` printed `everything: connected, 14 tools` and `deepwiki: connected, 3 tools`. With an unreachable server in the file it exited 1, so it works as a pre-flight check before an unattended run. In a `pi -p` session the model called the `everything` server's `get-sum` tool through Pi's `codemode` tool and returned 5; with `--no-mcp` it had no MCP tools. According to Pi's MCP docs (I didn't test `-l` or `pi mcp login`), `-l` writes to the project's `.pi/mcp.json` instead, which Pi reads only in trusted projects, and `pi mcp login` handles servers that need OAuth.
 
 If you'd rather use an extension, my candidates for unattended use are `pi-mcp-extension` or `@fitchmultz/pi-mcp-adapter`, or `pi-mcp-adapter` with an agent directory rewritten per run. I didn't connect any of them to a server, so the only difference I measured in what they leave behind is the settings side effect: `pi-mcp-adapter` rewrote settings to switch the built-in MCP off, the other two didn't ([details below](#the-adapter-changes-the-next-session-s-mcp-settings)).
 
@@ -53,7 +58,7 @@ I did not test OAuth MCP servers, paid search keys or long runs. These results c
 ## How to install and try Pi extensions
 
 - Try once: `pi -e npm:<package>@<version>` loads the extension for this run only; configuration changes the extension writes can persist.
-- Install for ongoing use: `pi install npm:<package>@<version>`. Use `pi list` to view installed packages and `pi remove` to remove one; Pi 1.5.0's `pi --help` lists these subcommands.
+- Install for ongoing use: `pi install npm:<package>@<version>`. Use `pi list` to view installed packages and `pi remove` to remove one.
 - For unattended runs, pin versions and test packages with the script later in this post first.
 
 ### Pi extension or skill?
@@ -62,30 +67,30 @@ Pi coding agent extensions are code that Pi loads at startup from local files, n
 
 ## All 20 Pi extensions by use case
 
-Downloads are npm's last-month package totals, queried on 5 November 2026. The tools listed are additions to the control tools. I compared files in the throwaway HOME and the test repository; `/tmp` and system directories were outside that comparison. "None observed" excludes Pi's common `auth.json` and `models-store.json`, npm caches and the package installation. The verdicts apply to these load and use probes.
+Downloads are npm's last-month package totals (8 November to 7 December 2026), queried on 9 December 2026. The raw logs for five rows (`@fitchmultz/pi-mcp-adapter`, `@zeldrisho/pi-web-search`, `pi-wsearch`, `pi-ptc-subagents`, `pi-subagent-manager`) were not kept, so on 9 December I re-ran the load check for them with the script below on Pi 1.7.0: each loaded and added the same tools as in the table. Their use-probe results in the table come from the 5 November run; the logs for those five rows were not kept, and the probes were not re-run. The tools listed are additions to the control tools. I compared files in the throwaway HOME and the test repository; `/tmp` and system directories were outside that comparison. "None observed" excludes Pi's common `auth.json` and `models-store.json`, npm caches and the package installation. The verdicts apply to these load and use probes.
 
 | Extension@version | Unattended verdict | Job | Added tools in `pi -p` | Use probe | Extra files in HOME or repo | Downloads last month | License |
 |---|---|---|---|---|---|---|---|
-| `pi-mcp-adapter@7.0.1` | Works; rewrites settings | MCP | `mcp` | Listed no servers | Agent `settings.json`, `mcp-onboarding.json` | 1,408,674 | MIT |
-| `pi-mcp-extension@1.13.0` | Status works; no server configured | MCP | `mcp_status`, `mcp_connect`, `mcp_list_resources`, `mcp_read_resource` | Status returned `[]` | None observed | 823,848 | MIT |
-| `@fitchmultz/pi-mcp-adapter@8.0.30` | Works; no settings change | MCP | `mcp_search` | Search returned no tools (no server configured) | None observed | 5,684 | MIT |
-| `pi-web-access@0.47.0` | Search worked without search key | Web search | `web_search`, `source_check`, `fetch_content`, `get_search_content` | Search returned Pi catalog | None observed | 1,116,299 | MIT |
-| `pi-web-search@1.7.0` | Worked with selected model | Web search | `web_search` | Search returned a result | None observed | 75,116 | MIT |
-| `@zeldrisho/pi-web-search@0.14.5` | Needs a Brave key | Web search | `web_search` | Error: `BRAVE_SEARCH_API_KEY is required` | None observed | 1,875 | MIT |
-| `pi-wsearch@0.6.0` | Needs a search key | Web search | `WebSearch`, `WebFetch` | "No search engine keys configured" | None observed | 1,830 | MIT |
-| `pi-subagents@0.84.0` | Worked after retry | Subagents | `subagent`, `contact_supervisor`, `bg_wait`, `subagent_supervisor` | `PONG` after name retry | Agent `missions/` JSON | 726,352 | MIT |
-| `@tintinweb/pi-subagents@0.23.1` | Worked; persisted child session | Subagents | `Agent`, `SubagentWorkflow`, `get_subagent_result`, `steer_subagent` | Returned `PONG` | Agent `sessions/` JSONL | 47,391 | MIT |
-| `pi-ptc-subagents@7.9.3` | Worked | Subagents | `ptc_run_code`, `ptc_workflow` | Returned `PONG` | None observed | 6,902 | Apache-2.0 |
-| `pi-subagent-manager@1.6.1` | Needs a session directory | Subagents | `agent_types`, `agent_spawn`, `agent_wait`, `agent_steer`, `agent_status`, `agent_update`, `agent_pause`, `agent_stop`, `agent_output` | Spawn failed with `--no-session` (`ENOENT: mkdir ''`); replied with a session directory | None observed | 8,070 | MIT |
-| `@juicesharp/rpiv-ask-user-question@2.15.0` | Inactive without UI | Ask user | None (removed without a UI) | Model said `NO-TOOL` | None observed | 151,853 | MIT |
-| `@plannotator/pi-extension@0.28.49` | Inactive without UI | Plan review | None (removed without a UI) | Model said `NO-TOOL` | None observed | 89,716 | MIT OR Apache-2.0 |
-| `@juicesharp/rpiv-todo@2.15.0` | Worked | Tasks | `todo` | Added/listed "write tests" | None observed | 87,414 | MIT |
-| `pi-background-tasks@2.6.10` | Worked; leaves output | Tasks | `fusion_reason`, `fusion_investigate`, `fusion_research`, `fusion_validate`, `bg_delegate`, `bg_result`, `bg_run`, `bg_run_pi_attested`, `bg_status`, `bg_logs`, `bg_kill` | Returned `hi-from-bg` | Repository `.pi/tasks/` | 18,054 | ISC |
-| `@gotgenes/pi-permission-system@42.0.0` | Needs configuration | Safety | None (checks bash calls) | Bash approval rejected | Agent permission-review log | 46,073 | MIT |
-| `cc-safety-net@2.7.3` | Guard worked | Safety | None (checks bash calls) | Blocked `git reset --hard` | `~/.cc-safety-net/logs/` | 114,610 | MIT |
-| `context-mode@2.1.0` | Worked; retains database | Context | `ctx_execute`, `ctx_batch`, `ctx_index`, `ctx_search`, `ctx_resume`, `ctx_stats`, `ctx_doctor`, `ctx_upgrade`, `ctx_purge` | Returned `hi-from-ctx` | `~/.context-mode/projects/<hash>/context.db` | 103,931 | Elastic-2.0 |
-| `pi-lens@4.4.8` | Worked; first call downloaded tools | Code feedback | `lens_diagnostics`, `symbol_search`, `effective_config`, `project_report`, `module_report`, `read_symbol`, `read_enclosing`, `pi_lens_activate_tools` | README diagnostics clean | `~/.pi-lens/`, downloaded binaries | 86,632 | MIT |
-| `pi-hermes-memory@0.10.0` | Worked; retains memory | Memory | `memory_add`, `memory_replace`, `memory_remove`, `skill_manage`, `session_search`, `memory_search` | Saved test colour | Agent `MEMORY.md`, SQLite files | 25,570 | MIT |
+| `pi-mcp-adapter@7.0.1` | Works; rewrites settings | MCP | `mcp` | Listed no servers | Agent `settings.json`, `mcp-onboarding.json` | 2,398,664 | MIT |
+| `pi-mcp-extension@1.13.0` | Status works; no server configured | MCP | `mcp_status`, `mcp_connect`, `mcp_list_resources`, `mcp_read_resource` | Status returned `[]` | None observed | 336,277 | MIT |
+| `@fitchmultz/pi-mcp-adapter@8.0.30` | Works; no settings change | MCP | `mcp_search` | Search returned no tools (no server configured) | None observed | 14,061 | MIT |
+| `pi-web-access@0.47.0` | Search worked without search key | Web search | `web_search`, `source_check`, `fetch_content`, `get_search_content` | Search returned Pi catalog | None observed | 880,376 | MIT |
+| `pi-web-search@1.7.0` | Worked with selected model | Web search | `web_search` | Search returned a result | None observed | 40,360 | MIT |
+| `@zeldrisho/pi-web-search@0.14.5` | Needs a Brave key | Web search | `web_search` | Error: `BRAVE_SEARCH_API_KEY is required` | None observed | 1,532 | MIT |
+| `pi-wsearch@0.6.0` | Needs a search key | Web search | `WebSearch`, `WebFetch` | "No search engine keys configured" | None observed | 563 | MIT |
+| `pi-subagents@0.84.0` | Worked after retry | Subagents | `subagent`, `contact_supervisor`, `bg_wait`, `subagent_supervisor` | `PONG` after name retry | Agent `missions/` JSON | 804,608 | MIT |
+| `@tintinweb/pi-subagents@0.23.1` | Worked; persisted child session | Subagents | `Agent`, `SubagentWorkflow`, `get_subagent_result`, `steer_subagent` | Returned `PONG` | Agent `sessions/` JSONL | 146,017 | MIT |
+| `pi-ptc-subagents@7.9.3` | Worked | Subagents | `ptc_run_code`, `ptc_workflow` | Returned `PONG` | None observed | 3,016 | Apache-2.0 |
+| `pi-subagent-manager@1.6.1` | Needs a session directory | Subagents | `agent_types`, `agent_spawn`, `agent_wait`, `agent_steer`, `agent_status`, `agent_update`, `agent_pause`, `agent_stop`, `agent_output` | Spawn failed with `--no-session` (`ENOENT: mkdir ''`); replied with a session directory | None observed | 4,878 | MIT |
+| `@juicesharp/rpiv-ask-user-question@2.15.0` | Inactive without UI | Ask user | None (removed without a UI) | Model said `NO-TOOL` | None observed | 210,920 | MIT |
+| `@plannotator/pi-extension@0.28.49` | Inactive without UI | Plan review | None (removed without a UI) | Model said `NO-TOOL` | None observed | 94,505 | MIT OR Apache-2.0 |
+| `@juicesharp/rpiv-todo@2.15.0` | Worked | Tasks | `todo` | Added/listed "write tests" | None observed | 95,864 | MIT |
+| `pi-background-tasks@2.6.10` | Worked; leaves output | Tasks | `fusion_reason`, `fusion_investigate`, `fusion_research`, `fusion_validate`, `bg_delegate`, `bg_result`, `bg_run`, `bg_run_pi_attested`, `bg_status`, `bg_logs`, `bg_kill` | Returned `hi-from-bg` | Repository `.pi/tasks/` | 54,506 | ISC |
+| `@gotgenes/pi-permission-system@42.0.0` | Needs configuration | Safety | None (checks bash calls) | Bash approval rejected | Agent permission-review log | 67,260 | MIT |
+| `cc-safety-net@2.7.3` | Guard worked | Safety | None (checks bash calls) | Blocked `git reset --hard` | `~/.cc-safety-net/logs/` | 207,878 | MIT |
+| `context-mode@2.1.0` | Worked; retains database | Context | `ctx_execute`, `ctx_batch`, `ctx_index`, `ctx_search`, `ctx_resume`, `ctx_stats`, `ctx_doctor`, `ctx_upgrade`, `ctx_purge` | Returned `hi-from-ctx` | `~/.context-mode/projects/<hash>/context.db` | 252,711 | Elastic-2.0 |
+| `pi-lens@4.4.8` | Worked; first call downloaded tools | Code feedback | `lens_diagnostics`, `symbol_search`, `effective_config`, `project_report`, `module_report`, `read_symbol`, `read_enclosing`, `pi_lens_activate_tools` | README diagnostics clean | `~/.pi-lens/`, downloaded binaries | 114,030 | MIT |
+| `pi-hermes-memory@0.10.0` | Worked; retains memory | Memory | `memory_add`, `memory_replace`, `memory_remove`, `skill_manage`, `session_search`, `memory_search` | Saved test colour | Agent `MEMORY.md`, SQLite files | 37,133 | MIT |
 
 `cc-safety-net` is a guard published for several coding agents; its npm keywords include `claude-code`, `opencode` and `pi-package`, and it loads into Pi as an ordinary extension. `context-mode` uses Elastic-2.0, a source-available license outside OSI open source.
 
@@ -97,7 +102,7 @@ I used Pi 1.5.0, Node v22.23.1, `/usr/bin/npm` 12.0.2 and Linux 6.18. DeepSeek's
 
 For E2 (no session bus), I used `env -i`, `setsid -w`, stdin from `/dev/null`, a fresh HOME and a fresh agent directory (Pi's config and state directory, `~/.pi/agent` by default, moved with `PI_CODING_AGENT_DIR`), `-ne -e npm:<pkg>@<version>` and `timeout 120`. These extension flags load only the explicitly named package. I supplied the model-provider key without a separate search-provider key. The load prompt was "Reply with the single word OK." I then asked each extension to perform a task, starting each use probe from a copy of the installed E2 HOME.
 
-For E1, I added a private session bus on which `blackhole.py` (listed further down) owns `org.freedesktop.secrets`, logs every call and never replies. Each E1 run started from a copy of the corresponding E2 HOME. All 20 extensions ran in both; every one got the same tools and the same probe result in E1 as in E2, so the table shows one row each and the Secret Service calls get their own section below. E1 timings include a second of bus startup, and the E1 control (no extension, same bus) took 1.2 s to its first model request.
+For E1, I added a private session bus on which `blackhole.py` (listed further down) owns `org.freedesktop.secrets`, logs every call and never replies. Each E1 run started from a copy of the corresponding E2 HOME. All 20 extensions ran in both. For the 15 whose logs I kept, each got the same tools and the same probe result in E1 as in E2; for the other five that comparison is not verified. So the table shows one row each and the Secret Service calls get their own section below. E1 timings include a second of bus startup, and the E1 control (no extension, same bus) took 1.2 s to its first model request.
 
 The no-extension control exposed exactly `read,bash,edit,write`. A `busctl` call to the black hole timed out after 5 s; a homemade extension reading the keyring at load reached it in 3 of 3 runs.
 
@@ -111,7 +116,7 @@ The no-extension control exposed exactly `read,bash,edit,write`. A `busctl` call
 {"extensions":["-builtin:mcp"]}
 ```
 
-It also wrote `mcp-onboarding.json`. Pi's `docs/mcp.md`, line 268, describes an extension replacing built-in MCP and documents this setting for disabling it.
+It also wrote `mcp-onboarding.json`. Pi 1.5.0's `docs/mcp.md`, line 268, describes an extension replacing built-in MCP and documents this setting for disabling it.
 
 To see the effect, I put this `mcp.json` in a fresh agent directory, pointing at `@modelcontextprotocol/server-everything` (installed locally):
 
@@ -123,7 +128,7 @@ The `command` path is where I installed the server on the test machine; point it
 
 Started without `-ne`, Pi's built-in MCP connected to it: the model got a `codemode` tool and Pi wrote `mcp.log`. I copied the same `mcp.json` into the agent directory the adapter had used, and started Pi again without `-ne` and without the adapter. No `codemode`, no `mcp.log`: the `-builtin:mcp` line in that directory's `settings.json` kept the built-in MCP off. Leaving out `-ne` does not bring it back. When I emptied the `extensions` list in that `settings.json` and ran again, `codemode` and `mcp.log` were back. These MCP-server runs only tested this side effect. The MCP probes in the table did not connect to any server.
 
-For a service, use a separate writable agent directory per session, or rewrite `settings.json` each run.
+For a service, use a separate writable agent directory per session, or rewrite `settings.json` each run. When a model provider file is configured, Orbi generates a separate agent directory in the working copy for every run, with a `settings.json` used only by that run, so your global `~/.pi/agent/settings.json` is never changed. Try it on your own repository: [Orbi Cloud: 14 days, no card](/cloud/?ref=blog-pi-ext).
 
 ### A misspelled package can exit successfully
 
@@ -203,10 +208,10 @@ bus.add_message_filter(on_message)
 GLib.MainLoop().run()
 ```
 
-The test script below clears the environment and drops the bus by default. Set `KEEP_BUS=1` to pass the current session bus through, then start the black hole and the test script inside a private bus:
+The test script below clears the environment and drops the bus by default. Set `KEEP_BUS=1` to pass the current session bus through, then start the black hole and the test script inside a private bus (replace `PKG@VERSION` with the package you are testing):
 
 ```bash
-dbus-run-session -- bash -c 'rm -f calls.log; python3 blackhole.py calls.log & for i in $(seq 50); do grep -q " ready " calls.log 2>/dev/null && break; sleep 0.1; done; grep -q " ready " calls.log || exit 1; KEEP_BUS=1 ./try-pi-extension.sh npm:<pkg>@<version>'
+dbus-run-session -- bash -c 'rm -f calls.log; python3 blackhole.py calls.log & for i in $(seq 50); do grep -q " ready " calls.log 2>/dev/null && break; sleep 0.1; done; grep -q " ready " calls.log || exit 1; KEEP_BUS=1 ./try-pi-extension.sh npm:PKG@VERSION'
 ```
 
 Any line with `call` in `calls.log` is a Secret Service request that never got an answer. With my keyring probe, that run logged one `org.freedesktop.Secret.Service.OpenSession` call; the same command without `KEEP_BUS=1` logged none, because Pi never saw the bus.
@@ -229,9 +234,18 @@ source = "npm:@juicesharp/rpiv-todo@2.15.0"
 source = "npm:cc-safety-net@2.7.3"
 ```
 
-Orbi's validator at `origin/main f5de8082`, `src/orbi/config.py`, accepted these sources. It rejected `npm:pi-web-access`, `npm:pi-web-access@latest` and `npm:@tintinweb/pi-subagents` with "npm source must pin a version".
+Orbi's validator in `src/orbi/config.py` (commit `f5de8082`) accepted these sources. It rejected `npm:pi-web-access`, `npm:pi-web-access@latest` and `npm:@tintinweb/pi-subagents` with "npm source must pin a version". With versions pinned, every load gets the same extension version, and a new release on the registry later doesn't change that. [Try Orbi Cloud on your own repository: 14 days, no card](/cloud/?ref=blog-pi-ext).
 
 Pi 1.5.0's changelog says an unpinned `-e npm:` package is reinstalled when the registry has a newer matching version. The [production post's loading section](/blog/pi-extensions-in-production/#how-orbi-loads-pi-extensions-no-extensions-plus-a-pinned-allowlist) explains how Orbi passes the configured extensions to Pi.
+
+To run this on your own repository:
+
+1. Install Orbi's GitHub App on the repositories you choose.
+2. Describe the change in one sentence; Orbi reads the code and drafts an Issue.
+3. Orbi implements it with Pi in its own working copy and runs the tests; a separate session reviews the change and sends it back for fixes.
+4. Orbi merges after CI passes on a commit that includes the latest base. If you want to approve merges yourself, require one passing review in branch protection, and Orbi stops and waits.
+
+[Try Orbi Cloud: 14 days, no card](/cloud/?ref=blog-pi-ext)
 
 ## Test a package before keeping it
 
