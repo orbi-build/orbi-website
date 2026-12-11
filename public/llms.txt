@@ -265,8 +265,12 @@ feed of the English posts: https://orbi.build/blog/feed.xml
 
 - Antigravity vs Cursor: modes, sandboxes, CI runs (English):
   https://orbi.build/blog/antigravity-vs-cursor/
+- Orbi weekly #10: see why merged work gets reworked (English):
+  https://orbi.build/blog/orbi-weekly-10/
 - Antigravity vs Cursor：权限模式、沙箱与无人值守实测 (Chinese):
   https://orbi.build/zh/blog/antigravity-vs-cursor/
+- Orbi 周报 #10：每周复盘一次，看交付合并后为什么返工 (Chinese):
+  https://orbi.build/zh/blog/orbi-weekly-10/
 - Kiro vs Claude Code: headless tests and real limits (English):
   https://orbi.build/blog/kiro-vs-claude-code/
 - Kiro 与 Claude Code 对比：实测与选型 (Chinese):
