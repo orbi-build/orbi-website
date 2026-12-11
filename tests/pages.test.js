@@ -1995,6 +1995,35 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1640: tools-ai.cn's free submit page (https://www.tools-ai.cn/shoulu/,
+  // checked 2026-12-11) states 「请先把本站 AI工具导航 加为友情链接，未加的不予通过。」
+  // and shows the example anchor with target/rel="noopener" only — dofollow. The
+  // snippet ships verbatim; the row renders on the two language homes only
+  // (Issue #1466), exactly the page set the directory verifies.
+  it("carries the tools-ai.cn text backlink in the footer badge row, on en and zh (Issue #1640)", () => {
+    const anchor = '<a href="https://www.tools-ai.cn" target="_blank" rel="noopener">AI工具导航</a>';
+    for (const output of ["index.html", "zh/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      const occurrences = footer.split(anchor).length - 1;
+      expect(occurrences, `${output}: the tools-ai.cn backlink must ship exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, "https://www.tools-ai.cn");
+      // The snippet carries target/rel="noopener" and none of the uncrawlable
+      // rel values, so the directory's check sees a dofollow link.
+      expect(tag, `${output}: the tools-ai.cn backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the backlink must keep the official anchor attributes`)
+        .toBe(anchor.slice(0, anchor.indexOf(">") + 1));
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(track, `${output}: the backlink belongs in the badge track`).toContain(anchor);
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no badge-row backlink`)
+        .not.toContain('href="https://www.tools-ai.cn"');
+    }
+  });
+
   // Issue #1466: the directory badge row stays on the two language homes, so the
   // remaining pages pay no backlink to any directory. The assertion derives the
   // row's links from the shipped home footers — never a hand-kept page list — and
