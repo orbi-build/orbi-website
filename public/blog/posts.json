@@ -1,5 +1,13 @@
 [
   {
+    "slug": "ai-pull-request-merge-data",
+    "title": "How often AI agent PRs merge without human changes",
+    "summary": "Data from 2,217 merged AI agent deliveries: 92% merged after one review round, and a second round was usually CI stopping the merge, not the reviewer.",
+    "zhSlug": "ai-pull-request-merge-data",
+    "zhTitle": "AI agent 开的 PR，有多少不用人改就合并了",
+    "related": []
+  },
+  {
     "slug": "antigravity-vs-cursor",
     "title": "Antigravity vs Cursor: modes, sandboxes, CI runs",
     "summary": "Antigravity vs Cursor for scripts and CI: 9 headless agy runs show which modes fix code, which report SUCCESS doing nothing, and what Cursor's docs say.",
