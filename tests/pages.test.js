@@ -1571,7 +1571,11 @@ describe("one unified footer on every content page", () => {
       // Issue #1384 adds the Reddit community link to the Company group.
       // Issue #1479 opens that group with the site-level About page.
       // The trust page sits in the Product group, after the public evidence page.
-      expect(linkCounts, `${page.output}: footer group link counts`).toEqual([7, 12, 8, 13, 9]);
+      // Issue #1668 opens the Resources group with the delivery data page, on
+      // the two language homes only.
+      const home = page.output === "index.html" || page.output === "zh/index.html";
+      expect(linkCounts, `${page.output}: footer group link counts`)
+        .toEqual(home ? [7, 13, 8, 13, 9] : [7, 12, 8, 13, 9]);
       const companyLinks = [...groups[4][2].matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)]
         .map(([, href, label]) => [href, label]);
       const siteBase = page.nav.siteBase ?? "";
@@ -1579,7 +1583,7 @@ describe("one unified footer on every content page", () => {
         ? [[`${siteBase}/zh/about/`, "关于"], [`${siteBase}/zh/support/`, "支持"], ["https://github.com/orbi-build/orbi/milestones", "路线图"], [`${siteBase}/zh/privacy/`, "隐私政策"], [`${siteBase}/zh/terms/`, "服务条款"], ["https://github.com/orbi-build/orbi", "GitHub"], ["https://x.com/xqliu", "X"], ["https://www.youtube.com/@orbibuild", "YouTube"], ["https://www.reddit.com/r/OrbiBuild/", "Reddit"]]
         : [[`${siteBase}/about/`, "About"], [`${siteBase}/support/`, "Support"], ["https://github.com/orbi-build/orbi/milestones", "Roadmap"], [`${siteBase}/privacy/`, "Privacy"], [`${siteBase}/terms/`, "Terms"], ["https://github.com/orbi-build/orbi", "GitHub"], ["https://x.com/xqliu", "X"], ["https://www.youtube.com/@orbibuild", "YouTube"], ["https://www.reddit.com/r/OrbiBuild/", "Reddit"]]);
       const items = [...nav.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]);
-      expect(items, `${page.output}: footer nav drifted`).toHaveLength(49);
+      expect(items, `${page.output}: footer nav drifted`).toHaveLength(home ? 50 : 49);
     }
   });
 
@@ -3061,6 +3065,32 @@ describe("cost pages point at /data/ and date the 1511 sample (Issue #1666)", ()
   });
 });
 
+// Issue #1668: the live delivery numbers now live on Cloud's /data/ hub, so
+// the two language homes' footers link it from the Resources group. Inner
+// pages keep the shared 49-link footer; the entry is home-only, like the
+// directory badge row (Issue #1466).
+describe("home footers link the delivery data page (Issue #1668)", () => {
+  const HOMES_1668 = [
+    { output: "index.html", href: "/data/", label: "Delivery data" },
+    { output: "zh/index.html", href: "/zh/data/", label: "交付数据" },
+  ];
+
+  it("links the delivery data page from each home footer", () => {
+    for (const { output, href, label } of HOMES_1668) {
+      const footer = footerRegion(shipped.get(output));
+      expect(footer, `${output}: footer link to ${href}`).toContain(`<a href="${href}">${label}</a>`);
+    }
+  });
+
+  it("keeps the home-only entry off inner pages' footers", () => {
+    for (const output of ["cost/index.html", "zh/cost/index.html", "about/index.html", "zh/about/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      expect(footer, `${output}: home-only delivery data footer link`).not.toContain('href="/data/"');
+      expect(footer, `${output}: home-only delivery data footer link`).not.toContain('href="/zh/data/"');
+    }
+  });
+});
+
 describe("pricing nav entry (Issue #165)", () => {
   it("anchors the PRICING section on both Cloud pages", () => {
     for (const output of ["cloud/index.html", "zh/cloud/index.html"]) {
@@ -3784,6 +3814,9 @@ describe("five-link primary nav and relocated links (Issue #711)", () => {
       const resources = region(footer, `<h2>${page.lang === "zh" ? "资源" : "Resources"}</h2>`, `</div>`);
       const items = [...resources.matchAll(/<a href="([^"]+)">([^<]+)<\/a>/g)]
         .map((match) => [match[1], match[2]]);
+      // Issue #1668 opens the two language homes' Resources group with the
+      // delivery data page; that home-only entry is asserted separately.
+      if (page.output === "index.html" || page.output === "zh/index.html") items.shift();
       const expectedItems = expected.items.map(([href, label]) => [
         `${siteBase}${href}`,
         label,
