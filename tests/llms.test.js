@@ -326,6 +326,54 @@ describe("llms cost numbers match the /cost/ headline (Issues #886, #1453)", () 
     expect(costSection, "llms.txt cost answer").toContain("$0.081");
   });
 });
+
+// Issue #1667: /data/ is the live source of Orbi's delivery numbers (it updates
+// on every merge), while /cost/ keeps a dated sample to explain how the cost is
+// computed. An agent reading either llms asset has to be sent to the live page
+// and to the public delivery records, and neither asset may still call /cost/
+// authoritative — the words are the editors' to rewrite, the pointers are the
+// contract.
+describe("llms points at the delivery data page and the public records (Issue #1667)", () => {
+  const FILES = [["llms.txt", llms], ["llms-full.txt", llmsFull]];
+
+  it("names the delivery data page in both languages and the public delivery records", () => {
+    for (const [name, raw] of FILES) {
+      const text = raw.replace(/\s+/g, " ");
+      expect(text, name + ": delivery data page").toContain("https://orbi.build/data/");
+      expect(text, name + ": Chinese delivery data page").toContain("https://orbi.build/zh/data/");
+      expect(text, name + ": public delivery records").toContain("https://orbi.build/proof/");
+    }
+  });
+
+  it("no longer calls /cost/ the authoritative figure", () => {
+    for (const [name, raw] of FILES) {
+      const text = raw.replace(/\s+/g, " ");
+      expect(text, name + ": the retired claim").not.toContain("treat https://orbi.build/cost/ as authoritative");
+      expect(text, name + ": the retired pointer").not.toContain("Authoritative figures: https://orbi.build/cost/");
+      expect(text, name + ": /cost/ is never authoritative").not.toMatch(/cost\/ as authoritative/);
+    }
+  });
+
+  it("serves the pointers through the Worker's text path, pricing tokens filled", async () => {
+    for (const [name, raw, path] of [["llms.txt", llms, "/llms.txt"], ["llms-full.txt", llmsFull, "/llms-full.txt"]]) {
+      const body = (await (await serveText(raw, path)).text()).replace(/\s+/g, " ");
+      expect(body, name + ": delivery data page").toContain("https://orbi.build/data/");
+      expect(body, name + ": Chinese delivery data page").toContain("https://orbi.build/zh/data/");
+      expect(body, name + ": public delivery records").toContain("https://orbi.build/proof/");
+      expect(body, name + ": no pricing token leaks").not.toMatch(/__[A-Z_]+__/);
+      expect(body, name + ": /cost/ is never authoritative").not.toContain("cost/ as authoritative");
+    }
+  });
+
+  it("puts both pointers in llms.txt's cost answer and llms-full.txt's /cost/ section", () => {
+    const answer = flat.slice(flat.indexOf("**What does it cost?**"), flat.indexOf("## Blog"));
+    expect(answer, "llms.txt cost answer").toContain("https://orbi.build/data/");
+    expect(answer, "llms.txt cost answer").toContain("https://orbi.build/proof/");
+    const section = llmsFull.slice(llmsFull.indexOf("## /cost/"), llmsFull.indexOf("## /evidence/"));
+    expect(section, "llms-full /cost/ section").toContain("https://orbi.build/data/");
+    expect(section, "llms-full /cost/ section").toContain("https://orbi.build/proof/");
+  });
+});
 // Issue #1298: the founding half price reaches Stripe because the checkout link
 // itself carries the code (Issue #1281), so the llms assets state the discount
 // is applied when the visitor subscribes. "Use code FOUNDING50 at checkout"
