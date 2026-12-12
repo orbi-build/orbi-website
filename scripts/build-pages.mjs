@@ -1846,37 +1846,47 @@ function isIndexableAtOwnUrl(page) {
 // its own /proof/sitemap.xml that robots.txt points at — never listed here,
 // where a hand-maintained copy could only drift from it.
 function renderSitemap(pages, posts = [], guides = []) {
+  const base = "https://orbi.build";
+  // Issue #1656: every <url> carries a lastmod, so a crawler can tell which
+  // pages changed. The date always comes from a committed source file — a blog
+  // post's `updated` day or, without one, its publish `date`; a Markdown
+  // guide's `updated` day; a hand-written page's own `lastmod` header field —
+  // never from Git history or the build clock, so a rebuild of the same tree
+  // reproduces this file byte-for-byte.
+  const entry = (href, lastmod, alternates = []) => {
+    const links = alternates
+      .map(([hreflang, target]) => `\n    <xhtml:link rel="alternate" hreflang="${hreflang}" href="${base}${target}"/>`)
+      .join("");
+    return `  <url>\n    <loc>${base}${href}</loc>\n    <lastmod>${lastmod}</lastmod>${links}\n  </url>`;
+  };
+  // A paired page names the other language's URL; x-default always points at
+  // the English one (Issue #1065).
+  const alternates = (lang, href, mirror) => [
+    ["en", lang === "en" ? href : mirror],
+    ["zh-CN", lang === "zh" ? href : mirror],
+    ["x-default", lang === "en" ? href : mirror],
+  ];
   const urls = pages.filter((page) => !page.standalone && isIndexableAtOwnUrl(page)).map((page) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(page.lastmod ?? "")) {
+      throw new Error(`site/pages/${page.source}: header needs "lastmod" as YYYY-MM-DD, got "${page.lastmod}" (Issue #1656)`);
+    }
     const href = pathToHref(page.output);
-    const mirror = pathToHref(page.mirror);
-    const base = "https://orbi.build";
-    return `  <url>\n    <loc>${base}${href}</loc>\n    <xhtml:link rel="alternate" hreflang="en" href="${base}${page.lang === "en" ? href : mirror}"/>\n    <xhtml:link rel="alternate" hreflang="zh-CN" href="${base}${page.lang === "zh" ? href : mirror}"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${base}${page.lang === "en" ? href : mirror}"/>\n  </url>`;
+    return entry(href, page.lastmod, alternates(page.lang, href, pathToHref(page.mirror)));
   });
   // Blog posts: rendered from content/blog, one URL per published post
   // regardless of pairing (Issue #214). Paired posts carry hreflang
   // alternates to each other; a single-language post lists itself only — an
   // alternate to the blog index would promise a translation that does not
-  // exist. A post that declares `updated` carries it as lastmod, read from
-  // the content file (Issue #1226), so the file stays a pure build artifact
-  // with no Git or clock dependency.
+  // exist.
   for (const post of posts) {
-    const base = "https://orbi.build";
-    const href = post.href;
-    const lastmod = post.updated ? `\n    <lastmod>${post.updated}</lastmod>` : "";
-    if (!post.paired) {
-      urls.push(`  <url>\n    <loc>${base}${href}</loc>${lastmod}\n  </url>`);
-      continue;
-    }
-    const mirror = pathToHref(post.mirrorOutput);
-    urls.push(`  <url>\n    <loc>${base}${href}</loc>${lastmod}\n    <xhtml:link rel="alternate" hreflang="en" href="${base}${post.lang === "en" ? href : mirror}"/>\n    <xhtml:link rel="alternate" hreflang="zh-CN" href="${base}${post.lang === "zh" ? href : mirror}"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${base}${post.lang === "en" ? href : mirror}"/>\n  </url>`);
+    urls.push(entry(post.href, post.updated ?? post.date, post.paired
+      ? alternates(post.lang, post.href, pathToHref(post.mirrorOutput))
+      : []));
   }
   // Guides (Issue #826): always paired, so every entry carries the three
-  // hreflang alternates.
+  // hreflang alternates; `updated` is the newest day their Update log records.
   for (const guide of guides) {
-    const base = "https://orbi.build";
-    const href = guide.href;
-    const mirror = pathToHref(guide.mirrorOutput);
-    urls.push(`  <url>\n    <loc>${base}${href}</loc>\n    <xhtml:link rel="alternate" hreflang="en" href="${base}${guide.lang === "en" ? href : mirror}"/>\n    <xhtml:link rel="alternate" hreflang="zh-CN" href="${base}${guide.lang === "zh" ? href : mirror}"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${base}${guide.lang === "en" ? href : mirror}"/>\n  </url>`);
+    urls.push(entry(guide.href, guide.updated, alternates(guide.lang, guide.href, pathToHref(guide.mirrorOutput))));
   }
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n        xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join("\n")}\n</urlset>\n`;
 }
