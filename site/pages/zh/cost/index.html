@@ -1,7 +1,7 @@
 <!--orbi:page
 {
   "output": "zh/cost/index.html",
-  "lastmod": "2026-12-05",
+  "lastmod": "2026-12-12",
   "lang": "zh",
   "mirror": "cost/index.html",
   "layout": "pretty",
@@ -27,7 +27,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AI 编程 agent 每次合并交付花多少钱（实测） | Orbi</title>
-  <meta name="description" content="实测 AI 编程 agent 每次合并交付的成本：Orbi Cloud 记录的 1511 次合并交付，中位 $0.081（非高峰），公开样本窗口、DeepSeek 牌价与复算方法。">
+  <meta name="description" content="实测 AI 编程 agent 每次合并交付的成本：Orbi Cloud 截至 2026-11-24 记录的 1511 次合并交付，中位 $0.081（非高峰），公开样本窗口、DeepSeek 牌价与复算方法。">
   <link rel="canonical" href="https://orbi.build/zh/cost/">
   <link rel="alternate" hreflang="en" href="https://orbi.build/cost/">
   <link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/cost/">
@@ -41,7 +41,7 @@
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:url" content="https://orbi.build/zh/cost/">
   <meta property="og:title" content="AI 编程 agent 每次合并交付花多少钱（实测）">
-  <meta property="og:description" content="实测 1511 次合并交付：DeepSeek Flash 非高峰中位 $0.081、90 分位 $0.234，并公开样本窗口与复算方法。">
+  <meta property="og:description" content="实测 1511 次合并交付（截至 2026-11-24）：DeepSeek Flash 非高峰中位 $0.081、90 分位 $0.234，并公开样本窗口与复算方法。">
   <meta property="og:image" content="https://orbi.build/img/og-zh.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -49,7 +49,7 @@
   <meta name="twitter:site" content="@xqliu">
   <meta name="twitter:creator" content="@xqliu">
   <meta name="twitter:title" content="AI 编程 agent 每次合并交付花多少钱（实测）">
-  <meta name="twitter:description" content="实测 1511 次合并交付：DeepSeek Flash 非高峰中位 $0.081、90 分位 $0.234。">
+  <meta name="twitter:description" content="实测 1511 次合并交付（截至 2026-11-24）：DeepSeek Flash 非高峰中位 $0.081、90 分位 $0.234。">
   <meta name="twitter:image" content="https://orbi.build/img/og-zh.png">
   <link rel="stylesheet" href="/fonts/fonts.css">
   <link rel="stylesheet" href="/styles.css">
@@ -61,7 +61,7 @@
       {
         "@type": "WebPage",
         "name": "AI 编程 agent 每次合并交付花多少钱（实测） | Orbi",
-        "description": "实测 AI 编程 agent 每次合并交付的成本：Orbi Cloud 记录的 1511 次合并交付，中位 $0.081（非高峰），公开样本窗口、DeepSeek 牌价与复算方法。",
+        "description": "实测 AI 编程 agent 每次合并交付的成本：Orbi Cloud 截至 2026-11-24 记录的 1511 次合并交付，中位 $0.081（非高峰），公开样本窗口、DeepSeek 牌价与复算方法。",
         "url": "https://orbi.build/zh/cost/",
         "inLanguage": "zh-CN",
         "isPartOf": {
@@ -74,7 +74,7 @@
       {
         "@type": "Dataset",
         "name": "Orbi 每次合并交付的成本",
-        "description": "Orbi Cloud 记录的 1511 次合并交付的实测 token 用量与 DeepSeek Flash 成本估算，其中 157 次在外部用户的 30 个仓库。",
+        "description": "Orbi Cloud 截至 2026-11-24 记录的 1511 次合并交付的实测 token 用量与 DeepSeek Flash 成本估算，其中 157 次在外部用户的 30 个仓库。",
         "temporalCoverage": "2026-09-22/2026-11-24",
         "variableMeasured": ["每次合并交付的成本", "每次合并交付的 token 用量"],
         "url": "https://orbi.build/zh/cost/",
@@ -104,16 +104,17 @@
           <a class="button button-signal" href="/zh/cloud/login">用 GitHub 开始 Cloud <span aria-hidden="true">↗</span></a>
           <p class="hero-alt">想自己部署？交付核心永久免费——<a class="orbi-hero-alt-a" data-cta="install" href="https://docs.orbi.build/zh">自己运行 Orbi ↗</a></p>
         </div>
+        <p class="hero-alt">最新数字见<a class="orbi-hero-alt-a" href="/zh/data/">交付数据页</a>（每次合并更新）。下面这 1511 次是 2026-11-24 的样本，用来说明成本怎么算。</p>
       </section>
     </div>
 
     <section class="compare-section shell" aria-labelledby="merged-pr-title">
       <p class="section-tag">每次合并交付的成本</p>
-      <h2 class="orbi-compare-section-h2" id="merged-pr-title">1511 次合并交付，来自 Orbi Cloud 的实测记录</h2>
+      <h2 class="orbi-compare-section-h2" id="merged-pr-title">1511 次合并交付（截至 2026-11-24），来自 Orbi Cloud 的实测记录</h2>
       <p class="section-lede">最清楚的统计单位是一次合并交付——也就是一个合并了的 PR——而不是抽象的 token 配额。Orbi Cloud 的用量记录从 <strong>2026-09-16</strong> 开始；这里的交付合并于 <strong>2026-09-22</strong> 至 <strong>2026-11-24 18:32（UTC+8）</strong>，那一刻记录里有 <strong>1511 次带 token 数的合并交付</strong>，全部在 Pi 会话里、全部跑 <code>deepseek-flash</code>。按次计算：非高峰中位成本 <strong>$0.081</strong>，90 分位 <strong>$0.234</strong>，均值 <strong>$0.117</strong>。</p>
       <div class="compare-table-wrap">
         <table class="compare-table">
-          <thead><tr><th scope="col">统计量</th><th scope="col">非高峰</th></tr></thead>
+          <thead><tr><th scope="col">统计量</th><th scope="col">非高峰 · 2026-11-24 样本</th></tr></thead>
           <tbody>
             <tr><th scope="row">每次合并交付成本中位数</th><td data-cost-unit="median">$0.081</td></tr>
             <tr><th scope="row">每次合并交付 P90 成本</th><td data-cost-unit="p90">$0.234</td></tr>
@@ -122,9 +123,10 @@
           </tbody>
         </table>
       </div>
-      <p class="section-lede">是不是只在自家仓库跑出来的？不是。<strong>1511 次里有 157 次在仓库所有者不是 orbi-build 的外部用户仓库里，共 30 个仓库</strong>——中位 <strong>$0.072</strong>，90 分位 <strong>$0.148</strong>，均值 <strong>$0.080</strong>。其余 <strong>1354</strong> 次在 Orbi 自己的 <strong>14</strong> 个仓库，Orbi 的代码本来就是 Orbi 交付的。</p>
-      <p class="src-note">金额按 DeepSeek 官方 <a class="orbi-src-note-a" href="https://api-docs.deepseek.com/quick_start/pricing" rel="noopener">deepseek-flash 价格</a>的非高峰价计算：缓存命中每百万 token $0.003、未命中每百万 $0.15、输出每百万 $0.60。工作日高峰（UTC 01:00–04:00 和 06:00–10:00）所有数字翻倍，所以这里是下限。用量记录里每次交付只有一个总数，没有每次请求的时间，分不出高峰和非高峰：真实中位数在 $0.081 到它的两倍之间。</p>
-      <p class="src-note">样本范围：Cloud 的用量记录，每个 Issue 和分支一行，由 Pi 会话写入；同一个交付恢复时累加，同一分支上新的一次尝试会覆盖。另有 2 行没有 token 计数被剔除，剩下上面的 1511 次。另见 <a href="/zh/compare/devin/">Devin 对比</a>、<a href="/zh/cloud/">Cloud</a> 和 <a href="/zh/guides/auto-merge-ai-prs/">自动合并 AI PR 指南</a>。</p>
+      <p class="section-lede">是不是只在自家仓库跑出来的？不是。2026-11-24 这组样本里，<strong>1511 次中有 157 次在仓库所有者不是 orbi-build 的外部用户仓库里，共 30 个仓库</strong>——中位 <strong>$0.072</strong>，90 分位 <strong>$0.148</strong>，均值 <strong>$0.080</strong>。其余 <strong>1354</strong> 次在 Orbi 自己的 <strong>14</strong> 个仓库，Orbi 的代码本来就是 Orbi 交付的。</p>
+      <p class="src-note">金额按 DeepSeek 官方 <a class="orbi-src-note-a" href="https://api-docs.deepseek.com/quick_start/pricing" rel="noopener">deepseek-flash 价格</a>的非高峰价计算：缓存命中每百万 token $0.003、未命中每百万 $0.15、输出每百万 $0.60。工作日高峰（UTC 01:00–04:00 和 06:00–10:00）所有数字翻倍，所以这里是下限。用量记录里每次交付只有一个总数，没有每次请求的时间，分不出高峰和非高峰：这份 2026-11-24 样本的真实中位数在 $0.081 到它的两倍之间。</p>
+      <p class="src-note">计价口径：本页每个数字都把这组 2026-11-24 的样本按 DeepSeek 的<strong>非高峰价</strong>计算，中位 $0.081 也是。<a href="/zh/data/">交付数据页</a>每次交付都按 DeepSeek 的<strong>高峰牌价</strong>算，约为非高峰的两倍，所以那边的数字更高。两页数字不同，是计价口径不同，不是测到的工作量不同。</p>
+      <p class="src-note">样本范围：Cloud 的用量记录，每个 Issue 和分支一行，由 Pi 会话写入；同一个交付恢复时累加，同一分支上新的一次尝试会覆盖。另有 2 行没有 token 计数被剔除，剩下 2026-11-24 样本的 1511 次。另见 <a href="/zh/compare/devin/">Devin 对比</a>、<a href="/zh/cloud/">Cloud</a> 和 <a href="/zh/guides/auto-merge-ai-prs/">自动合并 AI PR 指南</a>。</p>
 
       <!-- Issue #1457：按读者自己的用量估算。单价就是上面统计表里标了 [data-cost-unit] 的两个单元格，demo.js 读回来再按本页写明的规则（高峰翻倍）计算，数字只有一处。静态结果是默认 30 次，给没有 JavaScript 的读者。 -->
       <div class="cost-estimator" role="group" aria-labelledby="estimator-label" data-cost-estimator data-invalid="请输入 1 到 10000 之间的整数。">
@@ -143,7 +145,7 @@
           <p class="cost-estimator-result">偏高估计（P90） <strong data-cost-p90>$7.02</strong></p>
         </div>
         <p class="cost-estimator-status" data-cost-status role="status" aria-live="polite"></p>
-        <p class="src-note">单价来自上面 1511 次合并交付的实测；高峰时段翻倍。</p>
+        <p class="src-note">单价来自上面 2026-11-24 那 1511 次合并交付的实测；高峰时段翻倍。</p>
       </div>
     </section>
 
@@ -194,7 +196,7 @@
           <span class="event-era">大部分是自家仓库</span>
           <div>
             <strong >这是实测区间，不是对所有人的承诺</strong>
-            <p class="orbi-event-list-p">1511 次里有 1354 次在 Orbi 自己的仓库：Python、完整 CI、Issue 写得规范，让我们的上下文保持很短。上下文更长、测试更慢、Issue 更模糊的仓库，分布会落在别处。上面的表格是什么就是什么：一段实测区间。</p>
+            <p class="orbi-event-list-p">2026-11-24 那 1511 次里有 1354 次在 Orbi 自己的仓库：Python、完整 CI、Issue 写得规范，让我们的上下文保持很短。上下文更长、测试更慢、Issue 更模糊的仓库，分布会落在别处。上面的表格是什么就是什么：一段实测区间。</p>
           </div>
         </li>
         <li class="orbi-event-list-li">
@@ -223,7 +225,7 @@
     <section class="compare-section shell" aria-labelledby="earlier-sample-title">
       <p class="section-tag">早期样本 · n=20 · 保留存档</p>
       <h2 class="orbi-compare-section-h2" id="earlier-sample-title">早期样本：20 次合并交付，2026 年 9 月 22–24 日</h2>
-      <p class="section-lede">在 Cloud 的用量记录出现之前，我们手工统计过一组更小的样本：<strong>2026-09-22 09:44 UTC 到 2026-09-24 12:03 UTC</strong>，orbi-build/orbi 仓库的 <strong>20 次合并交付</strong>，全部使用 <code>deepseek-flash</code>（DeepSeek-V4.1-Flash）。这组样本的非高峰中位成本是 <strong>$0.125</strong>，高峰 $0.249；每次合并交付的 token 中位数 <strong>10,612,802</strong>；运行时长中位数 <strong>60.4 分钟</strong>，模型请求中位数 <strong>156 次</strong>。我们继续公开这组样本，但当前数字是上面的 1511 次合并交付。</p>
+      <p class="section-lede">在 Cloud 的用量记录出现之前，我们手工统计过一组更小的样本：<strong>2026-09-22 09:44 UTC 到 2026-09-24 12:03 UTC</strong>，orbi-build/orbi 仓库的 <strong>20 次合并交付</strong>，全部使用 <code>deepseek-flash</code>（DeepSeek-V4.1-Flash）。这组样本的非高峰中位成本是 <strong>$0.125</strong>，高峰 $0.249；每次合并交付的 token 中位数 <strong>10,612,802</strong>；运行时长中位数 <strong>60.4 分钟</strong>，模型请求中位数 <strong>156 次</strong>。我们继续公开这组样本，但上面那 1511 次是 2026-11-24 的样本，本页讲的是它怎么算出来的；今天的数字见<a href="/zh/data/">交付数据页</a>。</p>
       <div class="compare-table-wrap">
         <table class="compare-table">
           <thead><tr><th scope="col">统计量</th><th scope="col">非高峰</th><th scope="col">高峰</th></tr></thead>
@@ -266,7 +268,7 @@
           <table class="compare-table">
             <thead><tr><th scope="col"></th><th scope="col">订阅</th><th scope="col">模型费</th><th scope="col">总计</th><th scope="col">每次合并交付的全包价</th><th scope="col">产出打 Tag 的 Release</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Orbi + DeepSeek</th><td>自托管 $0；Cloud Solo 每月 US$__SOLO_MONTHLY_USD__，含 __SOLO_INCLUDED_TOKENS__ token；Pro 每月 US$__CLOUD_MONTHLY_USD__，含 __INCLUDED_TOKENS__ token（创始会员永久 5 折，限 __FOUNDING_PARTNER_LIMIT__ 位）</td><td>实测约 $6–12（自托管）；Cloud 已含</td><td>自托管 $6–12；Cloud US$__SOLO_MONTHLY_USD__ 起</td><td>自部署：仅模型费 $0.081。Cloud Solo：约 US$__ALL_IN_SOLO_PER_DELIVERY__（US$__SOLO_MONTHLY_USD__/月 ÷ 每月 __MEASURED_SOLO_REPOSITORY_DELIVERY_RANGE__ 次合并交付）。Cloud Pro：约 US$__ALL_IN_PRO_PER_DELIVERY__（US$__CLOUD_MONTHLY_USD__/月 ÷ 每月 __MEASURED_SMALL_REPOSITORY_DELIVERY_RANGE__ 次合并交付）。</td><td>是——审过的 PR、审过的代码要在最新基线上 CI 通过才合并、打 Tag 发 Release</td></tr>
+              <tr><th scope="row">Orbi + DeepSeek</th><td>自托管 $0；Cloud Solo 每月 US$__SOLO_MONTHLY_USD__，含 __SOLO_INCLUDED_TOKENS__ token；Pro 每月 US$__CLOUD_MONTHLY_USD__，含 __INCLUDED_TOKENS__ token（创始会员永久 5 折，限 __FOUNDING_PARTNER_LIMIT__ 位）</td><td>实测约 $6–12（自托管）；Cloud 已含</td><td>自托管 $6–12；Cloud US$__SOLO_MONTHLY_USD__ 起</td><td>自部署：仅模型费 $0.081（2026-11-24 样本，非高峰）。Cloud Solo：约 US$__ALL_IN_SOLO_PER_DELIVERY__（US$__SOLO_MONTHLY_USD__/月 ÷ 每月 __MEASURED_SOLO_REPOSITORY_DELIVERY_RANGE__ 次合并交付）。Cloud Pro：约 US$__ALL_IN_PRO_PER_DELIVERY__（US$__CLOUD_MONTHLY_USD__/月 ÷ 每月 __MEASURED_SMALL_REPOSITORY_DELIVERY_RANGE__ 次合并交付）。</td><td>是——审过的 PR、审过的代码要在最新基线上 CI 通过才合并、打 Tag 发 Release</td></tr>
               <tr><th scope="row">Devin Max</th><td>$200</td><td>额度未公布</td><td>$200+</td><td>无法换算——额度不公开</td><td>文档止于 PR（"from prompt to PR"）</td></tr>
               <tr><th scope="row">Factory Max</th><td>$200</td><td>"~10x the usage of Pro"，没有绝对值</td><td>$200+</td><td>无法换算——额度不公开</td><td>无打 Tag/Release 流程记载</td></tr>
             </tbody>

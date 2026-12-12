@@ -61,7 +61,21 @@ const WORKER_ROUTES = new Set([
 //     (tests/pages.test.js, Issue #1123). /zh/proof/ is the same Worker's
 //     Chinese tree. The footer links both hubs, which canon() reads without
 //     their trailing slash, so the bare hub paths are listed as well.
-const CLOUD_ROUTES = ["/api/checkout", "/proof", "/proof/", "/zh/proof", "/zh/proof/"];
+//   /data        — the live delivery numbers the same Cloud Worker renders
+//     (Issue #1666; measured 2026-12-12: beta.orbi.build/data/ 200 with
+//     x-orbi-worker orbi-cloud-control-plane-e2e, while orbi.build/data/
+//     still 404s — promote the Cloud page before this one reaches production).
+//     /zh/data is its Chinese tree; /cost/ links both with the trailing slash
+//     that canon() drops, so the bare hub paths are the ones listed.
+const CLOUD_ROUTES = [
+  "/api/checkout",
+  "/proof",
+  "/proof/",
+  "/zh/proof",
+  "/zh/proof/",
+  "/data",
+  "/zh/data",
+];
 
 const onRoute = (target) =>
   WORKER_ROUTES.has(target) ||

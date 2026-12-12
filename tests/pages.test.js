@@ -1571,7 +1571,11 @@ describe("one unified footer on every content page", () => {
       // Issue #1384 adds the Reddit community link to the Company group.
       // Issue #1479 opens that group with the site-level About page.
       // The trust page sits in the Product group, after the public evidence page.
-      expect(linkCounts, `${page.output}: footer group link counts`).toEqual([7, 12, 8, 13, 9]);
+      // Issue #1668 opens the Resources group with the delivery data page, on
+      // the two language homes only.
+      const home = page.output === "index.html" || page.output === "zh/index.html";
+      expect(linkCounts, `${page.output}: footer group link counts`)
+        .toEqual(home ? [7, 13, 8, 13, 9] : [7, 12, 8, 13, 9]);
       const companyLinks = [...groups[4][2].matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)]
         .map(([, href, label]) => [href, label]);
       const siteBase = page.nav.siteBase ?? "";
@@ -1579,7 +1583,7 @@ describe("one unified footer on every content page", () => {
         ? [[`${siteBase}/zh/about/`, "关于"], [`${siteBase}/zh/support/`, "支持"], ["https://github.com/orbi-build/orbi/milestones", "路线图"], [`${siteBase}/zh/privacy/`, "隐私政策"], [`${siteBase}/zh/terms/`, "服务条款"], ["https://github.com/orbi-build/orbi", "GitHub"], ["https://x.com/xqliu", "X"], ["https://www.youtube.com/@orbibuild", "YouTube"], ["https://www.reddit.com/r/OrbiBuild/", "Reddit"]]
         : [[`${siteBase}/about/`, "About"], [`${siteBase}/support/`, "Support"], ["https://github.com/orbi-build/orbi/milestones", "Roadmap"], [`${siteBase}/privacy/`, "Privacy"], [`${siteBase}/terms/`, "Terms"], ["https://github.com/orbi-build/orbi", "GitHub"], ["https://x.com/xqliu", "X"], ["https://www.youtube.com/@orbibuild", "YouTube"], ["https://www.reddit.com/r/OrbiBuild/", "Reddit"]]);
       const items = [...nav.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]);
-      expect(items, `${page.output}: footer nav drifted`).toHaveLength(49);
+      expect(items, `${page.output}: footer nav drifted`).toHaveLength(home ? 50 : 49);
     }
   });
 
@@ -1944,6 +1948,33 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1659: toolso.ai's free listing (https://toolso.ai/submit, checked
+  // 2026-12-12) needs a verifiable brand link on the public product homepage —
+  // visible and opening Toolso.AI — with no nofollow/ugc/sponsored. The vendor
+  // publishes no exact snippet, so the Issue's official minimum anchor ships
+  // verbatim; the row renders on the two language homes only (Issue #1466).
+  it("carries the Toolso.AI text backlink in the footer badge row, on en and zh (Issue #1659)", () => {
+    const anchor = '<a href="https://toolso.ai" target="_blank">Toolso.AI</a>';
+    for (const output of ["index.html", "zh/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      const occurrences = footer.split(anchor).length - 1;
+      expect(occurrences, `${output}: the Toolso.AI backlink must ship exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, "https://toolso.ai");
+      // The anchor carries no rel at all: that is what makes it dofollow,
+      // and it keeps the anchor identical to the official minimum link.
+      expect(tag, `${output}: the Toolso.AI backlink must be dofollow`)
+        .toBe(anchor.slice(0, anchor.indexOf(">") + 1));
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(track, `${output}: the backlink belongs in the badge track`).toContain(anchor);
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no badge-row backlink`)
+        .not.toContain('href="https://toolso.ai"');
+    }
+  });
+
   // Issue #1627: aitrustlist.com's free Community Queue requires this backlink
   // badge on the homepage before the free submit (checked 2026-12-09) — snippet
   // verbatim, target/rel="noopener noreferrer" kept, and dofollow: no
@@ -2092,6 +2123,37 @@ describe("one unified footer on every content page", () => {
       if (output === "index.html" || output === "zh/index.html") continue;
       expect(html, `${output}: an inner page carries no badge-row backlink`)
         .not.toContain("essamamdani.com");
+    }
+  });
+
+  // Issue #1660: buildway.cc's free listing (https://buildway.cc/tools/submit,
+  // checked 2026-12-12) states "Backlink to our site is required" and hands out
+  // the plain text link below. Its own copy-code template keeps target only —
+  // adding one of the uncrawlable rel values would break the backlink the free
+  // listing is verified against — so the snippet ships verbatim and dofollow.
+  // The row renders on the two language homes only (Issue #1466), which is
+  // exactly the page set that gets submitted.
+  it("carries the BuildWay text backlink in the footer badge row, on en and zh (Issue #1660)", () => {
+    const anchor = '<a href="https://buildway.cc" target="_blank">BuildWay</a>';
+    for (const output of ["index.html", "zh/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      const occurrences = footer.split(anchor).length - 1;
+      expect(occurrences, `${output}: the BuildWay backlink must ship exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, "https://buildway.cc");
+      // The snippet carries target only: adding rel="nofollow"/ugc/sponsored
+      // would turn the backlink the free listing verifies into an uncrawlable one.
+      expect(tag, `${output}: the BuildWay backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the backlink must keep the official anchor attributes`)
+        .toBe(anchor.slice(0, anchor.indexOf(">") + 1));
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(track, `${output}: the backlink belongs in the badge track`).toContain(anchor);
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no badge-row backlink`)
+        .not.toContain('href="https://buildway.cc"');
     }
   });
 
@@ -2925,6 +2987,110 @@ describe("cost page leads with the 1511-delivery sample (Issues #886, #1453)", (
   });
 });
 
+// Issue #1666: /cost/ explains how the cost is computed; the live number now
+// lives on Cloud's delivery data page /data/ (中文 /zh/data/). So the first
+// screen links there, every appearance of the 1511-delivery group is dated as
+// the 2026-11-24 sample instead of reading as a live figure, and the two price
+// bases are stated: the $0.081 here is off-peak, /data/ prices at peak list
+// prices (about double).
+describe("cost pages point at /data/ and date the 1511 sample (Issue #1666)", () => {
+  const SAMPLE_DATE = "2026-11-24";
+  // The 1511-delivery group: the sample size and every figure derived from it.
+  const SAMPLE_NUMBERS = ["1511", "$0.081", "$0.234", "$0.117", "$177.33", "$0.072"];
+  const COST_PAGES_1666 = [
+    { output: "cost/index.html", dataHref: "/data/", peak: /peak list price/i, offPeak: /off-peak/i },
+    { output: "zh/cost/index.html", dataHref: "/zh/data/", peak: /高峰牌价/, offPeak: /非高峰/ },
+  ];
+  // Long enough to reach the table header a dated caption sits in, short
+  // enough that a date in another section cannot vouch for a bare number.
+  const WINDOW = 400;
+
+  it("links the delivery data page from the first screen", () => {
+    for (const { output, dataHref } of COST_PAGES_1666) {
+      const hero = shipped.get(output).match(/<section class="compare-hero shell"[\s\S]*?<\/section>/)?.[0];
+      expect(hero, `${output}: hero region`).toBeTruthy();
+      expect(hero, `${output}: first-screen link to ${dataHref}`).toContain(`href="${dataHref}"`);
+    }
+  });
+
+  it("dates every appearance of the 1511 sample in the page body", () => {
+    for (const { output } of COST_PAGES_1666) {
+      const body = mainRegion(shipped.get(output));
+      const undated = [];
+      for (const number of SAMPLE_NUMBERS) {
+        const pattern = new RegExp(number.replace(/[$.]/g, "\\$&"), "g");
+        for (const match of body.matchAll(pattern)) {
+          const at = match.index;
+          const near = body.slice(Math.max(0, at - WINDOW), at + WINDOW);
+          if (!near.includes(SAMPLE_DATE)) undated.push(`${number} at ${at}`);
+        }
+      }
+      expect(undated, `${output}: sample numbers with no ${SAMPLE_DATE} beside them`).toEqual([]);
+    }
+  });
+
+  it("dates the sample in the meta description, the social cards and the JSON-LD", () => {
+    for (const { output } of COST_PAGES_1666) {
+      const html = shipped.get(output);
+      const head = html.slice(0, html.indexOf("</head>"));
+      const metas = ["name=\"description\"", "property=\"og:description\"", "name=\"twitter:description\""];
+      for (const meta of metas) {
+        const content = head.match(new RegExp(`<meta ${meta} content="([^"]*)"`))?.[1];
+        expect(content, `${output}: ${meta}`).toBeTruthy();
+        expect(content, `${output}: ${meta} still reads as a live figure`).toContain("1511");
+        expect(content, `${output}: ${meta} sample date`).toContain(SAMPLE_DATE);
+      }
+      const graph = JSON.parse(head.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])["@graph"];
+      const webPage = graph.find((entry) => entry["@type"] === "WebPage");
+      const dataset = graph.find((entry) => entry["@type"] === "Dataset");
+      expect(webPage.description, `${output}: WebPage description`).toContain(SAMPLE_DATE);
+      expect(dataset.description, `${output}: Dataset description`).toContain(SAMPLE_DATE);
+      expect(JSON.stringify(dataset), `${output}: Dataset still describes 1511`).toContain("1511");
+    }
+  });
+
+  it("states why the two pages differ: off-peak here, peak list prices on /data/", () => {
+    for (const { output, dataHref, peak, offPeak } of COST_PAGES_1666) {
+      const body = mainRegion(shipped.get(output));
+      const paragraphs = [...body.matchAll(/<p\b[^>]*>[\s\S]*?<\/p>/g)].map((match) => match[0]);
+      const basis = paragraphs.find(
+        (paragraph) =>
+          paragraph.includes(`href="${dataHref}"`) && peak.test(paragraph) && offPeak.test(paragraph),
+      );
+      expect(
+        basis,
+        `${output}: no paragraph states the off-peak /data/ peak price basis beside the link`,
+      ).toBeTruthy();
+    }
+  });
+});
+
+// Issue #1668: the live delivery numbers now live on Cloud's /data/ hub, so
+// the two language homes' footers link it from the Resources group. Inner
+// pages keep the shared 49-link footer; the entry is home-only, like the
+// directory badge row (Issue #1466).
+describe("home footers link the delivery data page (Issue #1668)", () => {
+  const HOMES_1668 = [
+    { output: "index.html", href: "/data/", label: "Delivery data" },
+    { output: "zh/index.html", href: "/zh/data/", label: "交付数据" },
+  ];
+
+  it("links the delivery data page from each home footer", () => {
+    for (const { output, href, label } of HOMES_1668) {
+      const footer = footerRegion(shipped.get(output));
+      expect(footer, `${output}: footer link to ${href}`).toContain(`<a href="${href}">${label}</a>`);
+    }
+  });
+
+  it("keeps the home-only entry off inner pages' footers", () => {
+    for (const output of ["cost/index.html", "zh/cost/index.html", "about/index.html", "zh/about/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      expect(footer, `${output}: home-only delivery data footer link`).not.toContain('href="/data/"');
+      expect(footer, `${output}: home-only delivery data footer link`).not.toContain('href="/zh/data/"');
+    }
+  });
+});
+
 describe("pricing nav entry (Issue #165)", () => {
   it("anchors the PRICING section on both Cloud pages", () => {
     for (const output of ["cloud/index.html", "zh/cloud/index.html"]) {
@@ -3648,6 +3814,9 @@ describe("five-link primary nav and relocated links (Issue #711)", () => {
       const resources = region(footer, `<h2>${page.lang === "zh" ? "资源" : "Resources"}</h2>`, `</div>`);
       const items = [...resources.matchAll(/<a href="([^"]+)">([^<]+)<\/a>/g)]
         .map((match) => [match[1], match[2]]);
+      // Issue #1668 opens the two language homes' Resources group with the
+      // delivery data page; that home-only entry is asserted separately.
+      if (page.output === "index.html" || page.output === "zh/index.html") items.shift();
       const expectedItems = expected.items.map(([href, label]) => [
         `${siteBase}${href}`,
         label,

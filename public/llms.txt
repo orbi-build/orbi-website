@@ -262,8 +262,13 @@ up to 2026-11-24, median $0.081 off-peak (peak prices double, so that is
 the floor) and a 90th percentile of $0.234; 157 of them ran in 30
 repositories owned by users outside orbi-build. Per run including unmerged work:
 the 2026-09-12 n=46 snapshot had a median of 2,220,637 tokens and a mean of
-4,742,066 — roughly $0.06–0.12 per run at DeepSeek V4.1 Flash list prices. Every sample moves as records change; treat
-https://orbi.build/cost/ as authoritative.
+4,742,066 — roughly $0.06–0.12 per run at DeepSeek V4.1 Flash list prices.
+The 2026-11-24 cost sample above is priced at DeepSeek's off-peak rate, kept
+to show how the cost is computed. The live numbers, priced at DeepSeek's peak
+list price and updated on every merge, are on the delivery data page:
+https://orbi.build/data/ (Chinese: https://orbi.build/zh/data/).
+The public delivery records — every public repository Orbi delivers to, with
+the evidence behind each delivery — are at https://orbi.build/proof/.
 
 ## Blog
 

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AI coding agent cost per merged delivery, measured | Orbi</title>
-  <meta name="description" content="Measured cost per merged delivery for an AI coding agent: 1511 Orbi Cloud deliveries, median $0.081 off-peak, with the method and limits.">
+  <meta name="description" content="Measured cost per merged delivery for an AI coding agent: 1511 Orbi Cloud deliveries as of 2026-11-24, median $0.081 off-peak, with method and limits.">
   <link rel="canonical" href="https://orbi.build/cost/">
   <link rel="alternate" hreflang="en" href="https://orbi.build/cost/">
   <link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/cost/">
@@ -18,7 +18,7 @@
   <meta property="og:locale:alternate" content="zh_CN">
   <meta property="og:url" content="https://orbi.build/cost/">
   <meta property="og:title" content="AI coding agent cost per merged delivery, measured">
-  <meta property="og:description" content="1511 merged deliveries measured: median $0.081 off-peak at DeepSeek Flash list prices, with the dated sample and method published.">
+  <meta property="og:description" content="1511 merged deliveries as of 2026-11-24: median $0.081 off-peak at DeepSeek Flash list prices, with the dated sample and method published.">
   <meta property="og:image" content="https://orbi.build/img/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -26,7 +26,7 @@
   <meta name="twitter:site" content="@xqliu">
   <meta name="twitter:creator" content="@xqliu">
   <meta name="twitter:title" content="AI coding agent cost per merged delivery, measured">
-  <meta name="twitter:description" content="1511 merged deliveries measured: median $0.081 off-peak at DeepSeek Flash list prices.">
+  <meta name="twitter:description" content="1511 merged deliveries as of 2026-11-24: median $0.081 off-peak at DeepSeek Flash list prices.">
   <meta name="twitter:image" content="https://orbi.build/img/og.png">
   <link rel="stylesheet" href="/fonts/fonts.css">
   <link rel="stylesheet" href="/styles.css">
@@ -38,7 +38,7 @@
       {
         "@type": "WebPage",
         "name": "AI coding agent cost per merged delivery, measured | Orbi",
-        "description": "Measured cost per merged delivery for an AI coding agent: 1511 Orbi Cloud deliveries, median $0.081 off-peak, with the method and limits.",
+        "description": "Measured cost per merged delivery for an AI coding agent: 1511 Orbi Cloud deliveries as of 2026-11-24, median $0.081 off-peak, with method and limits.",
         "url": "https://orbi.build/cost/",
         "inLanguage": "en",
         "isPartOf": {
@@ -51,7 +51,7 @@
       {
         "@type": "Dataset",
         "name": "Orbi cost per merged delivery",
-        "description": "Measured token usage and estimated DeepSeek Flash cost for 1511 merged deliveries recorded by Orbi Cloud, 157 of them in 30 repositories owned by users outside orbi-build.",
+        "description": "Measured token usage and estimated DeepSeek Flash cost for the 1511 merged deliveries Orbi Cloud recorded as of 2026-11-24, 157 of them in 30 repositories owned by users outside orbi-build.",
         "temporalCoverage": "2026-09-22/2026-11-24",
         "variableMeasured": ["Cost per merged delivery", "Tokens per merged delivery"],
         "url": "https://orbi.build/cost/",
@@ -98,16 +98,17 @@
           <a class="button button-signal" href="/cloud/login">Start Cloud with GitHub <span aria-hidden="true">↗</span></a>
           <p class="hero-alt">Self-hosting? The delivery core is free forever — <a class="orbi-hero-alt-a" data-cta="install" href="https://docs.orbi.build">run Orbi yourself ↗</a></p>
         </div>
+        <p class="hero-alt">The newest numbers live on the <a class="orbi-hero-alt-a" href="/data/">delivery data page</a>, which updates on every merge. The 1511 deliveries below are the 2026-11-24 sample, kept to show how the cost is computed.</p>
       </section>
     </div>
 
     <section class="compare-section shell" aria-labelledby="merged-pr-title">
       <p class="section-tag">COST PER MERGED DELIVERY</p>
-      <h2 class="orbi-compare-section-h2" id="merged-pr-title">1511 merged deliveries, measured on Orbi Cloud</h2>
+      <h2 class="orbi-compare-section-h2" id="merged-pr-title">1511 merged deliveries as of 2026-11-24, measured on Orbi Cloud</h2>
       <p class="section-lede">The clearest unit is one merged delivery — a pull request that merged — not an abstract token quota. Orbi Cloud's usage records start on <strong>2026-09-16</strong>; the deliveries here merge between <strong>2026-09-22</strong> and <strong>2026-11-24 18:32 UTC+8</strong>, when the records held <strong>1511 merged deliveries</strong> with token counts, every one of them on <code>deepseek-flash</code> in a Pi session. Per delivery the median cost was <strong>$0.081</strong> off-peak, the 90th percentile <strong>$0.234</strong>, and the mean <strong>$0.117</strong>.</p>
       <div class="compare-table-wrap">
         <table class="compare-table">
-          <thead><tr><th scope="col">Statistic</th><th scope="col">Off-peak</th></tr></thead>
+          <thead><tr><th scope="col">Statistic</th><th scope="col">Off-peak · 2026-11-24 sample</th></tr></thead>
           <tbody>
             <tr><th scope="row">Median cost per merged delivery</th><td data-cost-unit="median">$0.081</td></tr>
             <tr><th scope="row">P90 cost per merged delivery</th><td data-cost-unit="p90">$0.234</td></tr>
@@ -116,9 +117,10 @@
           </tbody>
         </table>
       </div>
-      <p class="section-lede">Is this only Orbi's own repositories? No. <strong>157 of the 1511 deliveries are in 30 repositories owned by users outside orbi-build</strong> — median <strong>$0.072</strong>, 90th percentile <strong>$0.148</strong>, mean <strong>$0.080</strong>. The other <strong>1354</strong> are in Orbi's own <strong>14</strong> repositories, which Orbi delivers on itself.</p>
-      <p class="src-note">Amounts use DeepSeek's official <a class="orbi-src-note-a" href="https://api-docs.deepseek.com/quick_start/pricing" rel="noopener">deepseek-flash pricing</a> at off-peak rates: cache hit $0.003 per million tokens, cache miss $0.15 per million, and output $0.60 per million. Peak weekday hours (01:00–04:00 and 06:00–10:00 UTC) double every figure, so the numbers here are the floor. The records keep one total per delivery with no per-request timestamps, so peak and off-peak cannot be separated: the true median is somewhere between $0.081 and twice that.</p>
-      <p class="src-note">What the sample covers: Cloud's usage records, one row per issue and branch, written by Pi sessions. A resumed run adds to its row; a new attempt on the same branch overwrites it. Two rows were dropped for carrying no token counts, leaving the 1511 above. See also <a href="/compare/devin/">Devin comparison</a>, <a href="/cloud/">Cloud</a>, and <a href="/guides/auto-merge-ai-prs/">auto-merge AI PRs guide</a>.</p>
+      <p class="section-lede">Is this only Orbi's own repositories? No. In the 2026-11-24 sample, <strong>157 of the 1511 deliveries are in 30 repositories owned by users outside orbi-build</strong> — median <strong>$0.072</strong>, 90th percentile <strong>$0.148</strong>, mean <strong>$0.080</strong>. The other <strong>1354</strong> are in Orbi's own <strong>14</strong> repositories, which Orbi delivers on itself.</p>
+      <p class="src-note">Amounts use DeepSeek's official <a class="orbi-src-note-a" href="https://api-docs.deepseek.com/quick_start/pricing" rel="noopener">deepseek-flash pricing</a> at off-peak rates: cache hit $0.003 per million tokens, cache miss $0.15 per million, and output $0.60 per million. Peak weekday hours (01:00–04:00 and 06:00–10:00 UTC) double every figure, so the numbers here are the floor. The records keep one total per delivery with no per-request timestamps, so peak and off-peak cannot be separated: the true median of this 2026-11-24 sample is somewhere between $0.081 and twice that.</p>
+      <p class="src-note">Price basis: every figure here prices the 2026-11-24 sample at DeepSeek's <strong>off-peak</strong> rates, the $0.081 median included. The <a href="/data/">delivery data page</a> prices each delivery at DeepSeek's <strong>peak list price</strong>, about double the off-peak rate, so its numbers run higher. The two pages differ in price basis, not in the work measured.</p>
+      <p class="src-note">What the sample covers: Cloud's usage records, one row per issue and branch, written by Pi sessions. A resumed run adds to its row; a new attempt on the same branch overwrites it. Two rows were dropped for carrying no token counts, leaving the 1511 deliveries of the 2026-11-24 sample. See also <a href="/compare/devin/">Devin comparison</a>, <a href="/cloud/">Cloud</a>, and <a href="/guides/auto-merge-ai-prs/">auto-merge AI PRs guide</a>.</p>
 
       <!-- Issue #1457: own-volume estimate. The unit prices are the two sample cells above marked [data-cost-unit]; demo.js reads them back and applies this page's peak rule (double), so the numbers live once. The static result is the 30-delivery default, for a reader without JavaScript. -->
       <div class="cost-estimator" role="group" aria-labelledby="estimator-label" data-cost-estimator data-invalid="Enter a whole number from 1 to 10000.">
@@ -137,7 +139,7 @@
           <p class="cost-estimator-result">High estimate (P90) <strong data-cost-p90>$7.02</strong></p>
         </div>
         <p class="cost-estimator-status" data-cost-status role="status" aria-live="polite"></p>
-        <p class="src-note">Unit prices are the 1511 measured deliveries above; peak hours double every figure.</p>
+        <p class="src-note">Unit prices are the 1511 measured deliveries of the 2026-11-24 sample above; peak hours double every figure.</p>
       </div>
     </section>
 
@@ -188,7 +190,7 @@
           <span class="event-era">MOSTLY OUR REPO</span>
           <div>
             <strong >This is a measured range — not a promise to everyone</strong>
-            <p class="orbi-event-list-p">1354 of the 1511 deliveries are in Orbi's own repositories: Python, a full CI suite, and issues written to spec keep our context short. A repository with longer context, slower tests, or vaguer issues lands elsewhere in the distribution. Treat the tables above as what they are: a measured range.</p>
+            <p class="orbi-event-list-p">1354 of the 1511 deliveries in the 2026-11-24 sample are in Orbi's own repositories: Python, a full CI suite, and issues written to spec keep our context short. A repository with longer context, slower tests, or vaguer issues lands elsewhere in the distribution. Treat the tables above as what they are: a measured range.</p>
           </div>
         </li>
         <li class="orbi-event-list-li">
@@ -217,7 +219,7 @@
     <section class="compare-section shell" aria-labelledby="earlier-sample-title">
       <p class="section-tag">EARLIER SAMPLE · n=20 · KEPT FOR THE RECORD</p>
       <h2 class="orbi-compare-section-h2" id="earlier-sample-title">Earlier sample: 20 merged deliveries, 22–24 September 2026</h2>
-      <p class="section-lede">Before Cloud's usage records existed, we measured a smaller sample by hand: from <strong>2026-09-22 09:44 UTC to 2026-09-24 12:03 UTC</strong>, <strong>20 merged deliveries</strong> in the orbi-build/orbi repository, every one of them on <code>deepseek-flash</code> (DeepSeek-V4.1-Flash). Their median was <strong>$0.125</strong> off-peak and $0.249 at peak, over a median <strong>10,612,802 tokens</strong> per merged delivery; the median runtime was <strong>60.4 minutes</strong> across a median <strong>156 model requests</strong>. We keep this sample published, but the 1511 merged deliveries above are the current figure.</p>
+      <p class="section-lede">Before Cloud's usage records existed, we measured a smaller sample by hand: from <strong>2026-09-22 09:44 UTC to 2026-09-24 12:03 UTC</strong>, <strong>20 merged deliveries</strong> in the orbi-build/orbi repository, every one of them on <code>deepseek-flash</code> (DeepSeek-V4.1-Flash). Their median was <strong>$0.125</strong> off-peak and $0.249 at peak, over a median <strong>10,612,802 tokens</strong> per merged delivery; the median runtime was <strong>60.4 minutes</strong> across a median <strong>156 model requests</strong>. We keep this sample published, but the 1511 deliveries above are the 2026-11-24 sample this page explains; today's figure is on the <a href="/data/">delivery data page</a>.</p>
       <div class="compare-table-wrap">
         <table class="compare-table table-stack">
           <thead><tr><th scope="col">Statistic</th><th scope="col">Off-peak</th><th scope="col">Peak</th></tr></thead>
@@ -260,7 +262,7 @@
           <table class="compare-table table-stack">
             <thead><tr><th scope="col"></th><th scope="col">Subscription</th><th scope="col">Model fee</th><th scope="col">Total</th><th scope="col">All-in per merged delivery</th><th scope="col">Tagged Release out</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Orbi + DeepSeek</th><td data-label="Subscription">$0 self-hosted; Cloud Solo US$__SOLO_MONTHLY_USD__/mo with __SOLO_INCLUDED_TOKENS__ tokens, Pro US$__CLOUD_MONTHLY_USD__/mo with __INCLUDED_TOKENS__ tokens (founding partners: 50% off forever, __FOUNDING_PARTNER_LIMIT__ places)</td><td data-label="Model fee">~$6–12 measured self-hosted; included in Cloud</td><td data-label="Total">$6–12 self-hosted; Cloud from US$__SOLO_MONTHLY_USD__</td><td data-label="All-in per merged delivery">Self-hosted: $0.081, model fee only. Cloud Solo: about US$__ALL_IN_SOLO_PER_DELIVERY__ (US$__SOLO_MONTHLY_USD__/mo ÷ __MEASURED_SOLO_REPOSITORY_DELIVERY_RANGE__ merged deliveries a month). Cloud Pro: about US$__ALL_IN_PRO_PER_DELIVERY__ (US$__CLOUD_MONTHLY_USD__/mo ÷ __MEASURED_SMALL_REPOSITORY_DELIVERY_RANGE__ merged deliveries a month).</td><td data-label="Tagged Release out">Yes — reviewed PR, the reviewed code merges once CI passes on the latest base, tagged Release</td></tr>
+              <tr><th scope="row">Orbi + DeepSeek</th><td data-label="Subscription">$0 self-hosted; Cloud Solo US$__SOLO_MONTHLY_USD__/mo with __SOLO_INCLUDED_TOKENS__ tokens, Pro US$__CLOUD_MONTHLY_USD__/mo with __INCLUDED_TOKENS__ tokens (founding partners: 50% off forever, __FOUNDING_PARTNER_LIMIT__ places)</td><td data-label="Model fee">~$6–12 measured self-hosted; included in Cloud</td><td data-label="Total">$6–12 self-hosted; Cloud from US$__SOLO_MONTHLY_USD__</td><td data-label="All-in per merged delivery">Self-hosted: $0.081 (2026-11-24 sample, off-peak), model fee only. Cloud Solo: about US$__ALL_IN_SOLO_PER_DELIVERY__ (US$__SOLO_MONTHLY_USD__/mo ÷ __MEASURED_SOLO_REPOSITORY_DELIVERY_RANGE__ merged deliveries a month). Cloud Pro: about US$__ALL_IN_PRO_PER_DELIVERY__ (US$__CLOUD_MONTHLY_USD__/mo ÷ __MEASURED_SMALL_REPOSITORY_DELIVERY_RANGE__ merged deliveries a month).</td><td data-label="Tagged Release out">Yes — reviewed PR, the reviewed code merges once CI passes on the latest base, tagged Release</td></tr>
               <tr><th scope="row">Devin Max</th><td data-label="Subscription">$200</td><td data-label="Model fee">Quota not published</td><td data-label="Total">$200+</td><td data-label="All-in per merged delivery">Not convertible — quota not published</td><td data-label="Tagged Release out">Docs stop at PR ("from prompt to PR")</td></tr>
               <tr><th scope="row">Factory Max</th><td data-label="Subscription">$200</td><td data-label="Model fee">"~10x the usage of Pro", no absolute value</td><td data-label="Total">$200+</td><td data-label="All-in per merged delivery">Not convertible — quota not published</td><td data-label="Tagged Release out">No tag/Release step documented</td></tr>
             </tbody>
