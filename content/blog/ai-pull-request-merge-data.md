@@ -14,7 +14,9 @@ has merged, on a page that recomputes after each merge:
 [Orbi delivery data](/data/).
 
 As of 2026-12-12 14:35 UTC the page counts **2,217 merged deliveries across 44
-repositories**:
+repositories**.
+
+Three numbers answer the question:
 
 - **92%** merged after one review round (1,938 of the 2,096 deliveries that
   record a round count).
