@@ -876,8 +876,13 @@ async function assetResponse(asset, cloudLoginConfigured, founding = { logins: [
     headers.set(key, value);
   }
   const contentType = headers.get("Content-Type") || "";
+  // Issue #1657: a page's Markdown original (text/markdown) is the same
+  // carrier as its HTML page and takes the same build-time values — the Cloud
+  // prices, the token quotas, the free-trial sentence. Left out here, the
+  // Markdown answered with the placeholders ("US$`__SOLO_MONTHLY_USD__` a
+  // month") while the page beside it showed the price.
   const isTemplatedText = asset.status === 200
-    && (contentType.startsWith("text/html") || contentType.startsWith("text/plain"));
+    && (contentType.startsWith("text/html") || contentType.startsWith("text/plain") || contentType.startsWith("text/markdown"));
   if (!isTemplatedText) {
     return new Response(asset.body, { status: asset.status, statusText: asset.statusText, headers });
   }

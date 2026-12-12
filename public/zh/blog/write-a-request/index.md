@@ -133,9 +133,9 @@ Orbi 的评审会读改动、要求修改，但它不是 GitHub 上的那种批�
 
 ## 要花多少
 
-注册后即可\_\_FREE\_TRIAL\_\_，不用绑卡。[额度与限制](https://cloud-docs.orbi.build/zh/limits-and-quotas)写了试用包含什么、结束后会怎样。
+注册后即可__FREE_TRIAL__，不用绑卡。[额度与限制](https://cloud-docs.orbi.build/zh/limits-and-quotas)写了试用包含什么、结束后会怎样。
 
-按月付费的话，Solo 每月 US$\_\_SOLO\_MONTHLY\_USD\_\_（含 \_\_SOLO\_INCLUDED\_TOKENS\_\_ tokens 模型用量），Pro 每月 US$\_\_CLOUD\_MONTHLY\_USD\_\_（含 \_\_INCLUDED\_TOKENS\_\_ tokens）。写草稿和交付一样计入每月用量。当月用量用完后，新草稿和新交付都会暂停（进行中的会做完），下个月 1 号恢复（按 UTC 算月份），不会额外扣钱。接了自己模型 API key 的账户不受这个限制。详情看 [Orbi Cloud 页面](/zh/cloud/?ref=blog-write-request)。
+按月付费的话，Solo 每月 US$__SOLO_MONTHLY_USD__（含 __SOLO_INCLUDED_TOKENS__ tokens 模型用量），Pro 每月 US$__CLOUD_MONTHLY_USD__（含 __INCLUDED_TOKENS__ tokens）。写草稿和交付一样计入每月用量。当月用量用完后，新草稿和新交付都会暂停（进行中的会做完），下个月 1 号恢复（按 UTC 算月份），不会额外扣钱。接了自己模型 API key 的账户不受这个限制。详情看 [Orbi Cloud 页面](/zh/cloud/?ref=blog-write-request)。
 
 ## 什么时候自己写 Issue 更快
 

@@ -72,13 +72,39 @@ describe("Markdown originals (Issue #1657)", () => {
     );
     expect(served.status).toBe(200);
     expect(served.headers.get("Content-Type")).toBe("text/markdown; charset=utf-8");
-    expect(await served.text()).toBe(body);
+    // The file's own Markdown comes back (its build placeholders filled, as
+    // in the test above): front matter first, then the article title.
+    const text = await served.text();
+    expect(text.startsWith("---\n")).toBe(true);
+    expect(text).toContain(`title: ${JSON.stringify(posts[0].title)}`);
 
     const missing = await handleFetch(
       new Request(`https://orbi.build${posts[0].href}missing.md`),
       { ASSETS: { fetch: async () => new Response("<h1>Not found</h1>", { status: 404, headers: { "Content-Type": "text/html; charset=utf-8" } }) } },
     );
     expect(missing.status).toBe(404);
+  });
+
+  it("serves the Markdown original with the same filled values as its page", async () => {
+    // The committed pages carry build-time placeholders — the Cloud prices, the
+    // token quotas, the free-trial sentence — that the Worker fills in when it
+    // serves them (assetResponse in src/worker.js). A Markdown original is
+    // served by the same code path, so it must arrive filled too: a reader of
+    // /blog/cursor-alternatives/index.md would otherwise get
+    // "US$`__SOLO_MONTHLY_USD__`/month" instead of the price.
+    // A placeholder reaches the reader in either form: plain (\_\_SOLO\_MONTHLY\_USD\_\_)
+    // or with every underscore escaped, so the check unescapes first.
+    const placeholder = /__[A-Z][A-Z0-9_]*__/;
+    for (const entry of [...posts, ...guides]) {
+      const markdown = await readFile(join(builtDir, entry.markdownOutput), "utf8");
+      const served = await handleFetch(
+        new Request(`https://orbi.build${entry.href}index.md`),
+        { ASSETS: { fetch: async () => new Response(markdown, { headers: { "Content-Type": "application/octet-stream" } }) } },
+      );
+      expect(served.status, entry.markdownOutput).toBe(200);
+      const text = await served.text();
+      expect(text.replaceAll("\\_", "_").match(placeholder)?.[0], `${entry.markdownOutput}: unfilled build placeholder`).toBeUndefined();
+    }
   });
 
   it("explains the index.md pattern in llms.txt", async () => {
@@ -99,5 +125,20 @@ describe("renderMarkdownSource (Issue #1657)", () => {
     expect(markdown).toBe(
       '---\ntitle: "Aider vs OpenCode: context, commits and checks"\ndate: 2026-11-04\nupdated: 2026-11-06\n---\n\nFirst paragraph.\n\nSecond paragraph.\n',
     );
+  });
+
+  it("un-escapes a build placeholder the body had to escape so the page renders it literally", () => {
+    // watch-the-six-steps.md writes the free-trial token escaped (backslash
+    // before each underscore): unescaped, marked would turn it into <strong>
+    // and the Worker's token replacement would never find it. The Markdown
+    // original is not rendered, so it goes back to the plain token that the
+    // serving code fills in.
+    const markdown = renderMarkdownSource({
+      title: "Seven steps",
+      date: "2026-09-21",
+      body: "The \\_\\_FREE\\_TRIAL\\_\\_ starts when you sign up.\n\nSolo at US$`__SOLO_MONTHLY_USD__` a month.",
+    });
+    expect(markdown).toContain("The __FREE_TRIAL__ starts when you sign up.");
+    expect(markdown).toContain("Solo at US$`__SOLO_MONTHLY_USD__` a month.");
   });
 });

@@ -612,9 +612,17 @@ export function renderMarkdownSource({ title, date, updated, body }) {
   const fields = ["---", `title: ${JSON.stringify(title)}`, `date: ${date}`];
   if (updated) fields.push(`updated: ${updated}`);
   fields.push("---");
-  // Only the build's own markers go: the authored bytes (including a fenced
-  // block's blank lines) stay exactly as written.
-  const text = body.replace(/<!--@[\s\S]*?-->/g, "").trim();
+  // Only the build's own markers and the escapes of a build placeholder go:
+  // the authored bytes (including a fenced block's blank lines) stay exactly
+  // as written.
+  const text = body
+    .replace(/<!--@[\s\S]*?-->/g, "")
+    // A placeholder the body had to write with every underscore escaped
+    // (\_\_FREE\_TRIAL\_\_) so marked renders it literally instead of
+    // <strong> goes back to its plain form: the Markdown original is not
+    // rendered, and the serving code fills the plain token in.
+    .replace(/(?:\\_){2}(?:[A-Za-z0-9]|\\_)+(?:\\_){2}/g, (run) => run.replaceAll("\\_", "_"))
+    .trim();
   return `${fields.join("\n")}\n\n${text}\n`;
 }
 
