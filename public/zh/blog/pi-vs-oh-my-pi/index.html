@@ -169,7 +169,7 @@
         <nav class="post-toc" aria-label="本页目录">
           <h2>本页目录</h2>
           <ol>
-          <li><a class="post-toc-link" href="#omp-在-pi-之上改了什么">omp 在 Pi 之上改了什么</a></li>
+          <li><a class="post-toc-link" href="#oh-my-pi-和-pi-的区别-omp-在-pi-之上改了什么">Oh My Pi 和 Pi 的区别：omp 在 Pi 之上改了什么</a></li>
           <li><a class="post-toc-link" href="#测试环境">测试环境</a></li>
           <li><a class="post-toc-link" href="#编程任务的结果">编程任务的结果</a></li>
           <li><a class="post-toc-link" href="#退出码和出错情况">退出码和出错情况</a></li>
@@ -184,7 +184,7 @@
         <details class="post-toc-inline">
           <summary>本页目录 · 9 节</summary>
           <ol>
-          <li><a class="post-toc-link" href="#omp-在-pi-之上改了什么">omp 在 Pi 之上改了什么</a></li>
+          <li><a class="post-toc-link" href="#oh-my-pi-和-pi-的区别-omp-在-pi-之上改了什么">Oh My Pi 和 Pi 的区别：omp 在 Pi 之上改了什么</a></li>
           <li><a class="post-toc-link" href="#测试环境">测试环境</a></li>
           <li><a class="post-toc-link" href="#编程任务的结果">编程任务的结果</a></li>
           <li><a class="post-toc-link" href="#退出码和出错情况">退出码和出错情况</a></li>
@@ -198,7 +198,7 @@
 <p>Pi 是一个开源的终端编程 agent，体量很小；omp（Oh My Pi）是它的一个分叉，在里面塞了大量现成功能：默认开 16 个工具（Pi 默认 4 个）、工具调用审批、花费上限、子代理、联网搜索和语言服务器工具。这篇写给想让它们在没人盯着时运行的人：脚本、定时任务、CI，或者 Orbi 这样的交付流水线。2026 年 11 月 23 日，我用同一个模型、同一个任务把两者各跑了一遍，再专门试了没人按键时最要紧的几种出错情况。</p>
 <p>先说结论：两边每次都把缺陷修好了。omp 每个任务发出的 token 大约是 Pi 的 3.9 倍，但多出来的大部分命中了缓存，按 DeepSeek 标价算只贵约 1.2 倍。无人值守时更大的差别在出错处理：用 JSON 输出模式时，API 密钥错误或模型名写错，Pi 退出码是 0，omp 是 1。omp 还有审批模式，在单次模式下遇到要审批的操作会直接拒绝，不会卡住，但进程照样以 0 退出。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a></aside>
 <p>我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 每次交付都用上游的 Pi，我手上没有要维护的 omp 配置，这次测试之前也从没跑过 omp。</p>
-<h2 id="omp-在-pi-之上改了什么">omp 在 Pi 之上改了什么</h2>
+<h2 id="oh-my-pi-和-pi-的区别-omp-在-pi-之上改了什么">Oh My Pi 和 Pi 的区别：omp 在 Pi 之上改了什么</h2>
 <p>omp 的 README 说它是 Mario Zechner 的 <a href="https://github.com/badlogic/pi-mono">Pi</a> 的分叉，后来&quot;重写成以编程为先的形态&quot;，现在由 Stencil Labs 维护。上游 Pi 现在发布为 <a href="https://pi.dev/"><code class="post-code--single">@earendil-works/pi-coding-agent</code></a>。两者都是 MIT 许可。下表取自本次测试版本各自的 <code class="post-code--single">--help</code>：</p>
 <p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
 <thead>
