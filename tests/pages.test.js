@@ -1396,25 +1396,28 @@ describe("build output is committed (npm run build ran)", () => {
     expect([...generatedSitemap.matchAll(/<url>/g)]).toHaveLength(
       pagesForSitemap.length + posts.length + guides.length,
     );
-    // Issue #1065/#1226: the sitemap carries the URL, its hreflang alternates
-    // and — for a blog post whose front matter pins `updated` — that date as
-    // lastmod. changefreq and priority stay out: they are optional in the
-    // protocol and would be a guess. lastmod comes from the content file, so
-    // the sitemap is still a plain build artifact with no Git or clock
-    // dependency.
+    // Issue #1656: every entry carries a lastmod as the day its own source
+    // last changed, so a crawler can tell which pages moved. A blog post uses
+    // its `updated` day or, without one, its publish `date`; a Markdown guide
+    // its `updated` day; a hand-written page the `lastmod` its header pins.
+    // changefreq and priority stay out: they are optional in the protocol and
+    // would be a guess. Every date comes from a committed source file, so the
+    // sitemap is still a plain build artifact with no Git or clock dependency.
     expect(generatedSitemap).not.toMatch(/<(?:changefreq|priority)>/);
-    const dated = posts.filter((post) => post.updated);
-    expect([...generatedSitemap.matchAll(/<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/g)]).toHaveLength(dated.length);
-    for (const entry of dated) {
-      const at = generatedSitemap.indexOf(`<loc>https://orbi.build${entry.href}</loc>`);
-      expect(at, `${entry.href}: sitemap entry`).toBeGreaterThan(-1);
-      expect(generatedSitemap.slice(at, generatedSitemap.indexOf("</url>", at)), `${entry.href}: lastmod`)
-        .toContain(`<lastmod>${entry.updated}</lastmod>`);
+    const entries = [...generatedSitemap.matchAll(/<url>\n    <loc>([^<]+)<\/loc>\n    <lastmod>([^<]+)<\/lastmod>\n/g)];
+    expect(entries, "every <url> is loc + lastmod").toHaveLength(
+      pagesForSitemap.length + posts.length + guides.length,
+    );
+    const expected = new Map();
+    for (const page of pagesForSitemap) {
+      expect(page.lastmod, `site/pages/${page.source}: lastmod`).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expected.set(`https://orbi.build${pathToHref(page.output)}`, page.lastmod);
     }
-    for (const entry of posts.filter((post) => !post.updated)) {
-      const at = generatedSitemap.indexOf(`<loc>https://orbi.build${entry.href}</loc>`);
-      expect(generatedSitemap.slice(at, generatedSitemap.indexOf("</url>", at)), `${entry.href}: no lastmod`)
-        .not.toContain("<lastmod>");
+    for (const post of posts) expected.set(`https://orbi.build${post.href}`, post.updated ?? post.date);
+    for (const guide of guides) expected.set(`https://orbi.build${guide.href}`, guide.updated);
+    for (const [entry, loc, lastmod] of entries) {
+      expect(lastmod, `${loc}: lastmod is YYYY-MM-DD`).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(lastmod, `${loc}: lastmod is the source's date`).toBe(expected.get(loc));
     }
   });
 
@@ -4323,9 +4326,10 @@ describe("blog review state (Issue #1541)", () => {
 
 // Issue #1226: a post may pin the day it was last updated. The page shows it
 // next to the publish date, the Article JSON-LD carries it as dateModified and
-// the sitemap entry carries it as lastmod. A post without `updated` keeps the
-// old output exactly; a malformed or backdated value fails the build naming
-// the file, like a guide's.
+// the sitemap entry carries it as lastmod; without `updated` that entry falls
+// back to the publish date (Issue #1656), while the page keeps the old output
+// exactly. A malformed or backdated value fails the build naming the file,
+// like a guide's.
 describe("blog update date (Issue #1226)", () => {
   const front = (fields) =>
     `---\n${Object.entries(fields).map(([k, v]) => `${k}: ${v}`).join("\n")}\n---\n\nBody paragraph.\n`;
@@ -4358,7 +4362,7 @@ describe("blog update date (Issue #1226)", () => {
     }
   });
 
-  it("only adds the update date, dateModified and lastmod when the post declares one", async () => {
+  it("only adds the update date and dateModified when the post declares one, and lastmod falls back to the publish date", async () => {
     const contentDir = await mkdtemp(join(tmpdir(), "orbi-content-"));
     const outDir = await mkdtemp(join(tmpdir(), "orbi-updated-build-"));
     try {
@@ -4376,7 +4380,8 @@ describe("blog update date (Issue #1226)", () => {
 
       const sitemap = await readFile(join(outDir, "sitemap.xml"), "utf8");
       expect(sitemapEntry(sitemap, "/blog/updated/")).toContain("<lastmod>2026-11-06</lastmod>");
-      expect(sitemapEntry(sitemap, "/blog/plain/"), "no lastmod without updated").not.toContain("<lastmod>");
+      expect(sitemapEntry(sitemap, "/blog/plain/"), "without updated the publish date is the lastmod")
+        .toContain("<lastmod>2026-10-06</lastmod>");
     } finally {
       await rm(contentDir, { recursive: true, force: true });
       await rm(outDir, { recursive: true, force: true });
