@@ -92,6 +92,18 @@ describe("Worker request helpers", () => {
       expect(response.headers.get("location"), path).toBe(`https://orbi.build${hub}?ref=x`);
     }
   });
+  // Issue #1665: /data/ and /zh/data/ are rendered by the Cloud Worker, whose
+  // routes (orbi.build/data/*, orbi.build/zh/data/*) do not match the slashless
+  // path, so it lands here with no page behind it. Same rule as the /proof hub
+  // above: the slashless entry 301s to the hub and keeps the query string.
+  it("sends the slashless delivery-data hub paths to the Cloud hubs instead of an empty 404", async () => {
+    const assets = { fetch: () => Promise.resolve(new Response(null, { status: 404 })) };
+    for (const [path, hub] of [["/data", "/data/"], ["/zh/data", "/zh/data/"]]) {
+      const response = await handleFetch(new Request(`https://orbi.build${path}?ref=x`), { ASSETS: assets });
+      expect(response.status, path).toBe(301);
+      expect(response.headers.get("location"), path).toBe(`https://orbi.build${hub}?ref=x`);
+    }
+  });
   it("301 redirects the old author page URL to the new one on both languages", async () => {
     const assets = { fetch: () => Promise.resolve(new Response("missing", { status: 404 })) };
     for (const [oldPath, newPath] of [
