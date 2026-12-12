@@ -1944,6 +1944,33 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1659: toolso.ai's free listing (https://toolso.ai/submit, checked
+  // 2026-12-12) needs a verifiable brand link on the public product homepage —
+  // visible and opening Toolso.AI — with no nofollow/ugc/sponsored. The vendor
+  // publishes no exact snippet, so the Issue's official minimum anchor ships
+  // verbatim; the row renders on the two language homes only (Issue #1466).
+  it("carries the Toolso.AI text backlink in the footer badge row, on en and zh (Issue #1659)", () => {
+    const anchor = '<a href="https://toolso.ai" target="_blank">Toolso.AI</a>';
+    for (const output of ["index.html", "zh/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      const occurrences = footer.split(anchor).length - 1;
+      expect(occurrences, `${output}: the Toolso.AI backlink must ship exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, "https://toolso.ai");
+      // The anchor carries no rel at all: that is what makes it dofollow,
+      // and it keeps the anchor identical to the official minimum link.
+      expect(tag, `${output}: the Toolso.AI backlink must be dofollow`)
+        .toBe(anchor.slice(0, anchor.indexOf(">") + 1));
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(track, `${output}: the backlink belongs in the badge track`).toContain(anchor);
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no badge-row backlink`)
+        .not.toContain('href="https://toolso.ai"');
+    }
+  });
+
   // Issue #1627: aitrustlist.com's free Community Queue requires this backlink
   // badge on the homepage before the free submit (checked 2026-12-09) — snippet
   // verbatim, target/rel="noopener noreferrer" kept, and dofollow: no
