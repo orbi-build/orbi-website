@@ -547,6 +547,14 @@ async function fetchAsset(request, assets) {
     url.pathname += "index.html";
     return assets.fetch(new Request(url, request));
   }
+  // Issue #1657: a page's Markdown original (`<page>/index.md`) must answer
+  // text/markdown, not whatever the assets binding's MIME table says for .md.
+  // A missing file stays the assets' own 404 page.
+  if (response.status === 200 && url.pathname.endsWith(".md")) {
+    const headers = new Headers(response.headers);
+    headers.set("Content-Type", "text/markdown; charset=utf-8");
+    return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+  }
   return byteRangeResponse(request, url, response);
 }
 
