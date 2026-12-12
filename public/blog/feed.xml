@@ -6,6 +6,13 @@
     <description>Notes from shipping Orbi in the open: delivery runs, failures, fixes, and measurements.</description>
     <language>en</language>
     <item>
+      <title>How often AI agent PRs merge without human changes</title>
+      <link>https://orbi.build/blog/ai-pull-request-merge-data/</link>
+      <guid isPermaLink="true">https://orbi.build/blog/ai-pull-request-merge-data/</guid>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Data from 2,217 merged AI agent deliveries: 92% merged after one review round, and a second round was usually CI stopping the merge, not the reviewer.</description>
+    </item>
+    <item>
       <title>Antigravity vs Cursor: modes, sandboxes, CI runs</title>
       <link>https://orbi.build/blog/antigravity-vs-cursor/</link>
       <guid isPermaLink="true">https://orbi.build/blog/antigravity-vs-cursor/</guid>

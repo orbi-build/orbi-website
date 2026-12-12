@@ -66,7 +66,10 @@ const WORKER_ROUTES = new Set([
 //     x-orbi-worker orbi-cloud-control-plane-e2e, while orbi.build/data/
 //     still 404s — promote the Cloud page before this one reaches production).
 //     /zh/data is its Chinese tree; /cost/ links both with the trailing slash
-//     that canon() drops, so the bare hub paths are the ones listed.
+//     that canon() drops, so the bare hub paths are the ones listed. The same
+//     Worker serves the files under /data/ (latest.json, deliveries.csv,
+//     index.md and the monthly /data/YYYY-MM/ snapshots; live on orbi.build
+//     since 2026-12-12 14:35 UTC), so that subtree is listed too.
 const CLOUD_ROUTES = [
   "/api/checkout",
   "/proof",
@@ -74,7 +77,9 @@ const CLOUD_ROUTES = [
   "/zh/proof",
   "/zh/proof/",
   "/data",
+  "/data/",
   "/zh/data",
+  "/zh/data/",
 ];
 
 const onRoute = (target) =>

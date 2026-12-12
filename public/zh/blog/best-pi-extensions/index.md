@@ -354,4 +354,4 @@ FAILED (exit 124: 124 timeout, 3 extension skipped, 4 model request failed); las
 
 ## 相关
 
-[Pi 专题页](/zh/guides/pi-coding-agent/)收录了整个系列。[Pi 扩展在生产环境里怎么用](/zh/blog/pi-extensions-in-production/)讲隔离和自写扩展；[Orbi 跑 Pi](/zh/blog/orbi-on-pi-coding-agent/)跟着 runner 看运行过程和事故记录。也可以浏览 [Pi 扩展目录](https://pi.dev/packages)，查看 [Orbi 与 Claude Code 对比](/zh/compare/claude-code/?ref=blog-pi-ext)或 [Orbi Cloud](/zh/cloud/?ref=blog-pi-ext)。Orbi 源码在 [orbi-build/orbi](https://github.com/orbi-build/orbi)。
+[Pi 专题页](/zh/guides/pi-coding-agent/)收录了整个系列。[Pi 扩展在生产环境里怎么用](/zh/blog/pi-extensions-in-production/)讲隔离和自写扩展；[Orbi 跑 Pi](/zh/blog/orbi-on-pi-coding-agent/)跟着 runner 看运行过程和事故记录。还没选定用哪个，可以先看 [Pi 和 Oh My Pi 的区别](/zh/blog/pi-vs-oh-my-pi/)、[Pi 对比 Codex](/zh/blog/pi-coding-agent-vs-codex/) 和 [Pi 对比 Claude Code](/zh/blog/pi-coding-agent-vs-claude-code/)。也可以浏览 [Pi 扩展目录](https://pi.dev/packages)，查看 [Orbi 与 Claude Code 对比](/zh/compare/claude-code/?ref=blog-pi-ext)或 [Orbi Cloud](/zh/cloud/?ref=blog-pi-ext)。Orbi 源码在 [orbi-build/orbi](https://github.com/orbi-build/orbi)。

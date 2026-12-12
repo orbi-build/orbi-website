@@ -15,7 +15,7 @@ Pi 是一个开源的终端编程 agent，体量很小；omp（Oh My Pi）是它
 
 我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 每次交付都用上游的 Pi，我手上没有要维护的 omp 配置，这次测试之前也从没跑过 omp。
 
-## omp 在 Pi 之上改了什么
+## Oh My Pi 和 Pi 的区别：omp 在 Pi 之上改了什么
 
 omp 的 README 说它是 Mario Zechner 的 [Pi](https://github.com/badlogic/pi-mono) 的分叉，后来"重写成以编程为先的形态"，现在由 Stencil Labs 维护。上游 Pi 现在发布为 [`@earendil-works/pi-coding-agent`](https://pi.dev/)。两者都是 MIT 许可。下表取自本次测试版本各自的 `--help`：
 
