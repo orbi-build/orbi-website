@@ -2054,6 +2054,35 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1651: essa mamdani's coding agents directory listed Orbi on 2026-10-28 and
+  // its maintainer asked for a mention of the profile (https://essamamdani.com/coding-agents/orbi,
+  // checked 2026-12-12 live and indexable). The snippet is a plain text link with no
+  // rel at all — that is what makes it dofollow — so it ships verbatim. The row
+  // renders on the two language homes only (Issue #1466), the page set asked for.
+  it("carries the Essa Mamdani coding agents directory text backlink in the footer badge row, on en and zh (Issue #1651)", () => {
+    const anchor = '<a href="https://essamamdani.com/coding-agents/orbi">Coding Agents Directory by Essa Mamdani</a>';
+    for (const output of ["index.html", "zh/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      const occurrences = footer.split(anchor).length - 1;
+      expect(occurrences, `${output}: the Essa Mamdani backlink must ship exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, "https://essamamdani.com/coding-agents/orbi");
+      // The snippet carries no rel at all: adding one would turn the followed
+      // mention the directory asked for into an uncrawlable link.
+      expect(tag, `${output}: the Essa Mamdani backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the backlink must keep the snippet's anchor attributes`)
+        .toBe(anchor.slice(0, anchor.indexOf(">") + 1));
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(track, `${output}: the backlink belongs in the badge track`).toContain(anchor);
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no badge-row backlink`)
+        .not.toContain("essamamdani.com");
+    }
+  });
+
   // Issue #1466: the directory badge row stays on the two language homes, so the
   // remaining pages pay no backlink to any directory. The assertion derives the
   // row's links from the shipped home footers — never a hand-kept page list — and
