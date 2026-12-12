@@ -112,6 +112,11 @@ const PATH_REDIRECTS = new Map([
   ["/about/lawrence-liu", "/about/larry-orbi/"],
   ["/zh/about/lawrence-liu", "/zh/about/larry-orbi/"],
 ]);
+// Cloud-owned hubs that only exist with a trailing slash (/proof/,
+// /zh/proof/, /data/, /zh/data/). A slashless visitor lands on this Worker,
+// whose assets carry no page for it, so it is 301'd to the hub (Issue #1665).
+// Exact match only: the slashed path never reaches this Worker.
+const SLASHLESS_CLOUD_HUBS = new Set(["/proof", "/zh/proof", "/data", "/zh/data"]);
 const ENGAGEMENT_KINDS = new Set(["visit", "engaged", "cta_click", "scroll_depth", "section_view"]);
 const ENGAGEMENT_DETAIL = /^[a-z0-9-]{1,40}$/;
 const SCROLL_DEPTHS = new Set(["25", "50", "75", "100"]);
@@ -1140,11 +1145,10 @@ async function handleFetch(request, env, ctx) {
       return engagementResponse(request, env, ctx);
     }
 
-    // The delivery-record hubs /proof/ and /zh/proof/ belong to the Cloud
-    // Worker, whose routes (orbi.build/proof/*, orbi.build/zh/proof/*) do not
-    // match the slashless path, so it lands here with no page behind it.
-    // Exact match only: the slashed path never reaches this Worker.
-    if (url.pathname === "/proof" || url.pathname === "/zh/proof") {
+    // The Cloud-owned hubs (SLASHLESS_CLOUD_HUBS) belong to the Cloud Worker,
+    // whose routes (orbi.build/proof/*, orbi.build/data/* …) do not match the
+    // slashless path, so it lands here with no page behind it.
+    if (SLASHLESS_CLOUD_HUBS.has(url.pathname)) {
       return Response.redirect(`https://${url.hostname}${url.pathname}/${url.search}`, 301);
     }
 
