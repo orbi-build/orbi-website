@@ -2983,6 +2983,84 @@ describe("cost page leads with the 1511-delivery sample (Issues #886, #1453)", (
   });
 });
 
+// Issue #1666: /cost/ explains how the cost is computed; the live number now
+// lives on Cloud's delivery data page /data/ (中文 /zh/data/). So the first
+// screen links there, every appearance of the 1511-delivery group is dated as
+// the 2026-11-24 sample instead of reading as a live figure, and the two price
+// bases are stated: the $0.081 here is off-peak, /data/ prices at peak list
+// prices (about double).
+describe("cost pages point at /data/ and date the 1511 sample (Issue #1666)", () => {
+  const SAMPLE_DATE = "2026-11-24";
+  // The 1511-delivery group: the sample size and every figure derived from it.
+  const SAMPLE_NUMBERS = ["1511", "$0.081", "$0.234", "$0.117", "$177.33", "$0.072"];
+  const COST_PAGES_1666 = [
+    { output: "cost/index.html", dataHref: "/data/", peak: /peak list price/i, offPeak: /off-peak/i },
+    { output: "zh/cost/index.html", dataHref: "/zh/data/", peak: /高峰牌价/, offPeak: /非高峰/ },
+  ];
+  // Long enough to reach the table header a dated caption sits in, short
+  // enough that a date in another section cannot vouch for a bare number.
+  const WINDOW = 400;
+
+  it("links the delivery data page from the first screen", () => {
+    for (const { output, dataHref } of COST_PAGES_1666) {
+      const hero = shipped.get(output).match(/<section class="compare-hero shell"[\s\S]*?<\/section>/)?.[0];
+      expect(hero, `${output}: hero region`).toBeTruthy();
+      expect(hero, `${output}: first-screen link to ${dataHref}`).toContain(`href="${dataHref}"`);
+    }
+  });
+
+  it("dates every appearance of the 1511 sample in the page body", () => {
+    for (const { output } of COST_PAGES_1666) {
+      const body = mainRegion(shipped.get(output));
+      const undated = [];
+      for (const number of SAMPLE_NUMBERS) {
+        const pattern = new RegExp(number.replace(/[$.]/g, "\\$&"), "g");
+        for (const match of body.matchAll(pattern)) {
+          const at = match.index;
+          const near = body.slice(Math.max(0, at - WINDOW), at + WINDOW);
+          if (!near.includes(SAMPLE_DATE)) undated.push(`${number} at ${at}`);
+        }
+      }
+      expect(undated, `${output}: sample numbers with no ${SAMPLE_DATE} beside them`).toEqual([]);
+    }
+  });
+
+  it("dates the sample in the meta description, the social cards and the JSON-LD", () => {
+    for (const { output } of COST_PAGES_1666) {
+      const html = shipped.get(output);
+      const head = html.slice(0, html.indexOf("</head>"));
+      const metas = ["name=\"description\"", "property=\"og:description\"", "name=\"twitter:description\""];
+      for (const meta of metas) {
+        const content = head.match(new RegExp(`<meta ${meta} content="([^"]*)"`))?.[1];
+        expect(content, `${output}: ${meta}`).toBeTruthy();
+        expect(content, `${output}: ${meta} still reads as a live figure`).toContain("1511");
+        expect(content, `${output}: ${meta} sample date`).toContain(SAMPLE_DATE);
+      }
+      const graph = JSON.parse(head.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])["@graph"];
+      const webPage = graph.find((entry) => entry["@type"] === "WebPage");
+      const dataset = graph.find((entry) => entry["@type"] === "Dataset");
+      expect(webPage.description, `${output}: WebPage description`).toContain(SAMPLE_DATE);
+      expect(dataset.description, `${output}: Dataset description`).toContain(SAMPLE_DATE);
+      expect(JSON.stringify(dataset), `${output}: Dataset still describes 1511`).toContain("1511");
+    }
+  });
+
+  it("states why the two pages differ: off-peak here, peak list prices on /data/", () => {
+    for (const { output, dataHref, peak, offPeak } of COST_PAGES_1666) {
+      const body = mainRegion(shipped.get(output));
+      const paragraphs = [...body.matchAll(/<p\b[^>]*>[\s\S]*?<\/p>/g)].map((match) => match[0]);
+      const basis = paragraphs.find(
+        (paragraph) =>
+          paragraph.includes(`href="${dataHref}"`) && peak.test(paragraph) && offPeak.test(paragraph),
+      );
+      expect(
+        basis,
+        `${output}: no paragraph states the off-peak /data/ peak price basis beside the link`,
+      ).toBeTruthy();
+    }
+  });
+});
+
 describe("pricing nav entry (Issue #165)", () => {
   it("anchors the PRICING section on both Cloud pages", () => {
     for (const output of ["cloud/index.html", "zh/cloud/index.html"]) {
