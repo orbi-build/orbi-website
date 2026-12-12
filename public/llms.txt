@@ -276,6 +276,10 @@ Shipping notes from the root domain: what each delivery run hit, what fixed
 it, and the numbers behind both, traced to the issues they came from. RSS
 feed of the English posts: https://orbi.build/blog/feed.xml
 
+- How often AI agent PRs merge without human changes (English):
+  https://orbi.build/blog/ai-pull-request-merge-data/
+- AI agent 开的 PR，有多少不用人改就合并了 (Chinese):
+  https://orbi.build/zh/blog/ai-pull-request-merge-data/
 - Antigravity vs Cursor: modes, sandboxes, CI runs (English):
   https://orbi.build/blog/antigravity-vs-cursor/
 - Orbi weekly #10: see why merged work gets reworked (English):
