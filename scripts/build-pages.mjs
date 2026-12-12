@@ -225,6 +225,8 @@ const LANG = {
     costLabel: "Pricing",
     evidenceLabel: "Orbi builds Orbi",
     proofHubLabel: "Public delivery records",
+    // Issue #1668: the home footer links Cloud's live delivery data hub.
+    deliveryDataLabel: "Delivery data",
     docsLabel: "Docs",
     methodLabel: "ai-ready: 12 factors",
     methodHref: "/aiready/",
@@ -299,6 +301,7 @@ const LANG = {
     costLabel: "价格",
     evidenceLabel: "Orbi 交付自己的记录",
     proofHubLabel: "公开的交付记录",
+    deliveryDataLabel: "交付数据",
     docsLabel: "文档",
     methodLabel: "ai-ready 12 要素",
     methodHref: "/aiready/zh/",
@@ -440,6 +443,27 @@ export function renderFooter(page) {
   const [lineA, lineB] = page.nav.langCurrentFirst
     ? [currentLine, otherLine]
     : [otherLine, currentLine];
+  // Issue #1668: only the two language homes link the live delivery data hub;
+  // inner pages keep the shared footer, like the home-only badge row.
+  const resourcesLinks = [
+    `<li><a href="${base(`${t.langPrefix}/evidence/`)}">${t.evidenceLabel}</a></li>`,
+    `<li><a href="${base(`${t.langPrefix}/proof/`)}">${t.proofHubLabel}</a></li>`,
+    `<li><a href="${base(t.benchmarkHref)}">${t.benchmarkLabel}</a></li>`,
+    `<li><a href="${base(`${t.langPrefix}/guides/pi-coding-agent/`)}">${t.piSeriesLabel}</a></li>`,
+    `<li><a href="${base(`${t.langPrefix}/cost/`)}">${t.costPerPrLabel}</a></li>`,
+    `<li><a href="${base(t.methodHref)}">${t.methodLabel}</a></li>`,
+    `<li><a href="${base(page.nav.compareHref)}">${t.comparisonsLabel}</a></li>`,
+    `<li><a href="${base(`${t.langPrefix}/blog/`)}">${t.blogLabel}</a></li>`,
+    `<li><a href="${base(`${t.langPrefix}/blog/ai-contribute-to-open-source/`)}">${t.contributeLabel}</a></li>`,
+    `<li><a href="${t.docsHref}">${t.selfHostedDocsLabel}</a></li>`,
+    `<li><a href="${t.cloudDocsHref}">${t.cloudDocsLabel}</a></li>`,
+    `<li><a href="${base(`${anchorPrefix}#faq`)}">${t.faqLabel}</a></li>`,
+  ];
+  if (isHome) {
+    resourcesLinks.unshift(
+      `<li><a href="${base(`${t.langPrefix}/data/`)}">${t.deliveryDataLabel}</a></li>`,
+    );
+  }
   const deepLinks = DEEP_DIVES.map(
     ([slug, name]) =>
       `      <a href="${base(`${t.langPrefix}/compare/${slug}/`)}">${name}</a>`
@@ -458,7 +482,7 @@ export function renderFooter(page) {
     RESOURCES_HEADING: t.resourcesHeading,
     // Issue #845: the Pi hub is a series overview (how Orbi itself is built),
     // not a user how-to, so it sits here next to the benchmark entry.
-    RESOURCES_LINKS: [`<li><a href="${base(`${t.langPrefix}/evidence/`)}">${t.evidenceLabel}</a></li>`,`<li><a href="${base(`${t.langPrefix}/proof/`)}">${t.proofHubLabel}</a></li>`,`<li><a href="${base(t.benchmarkHref)}">${t.benchmarkLabel}</a></li>`,`<li><a href="${base(`${t.langPrefix}/guides/pi-coding-agent/`)}">${t.piSeriesLabel}</a></li>`,`<li><a href="${base(`${t.langPrefix}/cost/`)}">${t.costPerPrLabel}</a></li>`,`<li><a href="${base(t.methodHref)}">${t.methodLabel}</a></li>`,`<li><a href="${base(page.nav.compareHref)}">${t.comparisonsLabel}</a></li>`,`<li><a href="${base(`${t.langPrefix}/blog/`)}">${t.blogLabel}</a></li>`,`<li><a href="${base(`${t.langPrefix}/blog/ai-contribute-to-open-source/`)}">${t.contributeLabel}</a></li>`,`<li><a href="${t.docsHref}">${t.selfHostedDocsLabel}</a></li>`,`<li><a href="${t.cloudDocsHref}">${t.cloudDocsLabel}</a></li>`,`<li><a href="${base(`${anchorPrefix}#faq`)}">${t.faqLabel}</a></li>`].join(""),
+    RESOURCES_LINKS: resourcesLinks.join(""),
     GUIDES_HEADING: t.guidesHeading,
     GUIDES_LINKS: `<li><a href="${base(t.guidesHref)}">${t.guidesLabel}</a></li>${guideLinks.replaceAll("      ", "").replaceAll("\n", "").replaceAll("<a ", "<li><a ").replaceAll("</a>", "</a></li>")}`,
     COMPARE_HEADING: t.compareHeading,
