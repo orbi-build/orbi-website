@@ -177,6 +177,9 @@ button ships two.
 last changed: a blog post's `updated` front matter, or its publish `date` when
 it has none; a Markdown guide's `updated` front matter; and a hand-written
 page's `lastmod` header field, which the editor bumps together with the content.
+A page that renders a generated list — `/blog/` and `/guides/`, both languages —
+pins the day that list last changed, so adding a post or a guide bumps the
+index page's `lastmod` in the same commit.
 No `changefreq` or `priority` — both are optional in the
 [sitemap protocol](https://www.sitemaps.org/protocol.html) and would be a
 guess, while every `lastmod` is read from a committed source file: no Git

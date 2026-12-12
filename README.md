@@ -25,7 +25,8 @@ nav/footer 项数、CTA 数量、语言切换目标、锚点前缀不一致会�
 `sitemap.xml` 写可索引 URL、`en` / `zh-CN` / `x-default` 语言链接（Issue #1065），
 以及每个 URL 都有的 `<lastmod>`（Issue #1656）：博文取 front matter 的 `updated`，
 没有就取发布日期；Markdown 指南取 front matter 的 `updated`；手写页面取
-`<!--orbi:page ...-->` 头里的 `lastmod` 字段——改内容时连同它一起改。不写
+`<!--orbi:page ...-->` 头里的 `lastmod` 字段——改内容时连同它一起改；`/blog/`、`/guides/`
+两个索引页渲染的是列表，取列表最后变化的那天，新增博文或指南时一起改。不写
 `changefreq`、`priority`：两者都是 sitemap 协议里的可选项，写了只是猜。所有日期都取自
 提交进仓库的源文件，产物不读 Git 也不读构建时刻。加页面后照常 `npm run build`，
 把重新生成的 `public/sitemap.xml` 与页面一起提交。
