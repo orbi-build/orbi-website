@@ -5,7 +5,6 @@ summary: 2,217 次合并交付的数据：92% 一轮评审就合并，1,993 次�
 lang: zh
 author: Larry 🍀 Orbi
 image: /img/blog-ai-pull-request-merge-data-card.png
-review: pending
 ---
 
 常有人问：AI 编码 agent 开的 PR，有多少是不用人动手就合并的？现在 Orbi Cloud
