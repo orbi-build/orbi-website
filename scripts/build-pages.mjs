@@ -599,6 +599,33 @@ export function parseFrontMatter(displayName, source) {
   return { fields, body: source.slice(match[0].length) };
 }
 
+// Issue #1657: the Markdown original that ships beside a rendered page, at
+// `<page>/index.md`. The front matter carries only what a reader of the
+// Markdown needs — title, date, the revision date when pinned — and the body
+// is the authored Markdown with the build's own markers removed
+// (`<!--@credits-calculator-->`, `<!--@series:…-->`).
+function markdownOutput(output) {
+  return output.replace(/index\.html$/, "index.md");
+}
+
+export function renderMarkdownSource({ title, date, updated, body }) {
+  const fields = ["---", `title: ${JSON.stringify(title)}`, `date: ${date}`];
+  if (updated) fields.push(`updated: ${updated}`);
+  fields.push("---");
+  // Only the build's own markers and the escapes of a build placeholder go:
+  // the authored bytes (including a fenced block's blank lines) stay exactly
+  // as written.
+  const text = body
+    .replace(/<!--@[\s\S]*?-->/g, "")
+    // A placeholder the body had to write with every underscore escaped
+    // (\_\_FREE\_TRIAL\_\_) so marked renders it literally instead of
+    // <strong> goes back to its plain form: the Markdown original is not
+    // rendered, and the serving code fills the plain token in.
+    .replace(/(?:\\_){2}(?:[A-Za-z0-9]|\\_)+(?:\\_){2}/g, (run) => run.replaceAll("\\_", "_"))
+    .trim();
+  return `${fields.join("\n")}\n\n${text}\n`;
+}
+
 // One content file -> one validated post record. displayName is the path
 // relative to the content directory ("docker-image-third-try.md",
 // "zh/docker-image-third-try.md"); the directory half fixes the expected lang,
@@ -1197,6 +1224,9 @@ export function postFromSource(displayName, source) {
     lang,
     source: displayName,
     output,
+    // Issue #1657: the Markdown original served beside the HTML page.
+    markdownOutput: markdownOutput(output),
+    rawBody: body,
     mirror: fields.mirror,
     href: pathToHref(output),
     title: fields.title,
@@ -1345,6 +1375,9 @@ function renderPostMeta(post, author) {
   const json = (value) => JSON.stringify(value).replaceAll("<", "\\u003c").replaceAll(">", "\\u003e").replaceAll("&", "\\u0026");
   return [
     `  <link rel="canonical" href="${url}">`,
+    // Issue #1657: the page's Markdown original, at the same address plus
+    // index.md (the build writes it next to the HTML page).
+    `  <link rel="alternate" type="text/markdown" href="${url}index.md">`,
     ...alternates,
     `  <meta property="og:type" content="article">`,
     `  <meta property="og:title" content="${escAttr(post.headline)}">`,
@@ -1425,6 +1458,8 @@ export function guideFromSource(displayName, source) {
     lang,
     source: displayName,
     output,
+    // Issue #1657: the Markdown original served beside the HTML page.
+    markdownOutput: markdownOutput(output),
     mirror: fields.mirror,
     href: pathToHref(output),
     title: fields.title,
@@ -1470,6 +1505,15 @@ export async function collectGuides(guidesDir = GUIDES_DIR) {
     guide.mirrorOutput = counterpart.output;
   }
   return guides.sort((a, b) => a.slug.localeCompare(b.slug));
+}
+
+// The same series index in Markdown, for the guide's index.md (Issue #1657):
+// absolute URLs, because the Markdown file is read away from the site.
+function renderSeriesMarkdown(series, lang, posts) {
+  return posts
+    .filter((post) => post.series === series && post.lang === lang)
+    .map((post) => `- [${post.headline}](https://orbi.build${post.href}) (${post.date})`)
+    .join("\n");
 }
 
 // The generated series index: every post whose front matter carries
@@ -1556,6 +1600,7 @@ function renderGuide(guide, template, posts, guidesData) {
     TITLE: escAttr(guide.title),
     DESCRIPTION: escAttr(guide.summary),
     CANONICAL: url,
+    MARKDOWN_HREF: `${url}index.md`,
     HREFLANG_EN: guide.lang === "en" ? url : mirrorHref,
     HREFLANG_ZH: guide.lang === "zh" ? url : mirrorHref,
     HREFLANG_XDEFAULT: guide.lang === "en" ? url : mirrorHref,
@@ -2080,6 +2125,12 @@ export async function buildPages(outDir, { contentDir = CONTENT_DIR, guidesDir =
       wrapCodeBlocks(renderPost(post, POST_TEMPLATE, seriesGuide, author), post.lang),
       author, post.lang, `content/blog/${post.source}`,
     ));
+    await writeFile(join(outDir, post.markdownOutput), renderMarkdownSource({
+      title: post.title,
+      date: post.date,
+      updated: post.updated,
+      body: post.rawBody,
+    }));
   }
   for (const guide of guides) {
     const out = join(outDir, guide.output);
@@ -2088,6 +2139,16 @@ export async function buildPages(outDir, { contentDir = CONTENT_DIR, guidesDir =
       wrapCodeBlocks(renderGuide(guide, GUIDE_TEMPLATE, posts, guidesData), guide.lang),
       author, guide.lang, `content/guides/${guide.source}`,
     ));
+    // Issue #1657: the guide's series markers become the same list in Markdown.
+    await writeFile(join(outDir, guide.markdownOutput), renderMarkdownSource({
+      title: guide.title,
+      date: guide.published,
+      updated: guide.updated,
+      body: guide.rawBody.replace(
+        /<!--@series:([A-Za-z0-9_-]+)-->/g,
+        (marker, series) => renderSeriesMarkdown(series, guide.lang, posts),
+      ),
+    }));
   }
   await writeFile(
     join(outDir, "sitemap.xml"),

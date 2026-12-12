@@ -1344,8 +1344,10 @@ describe("build output is committed (npm run build ran)", () => {
     // The build owns the HTML, sitemap, blog feed and llms.txt; public/ also
     // carries assets (styles.css, img/, …) that no page source generates.
     const generatedTextAssets = new Set(["llms.txt", "llms-full.txt"]);
-    const built = (await listFiles(builtDir)).filter((f) => f.endsWith(".html") || f.endsWith(".xml") || generatedTextAssets.has(f));
-    const committed = (await listFiles(join(ROOT, "public"))).filter((f) => f.endsWith(".html") || f.endsWith(".xml") || generatedTextAssets.has(f));
+    // Issue #1657: the Markdown originals beside each post/guide page are
+    // build output too, so a stale one is caught here like a stale page.
+    const built = (await listFiles(builtDir)).filter((f) => f.endsWith(".html") || f.endsWith(".xml") || f.endsWith(".md") || generatedTextAssets.has(f));
+    const committed = (await listFiles(join(ROOT, "public"))).filter((f) => f.endsWith(".html") || f.endsWith(".xml") || f.endsWith(".md") || generatedTextAssets.has(f));
     expect(built).toEqual(committed);
   });
 
@@ -1362,10 +1364,17 @@ describe("build output is committed (npm run build ran)", () => {
     for (const post of posts) {
       const built = await readFile(join(builtDir, post.output), "utf8");
       if (built !== shipped.get(post.output)) drifted.push(post.output);
+      // Issue #1657: the post's Markdown original ships beside its page.
+      if (await readFile(join(builtDir, post.markdownOutput), "utf8") !== await readFile(join(ROOT, "public", post.markdownOutput), "utf8")) {
+        drifted.push(post.markdownOutput);
+      }
     }
     for (const guide of guides) {
       const built = await readFile(join(builtDir, guide.output), "utf8");
       if (built !== shipped.get(guide.output)) drifted.push(guide.output);
+      if (await readFile(join(builtDir, guide.markdownOutput), "utf8") !== await readFile(join(ROOT, "public", guide.markdownOutput), "utf8")) {
+        drifted.push(guide.markdownOutput);
+      }
     }
     if (generatedLlms !== shippedLlms) drifted.push("llms.txt");
     if (generatedLlmsFull !== shippedLlmsFull) drifted.push("llms-full.txt");

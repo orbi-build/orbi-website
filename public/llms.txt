@@ -40,6 +40,14 @@ public sample warehouse is a proposal on that page, not a shipping repository.
 Longer-form guides on the delivery model, its gates and its operations. Index:
 https://orbi.build/guides/ (English) · https://orbi.build/zh/guides/ (Chinese).
 
+Markdown originals: every blog post and every guide written in Markdown also
+answers at its page address plus `index.md`, in both languages — for example
+https://orbi.build/blog/watch-the-six-steps/index.md and
+https://orbi.build/guides/pi-coding-agent/index.md, with the Chinese pages at
+/zh/blog/<slug>/index.md and /zh/guides/<slug>/index.md. Each HTML page links
+its original with `<link rel="alternate" type="text/markdown" href="…/index.md">`;
+an address with no Markdown original returns 404.
+
 - From GitHub Issue to release (English):
   https://orbi.build/guides/issue-to-release/
   See the complete path from an ai-ready Issue to a reviewed, merged and tagged release.
