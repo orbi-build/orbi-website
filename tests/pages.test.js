@@ -2122,6 +2122,37 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1660: buildway.cc's free listing (https://buildway.cc/tools/submit,
+  // checked 2026-12-12) states "Backlink to our site is required" and hands out
+  // the plain text link below. Its own copy-code template keeps target only —
+  // adding one of the uncrawlable rel values would break the backlink the free
+  // listing is verified against — so the snippet ships verbatim and dofollow.
+  // The row renders on the two language homes only (Issue #1466), which is
+  // exactly the page set that gets submitted.
+  it("carries the BuildWay text backlink in the footer badge row, on en and zh (Issue #1660)", () => {
+    const anchor = '<a href="https://buildway.cc" target="_blank">BuildWay</a>';
+    for (const output of ["index.html", "zh/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      const occurrences = footer.split(anchor).length - 1;
+      expect(occurrences, `${output}: the BuildWay backlink must ship exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, "https://buildway.cc");
+      // The snippet carries target only: adding rel="nofollow"/ugc/sponsored
+      // would turn the backlink the free listing verifies into an uncrawlable one.
+      expect(tag, `${output}: the BuildWay backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the backlink must keep the official anchor attributes`)
+        .toBe(anchor.slice(0, anchor.indexOf(">") + 1));
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(track, `${output}: the backlink belongs in the badge track`).toContain(anchor);
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no badge-row backlink`)
+        .not.toContain('href="https://buildway.cc"');
+    }
+  });
+
   // Issue #1466: the directory badge row stays on the two language homes, so the
   // remaining pages pay no backlink to any directory. The assertion derives the
   // row's links from the shipped home footers — never a hand-kept page list — and
