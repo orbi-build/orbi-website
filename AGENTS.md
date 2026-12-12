@@ -100,7 +100,8 @@ belongs to decides where you edit it.
 `npm run build` (`node scripts/build-pages.mjs`) writes them from:
 
 - `site/pages/**/index.html` — one source per page: a `<!--orbi:page ... -->` JSON
-  header (`lang`, `mirror`, `output`, `layout`, nav params, `standalone`) followed
+  header (`lang`, `mirror`, `output`, `layout`, nav params, `standalone`, and
+  the `lastmod` day the page last changed, which the sitemap publishes) followed
   by the page body with `<!--@nav-->` and `<!--@footer-->` markers.
 - `content/blog/<slug>.md` (+ `content/blog/zh/<slug>.md`) — one Markdown file
   per blog post (Issue #212): YAML front matter (`title`, `date`, `summary`,
@@ -170,14 +171,21 @@ and marks the code `data-copy-source`; `public/demo.js` does the copying. No pag
 and no Markdown body marks a block by hand: a page that hand-writes its own copy
 button ships two.
 
-`sitemap.xml` carries only what a crawler needs: each indexable URL plus its
-`en` / `zh-CN` / `x-default` hreflang alternates (Issue #1065), plus a
-`<lastmod>` for a blog post whose front matter pins `updated` (Issue #1226). No `changefreq` or `priority` — both are optional in the
+`sitemap.xml` carries only what a crawler needs: each indexable URL, its
+`en` / `zh-CN` / `x-default` hreflang alternates (Issue #1065), and a
+`<lastmod>` on every URL (Issue #1656). The date is the day that page's source
+last changed: a blog post's `updated` front matter, or its publish `date` when
+it has none; a Markdown guide's `updated` front matter; and a hand-written
+page's `lastmod` header field, which the editor bumps together with the content.
+A page that renders a generated list — `/blog/` and `/guides/`, both languages —
+pins the day that list last changed, so adding a post or a guide bumps the
+index page's `lastmod` in the same commit.
+No `changefreq` or `priority` — both are optional in the
 [sitemap protocol](https://www.sitemaps.org/protocol.html) and would be a
-guess, while `lastmod` is read from the content file: no Git history, no build
-clock, and a committed copy that a rebuild reproduces byte-for-byte. Adding a page
-therefore means `npm run build` and committing the new `public/sitemap.xml`
-with it, like every other generated file.
+guess, while every `lastmod` is read from a committed source file: no Git
+history, no build clock, and a committed copy that a rebuild reproduces
+byte-for-byte. Adding a page therefore means `npm run build` and committing the
+new `public/sitemap.xml` with it, like every other generated file.
 
 **Hand-written (edit directly in `public/`):** `styles.css`, `demo.js`,
 `install.sh`, `robots.txt`, `favicon.svg`, `logo-mark.svg`,

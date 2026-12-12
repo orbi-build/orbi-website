@@ -599,6 +599,33 @@ export function parseFrontMatter(displayName, source) {
   return { fields, body: source.slice(match[0].length) };
 }
 
+// Issue #1657: the Markdown original that ships beside a rendered page, at
+// `<page>/index.md`. The front matter carries only what a reader of the
+// Markdown needs — title, date, the revision date when pinned — and the body
+// is the authored Markdown with the build's own markers removed
+// (`<!--@credits-calculator-->`, `<!--@series:…-->`).
+function markdownOutput(output) {
+  return output.replace(/index\.html$/, "index.md");
+}
+
+export function renderMarkdownSource({ title, date, updated, body }) {
+  const fields = ["---", `title: ${JSON.stringify(title)}`, `date: ${date}`];
+  if (updated) fields.push(`updated: ${updated}`);
+  fields.push("---");
+  // Only the build's own markers and the escapes of a build placeholder go:
+  // the authored bytes (including a fenced block's blank lines) stay exactly
+  // as written.
+  const text = body
+    .replace(/<!--@[\s\S]*?-->/g, "")
+    // A placeholder the body had to write with every underscore escaped
+    // (\_\_FREE\_TRIAL\_\_) so marked renders it literally instead of
+    // <strong> goes back to its plain form: the Markdown original is not
+    // rendered, and the serving code fills the plain token in.
+    .replace(/(?:\\_){2}(?:[A-Za-z0-9]|\\_)+(?:\\_){2}/g, (run) => run.replaceAll("\\_", "_"))
+    .trim();
+  return `${fields.join("\n")}\n\n${text}\n`;
+}
+
 // One content file -> one validated post record. displayName is the path
 // relative to the content directory ("docker-image-third-try.md",
 // "zh/docker-image-third-try.md"); the directory half fixes the expected lang,
@@ -1197,6 +1224,9 @@ export function postFromSource(displayName, source) {
     lang,
     source: displayName,
     output,
+    // Issue #1657: the Markdown original served beside the HTML page.
+    markdownOutput: markdownOutput(output),
+    rawBody: body,
     mirror: fields.mirror,
     href: pathToHref(output),
     title: fields.title,
@@ -1345,6 +1375,9 @@ function renderPostMeta(post, author) {
   const json = (value) => JSON.stringify(value).replaceAll("<", "\\u003c").replaceAll(">", "\\u003e").replaceAll("&", "\\u0026");
   return [
     `  <link rel="canonical" href="${url}">`,
+    // Issue #1657: the page's Markdown original, at the same address plus
+    // index.md (the build writes it next to the HTML page).
+    `  <link rel="alternate" type="text/markdown" href="${url}index.md">`,
     ...alternates,
     `  <meta property="og:type" content="article">`,
     `  <meta property="og:title" content="${escAttr(post.headline)}">`,
@@ -1425,6 +1458,8 @@ export function guideFromSource(displayName, source) {
     lang,
     source: displayName,
     output,
+    // Issue #1657: the Markdown original served beside the HTML page.
+    markdownOutput: markdownOutput(output),
     mirror: fields.mirror,
     href: pathToHref(output),
     title: fields.title,
@@ -1470,6 +1505,15 @@ export async function collectGuides(guidesDir = GUIDES_DIR) {
     guide.mirrorOutput = counterpart.output;
   }
   return guides.sort((a, b) => a.slug.localeCompare(b.slug));
+}
+
+// The same series index in Markdown, for the guide's index.md (Issue #1657):
+// absolute URLs, because the Markdown file is read away from the site.
+function renderSeriesMarkdown(series, lang, posts) {
+  return posts
+    .filter((post) => post.series === series && post.lang === lang)
+    .map((post) => `- [${post.headline}](https://orbi.build${post.href}) (${post.date})`)
+    .join("\n");
 }
 
 // The generated series index: every post whose front matter carries
@@ -1556,6 +1600,7 @@ function renderGuide(guide, template, posts, guidesData) {
     TITLE: escAttr(guide.title),
     DESCRIPTION: escAttr(guide.summary),
     CANONICAL: url,
+    MARKDOWN_HREF: `${url}index.md`,
     HREFLANG_EN: guide.lang === "en" ? url : mirrorHref,
     HREFLANG_ZH: guide.lang === "zh" ? url : mirrorHref,
     HREFLANG_XDEFAULT: guide.lang === "en" ? url : mirrorHref,
@@ -1846,37 +1891,47 @@ function isIndexableAtOwnUrl(page) {
 // its own /proof/sitemap.xml that robots.txt points at — never listed here,
 // where a hand-maintained copy could only drift from it.
 function renderSitemap(pages, posts = [], guides = []) {
+  const base = "https://orbi.build";
+  // Issue #1656: every <url> carries a lastmod, so a crawler can tell which
+  // pages changed. The date always comes from a committed source file — a blog
+  // post's `updated` day or, without one, its publish `date`; a Markdown
+  // guide's `updated` day; a hand-written page's own `lastmod` header field —
+  // never from Git history or the build clock, so a rebuild of the same tree
+  // reproduces this file byte-for-byte.
+  const entry = (href, lastmod, alternates = []) => {
+    const links = alternates
+      .map(([hreflang, target]) => `\n    <xhtml:link rel="alternate" hreflang="${hreflang}" href="${base}${target}"/>`)
+      .join("");
+    return `  <url>\n    <loc>${base}${href}</loc>\n    <lastmod>${lastmod}</lastmod>${links}\n  </url>`;
+  };
+  // A paired page names the other language's URL; x-default always points at
+  // the English one (Issue #1065).
+  const alternates = (lang, href, mirror) => [
+    ["en", lang === "en" ? href : mirror],
+    ["zh-CN", lang === "zh" ? href : mirror],
+    ["x-default", lang === "en" ? href : mirror],
+  ];
   const urls = pages.filter((page) => !page.standalone && isIndexableAtOwnUrl(page)).map((page) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(page.lastmod ?? "")) {
+      throw new Error(`site/pages/${page.source}: header needs "lastmod" as YYYY-MM-DD, got "${page.lastmod}" (Issue #1656)`);
+    }
     const href = pathToHref(page.output);
-    const mirror = pathToHref(page.mirror);
-    const base = "https://orbi.build";
-    return `  <url>\n    <loc>${base}${href}</loc>\n    <xhtml:link rel="alternate" hreflang="en" href="${base}${page.lang === "en" ? href : mirror}"/>\n    <xhtml:link rel="alternate" hreflang="zh-CN" href="${base}${page.lang === "zh" ? href : mirror}"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${base}${page.lang === "en" ? href : mirror}"/>\n  </url>`;
+    return entry(href, page.lastmod, alternates(page.lang, href, pathToHref(page.mirror)));
   });
   // Blog posts: rendered from content/blog, one URL per published post
   // regardless of pairing (Issue #214). Paired posts carry hreflang
   // alternates to each other; a single-language post lists itself only — an
   // alternate to the blog index would promise a translation that does not
-  // exist. A post that declares `updated` carries it as lastmod, read from
-  // the content file (Issue #1226), so the file stays a pure build artifact
-  // with no Git or clock dependency.
+  // exist.
   for (const post of posts) {
-    const base = "https://orbi.build";
-    const href = post.href;
-    const lastmod = post.updated ? `\n    <lastmod>${post.updated}</lastmod>` : "";
-    if (!post.paired) {
-      urls.push(`  <url>\n    <loc>${base}${href}</loc>${lastmod}\n  </url>`);
-      continue;
-    }
-    const mirror = pathToHref(post.mirrorOutput);
-    urls.push(`  <url>\n    <loc>${base}${href}</loc>${lastmod}\n    <xhtml:link rel="alternate" hreflang="en" href="${base}${post.lang === "en" ? href : mirror}"/>\n    <xhtml:link rel="alternate" hreflang="zh-CN" href="${base}${post.lang === "zh" ? href : mirror}"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${base}${post.lang === "en" ? href : mirror}"/>\n  </url>`);
+    urls.push(entry(post.href, post.updated ?? post.date, post.paired
+      ? alternates(post.lang, post.href, pathToHref(post.mirrorOutput))
+      : []));
   }
   // Guides (Issue #826): always paired, so every entry carries the three
-  // hreflang alternates.
+  // hreflang alternates; `updated` is the newest day their Update log records.
   for (const guide of guides) {
-    const base = "https://orbi.build";
-    const href = guide.href;
-    const mirror = pathToHref(guide.mirrorOutput);
-    urls.push(`  <url>\n    <loc>${base}${href}</loc>\n    <xhtml:link rel="alternate" hreflang="en" href="${base}${guide.lang === "en" ? href : mirror}"/>\n    <xhtml:link rel="alternate" hreflang="zh-CN" href="${base}${guide.lang === "zh" ? href : mirror}"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${base}${guide.lang === "en" ? href : mirror}"/>\n  </url>`);
+    urls.push(entry(guide.href, guide.updated, alternates(guide.lang, guide.href, pathToHref(guide.mirrorOutput))));
   }
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n        xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join("\n")}\n</urlset>\n`;
 }
@@ -2070,6 +2125,12 @@ export async function buildPages(outDir, { contentDir = CONTENT_DIR, guidesDir =
       wrapCodeBlocks(renderPost(post, POST_TEMPLATE, seriesGuide, author), post.lang),
       author, post.lang, `content/blog/${post.source}`,
     ));
+    await writeFile(join(outDir, post.markdownOutput), renderMarkdownSource({
+      title: post.title,
+      date: post.date,
+      updated: post.updated,
+      body: post.rawBody,
+    }));
   }
   for (const guide of guides) {
     const out = join(outDir, guide.output);
@@ -2078,6 +2139,16 @@ export async function buildPages(outDir, { contentDir = CONTENT_DIR, guidesDir =
       wrapCodeBlocks(renderGuide(guide, GUIDE_TEMPLATE, posts, guidesData), guide.lang),
       author, guide.lang, `content/guides/${guide.source}`,
     ));
+    // Issue #1657: the guide's series markers become the same list in Markdown.
+    await writeFile(join(outDir, guide.markdownOutput), renderMarkdownSource({
+      title: guide.title,
+      date: guide.published,
+      updated: guide.updated,
+      body: guide.rawBody.replace(
+        /<!--@series:([A-Za-z0-9_-]+)-->/g,
+        (marker, series) => renderSeriesMarkdown(series, guide.lang, posts),
+      ),
+    }));
   }
   await writeFile(
     join(outDir, "sitemap.xml"),
