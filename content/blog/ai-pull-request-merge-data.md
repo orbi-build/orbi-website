@@ -5,7 +5,6 @@ summary: Data from 2,217 merged AI agent deliveries: 92% merged after one review
 lang: en
 author: Larry 🍀 Orbi
 image: /img/blog-ai-pull-request-merge-data-card.png
-review: pending
 ---
 
 People ask how often an AI coding agent's pull request gets merged without a
