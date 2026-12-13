@@ -210,12 +210,12 @@
 <td>Repositories, default model or harness, network policy, secret names, and an optional blueprint</td>
 </tr>
 <tr>
-<th scope="row"><code class="post-code--single">worker.md</code></th>
-<td>In <code class="post-code--single">workers/&lt;name&gt;/</code>, one agent per file: settings in front matter, its prompt in the body; exactly one is the <code class="post-code--single">foreman</code></td>
+<th scope="row">workers</th>
+<td><code class="post-code--single">workers/&lt;name&gt;/worker.md</code>: one agent per file: settings in front matter, its prompt in the body; exactly one is the <code class="post-code--single">foreman</code></td>
 </tr>
 <tr>
-<th scope="row"><code class="post-code--single">automation.md</code></th>
-<td>In <code class="post-code--single">automations/&lt;name&gt;/</code>: triggers (a repository event, a webhook or a cron schedule) and the prompt sent when one fires</td>
+<th scope="row">automations</th>
+<td><code class="post-code--single">automations/&lt;name&gt;/automation.md</code>: triggers (a repository event, a webhook or a cron schedule) and the prompt sent when one fires</td>
 </tr>
 <tr>
 <th scope="row">runners</th>
@@ -226,12 +226,12 @@
 <td>Shared <code class="post-code--single">SKILL.md</code> playbooks; authenticated inbound webhook sources</td>
 </tr>
 <tr>
-<th scope="row"><code class="post-code--single">scorer.md</code></th>
-<td>In <code class="post-code--single">scorers/&lt;slug&gt;/</code>: an LLM-as-a-judge rubric with labelled scores and a passing threshold</td>
+<th scope="row">scorers</th>
+<td><code class="post-code--single">scorers/&lt;slug&gt;/scorer.md</code>: an LLM-as-a-judge rubric with labelled scores and a passing threshold</td>
 </tr>
 <tr>
 <th scope="row">benchmarks</th>
-<td>In <code class="post-code--single">benchmarks/&lt;suite&gt;/</code>: tasks pinned to exact commit SHAs, replayed across model or harness configurations</td>
+<td><code class="post-code--single">benchmarks/&lt;suite&gt;/</code>: tasks pinned to exact commit SHAs, replayed across model or harness configurations</td>
 </tr>
 </tbody></table></div>
 <p>The blueprint is the workflow: stages, transitions between them, and human gates. Transitions are written in natural language. The <a href="https://github.com/warpdotdev/open-factory-spec/blob/a2e08ab586c0c962b19a74cec89781c8bd6f88fa/SPEC.md">spec</a> describes a <code class="post-code--single">when</code> condition as text the worker evaluates, so a model decides which edge to take. Harness is a free string: the schema lists <code class="post-code--single">oz</code>, <code class="post-code--single">claude-code</code>, <code class="post-code--single">codex</code>, <code class="post-code--single">gemini</code> and <code class="post-code--single">pi</code> as examples, and the <a href="https://docs.warp.dev/factories/harnesses/authentication/">Warp Factories harness docs</a> cover Claude Code, Codex and Pi.</p>
