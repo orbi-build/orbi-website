@@ -210,28 +210,28 @@
 <td>仓库列表、默认模型或执行框架、网络策略、密钥名，以及可选的流程图（blueprint）</td>
 </tr>
 <tr>
-<th scope="row"><code class="post-code--single">workers/&lt;name&gt;/worker.md</code></th>
-<td>一个文件一个代理：开头写设置，正文是它的提示词；必须恰好有一个总调度（<code class="post-code--single">foreman</code>）</td>
+<th scope="row"><code class="post-code--single">worker.md</code></th>
+<td>放在 <code class="post-code--single">workers/&lt;name&gt;/</code> 下，一个文件一个代理：开头写设置，正文是它的提示词；必须恰好有一个总调度（<code class="post-code--single">foreman</code>）</td>
 </tr>
 <tr>
-<th scope="row"><code class="post-code--single">automations/&lt;name&gt;/automation.md</code></th>
-<td>触发条件（仓库事件、网络回调或定时）和触发时发出的提示词</td>
+<th scope="row"><code class="post-code--single">automation.md</code></th>
+<td>放在 <code class="post-code--single">automations/&lt;name&gt;/</code> 下：触发条件（仓库事件、网络回调或定时）和触发时发出的提示词</td>
 </tr>
 <tr>
-<th scope="row"><code class="post-code--single">runners/&lt;name&gt;.yaml</code></th>
-<td>代理运行的 Linux、macOS 或 Windows 沙箱</td>
+<th scope="row">运行环境</th>
+<td><code class="post-code--single">runners/&lt;name&gt;.yaml</code>：代理运行的 Linux、macOS 或 Windows 沙箱</td>
 </tr>
 <tr>
 <th scope="row"><code class="post-code--single">skills/</code>、<code class="post-code--single">webhooks/</code></th>
 <td>共享的 <code class="post-code--single">SKILL.md</code> 操作手册；带鉴权的外部回调来源</td>
 </tr>
 <tr>
-<th scope="row"><code class="post-code--single">scorers/&lt;slug&gt;/scorer.md</code></th>
-<td>让模型当裁判的评分细则，带分档标签和及格线</td>
+<th scope="row"><code class="post-code--single">scorer.md</code></th>
+<td>放在 <code class="post-code--single">scorers/&lt;slug&gt;/</code> 下：让模型当裁判的评分细则，带分档标签和及格线</td>
 </tr>
 <tr>
-<th scope="row"><code class="post-code--single">benchmarks/&lt;suite&gt;/</code></th>
-<td>钉在具体提交号上的任务，用不同模型或执行框架重放对比</td>
+<th scope="row">基准测试</th>
+<td>放在 <code class="post-code--single">benchmarks/&lt;suite&gt;/</code> 下：钉在具体提交号上的任务，用不同模型或执行框架重放对比</td>
 </tr>
 </tbody></table></div>
 <p>流程图由三样东西组成：阶段、阶段之间的转移、人工关卡。转移条件用自然语言写，<a href="https://github.com/warpdotdev/open-factory-spec/blob/a2e08ab586c0c962b19a74cec89781c8bd6f88fa/SPEC.md">规范</a>把 <code class="post-code--single">when</code> 定义成交给代理判断的一句话，也就是由模型决定走哪条边。执行框架是一个自由字符串，结构定义里举的例子有 <code class="post-code--single">oz</code>、<code class="post-code--single">claude-code</code>、<code class="post-code--single">codex</code>、<code class="post-code--single">gemini</code> 和 <code class="post-code--single">pi</code>，<a href="https://docs.warp.dev/factories/harnesses/authentication/">Warp Factories 的文档</a>支持 Claude Code、Codex 和 Pi。</p>

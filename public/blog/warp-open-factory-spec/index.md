@@ -16,12 +16,12 @@ A factory is a directory with one required `factory.yaml`. The rest is optional:
 | File | What it holds |
 |---|---|
 | `factory.yaml` | Repositories, default model or harness, network policy, secret names, and an optional blueprint |
-| `workers/<name>/worker.md` | One agent per file: settings in front matter, its prompt in the body; exactly one is the `foreman` |
-| `automations/<name>/automation.md` | Triggers (a repository event, a webhook or a cron schedule) and the prompt sent when one fires |
-| `runners/<name>.yaml` | The Linux, macOS or Windows sandbox a worker runs in |
+| `worker.md` | In `workers/<name>/`, one agent per file: settings in front matter, its prompt in the body; exactly one is the `foreman` |
+| `automation.md` | In `automations/<name>/`: triggers (a repository event, a webhook or a cron schedule) and the prompt sent when one fires |
+| runners | `runners/<name>.yaml`: the Linux, macOS or Windows sandbox a worker runs in |
 | `skills/`, `webhooks/` | Shared `SKILL.md` playbooks; authenticated inbound webhook sources |
-| `scorers/<slug>/scorer.md` | An LLM-as-a-judge rubric with labelled scores and a passing threshold |
-| `benchmarks/<suite>/` | Tasks pinned to exact commit SHAs, replayed across model or harness configurations |
+| `scorer.md` | In `scorers/<slug>/`: an LLM-as-a-judge rubric with labelled scores and a passing threshold |
+| benchmarks | In `benchmarks/<suite>/`: tasks pinned to exact commit SHAs, replayed across model or harness configurations |
 
 The blueprint is the workflow: stages, transitions between them, and human gates. Transitions are written in natural language. The [spec](https://github.com/warpdotdev/open-factory-spec/blob/a2e08ab586c0c962b19a74cec89781c8bd6f88fa/SPEC.md) describes a `when` condition as text the worker evaluates, so a model decides which edge to take. Harness is a free string: the schema lists `oz`, `claude-code`, `codex`, `gemini` and `pi` as examples, and the [Warp Factories harness docs](https://docs.warp.dev/factories/harnesses/authentication/) cover Claude Code, Codex and Pi.
 
