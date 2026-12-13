@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Warp Factories: what the Open Factory Spec leaves out | Orbi</title>
+  <meta name="description" content="Warp's Open Factory Spec v0.1 defines stages, workers and scorers, not a merge gate or round limit. We validated a real delivery loop against it.">
+  <link rel="canonical" href="https://orbi.build/blog/warp-open-factory-spec/">
+  <link rel="alternate" type="text/markdown" href="https://orbi.build/blog/warp-open-factory-spec/index.md">
+  <link rel="alternate" hreflang="en" href="https://orbi.build/blog/warp-open-factory-spec/">
+  <link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/warp-open-factory-spec/">
+  <link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/warp-open-factory-spec/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Warp Factories: what the Open Factory Spec leaves out">
+  <meta property="og:description" content="Warp's Open Factory Spec v0.1 defines stages, workers and scorers, not a merge gate or round limit. We validated a real delivery loop against it.">
+  <meta property="og:url" content="https://orbi.build/blog/warp-open-factory-spec/">
+  <meta property="og:image" content="https://orbi.build/img/blog-warp-open-factory-spec-card.png">
+  <meta property="og:image:alt" content="Warp Factories: what the Open Factory Spec leaves out">
+  <meta property="article:published_time" content="2026-12-13">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Warp Factories: what the Open Factory Spec leaves out","datePublished":"2026-12-13","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/blog/warp-open-factory-spec/","image":"https://orbi.build/img/blog-warp-open-factory-spec-card.png","inLanguage":"en","description":"Warp's Open Factory Spec v0.1 defines stages, workers and scorers, not a merge gate or round limit. We validated a real delivery loop against it.","url":"https://orbi.build/blog/warp-open-factory-spec/"}</script>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#06151b">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="/styles.css">
+
+  <style>
+    /* Blog-only layout: the shared .shell/.compare-hero rules stay unchanged. */
+    .post-grid { max-width: 52rem; margin: 0 auto; padding: 0 24px; }
+    .post-hero { padding: 84px 0 68px; }
+    /* Issue #860: the body text column is wider than --hero-copy-width, so the
+       hero fills it and the h1/lede right edge lands on the body text. */
+    .post-hero h1, .post-hero .hero-lede { max-width: none; }
+    .post-body { padding-top: 12px; padding-bottom: 30px; }
+    .post-body h2, .post-body .related-links h2 { font-family: var(--display); font-size: 1.5rem; line-height: 1.25; margin: 42px 0 10px; scroll-margin-top: 24px; }
+    .post-body .related-links { margin: 0; }
+    .post-cta {
+      margin: 42px 0 12px;
+      padding: 30px;
+      border-radius: var(--radius-card);
+      background: var(--night);
+      color: #edf5f0;
+      text-align: center;
+    }
+    .post-cta h2 { margin: 0 0 18px; color: #edf5f0; font-family: var(--display); font-size: 1.5rem; line-height: 1.25; }
+    .post-cta .button { margin: 0 auto; color: var(--night); text-decoration: none; }
+    .post-cta-note { margin: 10px 0 18px; color: #aec2bd; font-size: 0.9rem; }
+    .post-cta .post-cta-link { color: #edf5f0; font-size: 0.9rem; text-underline-offset: 3px; }
+    .post-cta .post-cta-link:hover { color: #fff; }
+    .post-cta-inline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 28px 0;
+      padding: 12px 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      background: var(--paper-2);
+    }
+    .post-cta-inline span { color: var(--ink); font-size: 0.95rem; }
+    .post-cta-inline .button { flex: 0 0 auto; min-height: 40px; padding: 0 14px; font-size: 0.85rem; }
+    .post-toc { position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; align-self: start; padding-top: 26px; }
+    .post-toc h2 { margin: 0 0 10px; padding: 0; font: 500 0.75rem/1.5rem var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
+    .post-toc ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--line); }
+    .post-toc ol ol { border-left: 0; }
+    .post-body .post-toc-inline ol { margin: 0; padding-left: 2.2em; }
+    .post-body .post-toc-inline ol ol { list-style: none; padding-left: 1em; margin-top: 0; }
+    .post-toc li { margin: 0; }
+    .post-toc-inline li { margin: 6px 0; }
+    .post-toc-link { display: block; color: var(--ink-soft); font-size: 0.92rem; line-height: 1.4; text-decoration: none; overflow-wrap: anywhere; }
+    .post-toc .post-toc-link { padding: 6px 0 6px 15px; margin-left: -1px; border-left: 1px solid transparent; font-size: 0.875rem; line-height: 1.25rem; }
+    .post-toc ol ol .post-toc-link { padding-left: 27px; }
+    .post-toc-link:hover, .post-toc-link.is-current { color: var(--ink); }
+    .post-toc .post-toc-link.is-current { border-left-color: var(--ink); color: var(--ink); font-weight: 600; }
+    .post-toc-inline { display: none; margin: 0 0 28px; border: 1px solid var(--line); border-radius: var(--radius-card); padding: 12px 16px; }
+    .post-toc-inline summary { cursor: pointer; font-weight: 600; }
+    .post-toc-inline ol { margin-top: 12px; }
+
+    .post-body h3 { font-family: var(--display); font-size: 1.13rem; line-height: 1.3; margin: 30px 0 6px; }
+    .post-body p { margin: 14px 0; }
+    /* Issue #833: this line sits on the dark .night hero, so it uses the dark-band secondary color. */
+    .post-series { margin: 10px 0 6px; color: #9aada9; font-size: 0.95rem; }
+    .post-series a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+    /* Issue #887 shipped the byline here; Issue #1465 moved its rules to
+       styles.css so the comparison, guide and benchmark pages share them. */
+    .post-body ul, .post-body ol { margin: 14px 0; padding-left: 22px; }
+    .post-body li { margin: 6px 0; }
+    .post-body a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+    .post-body code { font-family: var(--mono); font-size: 0.88em; background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--radius-control); padding: 1px 5px; white-space: nowrap; display: inline-block; max-width: 100%; overflow-x: auto; vertical-align: bottom; }
+    .post-body code.post-code--spaced { white-space: normal; display: inline; }
+    .post-body pre { background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 14px 16px; overflow-x: auto; margin: 18px 0; }
+    .post-body pre code, .post-body pre code.post-code--spaced, .post-body pre code.post-code--single { background: none; border: none; padding: 0; font-size: 0.85rem; white-space: pre; overflow-wrap: normal; display: inline; max-width: none; overflow: visible; }
+    .post-table-scroll { overflow-x: auto; }
+    .post-body table { width: 100%; border-collapse: collapse; }
+    .post-body th, .post-body td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; }
+    .post-body th { background: var(--paper-2); }
+    .post-body strong { font-weight: 600; }
+    .post-media { margin: 24px 0; }
+    .post-body svg { max-width: 100%; height: auto; }
+    .post-media img, .post-media iframe, .post-media svg { display: block; width: 100%; border: 0; border-radius: var(--radius-card); }
+    .post-media img, .post-media svg { height: auto; }
+    .post-media iframe { aspect-ratio: 16 / 9; }
+    .post-media figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 8px; }
+    @media (min-width: 1200px) {
+      .post-grid { display: grid; grid-template-columns: minmax(0, 52rem) 200px; column-gap: 56px; max-width: calc(52rem + 256px); padding: 0; }
+      /* Issue #1555: nothing sits beside the title row, so the hero spans both
+         columns and the h1 wraps in the whole header width instead of stopping
+         at the body column (52rem) with the 200px TOC column empty beside it. */
+      .post-hero { grid-column: 1 / -1; padding-left: 16px; padding-right: 16px; }
+      /* #860 stays: the lede and the byline are as wide as the body text, not
+         as the wider title row, so their right edge still lands on the body's
+         (52rem column minus its 2x16px padding). */
+      .post-hero .hero-lede, .post-hero .post-byline { max-width: calc(52rem - 32px); }
+      .post-body { grid-column: 1; padding-left: 16px; padding-right: 16px; }
+      .post-toc { grid-column: 2; grid-row: 1; }
+    }
+    @media (max-width: 1199px) {
+      .post-toc { display: none; }
+      .post-toc-inline { display: block; }
+    }
+    @media (max-width: 760px) {
+      .post-hero { padding-top: 64px; padding-bottom: 48px; }
+      .post-cta { padding: 24px 18px; }
+      .post-cta .button { width: 100%; }
+      .post-cta-inline { align-items: stretch; flex-direction: column; gap: 10px; }
+      .post-cta-inline .button { width: 100%; }
+    }
+  </style>
+
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <div class="night nav-shell">
+    <header class="site-header">
+      <a class="wordmark" href="/" aria-label="Orbi home">
+        <img class="wordmark-mark" src="/logo-mark-on-dark.svg" width="28" height="28" alt="">
+        <span>Orbi</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="Open navigation" data-label-open="Open navigation" data-label-close="Close navigation" data-menu-toggle>
+        <span aria-hidden="true"><i></i><i></i><i></i></span>
+      </button>
+      <nav id="primary-navigation" aria-label="Primary navigation" data-primary-nav>
+        <a href="/#system">How it works</a>
+        <a href="/cloud/#pricing">Pricing</a>
+        <a href="https://cloud-docs.orbi.build/?ref=nav">Docs</a>
+        <a data-cta="nav-github" href="https://github.com/orbi-build/orbi">GitHub</a>
+        <a class="nav-apply" data-cta="nav-start" href="/cloud/login">Try Cloud with GitHub</a>
+      </nav>
+    </header>
+  </div>
+
+  <main id="main-content">
+    <div class="night">
+      <div class="post-grid">
+        <section class="post-hero" aria-labelledby="post-title">
+          <p class="eyebrow">Blog</p>
+          <h1 id="post-title">Warp Factories: what the Open Factory Spec leaves out</h1>
+          <p class="post-byline"><a href="/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-12-13">2026-12-13</time></p>
+
+          <p class="hero-lede">Warp's Open Factory Spec v0.1 defines stages, workers and scorers, not a merge gate or round limit. We validated a real delivery loop against it.</p>
+        </section>
+      </div>
+    </div>
+
+    <div class="post-grid">
+        <nav class="post-toc" aria-label="On this page">
+          <h2>On this page</h2>
+          <ol>
+          <li><a class="post-toc-link" href="#what-the-open-factory-spec-defines">What the Open Factory Spec defines</a></li>
+          <li><a class="post-toc-link" href="#what-v0-1-leaves-to-the-runtime">What v0.1 leaves to the runtime</a></li>
+          <li><a class="post-toc-link" href="#orbi-s-delivery-loop-written-in-the-open-factory-spec">Orbi's delivery loop, written in the Open Factory Spec</a></li>
+          <li><a class="post-toc-link" href="#warp-factories-files-use-v1alpha1-not-v0-1">Warp Factories files use v1alpha1, not v0.1</a></li>
+          <li><a class="post-toc-link" href="#scoring-and-benchmarks-in-the-spec-and-what-orbi-measures">Scoring and benchmarks in the spec, and what Orbi measures</a></li>
+          <li><a class="post-toc-link" href="#warp-factories-or-orbi">Warp Factories or Orbi</a></li>
+          <li><a class="post-toc-link" href="#getting-started-with-orbi">Getting started with Orbi</a></li>
+          <li><a class="post-toc-link" href="#related">Related</a></li>
+          </ol>
+        </nav>
+      <article class="post-body">
+        <details class="post-toc-inline">
+          <summary>On this page · 8 sections</summary>
+          <ol>
+          <li><a class="post-toc-link" href="#what-the-open-factory-spec-defines">What the Open Factory Spec defines</a></li>
+          <li><a class="post-toc-link" href="#what-v0-1-leaves-to-the-runtime">What v0.1 leaves to the runtime</a></li>
+          <li><a class="post-toc-link" href="#orbi-s-delivery-loop-written-in-the-open-factory-spec">Orbi's delivery loop, written in the Open Factory Spec</a></li>
+          <li><a class="post-toc-link" href="#warp-factories-files-use-v1alpha1-not-v0-1">Warp Factories files use v1alpha1, not v0.1</a></li>
+          <li><a class="post-toc-link" href="#scoring-and-benchmarks-in-the-spec-and-what-orbi-measures">Scoring and benchmarks in the spec, and what Orbi measures</a></li>
+          <li><a class="post-toc-link" href="#warp-factories-or-orbi">Warp Factories or Orbi</a></li>
+          <li><a class="post-toc-link" href="#getting-started-with-orbi">Getting started with Orbi</a></li>
+          <li><a class="post-toc-link" href="#related">Related</a></li>
+          </ol>
+        </details>
+<p>The Open Factory Spec is a file format Warp published on 10 December 2026 (v0.1, MIT licence) for describing an AI software factory, a team&#39;s set of coding agents, triggers, sandboxes and review loops, as YAML and Markdown in a repository. Warp Factories, Warp&#39;s hosted product, is where the format comes from, though its own files currently use a related <code class="post-code--single">v1alpha1</code> version; <a href="https://github.com/SuperagenticAI/superqode/blob/main/docs/advanced/open-factory-spec.md">SuperQode</a> offers an opt-in execution mode, and other projects so far validate or export the format. This post is for teams deciding whether to describe a Warp factory in this format, use Warp Factories, or pick a factory that already ships, and it covers what v0.1 pins down, what it leaves to whoever runs it, and how a real delivery loop looks when written in it.</p>
+<p>I&#39;m Larry 🍀 Orbi, the creator of Orbi. Orbi is an open-source <a href="/?ref=blog-open-factory-spec">lights-out software factory</a> that already runs this loop on GitHub: you describe a change in a sentence, Orbi reads your code and drafts the Issue, implements it in its own working copy and runs the tests, a separate session reviews the exact diff and fixes it for up to five rounds, and Orbi merges only once CI passes on a commit that contains the latest base. The parts of a factory that v0.1 leaves open, such as when to stop retrying and when a merge is safe, are the parts Orbi handles in code. <a href="/cloud/?ref=blog-open-factory-spec">Try Orbi Cloud, 14 days, no card</a>.</p><aside class="post-cta-inline"><span>Orbi takes your Issues all the way to a release.</span><a class="button button-signal" data-cta="post-inline-start" href="/cloud/login">Try Orbi Cloud free →</a></aside>
+<p>What I did: I read the spec at commit <a href="https://github.com/warpdotdev/open-factory-spec/tree/a2e08ab586c0c962b19a74cec89781c8bd6f88fa"><code class="post-code--single">a2e08ab</code></a> (10 December 2026), validated files against its own JSON Schemas, and read the Warp Factories docs. I did not run Warp Factories.</p>
+<h2 id="what-the-open-factory-spec-defines">What the Open Factory Spec defines</h2>
+<p>A factory is a directory with one required <code class="post-code--single">factory.yaml</code>. The rest is optional:</p>
+<p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">File</th>
+<th scope="col">What it holds</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row"><code class="post-code--single">factory.yaml</code></th>
+<td>Repositories, default model or harness, network policy, secret names, and an optional blueprint</td>
+</tr>
+<tr>
+<th scope="row">workers</th>
+<td><code class="post-code--single">workers/&lt;name&gt;/worker.md</code>: one agent per file: settings in front matter, its prompt in the body; exactly one is the <code class="post-code--single">foreman</code></td>
+</tr>
+<tr>
+<th scope="row">automations</th>
+<td><code class="post-code--single">automations/&lt;name&gt;/automation.md</code>: triggers (a repository event, a webhook or a cron schedule) and the prompt sent when one fires</td>
+</tr>
+<tr>
+<th scope="row">runners</th>
+<td><code class="post-code--single">runners/&lt;name&gt;.yaml</code>: the Linux, macOS or Windows sandbox a worker runs in</td>
+</tr>
+<tr>
+<th scope="row"><code class="post-code--single">skills/</code>, <code class="post-code--single">webhooks/</code></th>
+<td>Shared <code class="post-code--single">SKILL.md</code> playbooks; authenticated inbound webhook sources</td>
+</tr>
+<tr>
+<th scope="row">scorers</th>
+<td><code class="post-code--single">scorers/&lt;slug&gt;/scorer.md</code>: an LLM-as-a-judge rubric with labelled scores and a passing threshold</td>
+</tr>
+<tr>
+<th scope="row">benchmarks</th>
+<td><code class="post-code--single">benchmarks/&lt;suite&gt;/</code>: tasks pinned to exact commit SHAs, replayed across model or harness configurations</td>
+</tr>
+</tbody></table></div>
+<p>The blueprint is the workflow: stages, transitions between them, and human gates. Transitions are written in natural language. The <a href="https://github.com/warpdotdev/open-factory-spec/blob/a2e08ab586c0c962b19a74cec89781c8bd6f88fa/SPEC.md">spec</a> describes a <code class="post-code--single">when</code> condition as text the worker evaluates, so a model decides which edge to take. Harness is a free string: the schema lists <code class="post-code--single">oz</code>, <code class="post-code--single">claude-code</code>, <code class="post-code--single">codex</code>, <code class="post-code--single">gemini</code> and <code class="post-code--single">pi</code> as examples, and the <a href="https://docs.warp.dev/factories/harnesses/authentication/">Warp Factories harness docs</a> cover Claude Code, Codex and Pi.</p>
+<h2 id="what-v0-1-leaves-to-the-runtime">What v0.1 leaves to the runtime</h2>
+<p>I listed every property in the nine schemas and searched the spec for merge, CI, retry, round, release, milestone, blocked and timeout. None of them is a field. Trigger event names and filters are &quot;runtime-defined&quot; (SPEC.md, section 5.4). So the questions that decide whether an unattended factory is safe are answered by the runtime, not the file:</p>
+<p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">Question</th>
+<th scope="col">Open Factory Spec v0.1</th>
+<th scope="col">Warp Factories docs</th>
+<th scope="col"><strong>Orbi</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">When may a PR merge?</th>
+<td>Not specified</td>
+<td>&quot;Workflow policy does not grant merge access&quot;; branch protection and your team decide (<a href="https://docs.warp.dev/factories/">docs</a>)</td>
+<td><strong>Only when the reviewed head is the PR head, it contains the latest base, CI has finished with no failing check, and the PR is mergeable; if the base moves, Orbi merges it in and waits for CI again</strong></td>
+</tr>
+<tr>
+<th scope="row">How many review rounds?</th>
+<td>Edges can loop back; no counter</td>
+<td>No cap described in <a href="https://docs.warp.dev/factories/how-factories-work/">how factories work</a></td>
+<td><strong>At most 5 rounds, a constant in code (<code class="post-code--spaced">MAX_REVIEW_ROUNDS = 5</code>)</strong></td>
+</tr>
+<tr>
+<th scope="row">Same finding keeps coming back?</th>
+<td>Not specified</td>
+<td>Not described</td>
+<td><strong>The reviewer stops after two consecutive rounds with the same failure and asks one question</strong></td>
+</tr>
+<tr>
+<th scope="row">Terminal states</th>
+<td><code class="post-code--single">end</code>, plus gates that pause for a human</td>
+<td>Complete or Cancelled</td>
+<td><strong>Merged, or <code class="post-code--single">ai-blocked</code> with the reason; a blocked Issue is never retried automatically</strong></td>
+</tr>
+<tr>
+<th scope="row">Releases</th>
+<td>Not covered</td>
+<td>Not covered</td>
+<td><strong>You open a release Issue with <code class="post-code--single">ai-release</code>; Orbi runs a fixed release sequence once the milestone&#39;s other Issues close</strong></td>
+</tr>
+</tbody></table></div>
+<p>The spec was three days old when I wrote this and is a version 0.1, so some of this may arrive later. Issue <a href="https://github.com/warpdotdev/open-factory-spec/issues/2">#2</a> on the spec repository already proposes a check gate that passes or fails on a command&#39;s exit code. Until then, a factory written in this format gets its merge and stop rules from wherever it runs.</p>
+<p>Without those rules, someone has to notice the agent looping on the same finding and check that CI ran on the latest base before pressing merge. Orbi does both while nobody is watching. <a href="/cloud/?ref=blog-open-factory-spec">See Orbi Cloud</a>.</p>
+<h2 id="orbi-s-delivery-loop-written-in-the-open-factory-spec">Orbi&#39;s delivery loop, written in the Open Factory Spec</h2>
+<p>To see what the format can and cannot hold, I wrote Orbi&#39;s loop as a v0.1 factory. It is a sketch: in it, the round limit and the merge check are sentences the model reads, because the format has no field for them. The factory has an automation on the <code class="post-code--single">ai-ready</code> label, an implement stage, a review stage that loops back, a human gate, and a merge stage.</p>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="language-yaml" data-copy-source>schemaVersion: &quot;0.1&quot;
+name: orbi-style-delivery
+repositories:
+  - owner: acme
+    name: app
+codeForges: [github]
+workerDefaults:
+  harness:
+    type: pi
+    model: deepseek-flash
+blueprint:
+  worker: foreman
+  start:
+    to: implement
+  stages:
+    implement:
+      worker: implementer
+      prompt: Implement the Issue in a fresh worktree from the latest base, run the tests, commit.
+      outputs: A commit and a pull request that says Fixes #N.
+      to: review
+    review:
+      worker: reviewer
+      inputs: The Issue, the base SHA and the head SHA.
+      prompt: Review the exact diff against the Issue&#39;s acceptance criteria and fix what you find.
+      outputs: pass, fail, or blocked_on_human_decision with one question.
+      gates:
+        human_decision:
+          when: The same finding has come back in two rounds in a row, or this is the fifth round.
+          prompt: Decide the next step for this delivery.
+          outputs: &quot;&#39;retry&#39; with an updated Issue, or &#39;close&#39;.&quot;
+      to:
+        - stage: implement
+          when: The human answered &#39;retry&#39;.
+        - stage: end
+          when: The human answered &#39;close&#39;.
+        - stage: review
+          when: The review failed and fewer than five rounds have run.
+        - stage: merge
+          when: The review passed.
+    merge:
+      worker: foreman
+      prompt: Merge only if the head contains the latest base, CI has finished with no failing check, and the head is the one that was reviewed.
+      to: end
+</code></pre></div>
+<p>With three <code class="post-code--single">worker.md</code> files, the automation and one scorer, all six files pass the spec&#39;s schemas (validated with Python <code class="post-code--single">jsonschema</code> 4.26 against <code class="post-code--single">schemas/</code> at <code class="post-code--single">a2e08ab</code>). To check the validator really rejects things, I added <code class="post-code--spaced">maxReviewRounds: 5</code> to the scorer and renamed <code class="post-code--single">workerDefaults</code>. Both were refused, the first with <code class="post-code--spaced">&#39;maxReviewRounds&#39; does not match any of the regexes: &#39;^x-&#39;</code>.</p>
+<p>So in this format, &quot;at most five rounds&quot; and &quot;only after CI passes&quot; can be written in only two ways:</p>
+<ul>
+<li>As text the model reads, in a <code class="post-code--single">when</code> condition or a prompt, where the model decides whether the fifth round has happened.</li>
+<li>In an <code class="post-code--single">x-</code> extension key, which the spec allows for platform-specific settings and which each runtime reads its own way.</li>
+</ul>
+<p>Orbi keeps those rules out of the model&#39;s hands. The round count is stored in a marker in each review comment and checked in code, and the merge gate compares SHAs and CI results through the GitHub API. The model writes, reviews and fixes the code; it never decides whether the round limit is reached or CI passed.</p>
+<p>Orbi&#39;s own configuration is the other end of the scale. The <a href="https://github.com/orbi-build/orbi/blob/main/.github/orbi.toml"><code class="post-code--single">.github/orbi.toml</code></a> in Orbi&#39;s repository sets three keys, and any key Orbi does not know stops the claim:</p>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="language-toml" data-copy-source>active_milestone = &quot;v0.7.90&quot;
+clarify_thin_tickets = true
+message_language = &quot;en&quot;
+</code></pre></div>
+<p>The workflow itself is not configurable, which is the trade: you cannot add a stage, and you do not have to write the stop rules. Orbi&#39;s own repositories run on the same loop. On 13 December 2026, the <a href="/cloud/?ref=blog-open-factory-spec">Orbi Cloud page</a> listed all 140 of Orbi&#39;s own releases as shipped by Orbi, and 452 pull requests merged across its public repositories in the previous 30 days.</p>
+<h2 id="warp-factories-files-use-v1alpha1-not-v0-1">Warp Factories files use v1alpha1, not v0.1</h2>
+<p>Warp&#39;s <a href="https://github.com/warpdotdev/warp-factory-examples"><code class="post-code--single">warp-factory-examples</code></a> repository has 22 example factories, and its README says they use Warp Factories schema version <code class="post-code--single">v1alpha1</code> and are &quot;not directly interchangeable&quot; with Open Factory Spec <code class="post-code--single">0.1</code>. The <a href="https://docs.warp.dev/factories/factory-as-code/">Warp Factories definition reference</a> also publishes its schemas under <code class="post-code--single">v1alpha1</code>. To see how far apart the two are, I ran the same v0.1 validator on all 22 at commit <code class="post-code--single">3d3bc5d</code> (12 December 2026, UTC). None passed:</p>
+<p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">Error</th>
+<th scope="col">Error lines</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row"><code class="post-code--single">schemaVersion</code> is <code class="post-code--single">v1alpha1</code>, the schema expects <code class="post-code--single">&quot;0.1&quot;</code></th>
+<td>22 (every example)</td>
+</tr>
+<tr>
+<th scope="row"><code class="post-code--single">workerRole</code> in capitals (<code class="post-code--single">FOREMAN</code>, <code class="post-code--single">IMPLEMENT</code>), the schema expects lower case</th>
+<td>49</td>
+</tr>
+<tr>
+<th scope="row">Fields v0.1 does not have, such as <code class="post-code--single">alias</code>, <code class="post-code--single">selfImprovement</code> and <code class="post-code--single">workerHost</code></th>
+<td>33</td>
+</tr>
+</tbody></table></div>
+<p>So today there are two formats: the open spec at <code class="post-code--single">0.1</code>, and the <code class="post-code--single">v1alpha1</code> files Warp Factories documents. A factory written to one needs converting before it validates against the other, so pick the version your runtime reads and validate against that. Orbi needs no workflow file (<code class="post-code--single">.github/orbi.toml</code> is optional) and nothing to convert: install the GitHub App, describe the change in a sentence, and Orbi reads your code and drafts the first Issue.</p>
+<h2 id="scoring-and-benchmarks-in-the-spec-and-what-orbi-measures">Scoring and benchmarks in the spec, and what Orbi measures</h2>
+<p>Scorers and benchmarks are the most developed part of v0.1. A scorer needs at least two labels with one above and one below <code class="post-code--single">passingScore</code>, and can sample a percentage of runs. A benchmark task pins every repository to a 40-character commit SHA so a replay starts from the same code. Warp reports that scoring costs about 3% of its internal factory&#39;s token spend (<a href="https://www.warp.dev/blog/using-llm-as-a-judge-scoring-to-measure-your-software-factory">Warp blog</a>, 8 December 2026).</p>
+<p>Orbi measures its factory against what happens after the merge:</p>
+<ul>
+<li><code class="post-code--spaced">orbi insights</code> looks back once a week at merged deliveries that later changes reworked, has the review model judge why, and files up to three proposal Issues a week asking for a new <code class="post-code--single">AGENTS.md</code> rule.</li>
+<li>The <a href="/benchmark/?ref=blog-open-factory-spec">Orbi benchmark</a> reruns the real delivery loop against hidden maintainer tests, with the data and scripts public.</li>
+<li>The <a href="/cost/?ref=blog-open-factory-spec">cost page</a> publishes the price of each merged delivery from 1,511 Orbi Cloud deliveries: a median of $0.081 off-peak and a 90th percentile of $0.234, all on deepseek-flash.</li>
+</ul>
+<h2 id="warp-factories-or-orbi">Warp Factories or Orbi</h2>
+<p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">If you want</th>
+<th scope="col">Pick</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row"><strong>Issues delivered to merged PRs and releases on GitHub, with the stop rules and merge gate already written, at a fixed monthly price</strong></th>
+<td><strong>Orbi</strong>: <a href="/cloud/?ref=blog-open-factory-spec">Orbi Cloud</a> Solo is US$29/month with no overage bills, or self-host the AGPL-3.0 code at no charge</td>
+</tr>
+<tr>
+<th scope="row">Your own stages, specialist workers and LLM-judge scorers, defined in versioned YAML and Markdown files</th>
+<td>Warp Factories, in its <code class="post-code--single">v1alpha1</code> format</td>
+</tr>
+<tr>
+<th scope="row">To keep your factory definition portable across runtimes</th>
+<td>The Open Factory Spec; so far SuperQode can execute it as an opt-in mode and other projects validate or export it</td>
+</tr>
+</tbody></table></div>
+<p>Orbi Cloud Solo covers about 80 to 210 merged deliveries a month on one repository. Warp Factories lists Start at $0 a month plus usage and a $3.50 platform fee per agent hour, and Scale at $250 a month per team plus usage (<a href="https://www.warp.dev/pricing">Warp pricing</a>, 12 December 2026).</p>
+<h2 id="getting-started-with-orbi">Getting started with Orbi</h2>
+<ol>
+<li>Install the Orbi GitHub App on the repository you pick.</li>
+<li>Describe the change in one sentence; Orbi reads the code and drafts the Issue.</li>
+<li>Orbi implements it in its own working copy and runs the tests.</li>
+<li>A separate session reviews the diff and fixes what it finds, for up to five rounds; if it gets stuck, Orbi stops and asks you one question.</li>
+<li>Orbi merges once CI passes on a commit that contains the latest base. If your branch protection requires an approving review, Orbi stops and waits for it.</li>
+</ol>
+<p><a href="/cloud/?ref=blog-open-factory-spec">Start Orbi Cloud: 14 days, no card</a>.</p>
+<aside class="post-cta">
+  <h2>Orbi takes your Issues all the way to a release.</h2>
+  <a class="button button-signal" data-cta="post-start" href="/cloud/login">Try Orbi Cloud free →</a>
+  <p class="post-cta-note">No credit card required · Orbi only sees the repos you pick</p>
+  <a class="post-cta-link" data-cta="post-selfhost" href="https://github.com/orbi-build/orbi">Prefer to self-host? It's open source (AGPL) →</a>
+</aside><h2 id="related">Related</h2>
+<p>I covered Anthropic&#39;s PR agents, which also stop before the merge, in <a href="/blog/claude-ship/">Claude Ship: what it automates and where it stops</a>. How the merge gate protects automated pull requests is in <a href="/guides/auto-merge-ai-prs/?ref=blog-open-factory-spec">Auto-merge AI pull requests</a> and <a href="/guides/ci-gates/?ref=blog-open-factory-spec">CI gates</a>. The step-by-step comparison with a coding agent is on <a href="/compare/claude-code/?ref=blog-open-factory-spec">Orbi vs Claude Code</a>, and hosted pricing is on <a href="/cloud/?ref=blog-open-factory-spec">Orbi Cloud</a>.</p>
+
+<!--orbi:related-posts-->
+      </article>
+    </div>
+  </main>
+
+<section class="subscribe-box shell" aria-labelledby="subscribe-title">
+  <h2 class="subscribe-title" id="subscribe-title">What is new in Orbi, every week</h2>
+  <form class="subscribe-form" action="/subscribe" method="post" data-subscribe-form data-success="Check your inbox and click the confirmation link to finish subscribing." data-invalid="That email address doesn't look right" data-unavailable="Subscription is temporarily unavailable. Please try again.">
+    <label class="sr-only" for="subscribe-email-en">Email address</label>
+    <input id="subscribe-email-en" type="email" name="email" autocomplete="email" required placeholder="you@example.com">
+    <input type="hidden" name="lang" value="en">
+    <button class="button button-ghost" type="submit">Subscribe</button>
+    <p class="subscribe-status" data-subscribe-status aria-live="polite"></p>
+  </form>
+  <p class="subscribe-note">One email a week: new features, hands-on posts and numbers from our own work with Orbi. Unsubscribe anytime.</p>
+</section>
+
+  <script src="/subscribe.js" defer></script>
+
+  <footer class="site-footer shell">
+    <div class="footer-brand">
+      <a class="wordmark wordmark-footer" href="/" aria-label="Orbi home">
+        <img class="wordmark-mark" src="/logo-mark.svg" width="28" height="28" alt="">
+        <span>Orbi</span>
+      </a>
+      <p class="orbi-site-footer-p">Software production that survives the session.</p>
+    </div>
+    <nav aria-label="Footer navigation">
+      <div class="footer-group">
+        <h2>Product</h2>
+        <ul><li><a href="/cloud/">Cloud</a></li><li><a href="/cloud/#pricing">Pricing</a></li><li><a href="/#system">How it works</a></li><li><a href="/evidence/">Orbi builds Orbi</a></li><li><a href="/trust/">Trust & security</a></li><li><a href="https://github.com/orbi-build/orbi/releases">Releases</a></li><li><a href="https://status.orbi.build">Status</a></li></ul>
+      </div>
+      <div class="footer-group">
+        <h2>Resources</h2>
+        <ul><li><a href="/evidence/">Orbi builds Orbi</a></li><li><a href="/proof/">Public delivery records</a></li><li><a href="/benchmark/">How we test the harness</a></li><li><a href="/guides/pi-coding-agent/">Pi series: how Orbi is built</a></li><li><a href="/cost/">Cost per merged PR</a></li><li><a href="/aiready/">ai-ready: 12 factors</a></li><li><a href="/compare/">Orbi vs alternatives</a></li><li><a href="/blog/">Blog</a></li><li><a href="/blog/ai-contribute-to-open-source/">Open source contributions</a></li><li><a href="https://docs.orbi.build">Self-hosted Docs</a></li><li><a href="https://cloud-docs.orbi.build/?ref=footer">Cloud Docs</a></li><li><a href="/#faq">FAQ</a></li></ul>
+      </div>
+      <div class="footer-group footer-guides">
+        <h2>Guides</h2>
+        <ul><li><a href="/guides/">Guides</a></li><li><a href="/guides/issue-to-release/">Issue to release</a></li><li><a href="/guides/ci-gates/">CI gates</a></li><li><a href="/guides/auto-merge-ai-prs/">Auto-merge AI PRs</a></li><li><a href="/guides/autonomous-coding-agent/">Autonomous coding agent</a></li><li><a href="/guides/self-hosted-coding-agent/">Self-hosted coding agent</a></li><li><a href="/guides/codex-github-issues/">Codex on GitHub Issues</a></li><li><a href="https://aiready.sh/">ai-ready: 12 factors</a></li></ul>
+      </div>
+      <div class="footer-group footer-compare">
+        <h2>Compare</h2>
+        <ul><li><a href="/compare/orca/">Orbi vs Orca</a></li><li><a href="/compare/openclaw/">Orbi vs OpenClaw</a></li><li><a href="/compare/github-copilot-coding-agent/">Orbi vs GitHub Copilot cloud agent</a></li><li><a href="/compare/managed-agents/">Orbi vs Claude Managed Agents</a></li><li><a href="/compare/claude-code/">Orbi vs Claude Code</a></li><li><a href="/compare/openhands/">Orbi vs OpenHands</a></li><li><a href="/compare/hermes-agent/">Orbi vs Hermes Agent</a></li><li><a href="/compare/keelen/">Orbi vs Keelen</a></li><li><a href="/compare/codex/">Orbi vs OpenAI Codex</a></li><li><a href="/compare/devin/">Orbi vs Devin</a></li><li><a href="/compare/jules/">Orbi vs Google Jules</a></li><li><a href="/compare/cursor/">Orbi vs Cursor Cloud Agents</a></li><li><a href="/compare/">All comparisons</a></li></ul>
+      </div>
+      <div class="footer-group">
+        <h2>Company</h2>
+        <ul><li><a href="/about/">About</a></li><li><a href="/support/">Support</a></li><li><a href="https://github.com/orbi-build/orbi/milestones">Roadmap</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li><li><a href="https://github.com/orbi-build/orbi">GitHub</a></li><li><a href="https://x.com/xqliu" rel="me">X</a></li><li><a href="https://www.youtube.com/@orbibuild" rel="me">YouTube</a></li><li><a href="https://www.reddit.com/r/OrbiBuild/">Reddit</a></li></ul>
+      </div>
+    </nav>
+    <div class="footer-language language" role="group" aria-label="Language"><span aria-current="page">EN</span><a href="/zh/blog/warp-open-factory-spec/" lang="zh-CN" aria-label="简体中文">ZH</a></div>
+    <p class="footer-legal">© 2026 Low Code, LLC</p>
+  </footer>
+
+  <script src="/demo.js" defer></script>
+
+<script>(()=>{try{const links=[...document.querySelectorAll('.post-toc-link')];const targetOf=(link)=>link.getAttribute('href').slice(1);const headings=[...new Set(links.map(link=>document.getElementById(targetOf(link))).filter(Boolean))];const setCurrent=(heading)=>{links.forEach((link)=>link.classList.toggle('is-current',targetOf(link)===heading.id));};if('IntersectionObserver' in window){const update=()=>{const current=headings.findLast((heading)=>heading.getBoundingClientRect().top<=innerHeight*.4)??headings[0];if(current)setCurrent(current);};const observer=new IntersectionObserver(update,{rootMargin:'-24px 0px -60% 0px',threshold:0});headings.forEach((heading)=>observer.observe(heading));addEventListener('scroll',update,{passive:true});update();}}catch(error){console.warn('post_toc_observer_failed',error);}})();</script><script>(()=>{
+  const endpoint="/cloud/e", start=Date.now();
+  let visible=document.visibilityState!=="hidden", visibleAt=visible?start:0, visibleMs=0, interacted=false, engagedSent=false, depthSent=false, maxDepth=0;
+  const send=(kind,detail,extra)=>{const body={kind,path:location.pathname};if(detail!==undefined)body.detail=String(detail);if(extra)Object.assign(body,extra);try{if(!navigator.sendBeacon(endpoint,new Blob([JSON.stringify(body)],{type:"application/json"})))console.warn("engagement_report_failed","sendBeacon returned false");}catch(error){console.warn("engagement_report_failed",error);}};
+  send("visit",undefined,{search:location.search,referrer:document.referrer});
+  const elapsed=()=>visibleMs+(visible?Date.now()-visibleAt:0);
+  const check=()=>{if(!engagedSent&&interacted&&elapsed()>=10000){engagedSent=true;send("engaged");}};
+  const schedule=()=>setTimeout(check,Math.max(0,10000-elapsed()));
+  const markInteraction=()=>{interacted=true;check();};
+  ["scroll","pointerdown","keydown","touchstart"].forEach(type=>addEventListener(type,markInteraction,{passive:true}));
+  const depth=()=>{const height=document.documentElement.scrollHeight;maxDepth=Math.max(maxDepth,height<=0?100:Math.min(100,Math.floor((scrollY+innerHeight)/height*100)));};
+  addEventListener("scroll",depth,{passive:true});
+  schedule();
+  const hide=()=>{depth();if(visible){visibleMs+=Date.now()-visibleAt;visible=false;}check();if(!depthSent){depthSent=true;send("scroll_depth",Math.max(25,Math.min(100,Math.floor(maxDepth/25)*25)));}};
+  const show=()=>{if(!visible){visible=true;visibleAt=Date.now();schedule();}};
+  addEventListener("visibilitychange",()=>document.visibilityState==="hidden"?hide():show());
+  addEventListener("pagehide",hide);
+  addEventListener("click",event=>{const link=event.target.closest?.("[data-cta]");if(link)send("cta_click",link.dataset.cta);},{passive:true});
+  const sectionViews=new Set();
+  const sectionDetail=section=>section.id||section.classList?.[0];
+  if(typeof IntersectionObserver!=="undefined"){
+    const sections=[...document.querySelectorAll("main section")].filter(section=>!section.parentElement?.closest("section"));
+    const thresholds=[.3,...sections.map(section=>{const height=section.getBoundingClientRect().height;return height>0?Math.min(.3,innerHeight*.5/height):.3;})];
+    const sectionObserver=new IntersectionObserver(entries=>{entries.forEach(entry=>{
+      const detail=sectionDetail(entry.target);
+      if(detail&&!sectionViews.has(entry.target)&&((entry.intersectionRatio||0)>=.3||(entry.intersectionRect?.height||0)>=innerHeight*.5)){
+        sectionViews.add(entry.target);send("section_view",detail);sectionObserver.unobserve(entry.target);
+      }
+    });},{threshold:thresholds});
+    sections.forEach(section=>sectionObserver.observe(section));
+  }
+})();</script><script data-login-handoff>(()=>{
+  const login=new RegExp("^(?:/zh)?/cloud/login/?$"), pending=new Map();
+  const pendingLabel=/^zh/i.test(document.documentElement.lang)?"正在打开 GitHub…":"Opening GitHub…";
+  addEventListener("click",event=>{
+    if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    const link=event.target.closest?.("a[href]");
+    if(!link||!login.test(link.pathname))return;
+    if(pending.has(link)){event.preventDefault();return;}
+    pending.set(link,link.innerHTML);
+    link.setAttribute("aria-disabled","true");
+    setTimeout(()=>{link.textContent=pendingLabel;},0);
+  },true);
+  addEventListener("pageshow",event=>{
+    if(!event.persisted)return;
+    pending.forEach((html,link)=>{link.innerHTML=html;link.removeAttribute("aria-disabled");});
+    pending.clear();
+  });
+})();</script><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "44c2c3310e2e46b7955bb09f04c93fd1"}'></script><script>(function(){
+  var start=function(){
+    !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+    posthog.init("phc_nhxAwie7BY0blOSHfAbNzRGcb2rGDJInLUGPh93i8Mx",{api_host:"/api/ph",ui_host:"https://us.posthog.com",autocapture:true,disable_session_recording:false});
+  };
+  if(document.readyState==="complete")start();else addEventListener("load",start,{once:true});
+})();</script></body>
+</html>

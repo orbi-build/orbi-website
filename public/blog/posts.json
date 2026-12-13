@@ -1,5 +1,13 @@
 [
   {
+    "slug": "warp-open-factory-spec",
+    "title": "Warp Factories: what the Open Factory Spec leaves out",
+    "summary": "Warp's Open Factory Spec v0.1 defines stages, workers and scorers, not a merge gate or round limit. We validated a real delivery loop against it.",
+    "zhSlug": "warp-open-factory-spec",
+    "zhTitle": "Warp 的 Open Factory Spec 没管合并门禁和评审轮数",
+    "related": []
+  },
+  {
     "slug": "ai-pull-request-merge-data",
     "title": "How often AI agent PRs merge without human changes",
     "summary": "Data from 2,217 merged AI agent deliveries: 92% merged after one review round, and a second round was usually CI stopping the merge, not the reviewer.",
