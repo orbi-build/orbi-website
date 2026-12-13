@@ -16,12 +16,12 @@ Open Factory Spec 是 Warp 在 2026 年 12 月 10 日发布的一种文件格式
 | 文件 | 放什么 |
 |---|---|
 | `factory.yaml` | 仓库列表、默认模型或执行框架、网络策略、密钥名，以及可选的流程图（blueprint） |
-| `workers/<name>/worker.md` | 一个文件一个代理：开头写设置，正文是它的提示词；必须恰好有一个总调度（`foreman`） |
-| `automations/<name>/automation.md` | 触发条件（仓库事件、网络回调或定时）和触发时发出的提示词 |
-| `runners/<name>.yaml` | 代理运行的 Linux、macOS 或 Windows 沙箱 |
+| `worker.md` | 放在 `workers/<name>/` 下，一个文件一个代理：开头写设置，正文是它的提示词；必须恰好有一个总调度（`foreman`） |
+| `automation.md` | 放在 `automations/<name>/` 下：触发条件（仓库事件、网络回调或定时）和触发时发出的提示词 |
+| 运行环境 | `runners/<name>.yaml`：代理运行的 Linux、macOS 或 Windows 沙箱 |
 | `skills/`、`webhooks/` | 共享的 `SKILL.md` 操作手册；带鉴权的外部回调来源 |
-| `scorers/<slug>/scorer.md` | 让模型当裁判的评分细则，带分档标签和及格线 |
-| `benchmarks/<suite>/` | 钉在具体提交号上的任务，用不同模型或执行框架重放对比 |
+| `scorer.md` | 放在 `scorers/<slug>/` 下：让模型当裁判的评分细则，带分档标签和及格线 |
+| 基准测试 | 放在 `benchmarks/<suite>/` 下：钉在具体提交号上的任务，用不同模型或执行框架重放对比 |
 
 流程图由三样东西组成：阶段、阶段之间的转移、人工关卡。转移条件用自然语言写，[规范](https://github.com/warpdotdev/open-factory-spec/blob/a2e08ab586c0c962b19a74cec89781c8bd6f88fa/SPEC.md)把 `when` 定义成交给代理判断的一句话，也就是由模型决定走哪条边。执行框架是一个自由字符串，结构定义里举的例子有 `oz`、`claude-code`、`codex`、`gemini` 和 `pi`，[Warp Factories 的文档](https://docs.warp.dev/factories/harnesses/authentication/)支持 Claude Code、Codex 和 Pi。
 

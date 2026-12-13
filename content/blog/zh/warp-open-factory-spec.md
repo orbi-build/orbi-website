@@ -6,7 +6,6 @@ lang: zh
 author: Larry 🍀 Orbi
 image: /img/blog-warp-open-factory-spec-card.png
 mirror: warp-open-factory-spec
-review: pending
 ---
 
 Open Factory Spec 是 Warp 在 2026 年 12 月 10 日发布的一种文件格式（v0.1，MIT 许可），用 YAML 和 Markdown 把一座「AI 软件工厂」写进代码仓库：团队有哪些编程代理、什么事件触发它们、跑在什么沙箱里、怎么评审。这种格式出自 Warp 自家的托管产品 Warp Factories，不过 Warp Factories 自己的文件目前用的是相近的 `v1alpha1` 版本；[SuperQode](https://github.com/SuperagenticAI/superqode/blob/main/docs/advanced/open-factory-spec.md) 提供可选的执行模式，其他项目目前只做校验或导出。这篇写给正在考虑「用这种格式描述自己的工厂、上 Warp Factories，还是直接用一个现成能跑的工厂」的团队：v0.1 规定了什么、把什么留给了运行方，以及一条真实的交付流程写成这种格式是什么样子。
@@ -22,12 +21,12 @@ Open Factory Spec 是 Warp 在 2026 年 12 月 10 日发布的一种文件格式
 | 文件 | 放什么 |
 |---|---|
 | `factory.yaml` | 仓库列表、默认模型或执行框架、网络策略、密钥名，以及可选的流程图（blueprint） |
-| `workers/<name>/worker.md` | 一个文件一个代理：开头写设置，正文是它的提示词；必须恰好有一个总调度（`foreman`） |
-| `automations/<name>/automation.md` | 触发条件（仓库事件、网络回调或定时）和触发时发出的提示词 |
-| `runners/<name>.yaml` | 代理运行的 Linux、macOS 或 Windows 沙箱 |
+| `worker.md` | 放在 `workers/<name>/` 下，一个文件一个代理：开头写设置，正文是它的提示词；必须恰好有一个总调度（`foreman`） |
+| `automation.md` | 放在 `automations/<name>/` 下：触发条件（仓库事件、网络回调或定时）和触发时发出的提示词 |
+| 运行环境 | `runners/<name>.yaml`：代理运行的 Linux、macOS 或 Windows 沙箱 |
 | `skills/`、`webhooks/` | 共享的 `SKILL.md` 操作手册；带鉴权的外部回调来源 |
-| `scorers/<slug>/scorer.md` | 让模型当裁判的评分细则，带分档标签和及格线 |
-| `benchmarks/<suite>/` | 钉在具体提交号上的任务，用不同模型或执行框架重放对比 |
+| `scorer.md` | 放在 `scorers/<slug>/` 下：让模型当裁判的评分细则，带分档标签和及格线 |
+| 基准测试 | 放在 `benchmarks/<suite>/` 下：钉在具体提交号上的任务，用不同模型或执行框架重放对比 |
 
 流程图由三样东西组成：阶段、阶段之间的转移、人工关卡。转移条件用自然语言写，[规范](https://github.com/warpdotdev/open-factory-spec/blob/a2e08ab586c0c962b19a74cec89781c8bd6f88fa/SPEC.md)把 `when` 定义成交给代理判断的一句话，也就是由模型决定走哪条边。执行框架是一个自由字符串，结构定义里举的例子有 `oz`、`claude-code`、`codex`、`gemini` 和 `pi`，[Warp Factories 的文档](https://docs.warp.dev/factories/harnesses/authentication/)支持 Claude Code、Codex 和 Pi。
 
