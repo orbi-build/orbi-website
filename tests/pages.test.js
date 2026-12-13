@@ -2157,6 +2157,38 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1679: whatstrending.ai accepted Orbi's free submission on 2026-12-13
+  // and hands out the badge below from its submit flow; the listing goes live
+  // once the badge is on the site. The snippet carries no rel at all: that is
+  // what makes the backlink dofollow, and it keeps the anchor identical to the
+  // official snippet (adding nofollow/ugc/sponsored would break the check).
+  // The row renders on the two language homes only (Issue #1466), which is
+  // exactly the page set they check.
+  it("carries the whatstrending.ai badge in the footer badge row, on en and zh (Issue #1679)", () => {
+    const badgeHref = "https://whatstrending.ai/apps#app-156";
+    const badge = `<a href="${badgeHref}"><img src="https://whatstrending.ai/badge/app/156.svg" alt="Listed on whatstrending.ai" width="196" height="40"></a>`;
+    for (const output of ["index.html", "zh/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      const occurrences = footer.split(badge).length - 1;
+      expect(occurrences, `${output}: the whatstrending.ai badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, badgeHref);
+      // The official snippet carries no rel at all: that is what makes it
+      // dofollow, and it keeps the anchor identical to the vendor's snippet.
+      expect(tag, `${output}: the whatstrending.ai backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the badge must keep the official anchor attributes`)
+        .toBe(badge.slice(0, badge.indexOf(">") + 1));
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(track, `${output}: the badge belongs in the badge track`).toContain(badge);
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no badge-row backlink`)
+        .not.toContain("whatstrending.ai");
+    }
+  });
+
   // Issue #1466: the directory badge row stays on the two language homes, so the
   // remaining pages pay no backlink to any directory. The assertion derives the
   // row's links from the shipped home footers — never a hand-kept page list — and
