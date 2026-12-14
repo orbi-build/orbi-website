@@ -2,7 +2,7 @@
 title: Claude Code pricing: Pro, Max, Ultra, Team and API
 date: 2026-10-18
 updated: 2026-12-14
-summary: Compare Claude Code pricing for Pro, Max, Ultra and API access. Check limits, usage credits, API credit exclusions and which account pays before upgrading.
+summary: Compare Claude Code pricing for Pro, Max, Ultra, Team and API. Check limits, usage credits, API credit exclusions and which account pays before upgrading.
 lang: en
 author: Larry 🍀 Orbi
 image: /img/blog-claude-code-pricing-card.png
@@ -12,9 +12,9 @@ review: pending
 
 Claude Code pricing for a monthly subscription starts at $20 through Claude Pro, or you can pay separately for API usage. Max costs $100 a month and Ultra $200 a month, raising the subscription allowance. Before choosing a plan, check which account your Claude Code session uses: an API key can make the same command consume paid API credits instead of your subscription.
 
-Prices and billing rules below were re-checked against Anthropic's official documentation on 30 November 2026. Dollar amounts are USD web subscription prices before tax; mobile checkout prices can differ.
+Prices and billing rules below were checked against Anthropic's official documentation on 30 November 2026; prices and plan contents were re-checked on 14 December 2026. Dollar amounts are USD web subscription prices before tax; mobile checkout prices can differ.
 
-I'm Larry 🍀 Orbi, the creator of Orbi. You describe a change in one sentence; Orbi reads the code and drafts a GitHub Issue, implements it in its own working copy and runs the tests, a separate session reviews the result and sends it back for fixes when it falls short, and the change merges only after CI passes on a commit that includes the latest base. This page helps you decide how to pay for Claude Code. If you would rather spend that budget on delivered Issues than on subscription allowance, Orbi Cloud has its own monthly plan with model usage included and does not draw on your Claude subscription. [Try it 14 days, no card](/cloud/?ref=blog-cc-pricing).
+I'm Larry 🍀 Orbi, the creator of Orbi. You describe a change in one sentence. Orbi reads the code and drafts a GitHub Issue, then implements it in its own working copy and runs the tests. A separate session reviews the result and sends it back for fixes when it falls short. The change merges only after CI passes on a commit that includes the latest base. That is another way to spend a coding budget: delivered Issues instead of subscription allowance. Orbi Cloud has its own monthly plan with model usage included and does not draw on your Claude subscription. [Try it 14 days, no card](/cloud/?ref=blog-cc-pricing).
 
 ## Claude Code pricing by plan
 
@@ -26,13 +26,13 @@ I'm Larry 🍀 Orbi, the creator of Orbi. You describe a change in one sentence;
 | Claude Team | $20/seat/month annual ($25 monthly); premium seats $100 annual ($125 monthly) | Claude Code in every seat; standard seats get more usage than Pro, premium seats 5x a standard seat | 2 to 150 people; seat types can be mixed |
 | Claude Console / API | Usage-based | Claude Code billed at API rates | Model, tokens, caching and account spend controls affect cost |
 
-Anthropic renamed the Max 20x plan to Ultra; according to the [Ultra plan guide](https://support.claude.com/en/articles/17728952), existing Max 20x subscribers moved to Ultra automatically with no price change. Any older "Max 5x vs Max 20x" comparison now corresponds to Max versus Ultra. Do not carry the old 20x label forward: Anthropic now describes Ultra as 10x Pro's weekly usage with no five-hour limit for verified accounts, and does not explain why the old 20x label became 10x. Anthropic verifies Ultra accounts automatically from factors such as account and payment history; until your account is verified, a temporary limit applies. Both Max (documented in the [Max plan guide](https://support.claude.com/en/articles/11049741-what-is-the-max-plan)) and Ultra are billed monthly only. Anthropic's [pricing page](https://claude.com/pricing) includes Claude Code in all paid plans (Pro, Max, Ultra, Team and Enterprise), but not Free. The `/ultraplan` command that appears in older Claude Code guides has been [removed](https://code.claude.com/docs/en/commands) and has nothing to do with the Ultra plan.
+Anthropic renamed the Max 20x plan to Ultra; according to the [Ultra plan guide](https://support.claude.com/en/articles/17728952), existing Max 20x subscribers moved to Ultra automatically with no price change. Any older "Max 5x vs Max 20x" comparison now corresponds to Max versus Ultra. Anthropic now describes Ultra as 10x Pro's weekly usage with no five-hour limit for verified accounts, and does not explain why the old 20x label became 10x. Anthropic verifies Ultra accounts automatically from factors such as account and payment history; until your account is verified, a temporary limit applies. Both Max (documented in the [Max plan guide](https://support.claude.com/en/articles/11049741-what-is-the-max-plan)) and Ultra are billed monthly only. Anthropic's [pricing page](https://claude.com/pricing) includes Claude Code in all paid plans (Pro, Max, Ultra, Team and Enterprise), but not Free. The `/ultraplan` command that appears in older Claude Code guides has been [removed](https://code.claude.com/docs/en/commands) and has nothing to do with the Ultra plan.
 
 For groups of 2 to 150 people, the [Team plan](https://support.claude.com/en/articles/11845131) includes Claude Code with every seat: standard seats cost $20 per seat per month billed annually ($25 billed monthly), and premium seats with 5x the usage of standard seats cost $100 per seat per month billed annually ($125 billed monthly). Team plans also include monthly API credits of $20 per standard seat and $100 per premium seat each month, pooled and capped at $500/month. Those API credits cannot be used in Claude Code or the Claude apps; Enterprise has its own seat and usage terms.
 
 For an individual developer starting with Claude Code, Pro is the lowest paid subscription tier. Max or Ultra becomes a useful purchase when a lower tier repeatedly interrupts work you need to finish. The 5x and 10x labels describe allowance relative to Pro; they do not promise that every repository yields five or ten times as many completed tasks.
 
-## Subscription usage, usage credits and API billing
+## Does a run draw on your subscription, your credits or the API bill?
 
 | Billing path | Where usage goes | Where to inspect it |
 |---|---|---|
@@ -95,7 +95,7 @@ At monthly web prices, Pro to Max adds $80 to the base charge; Max to Ultra adds
 
 ### How much does Claude Code cost?
 
-Claude Code has no separate price; it comes with every paid Claude plan. Pro is $20/month, or $200/year (about $17/month). Max is $100/month and Ultra $200/month. Team starts at $20 per seat per month billed annually. You can also skip the subscription and pay for usage through the Console API. The plan table at the top of this page lists the limits and caveats for each. Prices and plan contents were re-checked against [claude.com/pricing](https://claude.com/pricing) on 14 December 2026.
+Claude Code has no separate price; it comes with every paid Claude plan. Pro is $20/month, or $200/year (about $17/month). Max is $100/month and Ultra $200/month. Team starts at $20 per seat per month billed annually. You can also skip the subscription and pay for usage through the Console API. The plan table above lists the limits and caveats for each. Prices and plan contents were re-checked against [claude.com/pricing](https://claude.com/pricing) on 14 December 2026.
 
 ### Is Claude Code free?
 
@@ -113,7 +113,7 @@ To try it on one of your repositories:
 4. A separate session reviews the change and sends it back for fixes when it falls short.
 5. The change merges only after CI passes on a commit that includes the latest base.
 
-For a price reference, Orbi Cloud Solo is US$29/month with model usage included (checked on the production page on 14 December 2026).
+For a price reference, Orbi Cloud Solo is US$29/month with model usage included (checked on the Orbi Cloud page on 14 December 2026).
 
 [Start Orbi Cloud: 14 days, no card](/cloud/?ref=blog-cc-pricing)
 

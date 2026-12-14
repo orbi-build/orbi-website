@@ -2,7 +2,7 @@
 title: Claude Code 价格：Pro、Max、Ultra、Team 和 API 怎么付费
 date: 2026-10-18
 updated: 2026-12-14
-summary: Claude Code 月付订阅从 Pro 的 20 美元起。分清订阅额度、usage credits、附赠 API credits 的排除项和付费账号，再决定是否升级。
+summary: Claude Code 月付订阅从 Pro 的 20 美元起，Team 按席位计费。决定是否升级前，分清订阅额度和 usage credits、哪些附赠 API credits 不能用于 Claude Code、付钱的是哪个账号。
 lang: zh
 author: Larry 🍀 Orbi
 image: /img/blog-claude-code-pricing-card.png
@@ -10,18 +10,18 @@ mirror: claude-code-pricing
 review: pending
 ---
 
-Claude Code 价格按月付订阅看，从 Pro 的每月 20 美元起；也可以通过 API 按量付费。Max 每月 100 美元、Ultra 每月 200 美元，提高的是订阅用量额度。选套餐之前，先确认当前会话用了哪个账号：同一条命令，设了 API key 就可能走 API 账单，不再消耗订阅内含额度。
+Claude Code 按月订阅，Pro 每月 20 美元起；也可以不走订阅，通过 API 按量付费。Max 每月 100 美元、Ultra 每月 200 美元，提高的是订阅用量额度。选套餐之前，先确认当前会话用了哪个账号：同一条命令，设了 API key 就可能走 API 账单，不再消耗订阅内含额度。
 
-本文的价格与计费规则于 2026 年 11 月 30 日核对官方文档。金额均为美元、网页订阅税前价格；手机应用内的结账价格可能不同。
+本文的价格与计费规则于 2026 年 11 月 30 日核对官方文档，价格与套餐内容于 2026 年 12 月 14 日再次核对。金额均为美元、网页订阅税前价格；手机应用内的结账价格可能不同。
 
-我是 Larry 🍀 Orbi，Orbi 的创始人。用 Orbi 时，你用一句话说清需求，Orbi 读代码、起草 GitHub Issue，在自己的工作副本里实现并跑测试；另一个会话做评审，不达标就打回去修；CI 在包含最新基线的提交上通过，才会合并。这篇帮你决定 Claude Code 怎么付费。如果你想把这笔预算花在交付好的 Issue 上，而不是订阅额度上，Orbi Cloud 有自己的月付套餐，模型用量包含在内，不占用你的 Claude 订阅。[试用 14 天，不用绑卡](/zh/cloud/?ref=blog-cc-pricing)。
+我是 Larry 🍀 Orbi，Orbi 的创始人。你用一句话说清需求，Orbi 读代码、起草 GitHub Issue，在自己的工作副本里实现并跑测试。另一个会话做评审，不达标就打回去修。CI 在包含最新基线的提交上通过，才会合并。Orbi Cloud 的月付套餐含模型用量，交付的是过了评审、合并好的 Issue，不占用你的 Claude 订阅。[试用 14 天，不用绑卡](/zh/cloud/?ref=blog-cc-pricing)。
 
 ## Claude Code 价格和套餐怎么选
 
 | 付费方式 | 基础价格 | 能拿到什么 | 付钱前要确认什么 |
 |---|---|---|---|
 | Claude Pro | 每月 20 美元，或每年 200 美元 | 在套餐额度内使用 Claude Code（Free 不含）和 Claude 应用，应用用量比 Free 多，每五小时和每周都有额度 | 聊天和编程共用五小时与每周限制 |
-| Claude Max | 每月 100 美元 | 每五小时和每周都有 Pro 的 5 倍用量 | 仅月付；仍有五小时和每周限制 |
+| Claude Max | 每月 100 美元 | 五小时窗口和每周窗口都是 Pro 的 5 倍用量 | 仅月付；仍有五小时和每周限制 |
 | Claude Ultra | 每月 200 美元 | 每周有 Pro 的 10 倍用量；已验证账号无五小时限制 | 仅月付；每周限制仍适用，未验证账号有临时限制 |
 | Claude Team | 标准席年付每月 20 美元/席（月付 25 美元）；高级席年付每月 100 美元/席（月付 125 美元） | 每个席位都含 Claude Code；标准席用量多于 Pro，高级席为标准席的 5 倍 | 2 到 150 人；两种席位可混用 |
 | Claude Console / API | 按用量计费 | Claude Code 按 API 费率使用模型 | 模型、token、缓存和账号支出设置都会影响费用 |
@@ -32,7 +32,7 @@ Anthropic 把 Max 20x 套餐改名为 Ultra；按 [Ultra 套餐说明](https://s
 
 个人开发者刚开始用 Claude Code，Pro 是最低的付费订阅档。当低一档的额度反复打断必须完成的工作时，再考虑 Max 或 Ultra。5x 和 10x 描述的是相对 Pro 的额度，不保证每个仓库都能多完成五倍或十倍任务。
 
-## 订阅额度、usage credits 和 API 账单
+## 一次运行扣的是订阅额度、usage credits，还是 API 账单？
 
 | 当前用法 | 用量记在哪里 | 去哪里查 |
 |---|---|---|
@@ -40,7 +40,7 @@ Anthropic 把 Max 20x 套餐改名为 Ultra；按 [Ultra 套餐说明](https://s
 | 开启了 usage credits，内含额度已用完 | 单独付费的 usage credits | Claude 的用量与账单设置 |
 | 用 Console 账号或 API key 认证 | API 组织的付费余额或约定账单 | Claude Console 的用量与账单页 |
 
-usage credits（Anthropic 此前叫 extra usage）在订阅内含额度用完后继续扩展订阅；在 Claude Code 里命令是 `/usage-credits`（此前为 `/extra-usage`）。Console API key 则从第一个请求开始就走 API 计费。两处设置要分别查，不能只看到自己订了套餐，就认定这次运行不会产生额外费用。
+usage credits（Anthropic 此前叫 extra usage）让订阅内含额度用完后还能继续使用；在 Claude Code 里命令是 `/usage-credits`（此前为 `/extra-usage`）。Console API key 则从第一个请求开始就走 API 计费。两处设置要分别查，不能只看到自己订了套餐，就认定这次运行不会产生额外费用。
 
 官方将[订阅的付费用量额度](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans)和 [Console API 计费](https://support.claude.com/en/articles/8977456-how-do-i-pay-for-my-claude-api-usage)分开说明。去实际支付这次用量的账号里检查自动充值和支出限制。升级订阅不会替你关闭 API 组织的自动充值。
 
@@ -113,7 +113,7 @@ Orbi 使用编程 agent Pi，把 GitHub Issue 交给实现会话，再经过独�
 4. 另一个会话评审，不达标就打回去修。
 5. CI 在包含最新基线的提交上通过，才合并。
 
-价格参照：Orbi Cloud Solo 每月 29 美元，含模型用量（2026 年 12 月 14 日核对生产页）。
+价格参照：Orbi Cloud Solo 每月 29 美元，含模型用量（2026 年 12 月 14 日核对 Orbi Cloud 页面）。
 
 [开通 Orbi Cloud：试用 14 天，不用绑卡](/zh/cloud/?ref=blog-cc-pricing)
 
