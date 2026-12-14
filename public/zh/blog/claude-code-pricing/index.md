@@ -1,12 +1,14 @@
 ---
 title: "Claude Code 价格：Pro、Max、Ultra、Team 和 API 怎么付费"
 date: 2026-10-18
-updated: 2026-11-30
+updated: 2026-12-14
 ---
 
 Claude Code 价格按月付订阅看，从 Pro 的每月 20 美元起；也可以通过 API 按量付费。Max 每月 100 美元、Ultra 每月 200 美元，提高的是订阅用量额度。选套餐之前，先确认当前会话用了哪个账号：同一条命令，设了 API key 就可能走 API 账单，不再消耗订阅内含额度。
 
 本文的价格与计费规则于 2026 年 11 月 30 日核对官方文档。金额均为美元、网页订阅税前价格；手机应用内的结账价格可能不同。
+
+我是 Larry 🍀 Orbi，Orbi 的创始人。用 Orbi 时，你用一句话说清需求，Orbi 读代码、起草 GitHub Issue，在自己的工作副本里实现并跑测试；另一个会话做评审，不达标就打回去修；CI 在包含最新基线的提交上通过，才会合并。这篇帮你决定 Claude Code 怎么付费。如果你想把这笔预算花在交付好的 Issue 上，而不是订阅额度上，Orbi Cloud 有自己的月付套餐，模型用量包含在内，不占用你的 Claude 订阅。[试用 14 天，不用绑卡](/zh/cloud/?ref=blog-cc-pricing)。
 
 ## Claude Code 价格和套餐怎么选
 
@@ -69,6 +71,8 @@ PY
 
 API 用户去 Console 对账；订阅用户检查剩余额度，以及是否开启了 usage credits。判断成本时，把代码 diff、测试结果和计费路径一起留下来。一次运行留下了失败的测试，重试和评审的工作也要算进去。
 
+无人值守的长任务，还得有人盯着账号和账单。Orbi Cloud 的 runner 自带评审和合并闸门，跑在托管环境里，不用你守着 Claude 账号跑批。[试用 14 天，不用绑卡](/zh/cloud/?ref=blog-cc-pricing)。
+
 ## 用自己的工作记录判断选 Pro、Max、Ultra 还是 API
 
 先用能支持日常工作的最低档，记一个有代表性的星期：哪条限制拦住了你、是否耽误必须完成的任务、单独付了多少用量费用。Pro 和 Max 有五小时会话限制和每周限制，Ultra 有每周限制、已验证账号无五小时限制。Anthropic 没有为 Team 席位单列限额窗口；其价格 FAQ 说大多数账号有滚动的五小时窗口，付费套餐另有每周限制。Claude 应用与 Claude Code 共用限额，所以当天大量聊天也会影响编程额度。
@@ -82,9 +86,29 @@ API 用户去 Console 对账；订阅用户检查剩余额度，以及是否开�
 
 按网页月付价格，Pro 升 Max 基础月费增加 80 美元，Max 升 Ultra 增加 100 美元。这能做预算比较，不能换算成相同 token 数。例如，20 美元 Pro 加 80 美元单独付费用量，总额是 100 美元，和 Max 的基础月费相同；但仍要确认 Max 的额度是否适合你工作集中的时段和任务。年付 Pro 的比较要另算，Max 和 Ultra 都只能月付。
 
+### Claude Code 到底多少钱？
+
+Claude Code 不单独卖，所有付费套餐都带它。Pro 月付 20 美元，年付 200 美元（摊下来每月约 17 美元）；Max 每月 100 美元，Ultra 每月 200 美元；Team 年付每席每月 20 美元起。不想订阅，也可以走 Console API 按用量付费。各档的限额和注意事项见本文开头的套餐表。价格和套餐内容于 2026 年 12 月 14 日对照 [claude.com/pricing](https://claude.com/pricing) 重新核对。
+
+### Claude Code 免费吗？
+
+不免费。Free 套餐（0 美元）不含 Claude Code，要用它得订付费套餐，或者通过 Console API 按用量计费。Max 和 Ultra 每月附赠的 API credits 也付不了 Claude Code，原因见上文「Max 或 Ultra 附送的每月 API credits 能付 Claude Code 吗？」一问。
+
 ## 如果你核算的是 Issue 交付成本
 
-我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 使用编程 agent Pi，把 GitHub Issue 交给实现会话，再经过独立评审、合并检查与发版流程。Orbi Cloud 默认使用 DeepSeek，不消耗 Claude Code 订阅额度。[Orbi 成本页](/zh/cost/?ref=blog-cc-pricing)统计的是另一种 agent 和交付流程，不能拿它预测 Claude Code 账单。
+Orbi 使用编程 agent Pi，把 GitHub Issue 交给实现会话，再经过独立评审、合并检查与发版流程。Orbi Cloud 默认使用 DeepSeek，不消耗 Claude Code 订阅额度。[Orbi 成本页](/zh/cost/?ref=blog-cc-pricing)统计的是另一种 agent 和交付流程，不能拿它预测 Claude Code 账单。
+
+在自己的仓库上试一次，步骤是：
+
+1. 用一句话说清需求。
+2. Orbi 读代码，起草 GitHub Issue。
+3. 在自己的工作副本里实现，跑测试。
+4. 另一个会话评审，不达标就打回去修。
+5. CI 在包含最新基线的提交上通过，才合并。
+
+价格参照：Orbi Cloud Solo 每月 29 美元，含模型用量（2026 年 12 月 14 日核对生产页）。
+
+[开通 Orbi Cloud：试用 14 天，不用绑卡](/zh/cloud/?ref=blog-cc-pricing)
 
 ## 相关
 
