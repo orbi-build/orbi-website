@@ -101,7 +101,7 @@ Claude Code has no separate price; it comes with every paid Claude plan. Pro is 
 
 No. The Free plan ($0) does not include Claude Code. To use it you need a paid plan or usage-based billing through the Console API. The monthly API credits that come with Max and Ultra do not cover Claude Code either; the question above about what those credits can pay for explains the exclusion.
 
-## When your budget is for delivered Issues
+## When you're budgeting for Issue delivery
 
 Orbi runs the Pi coding agent and takes GitHub Issues through implementation, a separate review session, merge checks and release workflows. Orbi Cloud uses DeepSeek by default and does not consume your Claude Code subscription allowance. Its [cost page](/cost/?ref=blog-cc-pricing) measures a different agent and workflow, so those figures cannot predict your Claude Code bill.
 
