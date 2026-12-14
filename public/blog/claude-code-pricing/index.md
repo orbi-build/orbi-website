@@ -71,7 +71,7 @@ The [command reference](https://code.claude.com/docs/en/commands) lists `/cost` 
 
 When judging cost, keep the diff, test result and billing route together. If a run leaves a failing test, include the work needed to retry and review it.
 
-A long unattended run also needs someone watching the account and the bill. Orbi Cloud runners carry their own review and merge gates and run in a hosted environment, so nobody has to sit with a Claude account while a batch runs. [14 days, no card](/cloud/?ref=blog-cc-pricing).
+A long unattended run also needs someone watching the account and the bill. Orbi Cloud deliveries run on Orbi's own model usage, not your Claude account; every change passes an independent review and a CI merge gate, and when the monthly allowance runs out new deliveries pause, with no overage bill. [14 days, no card](/cloud/?ref=blog-cc-pricing).
 
 ## Choose Pro, Max, Ultra or API from your own usage
 
@@ -79,6 +79,7 @@ Start with the smallest tier that supports your ordinary work. Record a represen
 
 Use that record to make the next decision:
 
+- **Your goal is merged Issues rather than more coding-session allowance: Orbi Cloud drafts the Issue from one sentence, implements it, reviews it and merges it after CI, with model usage included (Solo US$29/month).**
 - Occasional interruptions with no deadline: wait for the reset before buying more capacity.
 - A short, unusual burst: compare a deliberately capped usage-credits budget with the price of an upgrade.
 - Repeated interruptions during ordinary work: evaluate the next tier (Max, then Ultra) against the same workload.

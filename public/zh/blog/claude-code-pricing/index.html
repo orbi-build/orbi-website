@@ -302,11 +302,12 @@ PY
 <h3 id="cost-显示的是应付账单吗"><code class="post-code--single">/cost</code> 显示的是应付账单吗？</h3>
 <p><a href="https://code.claude.com/docs/en/commands">命令表</a>把 <code class="post-code--single">/cost</code> 列为 <code class="post-code--single">/usage</code> 的别名。同一个界面既显示订阅限制和活动统计，也有 Session 区域的 token 成本估算。<a href="https://code.claude.com/docs/en/costs">成本文档</a>说，Session 的美元数主要面向 API 用户，不是额外开给订阅用户的账单。</p>
 <p>API 用户去 Console 对账；订阅用户检查剩余额度，以及是否开启了 usage credits。判断成本时，把代码 diff、测试结果和计费路径一起留下来。一次运行留下了失败的测试，重试和评审的工作也要算进去。</p>
-<p>无人值守的长任务，还得有人盯着账号和账单。Orbi Cloud 的 runner 自带评审和合并闸门，跑在托管环境里，不用你守着 Claude 账号跑批。<a href="/zh/cloud/?ref=blog-cc-pricing">试用 14 天，不用绑卡</a>。</p>
+<p>无人值守的长任务，还得有人盯着账号和账单。Orbi Cloud 的交付用 Orbi 自带的模型用量，不走你的 Claude 账号；每次改动都要过独立评审和 CI 合并闸门，月度额度用完时新交付暂停，不产生超额账单。<a href="/zh/cloud/?ref=blog-cc-pricing">试用 14 天，不用绑卡</a>。</p>
 <h2 id="用自己的工作记录判断选-pro-max-ultra-还是-api">用自己的工作记录判断选 Pro、Max、Ultra 还是 API</h2>
 <p>先用能支持日常工作的最低档，记一个有代表性的星期：哪条限制拦住了你、是否耽误必须完成的任务、单独付了多少用量费用。Pro 和 Max 有五小时会话限制和每周限制，Ultra 有每周限制、已验证账号无五小时限制。Anthropic 没有为 Team 席位单列限额窗口；其价格 FAQ 说大多数账号有滚动的五小时窗口，付费套餐另有每周限制。Claude 应用与 Claude Code 共用限额，所以当天大量聊天也会影响编程额度。</p>
 <p>拿这份记录做判断：</p>
 <ul>
+<li><strong>你要的是合并好的 Issue，而不是更多会话额度：Orbi Cloud 从一句话起草 Issue，实现、评审，CI 通过后才合并，含模型用量（Solo 每月 29 美元）。</strong></li>
 <li>偶尔被拦、没有截止时间：先等额度恢复，再考虑加购。</li>
 <li>临时集中处理一批任务：比较设有明确上限的 usage credits 预算与升级差价。</li>
 <li>正常工作反复被打断：用同样的工作负载评估下一档（Max，再到 Ultra）。</li>
