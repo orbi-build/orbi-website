@@ -821,8 +821,138 @@
     update();
   }
 
+    // Issue #1685: the free Issue checker on /aiready/check/. A public GitHub
+  // Issue link is read through api.github.com (unauthenticated, 60 reads an
+  // hour per network) and a pasted body is used as it is; either way the text
+  // goes to this origin's /aiready/check, which answers the three checks. The
+  // copy is the page's own — data-* attributes, one card per language — so
+  // nothing here restates a sentence the visitor reads. Nothing is stored.
+  function bootIssueChecker(root) {
+    const field = root.querySelector("[data-aiready-check-text]");
+    const button = root.querySelector("[data-aiready-check-submit]");
+    const summary = root.querySelector("[data-aiready-check-summary]");
+    const results = root.querySelector("[data-aiready-check-results]");
+    const error = root.querySelector("[data-aiready-check-error]");
+    const keys = ["observable_result", "acceptance_condition", "single_outcome"];
+    const rows = keys.map(function (key) {
+      return root.querySelector('[data-check="' + key + '"]');
+    });
+    if (!field || !button || !summary || !results || !error || rows.some(function (row) { return !row; })) {
+      return;
+    }
+    const copy = root.dataset;
+    const label = button.textContent;
+    const lang = document.documentElement.lang === "zh-CN" ? "zh" : "en";
+    const asUrl = /^https?:\/\//i;
+    const githubIssue = /^https:\/\/github\.com\/([^/\s]+)\/([^/\s]+)\/issues\/(\d+)(?:[?#]\S*)?$/;
+
+    function clear() {
+      error.hidden = true;
+      error.textContent = "";
+      summary.hidden = true;
+      results.hidden = true;
+    }
+
+    function fail(message) {
+      summary.hidden = true;
+      results.hidden = true;
+      error.textContent = message;
+      error.hidden = false;
+    }
+
+    function busy(on) {
+      button.disabled = on;
+      button.textContent = on ? copy.checking : label;
+    }
+
+    // The read behind a pasted link. A private or missing Issue is 404/410; a
+    // spent 60-an-hour budget is 403 or 429 with x-ratelimit-remaining: 0;
+    // anything else is "could not reach GitHub". Every failure is a sentence
+    // the visitor can act on, never a silent fallback.
+    function readIssue(owner, repo, number) {
+      const missing = function () { return { message: copy.unreachable }; };
+      const api = "https://api.github.com/repos/" + owner + "/" + repo + "/issues/" + number;
+      return fetch(api, { headers: { Accept: "application/vnd.github+json" } }).then(function (response) {
+        if (response.status === 404 || response.status === 410) return { message: copy.missing };
+        if ((response.status === 403 || response.status === 429)
+            && response.headers.get("x-ratelimit-remaining") === "0") {
+          return { message: copy.rate };
+        }
+        if (!response.ok) return missing();
+        return response.json().then(function (issue) {
+          if (!issue || typeof issue.title !== "string") return missing();
+          const body = typeof issue.body === "string" ? issue.body : "";
+          return { text: issue.title + "\n\n" + body };
+        }, missing);
+      }, missing);
+    }
+
+    function show(checks) {
+      error.hidden = true;
+      error.textContent = "";
+      let passed = 0;
+      keys.forEach(function (key, index) {
+        const pass = checks[key].pass === true;
+        if (pass) passed += 1;
+        rows[index].querySelector(".aiready-check-mark").textContent = pass ? "✓" : "✗";
+        rows[index].querySelector("[data-check-reason]").textContent = checks[key].reason;
+      });
+      summary.textContent = "";
+      const template = passed === keys.length ? copy.summaryPass : copy.summaryFail;
+      const parts = template.split("{n}");
+      summary.append(parts[0]);
+      if (parts.length > 1) {
+        const count = document.createElement("strong");
+        count.textContent = String(passed);
+        summary.append(count, parts[1]);
+      }
+      summary.hidden = false;
+      results.hidden = false;
+    }
+
+    function check(text) {
+      busy(true);
+      fetch("/aiready/check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: text, lang: lang }),
+      }).then(function (response) {
+        if (!response.ok) return { message: response.status === 400 ? copy.tooLong : copy.failed };
+        return response.json().then(function (body) {
+          const checks = body && body.checks;
+          const valid = checks && keys.every(function (key) {
+            return checks[key] && typeof checks[key].pass === "boolean" && typeof checks[key].reason === "string";
+          });
+          return valid ? { checks: checks } : { message: copy.failed };
+        }, function () { return { message: copy.failed }; });
+      }, function () { return { message: copy.failed }; }).then(function (outcome) {
+        busy(false);
+        if (outcome.message) fail(outcome.message);
+        else show(outcome.checks);
+      });
+    }
+
+    button.addEventListener("click", function () {
+      const value = field.value.trim();
+      clear();
+      if (!value) return fail(copy.empty);
+      if (!asUrl.test(value)) return check(value);
+      const match = value.match(githubIssue);
+      if (!match) return fail(copy.linkOnly);
+      busy(true);
+      readIssue(match[1], match[2], match[3]).then(function (issue) {
+        if (issue.message) {
+          busy(false);
+          return fail(issue.message);
+        }
+        check(issue.text);
+      });
+    });
+  }
+
   document.querySelectorAll('[role="region"].post-table-scroll').forEach(bootComparisonMatrix);
   document.querySelectorAll("[data-credits-calculator]").forEach(bootCreditsCalculator);
+  document.querySelectorAll("[data-aiready-check]").forEach(bootIssueChecker);
   document.querySelectorAll("[data-cost-estimator]").forEach(bootCostEstimator);
   document.querySelectorAll("[data-pricing-toggle]").forEach(bootPricingToggle);
   document.querySelectorAll("[data-copy]").forEach(bootCopy);

@@ -11,6 +11,8 @@ const ROOT = fileURLToPath(new URL("..", import.meta.url));
 
 const sourceFiles = [
   "site/partials/nav.html",
+  "site/pages/aiready/check/index.html",
+  "site/pages/aiready/zh/check/index.html",
   "site/pages/index.html",
   "site/pages/cloud/index.html",
   "site/pages/cost/index.html",
@@ -20,6 +22,8 @@ const sourceFiles = [
 ];
 
 const builtFiles = [
+  "public/aiready/check/index.html",
+  "public/aiready/zh/check/index.html",
   "public/index.html",
   "public/cloud/index.html",
   "public/cost/index.html",
@@ -47,8 +51,9 @@ describe("internal Cloud login CTA attribution (Issue #273)", () => {
     const html = await Promise.all(sourceFiles.map(read));
     const hrefs = html.flatMap((contents, index) => cloudLoginHrefs(contents).map((href) => [sourceFiles[index], href]));
     // Issue #712 removes the long Cloud card; Issues #714/#742 add closing and
-    // paid-plan trial login CTAs.
-    expect(hrefs).toHaveLength(18);
+    // paid-plan trial login CTAs; Issue #1685 adds the Issue checker's CTA in
+    // both languages.
+    expect(hrefs).toHaveLength(20);
     for (const [file, href] of hrefs) expect(href).toBe(file.includes("/zh/") ? "/zh/cloud/login" : "/cloud/login");
   });
 

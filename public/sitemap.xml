@@ -16,6 +16,20 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/about/larry-orbi/"/>
   </url>
   <url>
+    <loc>https://orbi.build/aiready/check/</loc>
+    <lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/aiready/check/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/aiready/zh/check/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/aiready/check/"/>
+  </url>
+  <url>
+    <loc>https://orbi.build/aiready/zh/check/</loc>
+    <lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/aiready/check/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/aiready/zh/check/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/aiready/check/"/>
+  </url>
+  <url>
     <loc>https://orbi.build/awesome-tools/</loc>
     <lastmod>2026-12-08</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/awesome-tools/"/>

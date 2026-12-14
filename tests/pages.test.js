@@ -603,6 +603,20 @@ describe("ai-ready methodology pages (Issue #195)", () => {
     }
   });
 
+  // Issue #1685: the free Issue checker is one click from the methodology page
+  // in the visitor's own language, and the link is absolute because these two
+  // pages are also served from aiready.sh.
+  it("links the Issue checker from under each page's lede (Issue #1685)", () => {
+    for (const [output, href] of [
+      ["aiready/index.html", "https://orbi.build/aiready/check/"],
+      ["aiready/zh/index.html", "https://orbi.build/aiready/zh/check/"],
+    ]) {
+      const html = shipped.get(output);
+      const afterLede = html.match(/<p class="section-lede">[\s\S]*?<\/p>(<p>[\s\S]*?<\/p>)/)?.[1] ?? "";
+      expect(afterLede, output).toContain(`href="${href}"`);
+    }
+  });
+
   it("keeps the Cloudflare Web Analytics beacon on every page whose source ships one (Issue #608)", async () => {
     // The beacon is not site-wide: standalone pages (aiready.sh) and pages
     // like privacy never carried one, so presence is pinned per source, not
@@ -2714,11 +2728,19 @@ describe("per-page head parameters (title / description / canonical)", () => {
   const canonicalOf = (output) =>
     shipped.get(output)?.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
 
+  // Issue #888: the two /aiready/ methodology pages are the only pages that
+  // canonically live on another host — aiready.sh serves them as its own
+  // article. Every other page, the Issue checker under /aiready/ included
+  // (Issue #1685), is canonical at its own orbi.build URL.
+  const AREADY_SH_CANONICALS = {
+    "aiready/index.html": "https://aiready.sh/",
+    "aiready/zh/index.html": "https://aiready.sh/zh/",
+  };
+
   it("keeps the canonical URL equal to the page's own URL", () => {
     for (const page of pages) {
-      const expectedBase = page.output.startsWith("aiready/") ? "https://aiready.sh" : "https://orbi.build";
       expect(canonicalOf(page.output), `${page.output}: canonical drifted`).toBe(
-        `${expectedBase}${page.output.startsWith("aiready/") ? (page.output === "aiready/index.html" ? "/" : "/zh/") : pathToHref(page.output)}`,
+        AREADY_SH_CANONICALS[page.output] ?? `https://orbi.build${pathToHref(page.output)}`,
       );
     }
   });
