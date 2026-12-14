@@ -8,7 +8,7 @@ Claude Code pricing for a monthly subscription starts at $20 through Claude Pro,
 
 Prices and billing rules below were checked against Anthropic's official documentation on 30 November 2026; prices and plan contents were re-checked on 14 December 2026. Dollar amounts are USD web subscription prices before tax; mobile checkout prices can differ.
 
-I'm Larry 🍀 Orbi, the creator of Orbi. You describe a change in one sentence. Orbi reads the code and drafts a GitHub Issue, then implements it in its own working copy and runs the tests. A separate session reviews the result and sends it back for fixes when it falls short. The change merges only after CI passes on a commit that includes the latest base. That is another way to spend a coding budget: delivered Issues instead of Claude's subscription allowance. Orbi Cloud has its own monthly plan with model usage included and does not draw on your Claude subscription. [Try it 14 days, no card](/cloud/?ref=blog-cc-pricing).
+I'm Larry 🍀 Orbi, the creator of Orbi. You describe a change in one sentence. Orbi reads the code and drafts a GitHub Issue, then implements it in its own working copy and runs the tests. A separate session reviews the result and sends it back for fixes when it falls short. The change merges only after CI passes on a commit that includes the latest base. Orbi Cloud is billed on its own monthly plan with model usage included; it does not draw on your Claude subscription, so it cannot add to the Claude Code bill you are comparing here. [Try it 14 days, no card](/cloud/?ref=blog-cc-pricing).
 
 ## Claude Code pricing by plan
 
