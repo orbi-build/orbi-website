@@ -17,7 +17,7 @@
   <meta property="og:image" content="https://orbi.build/img/blog-codex-usage-card.png">
   <meta property="og:image:alt" content="How to check and reset Codex usage limits">
   <meta property="article:published_time" content="2026-10-17">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How to check and reset Codex usage limits","datePublished":"2026-10-17","dateModified":"2026-12-07","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/blog/codex-usage-limits/","image":"https://orbi.build/img/blog-codex-usage-card.png","inLanguage":"en","description":"Codex usage limits use five-hour and weekly windows set by plan. Check them on the Usage page or with /status, see when they reset, and keep runs going.","url":"https://orbi.build/blog/codex-usage-limits/"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How to check and reset Codex usage limits","datePublished":"2026-10-17","dateModified":"2026-12-14","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/blog/codex-usage-limits/","image":"https://orbi.build/img/blog-codex-usage-card.png","inLanguage":"en","description":"Codex usage limits use five-hour and weekly windows set by plan. Check them on the Usage page or with /status, see when they reset, and keep runs going.","url":"https://orbi.build/blog/codex-usage-limits/"}</script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#06151b">
 
@@ -158,7 +158,7 @@
         <section class="post-hero" aria-labelledby="post-title">
           <p class="eyebrow">Blog</p>
           <h1 id="post-title">How to check and reset Codex usage limits</h1>
-          <p class="post-byline"><a href="/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-10-17">2026-10-17</time> · <time class="post-updated" datetime="2026-12-07">Updated 7 Dec 2026</time></p>
+          <p class="post-byline"><a href="/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-10-17">2026-10-17</time> · <time class="post-updated" datetime="2026-12-14">Updated 14 Dec 2026</time></p>
 
           <p class="hero-lede">Codex usage limits use five-hour and weekly windows set by plan. Check them on the Usage page or with /status, see when they reset, and keep runs going.</p>
         </section>
@@ -193,6 +193,7 @@
               <li><a class="post-toc-link" href="#sign-pi-in-to-your-codex-subscription">Sign Pi in to your Codex subscription</a></li>
               <li><a class="post-toc-link" href="#point-orbi-at-it">Point Orbi at it</a></li>
               <li><a class="post-toc-link" href="#what-it-spends-and-when-it-stops">What it spends and when it stops</a></li>
+              <li><a class="post-toc-link" href="#skip-the-setup-use-orbi-cloud">Skip the setup: use Orbi Cloud</a></li>
             </ol></li>
           <li><a class="post-toc-link" href="#related">Related</a></li>
           </ol>
@@ -225,12 +226,14 @@
               <li><a class="post-toc-link" href="#sign-pi-in-to-your-codex-subscription">Sign Pi in to your Codex subscription</a></li>
               <li><a class="post-toc-link" href="#point-orbi-at-it">Point Orbi at it</a></li>
               <li><a class="post-toc-link" href="#what-it-spends-and-when-it-stops">What it spends and when it stops</a></li>
+              <li><a class="post-toc-link" href="#skip-the-setup-use-orbi-cloud">Skip the setup: use Orbi Cloud</a></li>
             </ol></li>
           <li><a class="post-toc-link" href="#related">Related</a></li>
           </ol>
         </details>
 <p>Codex usage limits are the allowance included with your ChatGPT plan. On most plans it is measured in a five-hour window, a weekly window, or both. Your remaining balance and reset times are on the <a href="https://chatgpt.com/codex/settings/usage">Codex usage dashboard</a> (Settings → Usage), and <code class="post-code--single">/status</code> shows your remaining limits inside a CLI session. If you hit a limit mid-turn, Codex lets the agent keep working on that turn, subject to fair-use limits. After that you wait for the reset, use a reset or credits if your account has them, or switch the CLI to API billing.</p>
 <p>Every OpenAI fact below links to the official page it comes from. Most were retrieved on 17 October 2026; the December 2026 change, the credits section and the plan-end section were checked on 23 November 2026. OpenAI changes these terms often, so your own Usage page wins whenever it disagrees with this post.</p><aside class="post-cta-inline"><span>Orbi takes your Issues all the way to a release.</span><a class="button button-signal" data-cta="post-inline-start" href="/cloud/login">Try Orbi Cloud free →</a></aside>
+<p>I&#39;m Larry 🍀 Orbi, the creator of Orbi. Orbi turns a one-sentence request into merged code: it reads your code and drafts the Issue, implements it and runs the tests in its own working copy, gets it reviewed by a session that did not write the code, fixes what the review finds, and merges only once CI passes on a commit that contains the latest base. Where it meets this post is the allowance: model usage on Orbi Cloud is included in the monthly price (Solo is US$29 a month), so it does not spend your Codex limits, and when it runs out new deliveries pause instead of billing overage. <a href="/cloud/?ref=blog-codex-usage">Try it for 14 days, no card</a>.</p>
 <h2 id="how-codex-usage-limits-work">How Codex usage limits work</h2>
 <p>If you also use ChatGPT Work, a separate feature from ordinary ChatGPT chat, it spends from the same allowance: OpenAI says Work inside ChatGPT &quot;uses the same pricing, credits, and usage limits as Codex.&quot; How fast a message spends it depends on the model, the context it carries, reasoning, tool use, and whether the task runs locally or in the cloud. Cloud tasks may use more than local messages. <a href="https://learn.chatgpt.com/docs/pricing#what-are-the-usage-limits-for-my-plan">Codex pricing FAQ</a></p>
 <p>Which windows apply depends on the plan:</p>
@@ -354,6 +357,7 @@
 </ul>
 <h2 id="keep-a-long-codex-run-from-stopping-at-the-limit">Keep a long Codex run from stopping at the limit</h2>
 <p>If you reach a limit during an active turn, OpenAI says the agent &quot;will be able to continue working on that turn, subject to fair use limits.&quot; The next turn needs allowance again. What happens to work queued behind it depends on the script or runner calling Codex. I have not tested what <code class="post-code--spaced">codex exec</code> returns when a ChatGPT allowance runs out, so have the script stop on any non-zero exit and check the Usage page. Do not rely on the exit code alone: before starting the next task, check that the last one produced what it should, such as a commit or an output file. <a href="https://learn.chatgpt.com/docs/pricing#what-happens-when-you-hit-usage-limits">What happens when you hit usage limits</a></p>
+<p>Orbi does that checking for you: every delivery ends in a pull request, an independent session reviews and repairs it, and it merges only when CI passes on the latest base. One that does not pass waits on the PR for you. <a href="/cloud/?ref=blog-codex-usage">Try Orbi Cloud for 14 days, no card</a>.</p>
 <h3 id="spend-less-of-the-allowance-per-task">Spend less of the allowance per task</h3>
 <p>Switching to another model does not give back allowance you already used, because it is one shared pool (Luna Reserve, above, is a separate allowance, not a refund). A lighter model makes what is left last longer, as the Sol and Luna ranges above show. Run routine work on it with <code class="post-code--spaced">codex exec -m gpt-6-luna &quot;...&quot; &lt;/dev/null</code> from inside a Git repository (the API section below explains why), leave Fast mode off, keep <code class="post-code--single">AGENTS.md</code> short, and turn off MCP servers the task does not need, since each one adds context to every message. <a href="https://help.openai.com/en/articles/20001516-managing-usage-with-gpt-6-astra-in-work-and-codex">Managing usage in Work and Codex</a>, <a href="https://learn.chatgpt.com/docs/pricing#what-can-i-do-to-make-my-usage-limits-last-longer">making limits last longer</a></p>
 <h3 id="move-the-run-to-api-billing">Move the run to API billing</h3>
@@ -368,7 +372,7 @@ printenv OPENAI_API_KEY | codex login --with-api-key
 codex login status
 codex exec --skip-git-repo-check -m gpt-6-luna &quot;Reply with the single word OK&quot; &lt;/dev/null
 </code></pre></div>
-<p>I&#39;m Larry 🍀 Orbi, the creator of Orbi. On 17 October 2026 I ran this on Linux with Codex CLI 0.163.0, with a made-up key, because I did not want to bill a real one for a test:</p>
+<p>On 17 October 2026 I ran this on Linux with Codex CLI 0.163.0, with a made-up key, because I did not want to bill a real one for a test:</p>
 <ul>
 <li>With <code class="post-code--single">OPENAI_API_KEY</code> unset or empty, the script stopped at the third line with exit code 1.</li>
 <li>Without the <code class="post-code--single">mkdir</code>, Codex refused to start because the <code class="post-code--single">CODEX_HOME</code> directory did not exist.</li>
@@ -470,6 +474,16 @@ max_concurrency = 1   # optional: 1 is the default
 <li>Keep <code class="post-code--single">auth.json</code> out of the repository, Issues, PR bodies and logs.</li>
 </ul>
 <p>Pi has a second subscription sign-in, Sign in with ChatGPT through its <code class="post-code--single">openai</code> provider; the <a href="https://docs.orbi.build/providers">provider guide</a> recommends it for a new Orbi install and keeps <code class="post-code--single">openai-codex</code> for an existing Codex setup. Both spend your plan allowance, not API credit. The <a href="/guides/codex-github-issues/?ref=blog-codex-usage">guide to running Codex on your GitHub Issues</a> walks through the whole line, from one label on an Issue to a tagged release. The <a href="/cost/?ref=blog-codex-usage">cost page</a> lists what 1511 Orbi deliveries, each an Issue taken to a merged PR, cost on DeepSeek up to 24 November 2026 (median $0.081 off-peak), with the limits of that sample. Those are DeepSeek prices, not an estimate of OpenAI API costs.</p>
+<h3 id="skip-the-setup-use-orbi-cloud">Skip the setup: use Orbi Cloud</h3>
+<p>Orbi Cloud runs the same delivery line on machines we operate. Model usage is included in the monthly price, so it needs no sign-in to your Codex plan and spends none of its limits.</p>
+<ol>
+<li>Sign in with GitHub and install the Orbi GitHub App on only the repositories you pick.</li>
+<li>Describe the change in a sentence or two. Orbi reads your code and drafts the Issue in a minute or two; work starts only after you confirm it.</li>
+<li>Orbi implements it in its own working copy, runs the tests and opens a PR.</li>
+<li>A session that did not write the code reviews it, fixes what falls short and reruns the tests.</li>
+<li>The reviewed code merges once CI passes on a commit that contains the latest base. To approve merges yourself, require an approving review in branch protection and Orbi waits for it.</li>
+</ol>
+<p><a href="/cloud/?ref=blog-codex-usage">Try Orbi Cloud for 14 days, no card</a></p>
 <aside class="post-cta">
   <h2>Orbi takes your Issues all the way to a release.</h2>
   <a class="button button-signal" data-cta="post-start" href="/cloud/login">Try Orbi Cloud free →</a>

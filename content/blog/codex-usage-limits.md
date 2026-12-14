@@ -1,17 +1,20 @@
 ---
 title: How to check and reset Codex usage limits
 date: 2026-10-17
-updated: 2026-12-07
+updated: 2026-12-14
 summary: Codex usage limits use five-hour and weekly windows set by plan. Check them on the Usage page or with /status, see when they reset, and keep runs going.
 lang: en
 author: Larry 🍀 Orbi
 image: /img/blog-codex-usage-card.png
 mirror: codex-usage-limits
+review: pending
 ---
 
 Codex usage limits are the allowance included with your ChatGPT plan. On most plans it is measured in a five-hour window, a weekly window, or both. Your remaining balance and reset times are on the [Codex usage dashboard](https://chatgpt.com/codex/settings/usage) (Settings → Usage), and `/status` shows your remaining limits inside a CLI session. If you hit a limit mid-turn, Codex lets the agent keep working on that turn, subject to fair-use limits. After that you wait for the reset, use a reset or credits if your account has them, or switch the CLI to API billing.
 
 Every OpenAI fact below links to the official page it comes from. Most were retrieved on 17 October 2026; the December 2026 change, the credits section and the plan-end section were checked on 23 November 2026. OpenAI changes these terms often, so your own Usage page wins whenever it disagrees with this post.
+
+I'm Larry 🍀 Orbi, the creator of Orbi. Orbi turns a one-sentence request into merged code: it reads your code and drafts the Issue, implements it and runs the tests in its own working copy, gets it reviewed by a session that did not write the code, fixes what the review finds, and merges only once CI passes on a commit that contains the latest base. Where it meets this post is the allowance: model usage on Orbi Cloud is included in the monthly price (Solo is US$29 a month), so it does not spend your Codex limits, and when it runs out new deliveries pause instead of billing overage. [Try it for 14 days, no card](/cloud/?ref=blog-codex-usage).
 
 ## How Codex usage limits work
 
@@ -107,6 +110,8 @@ Three balances behave differently, so check each one in Settings → Usage befor
 
 If you reach a limit during an active turn, OpenAI says the agent "will be able to continue working on that turn, subject to fair use limits." The next turn needs allowance again. What happens to work queued behind it depends on the script or runner calling Codex. I have not tested what `codex exec` returns when a ChatGPT allowance runs out, so have the script stop on any non-zero exit and check the Usage page. Do not rely on the exit code alone: before starting the next task, check that the last one produced what it should, such as a commit or an output file. [What happens when you hit usage limits](https://learn.chatgpt.com/docs/pricing#what-happens-when-you-hit-usage-limits)
 
+Orbi does that checking for you: every delivery ends in a pull request, an independent session reviews and repairs it, and it merges only when CI passes on the latest base. One that does not pass waits on the PR for you. [Try Orbi Cloud for 14 days, no card](/cloud/?ref=blog-codex-usage).
+
 ### Spend less of the allowance per task
 
 Switching to another model does not give back allowance you already used, because it is one shared pool (Luna Reserve, above, is a separate allowance, not a refund). A lighter model makes what is left last longer, as the Sol and Luna ranges above show. Run routine work on it with `codex exec -m gpt-6-luna "..." </dev/null` from inside a Git repository (the API section below explains why), leave Fast mode off, keep `AGENTS.md` short, and turn off MCP servers the task does not need, since each one adds context to every message. [Managing usage in Work and Codex](https://help.openai.com/en/articles/20001516-managing-usage-with-gpt-6-astra-in-work-and-codex), [making limits last longer](https://learn.chatgpt.com/docs/pricing#what-can-i-do-to-make-my-usage-limits-last-longer)
@@ -128,7 +133,7 @@ codex login status
 codex exec --skip-git-repo-check -m gpt-6-luna "Reply with the single word OK" </dev/null
 ```
 
-I'm Larry 🍀 Orbi, the creator of Orbi. On 17 October 2026 I ran this on Linux with Codex CLI 0.163.0, with a made-up key, because I did not want to bill a real one for a test:
+On 17 October 2026 I ran this on Linux with Codex CLI 0.163.0, with a made-up key, because I did not want to bill a real one for a test:
 
 - With `OPENAI_API_KEY` unset or empty, the script stopped at the third line with exit code 1.
 - Without the `mkdir`, Codex refused to start because the `CODEX_HOME` directory did not exist.
@@ -229,6 +234,18 @@ max_concurrency = 1   # optional: 1 is the default
 - Keep `auth.json` out of the repository, Issues, PR bodies and logs.
 
 Pi has a second subscription sign-in, Sign in with ChatGPT through its `openai` provider; the [provider guide](https://docs.orbi.build/providers) recommends it for a new Orbi install and keeps `openai-codex` for an existing Codex setup. Both spend your plan allowance, not API credit. The [guide to running Codex on your GitHub Issues](/guides/codex-github-issues/?ref=blog-codex-usage) walks through the whole line, from one label on an Issue to a tagged release. The [cost page](/cost/?ref=blog-codex-usage) lists what 1511 Orbi deliveries, each an Issue taken to a merged PR, cost on DeepSeek up to 24 November 2026 (median $0.081 off-peak), with the limits of that sample. Those are DeepSeek prices, not an estimate of OpenAI API costs.
+
+### Skip the setup: use Orbi Cloud
+
+Orbi Cloud runs the same delivery line on machines we operate. Model usage is included in the monthly price, so it needs no sign-in to your Codex plan and spends none of its limits.
+
+1. Sign in with GitHub and install the Orbi GitHub App on only the repositories you pick.
+2. Describe the change in a sentence or two. Orbi reads your code and drafts the Issue in a minute or two; work starts only after you confirm it.
+3. Orbi implements it in its own working copy, runs the tests and opens a PR.
+4. A session that did not write the code reviews it, fixes what falls short and reruns the tests.
+5. The reviewed code merges once CI passes on a commit that contains the latest base. To approve merges yourself, require an approving review in branch protection and Orbi waits for it.
+
+[Try Orbi Cloud for 14 days, no card](/cloud/?ref=blog-codex-usage)
 
 ## Related
 
