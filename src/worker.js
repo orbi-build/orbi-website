@@ -92,6 +92,11 @@ const CLOUD_LOGIN_ROUTE = "/cloud/login";
 const ZH_CLOUD_LOGIN_ROUTE = "/zh/cloud/login";
 const APPLY_ROUTE = "/cloud/apply";
 const SUBSCRIBE_ROUTE = "/subscribe";
+// Issue #1685: the free Issue checker under /aiready/, one route for both
+// languages. GET and HEAD are the tool page itself (an external link checker
+// probes with HEAD), only POST runs the check — see aireadyCheckResponse.
+const AREADY_CHECK_ROUTE = "/aiready/check";
+const ZH_AREADY_CHECK_ROUTE = "/aiready/zh/check";
 const ENGAGEMENT_ROUTE = "/cloud/e";
 const PATH_REDIRECTS = new Map([
   ["/issue-to-release", "/guides/issue-to-release/"],
@@ -1237,6 +1242,13 @@ async function handleFetch(request, env, ctx) {
       return subscribeResponse(request, env);
     }
 
+    // Issue #1685: GET and HEAD fall through to the assets, which serve the
+    // generated tool page; POST runs the check; any other method is a 405.
+    if ((route === AREADY_CHECK_ROUTE || route === ZH_AREADY_CHECK_ROUTE)
+      && request.method !== "GET" && request.method !== "HEAD") {
+      return aireadyCheckResponse(request, env);
+    }
+
     // Issue #165: /pricing is a permanent alias of the /cloud/ PRICING
     // section. Host comes from the request so beta stays on beta.
     if (route === "/pricing" || route === "/zh/pricing") {
@@ -1344,6 +1356,104 @@ async function subscribeResponse(request, env) {
     console.error("subscribe_failed:", err && err.message ? err.message : err);
     return subscriptionResponse(502, { error: "unavailable" });
   }
+}
+
+// Issue #1685: the three checks Orbi runs before it claims a ticket, copied
+// from orbi-build/orbi src/orbi/ticket_criteria.py (TICKET_CHECK_CRITERIA,
+// commit be9a44c5). The Worker cannot read that repository, and a sync
+// mechanism between two repositories is not worth it for one free tool, so
+// the copy lives here and a ticket that changes the criteria carries an
+// orbi-website sync ticket (the orbi-ticket skill records that rule). The
+// engine's CLARIFY_SYSTEM_PROMPT is a different prompt with a different
+// model, so the page says "the same criteria", never "the same verdict".
+const ISSUE_CHECK_KEYS = ["observable_result", "acceptance_condition", "single_outcome"];
+const ISSUE_CHECK_PROMPT = `You check whether a GitHub Issue states enough for an AI coding agent to deliver it unattended. Judge only the Issue text. Judge what the ticket says rather than the shape it is written in: template headings are optional, so a missing heading is never a missing piece.
+
+Three checks:
+1. observable_result — the ticket states the observable result: what a user sees or does differently once the change ships. A concrete runtime failure — an error, a crash, a wrong returned value, a reproduced misbehavior named with its evidence — is such a result together with its unambiguous implied correction ("it should not do this"), even when no goal is written out explicitly.
+2. acceptance_condition — the ticket states an acceptance condition: a concrete way to tell a finished delivery from an unfinished one. Historical diagnostic evidence is not one: a run that already happened, a count from an earlier attempt or a symptom read from a log says what the author observed, not what the delivery must achieve. Report this check only when no condition is stated at all, and never invent a target, a cleanup policy or a delivery scope for it.
+3. single_outcome — the ticket is one runtime outcome: one fix or one change, not several unrelated things. One failing behavior, or several symptoms of the same behavior, is one outcome no matter how many bullets or sentences describe it; report this check only when the text bundles independent deliverables.
+
+For every check answer pass true/false and one short reason quoting or pointing at the Issue text.`;
+// GitHub caps an Issue at a 256-character title plus a 65,536-character body
+// (github.com/dead-claudia/github-limits), and the page sends
+// "title\n\nbody", so this is the longest text a GitHub Issue can produce.
+const ISSUE_CHECK_MAX_CODE_POINTS = 65794;
+const ISSUE_CHECK_SCHEMA = {
+  type: "object",
+  properties: { pass: { type: "boolean" }, reason: { type: "string" } },
+  required: ["pass", "reason"],
+};
+const ISSUE_CHECK_RESPONSE_FORMAT = {
+  type: "json_schema",
+  json_schema: {
+    type: "object",
+    properties: Object.fromEntries(ISSUE_CHECK_KEYS.map((key) => [key, ISSUE_CHECK_SCHEMA])),
+    required: ISSUE_CHECK_KEYS,
+  },
+};
+const ISSUE_CHECK_MODEL = "@cf/openai/gpt-oss-120b";
+// The default 256 output tokens truncate a real answer: one three-check
+// verdict measured 334 completion tokens on 2026-12-14.
+const ISSUE_CHECK_MAX_TOKENS = 1500;
+
+function issueCheckResponse(status, body) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", ...SECURITY_HEADERS },
+  });
+}
+
+// The free Issue checker behind /aiready/check: JSON in, JSON out, nothing
+// stored and no key of its own — Workers AI is already bound for the
+// related-posts embeddings. Failures are fixed codes in /subscribe's shape.
+// The log line names which check failed and never carries the pasted text.
+async function aireadyCheckResponse(request, env) {
+  if (request.method !== "POST") return new Response(null, { status: 405, headers: SECURITY_HEADERS });
+  let payload;
+  try {
+    payload = await request.json();
+  } catch {
+    return issueCheckResponse(400, { error: "invalid_request" });
+  }
+  const text = typeof payload?.text === "string" ? payload.text.trim() : "";
+  if (!text) return issueCheckResponse(400, { error: "empty" });
+  if ([...text].length > ISSUE_CHECK_MAX_CODE_POINTS) return issueCheckResponse(400, { error: "too_long" });
+  const lang = payload?.lang === "zh" ? "zh" : "en";
+  let answer;
+  try {
+    const result = await env.AI.run(ISSUE_CHECK_MODEL, {
+      messages: [
+        {
+          role: "system",
+          content: `${ISSUE_CHECK_PROMPT} Write each reason in ${lang === "zh" ? "Simplified Chinese" : "English"}.`,
+        },
+        { role: "user", content: text },
+      ],
+      response_format: ISSUE_CHECK_RESPONSE_FORMAT,
+      max_tokens: ISSUE_CHECK_MAX_TOKENS,
+    });
+    answer = result?.choices?.[0]?.message?.content;
+  } catch (error) {
+    console.error("aiready_check_failed: model call failed:", error && error.message ? error.message : error);
+    return issueCheckResponse(502, { error: "check_failed" });
+  }
+  let checks;
+  try {
+    checks = JSON.parse(answer);
+  } catch {
+    console.error("aiready_check_failed: answer is not JSON");
+    return issueCheckResponse(502, { error: "check_failed" });
+  }
+  const invalid = ISSUE_CHECK_KEYS.filter((key) =>
+    typeof checks?.[key]?.pass !== "boolean" || typeof checks?.[key]?.reason !== "string");
+  if (invalid.length) {
+    console.error("aiready_check_failed: answer is missing or mistyped:", invalid.join(", "));
+    return issueCheckResponse(502, { error: "check_failed" });
+  }
+  return issueCheckResponse(200, {
+    checks: Object.fromEntries(ISSUE_CHECK_KEYS.map((key) => [key, { pass: checks[key].pass, reason: checks[key].reason }])),
+  });
 }
 
 async function engagementResponse(request, env, ctx) {

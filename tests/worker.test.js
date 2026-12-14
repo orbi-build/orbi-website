@@ -2344,3 +2344,108 @@ describe("homepage avatar wall from the cron KV snapshot (Issue #1073)", () => {
     expect(kv.read(FOUNDING_AVATARS_KV_KEY).logins).toEqual(["repaired-team"]);
   });
 });
+
+describe("free Issue checker route (Issue #1685)", () => {
+  const SAMPLE = {
+    observable_result: { pass: false, reason: "仅描述了登录页面“感觉慢”，未说明改进后用户应看到的具体结果或行为。" },
+    acceptance_condition: { pass: false, reason: "未给出明确的接受标准，如加载时间阈值或性能指标。" },
+    single_outcome: { pass: true, reason: "仅涉及登录页面的性能提升，属于单一的运行时结果。" },
+  };
+  const ISSUE = "Login is slow\n\nThe login page feels slow sometimes. Please improve performance.";
+  // The shape Workers AI answered with on 2026-12-14 for the request this
+  // route sends; the test stub returns it verbatim.
+  const answer = (content) => ({
+    choices: [{ message: { content } }],
+    usage: { prompt_tokens: 397, completion_tokens: 334, total_tokens: 731, neurons: 35.40446472167969 },
+  });
+  const env = (run, assets) => ({
+    AI: { run },
+    ASSETS: assets ?? { fetch: () => Promise.resolve(new Response("missing", { status: 404 })) },
+  });
+  const post = (body) => new Request("https://beta.orbi.build/aiready/check", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+
+  it("serves the generated tool page on GET and HEAD, in both languages", async () => {
+    for (const [route, output] of [
+      ["/aiready/check/", "aiready/check/index.html"],
+      ["/aiready/zh/check/", "aiready/zh/check/index.html"],
+      ["/aiready/check", "aiready/check/index.html"],
+      // An external link checker probes with HEAD; the assets answer it.
+      ["/aiready/zh/check", "aiready/zh/check/index.html"],
+    ]) {
+      const page = await readFile(new URL(`../public/${output}`, import.meta.url), "utf8");
+      for (const method of ["GET", "HEAD"]) {
+        const response = await handleFetch(new Request(`https://beta.orbi.build${route}`, { method }), env(vi.fn(), {
+          fetch: () => Promise.resolve(new Response(page, { headers: { "Content-Type": "text/html; charset=utf-8" } })),
+        }));
+        expect(response.status, `${method} ${route}`).toBe(200);
+        if (method === "GET") expect(await response.text(), route).toContain("data-aiready-check");
+      }
+    }
+  });
+
+  it("returns 405 for any method other than GET, HEAD and POST", async () => {
+    const run = vi.fn();
+    const response = await handleFetch(new Request("https://beta.orbi.build/aiready/check", { method: "PUT" }), env(run));
+    expect(response.status).toBe(405);
+    expect(run).not.toHaveBeenCalled();
+    expect(await response.text()).toBe("");
+  });
+
+  it("answers the three checks from the model's JSON verdict, reasons untouched", async () => {
+    const run = vi.fn(async () => answer(JSON.stringify(SAMPLE)));
+    const response = await handleFetch(post({ text: ISSUE, lang: "zh" }), env(run));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Content-Type")).toBe("application/json; charset=utf-8");
+    expect(await response.json()).toEqual({ checks: SAMPLE });
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+
+  it("maps a model call that throws, a non-JSON answer and a missing check to 502", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const { single_outcome: _, ...withoutSingleOutcome } = SAMPLE;
+      const answers = [
+        () => Promise.reject(new Error("Workers AI is unavailable")),
+        async () => answer("I think this ticket is fine."),
+        async () => answer(JSON.stringify(withoutSingleOutcome)),
+        async () => answer(JSON.stringify({ ...SAMPLE, single_outcome: { pass: "yes", reason: "ok" } })),
+      ];
+      for (const run of answers) {
+        log.mockClear();
+        const response = await handleFetch(post({ text: ISSUE, lang: "en" }), env(run));
+        expect(response.status).toBe(502);
+        const body = await response.json();
+        expect(body).toEqual({ error: "check_failed" });
+        expect(JSON.stringify(body)).not.toContain("pass");
+        // One line per failure, and never the text the visitor pasted.
+        expect(log).toHaveBeenCalledTimes(1);
+        expect(log.mock.calls[0].join(" ")).not.toContain("Login is slow");
+      }
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  it("rejects an empty or too-long text with 400 before the model runs", async () => {
+    const run = vi.fn(async () => answer(JSON.stringify(SAMPLE)));
+    for (const text of ["", "   \n\t  "]) {
+      const response = await handleFetch(post({ text, lang: "en" }), env(run));
+      expect(response.status).toBe(400);
+      expect(await response.json()).toEqual({ error: "empty" });
+    }
+    // 65,794 code points is the longest text a GitHub Issue can produce: a
+    // 256-character title, a blank line and the 65,536-character body.
+    const tooLong = await handleFetch(post({ text: "a".repeat(65795), lang: "en" }), env(run));
+    expect(tooLong.status).toBe(400);
+    expect(await tooLong.json()).toEqual({ error: "too_long" });
+    expect(run).not.toHaveBeenCalled();
+
+    const longest = await handleFetch(post({ text: "a".repeat(65794), lang: "en" }), env(run));
+    expect(longest.status).toBe(200);
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+});

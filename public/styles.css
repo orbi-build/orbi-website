@@ -3181,8 +3181,11 @@ h2 {
   font-size: 0.85rem;
 }
 
+/* Issue #1685: the Issue checker's paste box is a field of the same panel,
+   so it takes the same border, radius and 1rem size. */
 .credits-calculator-field select,
-.credits-calculator-field input {
+.credits-calculator-field input,
+.credits-calculator-field textarea {
   width: 100%;
   min-width: 0;
   padding: 8px 10px;

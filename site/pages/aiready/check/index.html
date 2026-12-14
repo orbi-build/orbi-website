@@ -1,0 +1,82 @@
+<!--orbi:page
+{
+  "output": "aiready/check/index.html",
+  "lang": "en",
+  "mirror": "aiready/zh/check/index.html",
+  "layout": "pretty",
+  "lastmod": "2026-12-14",
+  "nav": {
+    "navId": "primary-navigation",
+    "siteBase": "https://orbi.build",
+    "systemHref": "/#system",
+    "compareHref": "/compare/",
+    "compareLabel": "Compare",
+    "compareDataCta": false,
+    "compareCurrent": false,
+    "costHref": "/cloud/#pricing",
+    "costCurrent": false,
+    "compareCostSameLine": false,
+    "docsHref": "https://docs.orbi.build",
+    "langSwitchHref": "/aiready/zh/check/",
+    "langCurrentFirst": true
+  }
+}
+-->
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Is this Issue ai-ready? Free Issue checker</title><meta name="description" content="Check any GitHub Issue against the three checks Orbi runs before an AI agent takes it: observable result, acceptance condition and single outcome."><link rel="canonical" href="https://orbi.build/aiready/check/"><link rel="alternate" hreflang="en" href="https://orbi.build/aiready/check/"><link rel="alternate" hreflang="zh-CN" href="https://orbi.build/aiready/zh/check/"><link rel="alternate" hreflang="x-default" href="https://orbi.build/aiready/check/"><meta property="og:type" content="website"><meta property="og:url" content="https://orbi.build/aiready/check/"><meta property="og:title" content="Is this Issue ai-ready? Free Issue checker"><meta property="og:description" content="Paste a GitHub Issue and see whether it passes the three checks Orbi runs before an AI agent takes a ticket."><meta property="og:image" content="https://orbi.build/img/og.png"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="/fonts/fonts.css"><link rel="stylesheet" href="/styles.css">
+
+  <style>
+    /* Page-scoped: the article typography of the /aiready/ page (Issue #610)
+       plus what this page adds to the credits estimator's card (public/
+       styles.css, Issue #1459) — a textarea, the three result rows, a native
+       <button>, and one solid CTA on a ground that underlines every link. */
+    .post-body { max-width: 52rem; margin: 0 auto; padding: 48px 24px 30px; }
+    .post-body p { margin: 14px 0; }
+    .post-body a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+    .post-body strong { font-weight: 600; }
+    /* The single solid button is a call to action, not inline prose. */
+    .post-body .button { text-decoration: none; }
+    .credits-calculator-field textarea { min-height: 132px; resize: vertical; }
+    /* A native <button> carries the browser's own face and fill; this one wears
+       .button-outline on the card, so it takes the page's font and stays hollow. */
+    .aiready-check-submit { margin-top: 14px; font-family: inherit; background: transparent; cursor: pointer; }
+    .aiready-check-submit:disabled { cursor: default; }
+    .aiready-check-results { margin: 14px 0 0; padding: 0; list-style: none; font-size: 0.95rem; line-height: 1.5; }
+    .aiready-check-results li { margin: 8px 0; }
+  </style></head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+<!--@nav-->
+
+  <main id="main-content">
+    <article class="post-body"><h1>Is this Issue ai-ready?</h1>
+      <p class="section-lede">Paste a GitHub Issue. The checker runs the three checks Orbi runs before an AI agent takes a ticket, and tells you what is missing.</p>
+
+      <div class="credits-calculator" data-aiready-check data-empty="Paste an Issue link or its text." data-link-only="Only links to a GitHub Issue can be read. Paste the Issue text instead." data-missing="Can't read this Issue: it is private or does not exist. Paste its text instead." data-rate="GitHub limits reading Issues from your network to 60 an hour. Paste the text instead." data-unreachable="Couldn't reach GitHub. Paste the Issue text instead." data-failed="The check did not run. Try again in a minute." data-too-long="This is longer than a GitHub Issue can be." data-checking="Checking…" data-summary-fail="{n} of 3 checks pass. An agent would hand this Issue back for more detail." data-summary-pass="3 of 3 checks pass. An agent can take this Issue as written.">
+        <h2 class="credits-calculator-title">Check an Issue</h2>
+        <label class="credits-calculator-field">
+          <span>Public GitHub Issue link, or the Issue text</span>
+          <textarea data-aiready-check-text rows="6"></textarea>
+        </label>
+        <button class="button button-outline aiready-check-submit" type="button" data-aiready-check-submit>Check this Issue</button>
+        <p class="credits-calculator-error" data-aiready-check-error hidden></p>
+        <p class="credits-calculator-result" data-aiready-check-summary hidden></p>
+        <ul class="aiready-check-results" data-aiready-check-results hidden>
+          <li data-check="observable_result"><span class="aiready-check-mark"></span> <strong>Observable result</strong>: <span data-check-reason></span></li>
+          <li data-check="acceptance_condition"><span class="aiready-check-mark"></span> <strong>Acceptance condition</strong>: <span data-check-reason></span></li>
+          <li data-check="single_outcome"><span class="aiready-check-mark"></span> <strong>One outcome</strong>: <span data-check-reason></span></li>
+        </ul>
+        <p class="subscribe-note">Checked by a model on Cloudflare Workers AI. The text is not stored.</p>
+      </div>
+
+      <p>Rather not write tickets by hand? In Orbi Cloud you describe the change, Orbi drafts the Issue, one agent delivers it and a second agent reviews it.</p>
+      <p><a class="button button-signal" data-cta="aiready-check-cloud" href="/cloud/login">Try Orbi Cloud free →</a></p>
+      <p>The three checks are factors 1 and 2 of the <a href="/aiready/">12 ai-ready factors</a>, from the same criteria Orbi's open-source ticket gate uses.</p>
+    </article>
+  </main>
+
+<!--@footer-->
+
+  <script src="/demo.js" defer></script>
+</body>
+</html>
