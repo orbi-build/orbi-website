@@ -1,12 +1,14 @@
 ---
 title: "Codex 额度怎么查、何时重置、用完了怎么办"
 date: 2026-10-17
-updated: 2026-12-07
+updated: 2026-12-14
 ---
 
 Codex 用量限制，指 ChatGPT 套餐里包含的 Codex 额度。大多数套餐用 5 小时窗口、每周窗口或两者同时计量。剩余额度和重置时间在 [Codex 用量页面](https://chatgpt.com/codex/settings/usage)（Settings → Usage）里看，CLI 会话里输入 `/status` 也能看到剩余额度。如果一轮任务进行到一半撞上限额，Codex 会让 agent 继续这一轮的工作，但要受公平使用限制约束。之后有几条路：等重置；账户有可用的重置或 credits 就用掉；或者把 CLI 换成 API 按量计费。
 
 下文每条 OpenAI 的说法都附了官方页面链接。大部分抓取于 2026 年 10 月 17 日；2026 年 12 月的额度调整、credits 和套餐到期两节，是 2026 年 11 月 23 日核对的。OpenAI 经常调整这些规则，和你自己的 Usage 页面对不上时，以 Usage 页面为准。
+
+我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 把一句话需求做成合并的代码：它读你的代码起草 Issue，在自己的工作副本里实现、跑测试，再由没写这段代码的会话评审，不达标就打回去修，CI 在包含最新基线的提交上通过才合并。它和本文的关系在额度上：Orbi Cloud 的模型用量包含在月费里（Solo 每月 US$29），不花你的 Codex 额度；用完了只是新交付暂停，不会有超额账单。[试用 14 天，不用绑卡](/zh/cloud/?ref=blog-codex-usage)。
 
 ## Codex 用量限制怎么算
 
@@ -102,6 +104,8 @@ Usage 页面上那个 credits 数字，和套餐自带的 5 小时、每周额�
 
 开头说过，一轮任务进行中撞上限额，agent 可以继续这一轮的工作，但下一轮又需要额度。排在后面的任务会怎样，取决于调用 Codex 的脚本或 runner。ChatGPT 额度用完时 `codex exec` 返回什么，我没有实测过，所以让脚本遇到任何非零退出码就停下、去看 Usage 页面。也别只看退出码：开始下一个任务前，先检查上一个任务有没有产出该有的东西，比如一次提交或一个输出文件。[撞上限额后会怎样](https://learn.chatgpt.com/docs/pricing#what-happens-when-you-hit-usage-limits)
 
+逐个核对产出这件事，Orbi 替你做掉了：每次交付的产出是一个 PR，由独立的会话评审、修复，CI 在最新基线上通过才合并，没通过的就停在 PR 上等你看。Orbi Cloud [试用 14 天，不用绑卡](/zh/cloud/?ref=blog-codex-usage)。
+
 ### 每个任务少花点额度
 
 额度是同一个池子，换模型不会把已经用掉的额度还回来（上文的 Luna Reserve 是另一份额度，不是退还）。换轻一些的模型能让剩下的额度撑得更久，前面 Sol 和 Luna 的估算范围差得很远。日常任务可以在 Git 仓库里用 `codex exec -m gpt-6-luna "..." </dev/null` 跑（原因见下面 API 一节）；别开 Fast 模式；`AGENTS.md` 写短一点；任务用不到的 MCP server 关掉，每个 MCP server 都会往每条消息里加上下文。[Work 与 Codex 用量管理](https://help.openai.com/en/articles/20001516-managing-usage-with-gpt-6-astra-in-work-and-codex)、[让额度撑得更久](https://learn.chatgpt.com/docs/pricing#what-can-i-do-to-make-my-usage-limits-last-longer)
@@ -123,7 +127,7 @@ codex login status
 codex exec --skip-git-repo-check -m gpt-6-luna "Reply with the single word OK" </dev/null
 ```
 
-我是 Larry 🍀 Orbi，Orbi 的创始人。2026 年 10 月 17 日，我在 Linux 上用 Codex CLI 0.163.0 跑了这段脚本。为了不在测试上花真钱，我用的是一个编造的 key：
+2026 年 10 月 17 日，我在 Linux 上用 Codex CLI 0.163.0 跑了这段脚本。为了不在测试上花真钱，我用的是一个编造的 key：
 
 - `OPENAI_API_KEY` 没设置或为空时，脚本停在第三行，退出码 1。
 - 去掉 `mkdir` 那一行，Codex 会因为 `CODEX_HOME` 目录不存在而拒绝启动。
@@ -224,6 +228,18 @@ max_concurrency = 1   # 可不写，默认就是 1
 - `auth.json` 不要进仓库、Issue、PR 正文或日志。
 
 Pi 还有另一种订阅登录：通过 `openai` provider 的 Sign in with ChatGPT。[provider 指南](https://docs.orbi.build/zh/providers)建议新装的 Orbi 用这一种，已经配好 Codex 的继续用 `openai-codex`。两种花的都是套餐额度，不是 API 余额。从给 Issue 打一个标签到打 tag 发版的完整流程，见 [Codex 指南](/zh/guides/codex-github-issues/?ref=blog-codex-usage)。[成本页](/zh/cost/?ref=blog-codex-usage)列出了截至 2026 年 11 月 24 日 1511 次 Orbi 交付（每次把一个 Issue 做到 PR 合并）在 DeepSeek 上的花费（非高峰中位 $0.081），也写明了这份样本的局限。那是 DeepSeek 的价格，不能拿来估 OpenAI API 的花费。
+
+### 不想自己搭：用 Orbi Cloud
+
+Orbi Cloud 在我们运营的机器上跑同一条产线，模型用量包含在月费里，不用登录你的 Codex 订阅，也不占它的额度。
+
+1. 用 GitHub 登录，安装 Orbi GitHub App，只选你允许它动的仓库。
+2. 用一两句话说想改什么，Orbi 读你的代码，一两分钟写成 Issue 草稿，你确认后才开始做。
+3. Orbi 在自己的工作副本里实现、跑测试，开出 PR。
+4. 没写这段代码的会话评审，不达标就修，再跑测试。
+5. CI 在包含最新基线的提交上通过，审过的代码才合并。想自己批准，就在分支保护里要求审批，Orbi 会停下来等你。
+
+[试用 Orbi Cloud 14 天，不用绑卡](/zh/cloud/?ref=blog-codex-usage)
 
 ## 相关
 
