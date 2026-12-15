@@ -25,7 +25,7 @@ I'm Larry 🍀 Orbi, the creator of Orbi. Neither tool watches over the change a
 
 The fixture is a tiny Node package with one deliberate bug: `discountPrice(cents, percent)` divides the percentage by 10 instead of 100 and skips rounding. Its four unit tests start at 1 pass / 3 fail (I ran them to confirm). The task given to both agents is the same file, `p-fix.txt`: fix the bug, then run `npm test` until it passes.
 
-Both agents were pointed at the same model, `deepseek-flash`, through DeepSeek's Anthropic-compatible endpoint: Copilot CLI via `COPILOT_PROVIDER_*` environment variables, Claude Code via `ANTHROPIC_BASE_URL` and `ANTHROPIC_AUTH_TOKEN`. Pointing both at one model isolates the tools: everything below is a difference in the harness, not in the brain. A `PONG-smoke` prompt on both confirmed the wiring before the experiment started.
+Both agents were pointed at the same model, `deepseek-flash`, through DeepSeek's Anthropic-compatible endpoint: Copilot CLI via `COPILOT_PROVIDER_*` environment variables, Claude Code via `ANTHROPIC_BASE_URL` and `ANTHROPIC_AUTH_TOKEN`. Pointing both at one model isolates the tools: the differences below come from the harness, with the model held constant. A `PONG-smoke` prompt on both confirmed the wiring before the experiment started.
 
 Each run got a fresh copy of the fixture, a timer, and the recorded exit code. Two positive checks proved the runs were real, not stalled: a read-only prompt (list the files in `src/`) and a write prompt (create `PONG.md` containing `pong-7f3a`). Both tools passed both checks. The fix run was repeated once per tool; results below are identical across repeats.
 
@@ -52,7 +52,7 @@ The `Math.floor` matches the test that expects `discountPrice(1999, 50) === 1000
 
 ## Default headless permissions block both, and the exit code stays 0
 
-The more interesting result is what happens with no permission flags, which is how most CI jobs and scripts actually invoke these tools. Neither agent could do its job, and neither reported failure:
+The more interesting result is what happens with no permission flags, which is how CI jobs and scripts often invoke these tools. Neither agent could do its job, and neither reported failure:
 
 - **Claude Code, default `-p`**: no files written, no tests run. Its output says the environment "denied Bash, Edit, and Write permissions" and asks you to grant access. Exit code: **0**.
 - **Copilot CLI, default `-p`**: it tried `edit`, `sed`, `git apply`, `node --test`, and `npm test`; the permission layer denied every one ("no interactive user response was available"). The working tree stayed unchanged, and it put the fix in its reply text instead. Exit code: **0**. This run took 90.7 seconds, most of it spent retrying denied commands.
@@ -94,7 +94,7 @@ Neither of these runs the review-and-merge loop for you: the cloud agent's draft
 What you pay differs more than the tools do:
 
 - **Copilot CLI**: the Free plan ($0) supports CLI and agent-mode usage with monthly limits; Pro is $10/month, Pro+ $39/month, Max $100/month. Agent-style usage, including Copilot CLI, consumes GitHub AI Credits on paid plans. BYOK lets you pay your model provider directly instead.
-- **Claude Code**: included with a Claude plan (Pro at $17/month annual, $20 monthly; Max at $100/month), or you bring an Anthropic API key and pay per token. There is no free tier for headless CLI use.
+- **Claude Code**: included with a Claude plan (Pro at $17/month annual, $20 monthly; Max at $100/month), or you bring an Anthropic API key and pay per token. The Free plan's feature list does not include Claude Code (checked claude.com/pricing on 2026-12-15).
 - **Orbi Cloud** for comparison: Solo is $29/month with model usage included, after a 14-day trial with no card (prices checked on orbi.build/cloud/ on 2026-12-15). Orbi's price covers the delivery loop itself: drafting the Issue, implementing, review, and the merge gate.
 
 ## The Orbi plugin installs on both
