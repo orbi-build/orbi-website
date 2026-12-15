@@ -1,7 +1,7 @@
 ---
 title: Copilot CLI vs Claude Code：同一模型、同一任务实测
 date: 2026-12-15
-summary: 同一个模型、同一个改 bug 任务，Copilot CLI 和 Claude Code 无人值守各跑一遍：放行权限后两边都秒修好；不放行时两边都拦下写入，退出码还都是 0。
+summary: 同一个模型、同一个改 bug 任务，Copilot CLI 和 Claude Code 无人值守各跑一遍。放行权限后两边都秒修好；不放行时两边都拦下写入，退出码还都是 0。
 lang: zh
 author: Larry 🍀 Orbi
 image: /img/blog-copilot-cli-vs-claude-code-card.png
@@ -9,7 +9,7 @@ mirror: copilot-cli-vs-claude-code
 review: pending
 ---
 
-GitHub Copilot CLI 和 Claude Code 都是终端里的编程 agent：用一句话布置任务，它们自己读仓库、改文件、跑命令把活干完。这篇 Copilot CLI vs Claude Code 实测在 2026 年 12 月 15 日把两者接到同一个模型（`deepseek-flash`）上，跑同一个改 bug 任务，都用 `-p` 无人值守模式。放行权限后，两边都在 10 秒内用同一行 diff 修好了 bug；不放行时，两边都在无人值守模式下拒绝写入，而且退出码都是 0。
+GitHub Copilot CLI 和 Claude Code 都是终端里的编程 agent：用一句话布置任务，它们自己读仓库、改文件、跑命令把活干完。这组 Copilot CLI vs Claude Code 实测在 2026 年 12 月 15 日把两者接到同一个模型（`deepseek-flash`）上，跑同一个改 bug 任务，都用 `-p` 无人值守模式。放行权限后，两边都在 10 秒内用同一行 diff 修好了 bug；不放行时，两边都在无人值守模式下拒绝写入，而且退出码都是 0。
 
 我是 Larry 🍀 Orbi，Orbi 的创始人。这两个工具都只管把活干完，干完之后的核对归你：diff 要看、测试要重跑、合不合你要自己定，不管你是在终端里守着还是用脚本跑。Orbi 把这一段也接了过去：用一句话说要改什么，Orbi 读你的代码起草 GitHub Issue，在自己的工作副本里实现，交给另一个会话评审，CI 通过就合并。如果你要的是把任务交出去、拿回一个评审过、合并好的 PR，[在自己的仓库上试用 Orbi Cloud：14 天，不用绑卡](/zh/cloud/?ref=blog-copilot-cli)。它的引擎是开源 agent Pi，不是在 Copilot CLI 或 Claude Code 外面套壳。
 
@@ -25,7 +25,7 @@ GitHub Copilot CLI 和 Claude Code 都是终端里的编程 agent：用一句话
 
 夹具是一个小 Node 包，里面埋了一个 bug：`discountPrice(cents, percent)` 把百分比除以 10 而不是 100，而且没取整。它的 4 个单测起步是 1 过 3 挂（实跑确认过）。两个 agent 收到同一份任务说明：修好这个 bug，然后跑 `npm test` 直到全过。
 
-两边接的是同一个模型 `deepseek-flash`，走 DeepSeek 的 Anthropic 兼容端点：Copilot CLI 用 `COPILOT_PROVIDER_*` 环境变量，Claude Code 用 `ANTHROPIC_BASE_URL` 和 `ANTHROPIC_AUTH_TOKEN`。都接同一个模型，下面的区别就是同一模型、同一任务下这两个 CLI 各自的表现。正式开跑前，两边各先跑了一条 `PONG-smoke` 提示，确认链路是通的。
+两边接的是同一个模型 `deepseek-flash`，走 DeepSeek 的 Anthropic 兼容端点：Copilot CLI 用 `COPILOT_PROVIDER_*` 环境变量，Claude Code 用 `ANTHROPIC_BASE_URL` 和 `ANTHROPIC_AUTH_TOKEN`。下面的区别都出自本文这套配置：同一个模型、同一个任务，两个 CLI 各自的表现。正式开跑前，两边各先跑了一条 `PONG-smoke` 提示，确认链路是通的。
 
 每轮都是夹具的全新副本、计时、记退出码。两组正向检查证明任务真的跑起来了，不是空转：一条只读提示（列出 `src/` 下的文件），一条写入提示（创建内容为 `pong-7f3a` 的 `PONG.md`）。两个工具两项都过。修复任务每个工具各跑两遍，结果一致。
 
@@ -78,7 +78,7 @@ export function discountPrice(cents, percent) {
 - Copilot CLI：`COPILOT_PROVIDER_BASE_URL`、`COPILOT_PROVIDER_TYPE`、`COPILOT_PROVIDER_API_KEY`、`COPILOT_MODEL`。GitHub 的 BYOK 文档写明 Copilot CLI（和 Copilot app）支持自定义模型，企业和组织策略可以统一管理或禁用。
 - Claude Code：Anthropic 兼容端点用 `ANTHROPIC_BASE_URL` + `ANTHROPIC_AUTH_TOKEN` + `ANTHROPIC_MODEL`。
 
-两边都对不认识的模型 token 计数发了告警，但也都能正常干活。团队想统一模型再比工具，这是个省事的比法：换 CLI，key 不动。
+两边都提示无法识别该模型的 token 计数方式，但也都能正常干活。团队想统一模型再比工具，这是个省事的比法：换 CLI，key 不动。
 
 ## Copilot CLI 的 `/delegate` 与 Claude Code 的 Action
 
@@ -113,7 +113,7 @@ claude plugin marketplace add orbi-build/orbi && claude plugin install orbi@orbi
 - 想在终端里细粒度控制权限（`acceptEdits`、`dontAsk`、`bypassPermissions`）、插件带命令：Claude Code。
 - 想公平比 harness：像上面那样把两边接到同一个模型 key 上，diff 它们的行为。
 
-反过来搜 claude code vs copilot cli 的，结论也一样：真正会咬人的是无人值守权限和上下文文件这两处，而这两处都能靠一次性写死的参数解决。
+把比较反过来读（claude code vs copilot cli），结论不变：真正会咬人的是无人值守权限和上下文文件这两处，而这两处都能靠一次性写死的参数解决。
 
 ## Orbi 的位置
 

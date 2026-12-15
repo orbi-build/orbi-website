@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Copilot CLI vs Claude Code：同一模型、同一任务实测 | Orbi</title>
-  <meta name="description" content="同一个模型、同一个改 bug 任务，Copilot CLI 和 Claude Code 无人值守各跑一遍：放行权限后两边都秒修好；不放行时两边都拦下写入，退出码还都是 0。">
+  <meta name="description" content="同一个模型、同一个改 bug 任务，Copilot CLI 和 Claude Code 无人值守各跑一遍。放行权限后两边都秒修好；不放行时两边都拦下写入，退出码还都是 0。">
   <link rel="canonical" href="https://orbi.build/zh/blog/copilot-cli-vs-claude-code/">
   <link rel="alternate" type="text/markdown" href="https://orbi.build/zh/blog/copilot-cli-vs-claude-code/index.md">
   <link rel="alternate" hreflang="en" href="https://orbi.build/blog/copilot-cli-vs-claude-code/">
@@ -12,12 +12,12 @@
   <link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/copilot-cli-vs-claude-code/">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Copilot CLI vs Claude Code：同一模型、同一任务实测">
-  <meta property="og:description" content="同一个模型、同一个改 bug 任务，Copilot CLI 和 Claude Code 无人值守各跑一遍：放行权限后两边都秒修好；不放行时两边都拦下写入，退出码还都是 0。">
+  <meta property="og:description" content="同一个模型、同一个改 bug 任务，Copilot CLI 和 Claude Code 无人值守各跑一遍。放行权限后两边都秒修好；不放行时两边都拦下写入，退出码还都是 0。">
   <meta property="og:url" content="https://orbi.build/zh/blog/copilot-cli-vs-claude-code/">
   <meta property="og:image" content="https://orbi.build/img/blog-copilot-cli-vs-claude-code-card.png">
   <meta property="og:image:alt" content="Copilot CLI vs Claude Code：同一模型、同一任务实测">
   <meta property="article:published_time" content="2026-12-15">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Copilot CLI vs Claude Code：同一模型、同一任务实测","datePublished":"2026-12-15","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/zh/blog/copilot-cli-vs-claude-code/","image":"https://orbi.build/img/blog-copilot-cli-vs-claude-code-card.png","inLanguage":"zh-CN","description":"同一个模型、同一个改 bug 任务，Copilot CLI 和 Claude Code 无人值守各跑一遍：放行权限后两边都秒修好；不放行时两边都拦下写入，退出码还都是 0。","url":"https://orbi.build/zh/blog/copilot-cli-vs-claude-code/"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Copilot CLI vs Claude Code：同一模型、同一任务实测","datePublished":"2026-12-15","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/zh/blog/copilot-cli-vs-claude-code/","image":"https://orbi.build/img/blog-copilot-cli-vs-claude-code-card.png","inLanguage":"zh-CN","description":"同一个模型、同一个改 bug 任务，Copilot CLI 和 Claude Code 无人值守各跑一遍。放行权限后两边都秒修好；不放行时两边都拦下写入，退出码还都是 0。","url":"https://orbi.build/zh/blog/copilot-cli-vs-claude-code/"}</script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#06151b">
 
@@ -160,7 +160,7 @@
           <h1 id="post-title">Copilot CLI vs Claude Code：同一模型、同一任务实测</h1>
           <p class="post-byline"><a href="/zh/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-12-15">2026-12-15</time></p>
 
-          <p class="hero-lede">同一个模型、同一个改 bug 任务，Copilot CLI 和 Claude Code 无人值守各跑一遍：放行权限后两边都秒修好；不放行时两边都拦下写入，退出码还都是 0。</p>
+          <p class="hero-lede">同一个模型、同一个改 bug 任务，Copilot CLI 和 Claude Code 无人值守各跑一遍。放行权限后两边都秒修好；不放行时两边都拦下写入，退出码还都是 0。</p>
         </section>
       </div>
     </div>
@@ -201,7 +201,7 @@
           <li><a class="post-toc-link" href="#相关">相关</a></li>
           </ol>
         </details>
-<p>GitHub Copilot CLI 和 Claude Code 都是终端里的编程 agent：用一句话布置任务，它们自己读仓库、改文件、跑命令把活干完。这篇 Copilot CLI vs Claude Code 实测在 2026 年 12 月 15 日把两者接到同一个模型（<code class="post-code--single">deepseek-flash</code>）上，跑同一个改 bug 任务，都用 <code class="post-code--single">-p</code> 无人值守模式。放行权限后，两边都在 10 秒内用同一行 diff 修好了 bug；不放行时，两边都在无人值守模式下拒绝写入，而且退出码都是 0。</p>
+<p>GitHub Copilot CLI 和 Claude Code 都是终端里的编程 agent：用一句话布置任务，它们自己读仓库、改文件、跑命令把活干完。这组 Copilot CLI vs Claude Code 实测在 2026 年 12 月 15 日把两者接到同一个模型（<code class="post-code--single">deepseek-flash</code>）上，跑同一个改 bug 任务，都用 <code class="post-code--single">-p</code> 无人值守模式。放行权限后，两边都在 10 秒内用同一行 diff 修好了 bug；不放行时，两边都在无人值守模式下拒绝写入，而且退出码都是 0。</p>
 <p>我是 Larry 🍀 Orbi，Orbi 的创始人。这两个工具都只管把活干完，干完之后的核对归你：diff 要看、测试要重跑、合不合你要自己定，不管你是在终端里守着还是用脚本跑。Orbi 把这一段也接了过去：用一句话说要改什么，Orbi 读你的代码起草 GitHub Issue，在自己的工作副本里实现，交给另一个会话评审，CI 通过就合并。如果你要的是把任务交出去、拿回一个评审过、合并好的 PR，<a href="/zh/cloud/?ref=blog-copilot-cli">在自己的仓库上试用 Orbi Cloud：14 天，不用绑卡</a>。它的引擎是开源 agent Pi，不是在 Copilot CLI 或 Claude Code 外面套壳。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a></aside>
 <h2 id="copilot-cli-vs-claude-code-一览">Copilot CLI vs Claude Code 一览</h2>
 <p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
@@ -230,7 +230,7 @@
 </tbody></table></div>
 <h2 id="实测怎么做的">实测怎么做的</h2>
 <p>夹具是一个小 Node 包，里面埋了一个 bug：<code class="post-code--spaced">discountPrice(cents, percent)</code> 把百分比除以 10 而不是 100，而且没取整。它的 4 个单测起步是 1 过 3 挂（实跑确认过）。两个 agent 收到同一份任务说明：修好这个 bug，然后跑 <code class="post-code--spaced">npm test</code> 直到全过。</p>
-<p>两边接的是同一个模型 <code class="post-code--single">deepseek-flash</code>，走 DeepSeek 的 Anthropic 兼容端点：Copilot CLI 用 <code class="post-code--single">COPILOT_PROVIDER_*</code> 环境变量，Claude Code 用 <code class="post-code--single">ANTHROPIC_BASE_URL</code> 和 <code class="post-code--single">ANTHROPIC_AUTH_TOKEN</code>。都接同一个模型，下面的区别就是同一模型、同一任务下这两个 CLI 各自的表现。正式开跑前，两边各先跑了一条 <code class="post-code--single">PONG-smoke</code> 提示，确认链路是通的。</p>
+<p>两边接的是同一个模型 <code class="post-code--single">deepseek-flash</code>，走 DeepSeek 的 Anthropic 兼容端点：Copilot CLI 用 <code class="post-code--single">COPILOT_PROVIDER_*</code> 环境变量，Claude Code 用 <code class="post-code--single">ANTHROPIC_BASE_URL</code> 和 <code class="post-code--single">ANTHROPIC_AUTH_TOKEN</code>。下面的区别都出自本文这套配置：同一个模型、同一个任务，两个 CLI 各自的表现。正式开跑前，两边各先跑了一条 <code class="post-code--single">PONG-smoke</code> 提示，确认链路是通的。</p>
 <p>每轮都是夹具的全新副本、计时、记退出码。两组正向检查证明任务真的跑起来了，不是空转：一条只读提示（列出 <code class="post-code--single">src/</code> 下的文件），一条写入提示（创建内容为 <code class="post-code--single">pong-7f3a</code> 的 <code class="post-code--single">PONG.md</code>）。两个工具两项都过。修复任务每个工具各跑两遍，结果一致。</p>
 <p>两个工具都告警不认识 <code class="post-code--single">deepseek-flash</code> 的 token 计数方式（Claude Code 会假设 1m 的上下文窗口）。告警不影响任何一轮的正确性，但两边的 token 总数没法横比，所以本文不报 token 数。</p>
 <h2 id="放行权限后-两边都修对了">放行权限后，两边都修对了</h2>
@@ -288,7 +288,7 @@
 <li>Copilot CLI：<code class="post-code--single">COPILOT_PROVIDER_BASE_URL</code>、<code class="post-code--single">COPILOT_PROVIDER_TYPE</code>、<code class="post-code--single">COPILOT_PROVIDER_API_KEY</code>、<code class="post-code--single">COPILOT_MODEL</code>。GitHub 的 BYOK 文档写明 Copilot CLI（和 Copilot app）支持自定义模型，企业和组织策略可以统一管理或禁用。</li>
 <li>Claude Code：Anthropic 兼容端点用 <code class="post-code--single">ANTHROPIC_BASE_URL</code> + <code class="post-code--single">ANTHROPIC_AUTH_TOKEN</code> + <code class="post-code--single">ANTHROPIC_MODEL</code>。</li>
 </ul>
-<p>两边都对不认识的模型 token 计数发了告警，但也都能正常干活。团队想统一模型再比工具，这是个省事的比法：换 CLI，key 不动。</p>
+<p>两边都提示无法识别该模型的 token 计数方式，但也都能正常干活。团队想统一模型再比工具，这是个省事的比法：换 CLI，key 不动。</p>
 <h2 id="copilot-cli-的-delegate-与-claude-code-的-action">Copilot CLI 的 <code class="post-code--single">/delegate</code> 与 Claude Code 的 Action</h2>
 <p>GitHub 平台这一侧，两边的形态不一样：</p>
 <ul>
@@ -315,7 +315,7 @@ claude plugin marketplace add orbi-build/orbi &amp;&amp; claude plugin install o
 <li>想在终端里细粒度控制权限（<code class="post-code--single">acceptEdits</code>、<code class="post-code--single">dontAsk</code>、<code class="post-code--single">bypassPermissions</code>）、插件带命令：Claude Code。</li>
 <li>想公平比 harness：像上面那样把两边接到同一个模型 key 上，diff 它们的行为。</li>
 </ul>
-<p>反过来搜 claude code vs copilot cli 的，结论也一样：真正会咬人的是无人值守权限和上下文文件这两处，而这两处都能靠一次性写死的参数解决。</p>
+<p>把比较反过来读（claude code vs copilot cli），结论不变：真正会咬人的是无人值守权限和上下文文件这两处，而这两处都能靠一次性写死的参数解决。</p>
 <h2 id="orbi-的位置">Orbi 的位置</h2>
 <p>Orbi 把两个 CLI 都留给你的评审、合并环也接了过去，适合你不想全程盯着的活：backlog 里的一个 bug、一套挂掉的测试、一次文档更新。</p>
 <ol>
