@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Copilot CLI vs Claude Code: same model, same task | Orbi</title>
-  <meta name="description" content="Copilot CLI vs Claude Code on one model, one bug-fix task: both fixed it headless with permissions granted; by default both blocked writes and exited 0.">
+  <meta name="description" content="Copilot CLI vs Claude Code on one model, one bug: both fixed it in headless mode with permissions granted; by default both blocked writes and exited 0.">
   <link rel="canonical" href="https://orbi.build/blog/copilot-cli-vs-claude-code/">
   <link rel="alternate" type="text/markdown" href="https://orbi.build/blog/copilot-cli-vs-claude-code/index.md">
   <link rel="alternate" hreflang="en" href="https://orbi.build/blog/copilot-cli-vs-claude-code/">
@@ -12,12 +12,12 @@
   <link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/copilot-cli-vs-claude-code/">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Copilot CLI vs Claude Code: same model, same task">
-  <meta property="og:description" content="Copilot CLI vs Claude Code on one model, one bug-fix task: both fixed it headless with permissions granted; by default both blocked writes and exited 0.">
+  <meta property="og:description" content="Copilot CLI vs Claude Code on one model, one bug: both fixed it in headless mode with permissions granted; by default both blocked writes and exited 0.">
   <meta property="og:url" content="https://orbi.build/blog/copilot-cli-vs-claude-code/">
   <meta property="og:image" content="https://orbi.build/img/blog-copilot-cli-vs-claude-code-card.png">
   <meta property="og:image:alt" content="Copilot CLI vs Claude Code: same model, same task">
   <meta property="article:published_time" content="2026-12-15">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Copilot CLI vs Claude Code: same model, same task","datePublished":"2026-12-15","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/blog/copilot-cli-vs-claude-code/","image":"https://orbi.build/img/blog-copilot-cli-vs-claude-code-card.png","inLanguage":"en","description":"Copilot CLI vs Claude Code on one model, one bug-fix task: both fixed it headless with permissions granted; by default both blocked writes and exited 0.","url":"https://orbi.build/blog/copilot-cli-vs-claude-code/"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Copilot CLI vs Claude Code: same model, same task","datePublished":"2026-12-15","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/blog/copilot-cli-vs-claude-code/","image":"https://orbi.build/img/blog-copilot-cli-vs-claude-code-card.png","inLanguage":"en","description":"Copilot CLI vs Claude Code on one model, one bug: both fixed it in headless mode with permissions granted; by default both blocked writes and exited 0.","url":"https://orbi.build/blog/copilot-cli-vs-claude-code/"}</script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#06151b">
 
@@ -160,7 +160,7 @@
           <h1 id="post-title">Copilot CLI vs Claude Code: same model, same task</h1>
           <p class="post-byline"><a href="/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-12-15">2026-12-15</time></p>
 
-          <p class="hero-lede">Copilot CLI vs Claude Code on one model, one bug-fix task: both fixed it headless with permissions granted; by default both blocked writes and exited 0.</p>
+          <p class="hero-lede">Copilot CLI vs Claude Code on one model, one bug: both fixed it in headless mode with permissions granted; by default both blocked writes and exited 0.</p>
         </section>
       </div>
     </div>
@@ -175,7 +175,7 @@
           <li><a class="post-toc-link" href="#default-headless-permissions-block-both-and-the-exit-code-stays-0">Default headless permissions block both, and the exit code stays 0</a></li>
           <li><a class="post-toc-link" href="#which-context-files-each-tool-reads">Which context files each tool reads</a></li>
           <li><a class="post-toc-link" href="#bring-your-own-model-to-both">Bring your own model to both</a></li>
-          <li><a class="post-toc-link" href="#the-github-side-delegate-vs-action">The GitHub side: delegate vs Action</a></li>
+          <li><a class="post-toc-link" href="#copilot-cli-delegation-vs-the-claude-code-action">Copilot CLI delegation vs the Claude Code Action</a></li>
           <li><a class="post-toc-link" href="#copilot-cli-vs-claude-code-pricing">Copilot CLI vs Claude Code pricing</a></li>
           <li><a class="post-toc-link" href="#the-orbi-plugin-installs-on-both">The Orbi plugin installs on both</a></li>
           <li><a class="post-toc-link" href="#copilot-cli-vs-claude-code-which-should-you-pick">Copilot CLI vs Claude Code: which should you pick</a></li>
@@ -193,7 +193,7 @@
           <li><a class="post-toc-link" href="#default-headless-permissions-block-both-and-the-exit-code-stays-0">Default headless permissions block both, and the exit code stays 0</a></li>
           <li><a class="post-toc-link" href="#which-context-files-each-tool-reads">Which context files each tool reads</a></li>
           <li><a class="post-toc-link" href="#bring-your-own-model-to-both">Bring your own model to both</a></li>
-          <li><a class="post-toc-link" href="#the-github-side-delegate-vs-action">The GitHub side: delegate vs Action</a></li>
+          <li><a class="post-toc-link" href="#copilot-cli-delegation-vs-the-claude-code-action">Copilot CLI delegation vs the Claude Code Action</a></li>
           <li><a class="post-toc-link" href="#copilot-cli-vs-claude-code-pricing">Copilot CLI vs Claude Code pricing</a></li>
           <li><a class="post-toc-link" href="#the-orbi-plugin-installs-on-both">The Orbi plugin installs on both</a></li>
           <li><a class="post-toc-link" href="#copilot-cli-vs-claude-code-which-should-you-pick">Copilot CLI vs Claude Code: which should you pick</a></li>
@@ -269,11 +269,11 @@
 <h2 id="default-headless-permissions-block-both-and-the-exit-code-stays-0">Default headless permissions block both, and the exit code stays 0</h2>
 <p>Without permission flags, which is how CI jobs and scripts often invoke these tools, neither agent could do its job, and neither reported failure:</p>
 <ul>
-<li><strong>Claude Code, default <code class="post-code--single">-p</code></strong>: no files written, no tests run. Its output says the environment &quot;denied Bash, Edit, and Write permissions&quot; and asks you to grant access. Exit code: <strong>0</strong>.</li>
-<li><strong>Copilot CLI, default <code class="post-code--single">-p</code></strong>: it tried <code class="post-code--single">edit</code>, <code class="post-code--single">sed</code>, <code class="post-code--spaced">git apply</code>, <code class="post-code--spaced">node --test</code>, and <code class="post-code--spaced">npm test</code>; the permission layer denied every one (&quot;no interactive user response was available&quot;). The working tree stayed unchanged, and it put the fix in its reply text instead. Exit code: <strong>0</strong>. This run took 90.7 seconds, most of it spent retrying denied commands.</li>
-<li><strong>Claude Code <code class="post-code--spaced">--permission-mode dontAsk</code></strong>: the mode name tells you the behavior: anything that would prompt is denied automatically. The agent explained it had no write or shell access and quoted the fix in text. Exit code: <strong>0</strong>.</li>
+<li>Claude Code, default <code class="post-code--single">-p</code>: no files written, no tests run. Its output says the environment &quot;denied Bash, Edit, and Write permissions&quot; and asks you to grant access. Exit code: <strong>0</strong>.</li>
+<li>Copilot CLI, default <code class="post-code--single">-p</code>: it tried <code class="post-code--single">edit</code>, <code class="post-code--single">sed</code>, <code class="post-code--spaced">git apply</code>, <code class="post-code--spaced">node --test</code>, and <code class="post-code--spaced">npm test</code>; the permission layer denied every one (&quot;no interactive user response was available&quot;). The working tree stayed unchanged, and it put the fix in its reply text instead. Exit code: <strong>0</strong>. This run took 90.7 seconds, most of it spent retrying denied commands.</li>
+<li>Claude Code <code class="post-code--spaced">--permission-mode dontAsk</code>: the mode name tells you the behavior: anything that would prompt is denied automatically. The agent explained it had no write or shell access and quoted the fix in text. Exit code: <strong>0</strong>.</li>
 </ul>
-<p>So in all three default configurations, the process exits 0 while the repository is still broken. If your script gates on the exit code, it will believe the bug was fixed. The fix is to grant permissions explicitly (<code class="post-code--single">--allow-all</code>, or a narrower <code class="post-code--single">--allow-tool</code>/<code class="post-code--single">--deny-tool</code> set in Copilot CLI; <code class="post-code--single">acceptEdits</code> plus <code class="post-code--single">--allowedTools</code> in Claude Code), and then to verify the outcome yourself: re-run the tests, read the diff.</p>
+<p>So across the three runs above, the process exits 0 while the repository is still broken. If your script gates on the exit code, it will believe the bug was fixed. The fix is to grant permissions explicitly (<code class="post-code--single">--allow-all</code>, or a narrower <code class="post-code--single">--allow-tool</code>/<code class="post-code--single">--deny-tool</code> set in Copilot CLI; <code class="post-code--single">acceptEdits</code> plus <code class="post-code--single">--allowedTools</code> in Claude Code), and then to verify the outcome yourself: re-run the tests, read the diff.</p>
 <p>Orbi runs that verification for you. A separate session reviews the change against the Issue and sends it back for repair when it falls short, CI has to pass on a head that contains the latest base, and only then does Orbi merge; the agent&#39;s exit code decides nothing. If you want to approve each merge yourself, require a review in GitHub branch protection and Orbi waits for it. <a href="/cloud/?ref=blog-copilot-cli">See how Orbi Cloud works →</a></p>
 <h2 id="which-context-files-each-tool-reads">Which context files each tool reads</h2>
 <p>I planted three instruction files with distinct markers in the fixture: <code class="post-code--single">CLAUDE.md</code>, <code class="post-code--single">AGENTS.md</code>, and <code class="post-code--single">.github/copilot-instructions.md</code>, each telling the agent to answer in a specific style, then asked which marker it was obeying.</p>
@@ -289,15 +289,14 @@
 <li>Claude Code: <code class="post-code--single">ANTHROPIC_BASE_URL</code> + <code class="post-code--single">ANTHROPIC_AUTH_TOKEN</code> + <code class="post-code--single">ANTHROPIC_MODEL</code> for an Anthropic-compatible endpoint.</li>
 </ul>
 <p>Both warned about the unrecognized model&#39;s token accounting, and both worked anyway. If you standardize on one model across a team, this is the cheapest way to compare harnesses: swap the CLI, keep the key.</p>
-<h2 id="the-github-side-delegate-vs-action">The GitHub side: delegate vs Action</h2>
-<p>If you searched for a github copilot cli vs claude code comparison on the GitHub side, the two ecosystems differ in shape:</p>
+<h2 id="copilot-cli-delegation-vs-the-claude-code-action">Copilot CLI delegation vs the Claude Code Action</h2>
+<p>On the GitHub side, the two ecosystems differ in shape:</p>
 <ul>
 <li>Copilot CLI can hand a task to the Copilot cloud agent: <code class="post-code--spaced">/delegate complete the API integration tests</code> (or prefix a prompt with <code class="post-code--single">&amp;</code>) makes the cloud agent open a draft pull request in the background, targeting your current branch unless you add <code class="post-code--single">--base</code>. The CLI also runs in GitHub Actions.</li>
 <li>Claude Code has a dedicated GitHub Action (<code class="post-code--single">anthropics/claude-code-action</code>) that responds to <code class="post-code--single">@claude</code> mentions on PRs and issues, implements changes, and authenticates via Anthropic API key, Bedrock, Vertex AI, or Foundry.</li>
 </ul>
 <p>Neither of these runs the review-and-merge loop for you: the cloud agent&#39;s draft PR still needs your review, and the Action still answers to whoever set it up. I verified the <code class="post-code--single">/delegate</code> behavior against GitHub&#39;s documentation only; running it needs a real repository with a Copilot subscription, which I didn&#39;t have in the test environment.</p>
 <h2 id="copilot-cli-vs-claude-code-pricing">Copilot CLI vs Claude Code pricing</h2>
-<p>The two pricing models work differently:</p>
 <ul>
 <li><strong>Copilot CLI</strong>: the Free plan ($0) supports CLI and agent-mode usage with monthly limits; Pro is $10/month, Pro+ $39/month, Max $100/month. Agent-style usage, including Copilot CLI, consumes GitHub AI Credits on paid plans. BYOK lets you pay your model provider directly instead.</li>
 <li><strong>Claude Code</strong>: included with a Claude plan (Pro at $17/month annual, $20 monthly; Max at $100/month), or you bring an Anthropic API key and pay per token. The Free plan&#39;s feature list does not include Claude Code (checked claude.com/pricing on 2026-12-15).</li>
@@ -316,9 +315,8 @@ claude plugin marketplace add orbi-build/orbi &amp;&amp; claude plugin install o
 <li>You want fine-grained permission modes (<code class="post-code--single">acceptEdits</code>, <code class="post-code--single">dontAsk</code>, <code class="post-code--single">bypassPermissions</code>) and plugin commands in the terminal: Claude Code.</li>
 <li>You want to compare harnesses fairly: point both at one model key, as above, and diff what they do.</li>
 </ul>
-<p>claude code vs copilot cli is the same comparison read the other way around: the permission defaults decide what runs unattended, the context files decide which instructions both tools see, and the pricing models decide what you pay.</p>
 <h2 id="where-orbi-fits">Where Orbi fits</h2>
-<p>Copilot CLI and Claude Code can both run without you watching, but the review and the merge stay with you. Orbi handles that loop too, which suits the tasks you would rather not sit through: a bug from the backlog, a failing test suite, a docs update.</p>
+<p>Orbi handles the review-and-merge loop both CLIs leave to you, which suits the tasks you would rather not sit through: a bug from the backlog, a failing test suite, a docs update.</p>
 <ol>
 <li>Sign up for Orbi Cloud and install the Orbi GitHub App on the repository you pick.</li>
 <li>Describe the change in a sentence. Orbi reads your repository and drafts the Issue in a minute or two.</li>

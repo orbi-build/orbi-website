@@ -58,11 +58,11 @@ export function discountPrice(cents, percent) {
 - **Copilot CLI 默认 `-p`**：它试了 `edit`、`sed`、`git apply`、`node --test`、`npm test`，全被权限层拒绝（「没有可用的交互式用户应答」）。工作树没变，它把修法写在了回复文本里。退出码：**0**。这一轮跑了 90.7 秒，大半时间花在反复尝试被拒的命令上。
 - **Claude Code `--permission-mode dontAsk`**：模式名就是行为：凡是要弹窗询问的，一律自动拒绝。agent 自述没有写入和 shell 权限，把修法引在了文本里。退出码：**0**。
 
-三种默认配置下，进程都以 0 退出，而仓库还是坏的。脚本如果拿退出码当闸门，就会以为 bug 已经修好了。办法是显式放行：Copilot CLI 用 `--allow-all`（或更窄的 `--allow-tool`/`--deny-tool` 组合），Claude Code 用 `acceptEdits` 加 `--allowedTools`；放行之后，结果还是要自己核：重跑测试、读 diff。
+上面三种跑法下，进程都以 0 退出，而仓库还是坏的。脚本如果拿退出码当闸门，就会以为 bug 已经修好了。办法是显式放行：Copilot CLI 用 `--allow-all`（或更窄的 `--allow-tool`/`--deny-tool` 组合），Claude Code 用 `acceptEdits` 加 `--allowedTools`；放行之后，结果还是要自己核：重跑测试、读 diff。
 
 这一步核对，Orbi 替你做了。Orbi 用另一个会话对照 Issue 评审改动，不达标就打回去修；CI 必须在包含最新基线的提交上通过，Orbi 才合并，agent 的退出码不作数。想每次合并都自己批，在 GitHub 分支保护里要求评审，Orbi 会等你点头。[看看 Orbi Cloud 怎么运转 →](/zh/cloud/?ref=blog-copilot-cli)
 
-## 上下文文件：两边各读哪些
+## 两边各读哪些上下文文件
 
 我在夹具里埋了三个带不同标记的指令文件：`CLAUDE.md`、`AGENTS.md`、`.github/copilot-instructions.md`，各要求 agent 用一种风格回答，然后问它自己在遵守哪个标记。
 
@@ -80,9 +80,9 @@ export function discountPrice(cents, percent) {
 
 两边都对不认识的模型 token 计数发了告警，但也都能正常干活。团队想统一模型再比工具，这是最省钱的比法：换 CLI，key 不动。
 
-## GitHub 这一侧：`/delegate` 对 Action
+## Copilot CLI 的 `/delegate` 与 Claude Code 的 Action
 
-搜 github copilot cli vs claude code 的人，如果关心的是 GitHub 平台这一侧，两边的形态不一样：
+GitHub 平台这一侧，两边的形态不一样：
 
 - Copilot CLI 可以把任务交给 Copilot 云端 agent：`/delegate complete the API integration tests`（或者给提示词加 `&` 前缀），云端 agent 就在后台开一个 draft PR，默认指向你当前分支，加 `--base` 可以换。CLI 本身也能跑在 GitHub Actions 里。
 - Claude Code 有专门的 GitHub Action（`anthropics/claude-code-action`），响应 PR 和 issue 里的 `@claude` 提及、实现改动，认证支持 Anthropic API key、Bedrock、Vertex AI、Foundry。
@@ -90,8 +90,6 @@ export function discountPrice(cents, percent) {
 但这两条路都不替你做评审、合并这一环：云端 agent 的 draft PR 还是要你审，Action 也要配置它的人盯着。`/delegate` 的行为我只对了 GitHub 官方文档，没有实测：它要真实仓库和 Copilot 订阅席位，测试环境里没有。
 
 ## Copilot CLI 与 Claude Code 的价格
-
-两边的收费模式不一样：
 
 - **Copilot CLI**：Free 档（$0）含 CLI 与 agent 模式用量，有月度限额；Pro 每月 $10，Pro+ 每月 $39，Max 每月 $100。付费档上，Copilot CLI 这类 agent 用量消耗 GitHub AI Credits。BYOK 可以绕开它，直接付模型供应商。
 - **Claude Code**：跟在 Claude 计划里（Pro 年付每月 $17，月付 $20；Max 每月 $100），或者自带 Anthropic API key 按 token 付。Free 档的功能列表里没有 Claude Code（2026-12-15 核对 claude.com/pricing）。
@@ -119,7 +117,7 @@ claude plugin marketplace add orbi-build/orbi && claude plugin install orbi@orbi
 
 ## Orbi 的位置
 
-Copilot CLI 和 Claude Code 都能不让人守着跑，但评审和合并还是你的事。Orbi 把这个环也接了过去，适合你不想全程盯着的活：backlog 里的一个 bug、一套挂掉的测试、一次文档更新。
+Orbi 把两个 CLI 都留给你的评审、合并环也接了过去，适合你不想全程盯着的活：backlog 里的一个 bug、一套挂掉的测试、一次文档更新。
 
 1. 注册 Orbi Cloud，在选好的仓库上装 Orbi GitHub App。
 2. 一句话说要改什么。Orbi 读你的仓库，一两分钟起草出 Issue。

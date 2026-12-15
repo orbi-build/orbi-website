@@ -173,9 +173,9 @@
           <li><a class="post-toc-link" href="#实测怎么做的">实测怎么做的</a></li>
           <li><a class="post-toc-link" href="#放行权限后-两边都修对了">放行权限后，两边都修对了</a></li>
           <li><a class="post-toc-link" href="#默认的无人值守权限会拦住两边-退出码还是-0">默认的无人值守权限会拦住两边，退出码还是 0</a></li>
-          <li><a class="post-toc-link" href="#上下文文件-两边各读哪些">上下文文件：两边各读哪些</a></li>
+          <li><a class="post-toc-link" href="#两边各读哪些上下文文件">两边各读哪些上下文文件</a></li>
           <li><a class="post-toc-link" href="#两边都能接自己的模型">两边都能接自己的模型</a></li>
-          <li><a class="post-toc-link" href="#github-这一侧-delegate-对-action">GitHub 这一侧：/delegate 对 Action</a></li>
+          <li><a class="post-toc-link" href="#copilot-cli-的-delegate-与-claude-code-的-action">Copilot CLI 的 /delegate 与 Claude Code 的 Action</a></li>
           <li><a class="post-toc-link" href="#copilot-cli-与-claude-code-的价格">Copilot CLI 与 Claude Code 的价格</a></li>
           <li><a class="post-toc-link" href="#orbi-插件两边都装得上">Orbi 插件两边都装得上</a></li>
           <li><a class="post-toc-link" href="#copilot-cli-vs-claude-code-怎么选">Copilot CLI vs Claude Code：怎么选</a></li>
@@ -191,9 +191,9 @@
           <li><a class="post-toc-link" href="#实测怎么做的">实测怎么做的</a></li>
           <li><a class="post-toc-link" href="#放行权限后-两边都修对了">放行权限后，两边都修对了</a></li>
           <li><a class="post-toc-link" href="#默认的无人值守权限会拦住两边-退出码还是-0">默认的无人值守权限会拦住两边，退出码还是 0</a></li>
-          <li><a class="post-toc-link" href="#上下文文件-两边各读哪些">上下文文件：两边各读哪些</a></li>
+          <li><a class="post-toc-link" href="#两边各读哪些上下文文件">两边各读哪些上下文文件</a></li>
           <li><a class="post-toc-link" href="#两边都能接自己的模型">两边都能接自己的模型</a></li>
-          <li><a class="post-toc-link" href="#github-这一侧-delegate-对-action">GitHub 这一侧：/delegate 对 Action</a></li>
+          <li><a class="post-toc-link" href="#copilot-cli-的-delegate-与-claude-code-的-action">Copilot CLI 的 /delegate 与 Claude Code 的 Action</a></li>
           <li><a class="post-toc-link" href="#copilot-cli-与-claude-code-的价格">Copilot CLI 与 Claude Code 的价格</a></li>
           <li><a class="post-toc-link" href="#orbi-插件两边都装得上">Orbi 插件两边都装得上</a></li>
           <li><a class="post-toc-link" href="#copilot-cli-vs-claude-code-怎么选">Copilot CLI vs Claude Code：怎么选</a></li>
@@ -273,9 +273,9 @@
 <li><strong>Copilot CLI 默认 <code class="post-code--single">-p</code></strong>：它试了 <code class="post-code--single">edit</code>、<code class="post-code--single">sed</code>、<code class="post-code--spaced">git apply</code>、<code class="post-code--spaced">node --test</code>、<code class="post-code--spaced">npm test</code>，全被权限层拒绝（「没有可用的交互式用户应答」）。工作树没变，它把修法写在了回复文本里。退出码：<strong>0</strong>。这一轮跑了 90.7 秒，大半时间花在反复尝试被拒的命令上。</li>
 <li><strong>Claude Code <code class="post-code--spaced">--permission-mode dontAsk</code></strong>：模式名就是行为：凡是要弹窗询问的，一律自动拒绝。agent 自述没有写入和 shell 权限，把修法引在了文本里。退出码：<strong>0</strong>。</li>
 </ul>
-<p>三种默认配置下，进程都以 0 退出，而仓库还是坏的。脚本如果拿退出码当闸门，就会以为 bug 已经修好了。办法是显式放行：Copilot CLI 用 <code class="post-code--single">--allow-all</code>（或更窄的 <code class="post-code--single">--allow-tool</code>/<code class="post-code--single">--deny-tool</code> 组合），Claude Code 用 <code class="post-code--single">acceptEdits</code> 加 <code class="post-code--single">--allowedTools</code>；放行之后，结果还是要自己核：重跑测试、读 diff。</p>
+<p>上面三种跑法下，进程都以 0 退出，而仓库还是坏的。脚本如果拿退出码当闸门，就会以为 bug 已经修好了。办法是显式放行：Copilot CLI 用 <code class="post-code--single">--allow-all</code>（或更窄的 <code class="post-code--single">--allow-tool</code>/<code class="post-code--single">--deny-tool</code> 组合），Claude Code 用 <code class="post-code--single">acceptEdits</code> 加 <code class="post-code--single">--allowedTools</code>；放行之后，结果还是要自己核：重跑测试、读 diff。</p>
 <p>这一步核对，Orbi 替你做了。Orbi 用另一个会话对照 Issue 评审改动，不达标就打回去修；CI 必须在包含最新基线的提交上通过，Orbi 才合并，agent 的退出码不作数。想每次合并都自己批，在 GitHub 分支保护里要求评审，Orbi 会等你点头。<a href="/zh/cloud/?ref=blog-copilot-cli">看看 Orbi Cloud 怎么运转 →</a></p>
-<h2 id="上下文文件-两边各读哪些">上下文文件：两边各读哪些</h2>
+<h2 id="两边各读哪些上下文文件">两边各读哪些上下文文件</h2>
 <p>我在夹具里埋了三个带不同标记的指令文件：<code class="post-code--single">CLAUDE.md</code>、<code class="post-code--single">AGENTS.md</code>、<code class="post-code--single">.github/copilot-instructions.md</code>，各要求 agent 用一种风格回答，然后问它自己在遵守哪个标记。</p>
 <ul>
 <li><strong>Copilot CLI 三个都读。</strong><code class="post-code--spaced">copilot instruction list</code> 列出的来源恰好就是这三个：<code class="post-code--single">.github/copilot-instructions.md</code>、<code class="post-code--single">AGENTS.md</code>、<code class="post-code--single">CLAUDE.md</code>。探针那轮，它把三个标记一起引了，风格也混着来。</li>
@@ -289,15 +289,14 @@
 <li>Claude Code：Anthropic 兼容端点用 <code class="post-code--single">ANTHROPIC_BASE_URL</code> + <code class="post-code--single">ANTHROPIC_AUTH_TOKEN</code> + <code class="post-code--single">ANTHROPIC_MODEL</code>。</li>
 </ul>
 <p>两边都对不认识的模型 token 计数发了告警，但也都能正常干活。团队想统一模型再比工具，这是最省钱的比法：换 CLI，key 不动。</p>
-<h2 id="github-这一侧-delegate-对-action">GitHub 这一侧：<code class="post-code--single">/delegate</code> 对 Action</h2>
-<p>搜 github copilot cli vs claude code 的人，如果关心的是 GitHub 平台这一侧，两边的形态不一样：</p>
+<h2 id="copilot-cli-的-delegate-与-claude-code-的-action">Copilot CLI 的 <code class="post-code--single">/delegate</code> 与 Claude Code 的 Action</h2>
+<p>GitHub 平台这一侧，两边的形态不一样：</p>
 <ul>
 <li>Copilot CLI 可以把任务交给 Copilot 云端 agent：<code class="post-code--spaced">/delegate complete the API integration tests</code>（或者给提示词加 <code class="post-code--single">&amp;</code> 前缀），云端 agent 就在后台开一个 draft PR，默认指向你当前分支，加 <code class="post-code--single">--base</code> 可以换。CLI 本身也能跑在 GitHub Actions 里。</li>
 <li>Claude Code 有专门的 GitHub Action（<code class="post-code--single">anthropics/claude-code-action</code>），响应 PR 和 issue 里的 <code class="post-code--single">@claude</code> 提及、实现改动，认证支持 Anthropic API key、Bedrock、Vertex AI、Foundry。</li>
 </ul>
 <p>但这两条路都不替你做评审、合并这一环：云端 agent 的 draft PR 还是要你审，Action 也要配置它的人盯着。<code class="post-code--single">/delegate</code> 的行为我只对了 GitHub 官方文档，没有实测：它要真实仓库和 Copilot 订阅席位，测试环境里没有。</p>
 <h2 id="copilot-cli-与-claude-code-的价格">Copilot CLI 与 Claude Code 的价格</h2>
-<p>两边的收费模式不一样：</p>
 <ul>
 <li><strong>Copilot CLI</strong>：Free 档（$0）含 CLI 与 agent 模式用量，有月度限额；Pro 每月 $10，Pro+ 每月 $39，Max 每月 $100。付费档上，Copilot CLI 这类 agent 用量消耗 GitHub AI Credits。BYOK 可以绕开它，直接付模型供应商。</li>
 <li><strong>Claude Code</strong>：跟在 Claude 计划里（Pro 年付每月 $17，月付 $20；Max 每月 $100），或者自带 Anthropic API key 按 token 付。Free 档的功能列表里没有 Claude Code（2026-12-15 核对 claude.com/pricing）。</li>
@@ -318,7 +317,7 @@ claude plugin marketplace add orbi-build/orbi &amp;&amp; claude plugin install o
 </ul>
 <p>反过来搜 claude code vs copilot cli 的，结论也一样：真正会咬人的是无人值守权限和上下文文件这两处，而这两处都能靠一次性写死的参数解决。</p>
 <h2 id="orbi-的位置">Orbi 的位置</h2>
-<p>Copilot CLI 和 Claude Code 都能不让人守着跑，但评审和合并还是你的事。Orbi 把这个环也接了过去，适合你不想全程盯着的活：backlog 里的一个 bug、一套挂掉的测试、一次文档更新。</p>
+<p>Orbi 把两个 CLI 都留给你的评审、合并环也接了过去，适合你不想全程盯着的活：backlog 里的一个 bug、一套挂掉的测试、一次文档更新。</p>
 <ol>
 <li>注册 Orbi Cloud，在选好的仓库上装 Orbi GitHub App。</li>
 <li>一句话说要改什么。Orbi 读你的仓库，一两分钟起草出 Issue。</li>

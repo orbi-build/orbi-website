@@ -1,7 +1,7 @@
 ---
 title: Copilot CLI vs Claude Code: same model, same task
 date: 2026-12-15
-summary: Copilot CLI vs Claude Code on one model, one bug-fix task: both fixed it headless with permissions granted; by default both blocked writes and exited 0.
+summary: Copilot CLI vs Claude Code on one model, one bug: both fixed it in headless mode with permissions granted; by default both blocked writes and exited 0.
 lang: en
 author: Larry 🍀 Orbi
 image: /img/blog-copilot-cli-vs-claude-code-card.png
@@ -54,11 +54,11 @@ The `Math.floor` matches the test that expects `discountPrice(1999, 50) === 1000
 
 Without permission flags, which is how CI jobs and scripts often invoke these tools, neither agent could do its job, and neither reported failure:
 
-- **Claude Code, default `-p`**: no files written, no tests run. Its output says the environment "denied Bash, Edit, and Write permissions" and asks you to grant access. Exit code: **0**.
-- **Copilot CLI, default `-p`**: it tried `edit`, `sed`, `git apply`, `node --test`, and `npm test`; the permission layer denied every one ("no interactive user response was available"). The working tree stayed unchanged, and it put the fix in its reply text instead. Exit code: **0**. This run took 90.7 seconds, most of it spent retrying denied commands.
-- **Claude Code `--permission-mode dontAsk`**: the mode name tells you the behavior: anything that would prompt is denied automatically. The agent explained it had no write or shell access and quoted the fix in text. Exit code: **0**.
+- Claude Code, default `-p`: no files written, no tests run. Its output says the environment "denied Bash, Edit, and Write permissions" and asks you to grant access. Exit code: **0**.
+- Copilot CLI, default `-p`: it tried `edit`, `sed`, `git apply`, `node --test`, and `npm test`; the permission layer denied every one ("no interactive user response was available"). The working tree stayed unchanged, and it put the fix in its reply text instead. Exit code: **0**. This run took 90.7 seconds, most of it spent retrying denied commands.
+- Claude Code `--permission-mode dontAsk`: the mode name tells you the behavior: anything that would prompt is denied automatically. The agent explained it had no write or shell access and quoted the fix in text. Exit code: **0**.
 
-So in all three default configurations, the process exits 0 while the repository is still broken. If your script gates on the exit code, it will believe the bug was fixed. The fix is to grant permissions explicitly (`--allow-all`, or a narrower `--allow-tool`/`--deny-tool` set in Copilot CLI; `acceptEdits` plus `--allowedTools` in Claude Code), and then to verify the outcome yourself: re-run the tests, read the diff.
+So across the three runs above, the process exits 0 while the repository is still broken. If your script gates on the exit code, it will believe the bug was fixed. The fix is to grant permissions explicitly (`--allow-all`, or a narrower `--allow-tool`/`--deny-tool` set in Copilot CLI; `acceptEdits` plus `--allowedTools` in Claude Code), and then to verify the outcome yourself: re-run the tests, read the diff.
 
 Orbi runs that verification for you. A separate session reviews the change against the Issue and sends it back for repair when it falls short, CI has to pass on a head that contains the latest base, and only then does Orbi merge; the agent's exit code decides nothing. If you want to approve each merge yourself, require a review in GitHub branch protection and Orbi waits for it. [See how Orbi Cloud works →](/cloud/?ref=blog-copilot-cli)
 
@@ -80,9 +80,9 @@ Both tools take a third-party model key, which is what made the same-model test 
 
 Both warned about the unrecognized model's token accounting, and both worked anyway. If you standardize on one model across a team, this is the cheapest way to compare harnesses: swap the CLI, keep the key.
 
-## The GitHub side: delegate vs Action
+## Copilot CLI delegation vs the Claude Code Action
 
-If you searched for a github copilot cli vs claude code comparison on the GitHub side, the two ecosystems differ in shape:
+On the GitHub side, the two ecosystems differ in shape:
 
 - Copilot CLI can hand a task to the Copilot cloud agent: `/delegate complete the API integration tests` (or prefix a prompt with `&`) makes the cloud agent open a draft pull request in the background, targeting your current branch unless you add `--base`. The CLI also runs in GitHub Actions.
 - Claude Code has a dedicated GitHub Action (`anthropics/claude-code-action`) that responds to `@claude` mentions on PRs and issues, implements changes, and authenticates via Anthropic API key, Bedrock, Vertex AI, or Foundry.
@@ -90,8 +90,6 @@ If you searched for a github copilot cli vs claude code comparison on the GitHub
 Neither of these runs the review-and-merge loop for you: the cloud agent's draft PR still needs your review, and the Action still answers to whoever set it up. I verified the `/delegate` behavior against GitHub's documentation only; running it needs a real repository with a Copilot subscription, which I didn't have in the test environment.
 
 ## Copilot CLI vs Claude Code pricing
-
-The two pricing models work differently:
 
 - **Copilot CLI**: the Free plan ($0) supports CLI and agent-mode usage with monthly limits; Pro is $10/month, Pro+ $39/month, Max $100/month. Agent-style usage, including Copilot CLI, consumes GitHub AI Credits on paid plans. BYOK lets you pay your model provider directly instead.
 - **Claude Code**: included with a Claude plan (Pro at $17/month annual, $20 monthly; Max at $100/month), or you bring an Anthropic API key and pay per token. The Free plan's feature list does not include Claude Code (checked claude.com/pricing on 2026-12-15).
@@ -115,11 +113,9 @@ I ran both installs on 15 December 2026. Copilot CLI loaded the two skills (`wri
 - You want fine-grained permission modes (`acceptEdits`, `dontAsk`, `bypassPermissions`) and plugin commands in the terminal: Claude Code.
 - You want to compare harnesses fairly: point both at one model key, as above, and diff what they do.
 
-claude code vs copilot cli is the same comparison read the other way around: the permission defaults decide what runs unattended, the context files decide which instructions both tools see, and the pricing models decide what you pay.
-
 ## Where Orbi fits
 
-Copilot CLI and Claude Code can both run without you watching, but the review and the merge stay with you. Orbi handles that loop too, which suits the tasks you would rather not sit through: a bug from the backlog, a failing test suite, a docs update.
+Orbi handles the review-and-merge loop both CLIs leave to you, which suits the tasks you would rather not sit through: a bug from the backlog, a failing test suite, a docs update.
 
 1. Sign up for Orbi Cloud and install the Orbi GitHub App on the repository you pick.
 2. Describe the change in a sentence. Orbi reads your repository and drafts the Issue in a minute or two.
