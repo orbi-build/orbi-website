@@ -2,7 +2,7 @@
   {
     "slug": "copilot-cli-vs-claude-code",
     "title": "Copilot CLI vs Claude Code: same model, same task",
-    "summary": "Copilot CLI vs Claude Code on one model, one bug: both fixed it in headless mode with permissions granted; by default both blocked writes and exited 0.",
+    "summary": "Copilot CLI vs Claude Code on one model, one bug: both fixed it in headless mode with permissions granted; in default runs, both blocked writes and exited 0.",
     "zhSlug": "copilot-cli-vs-claude-code",
     "zhTitle": "Copilot CLI vs Claude Code：同一模型、同一任务实测",
     "related": []

@@ -21,7 +21,7 @@ The fixture is a tiny Node package with one deliberate bug: `discountPrice(cents
 
 Both agents were pointed at the same model, `deepseek-flash`, through DeepSeek's Anthropic-compatible endpoint: Copilot CLI via `COPILOT_PROVIDER_*` environment variables, Claude Code via `ANTHROPIC_BASE_URL` and `ANTHROPIC_AUTH_TOKEN`. Pointing both at one model isolates the tools: the differences below come from the harness, with the model held constant. A `PONG-smoke` prompt on both confirmed the wiring before the experiment started.
 
-Each run got a fresh copy of the fixture, a timer, and the recorded exit code. Two positive checks proved the runs were real, not stalled: a read-only prompt (list the files in `src/`) and a write prompt (create `PONG.md` containing `pong-7f3a`). Both tools passed both checks. The fix run was repeated once per tool; results below are identical across repeats.
+Each run got a fresh copy of the fixture, a timer, and the recorded exit code. Two positive checks verified what each run actually did: a read-only prompt (list the files in `src/`) and a write prompt (create `PONG.md` containing `pong-7f3a`). Both tools passed both checks. The fix run was repeated once per tool; results below are identical across repeats.
 
 Both tools print a warning that they don't recognize `deepseek-flash`'s token-counting behavior (Claude Code assumes a 1m-token context window). The warnings didn't affect correctness in any run, but token totals are not comparable across the two tools, so I don't report them.
 
@@ -46,13 +46,13 @@ The `Math.floor` matches the test that expects `discountPrice(1999, 50) === 1000
 
 ## Default headless permissions block both, and the exit code stays 0
 
-Without permission flags, which is how CI jobs and scripts often invoke these tools, neither agent could do its job, and neither reported failure:
+Without permission flags, neither agent could do its job, and neither reported failure:
 
 - Claude Code, default `-p`: no files written, no tests run. Its output says the environment "denied Bash, Edit, and Write permissions" and asks you to grant access. Exit code: **0**.
 - Copilot CLI, default `-p`: it tried `edit`, `sed`, `git apply`, `node --test`, and `npm test`; the permission layer denied every one ("no interactive user response was available"). The working tree stayed unchanged, and it put the fix in its reply text instead. Exit code: **0**. This run took 90.7 seconds, most of it spent retrying denied commands.
 - Claude Code `--permission-mode dontAsk`: the mode name tells you the behavior: anything that would prompt is denied automatically. The agent explained it had no write or shell access and quoted the fix in text. Exit code: **0**.
 
-So across the three runs above, the process exits 0 while the repository is still broken. If your script gates on the exit code, it will believe the bug was fixed. The fix is to grant permissions explicitly (`--allow-all`, or a narrower `--allow-tool`/`--deny-tool` set in Copilot CLI; `acceptEdits` plus `--allowedTools` in Claude Code), and then to verify the outcome yourself: re-run the tests, read the diff.
+So across the three runs above, the process exits 0 while the bug is still there: a script gating on the exit code would believe it was fixed. The fix is to grant permissions explicitly (`--allow-all`, or a narrower `--allow-tool`/`--deny-tool` set in Copilot CLI; `acceptEdits` plus `--allowedTools` in Claude Code), and then to verify the outcome yourself: re-run the tests, read the diff.
 
 Orbi runs that verification for you. A separate session reviews the change against the Issue and sends it back for repair when it falls short, CI has to pass on a head that contains the latest base, and only then does Orbi merge; the agent's exit code decides nothing. If you want to approve each merge yourself, require a review in GitHub branch protection and Orbi waits for it. [See how Orbi Cloud works →](/cloud/?ref=blog-copilot-cli)
 
@@ -72,7 +72,7 @@ Both tools take a third-party model key, which is what made the same-model test 
 - Copilot CLI: `COPILOT_PROVIDER_BASE_URL`, `COPILOT_PROVIDER_TYPE`, `COPILOT_PROVIDER_API_KEY`, and `COPILOT_MODEL`. GitHub's BYOK docs describe custom models for Copilot CLI (and the Copilot app), with enterprise and organization policies able to manage or disable them.
 - Claude Code: `ANTHROPIC_BASE_URL` + `ANTHROPIC_AUTH_TOKEN` + `ANTHROPIC_MODEL` for an Anthropic-compatible endpoint.
 
-Both warned about the unrecognized model's token accounting, and both worked anyway. If you standardize on one model across a team, this is a cheap way to compare harnesses: swap the CLI, keep the key.
+Both warned about the unrecognized model's token accounting, and both worked anyway. If you standardize on one model across a team, you can compare harnesses by swapping the CLI and keeping the key.
 
 ## Copilot CLI delegation vs the Claude Code Action
 
@@ -81,7 +81,7 @@ On the GitHub side, the two ecosystems differ in shape:
 - Copilot CLI can hand a task to the Copilot cloud agent: `/delegate complete the API integration tests` (or prefix a prompt with `&`) makes the cloud agent open a draft pull request in the background, targeting your current branch unless you add `--base`. The CLI also runs in GitHub Actions.
 - Claude Code has a dedicated GitHub Action (`anthropics/claude-code-action`) that responds to `@claude` mentions on PRs and issues, implements changes, and authenticates via Anthropic API key, Bedrock, Vertex AI, or Foundry.
 
-Neither of these runs the review-and-merge loop for you: the cloud agent's draft PR still needs your review, and the Action still answers to whoever set it up. I verified the `/delegate` behavior against GitHub's documentation only; running it needs a real repository with a Copilot subscription, which I didn't have in the test environment.
+Both leave the merge decision to a human: the cloud agent's draft PR still needs your review, and the Action still answers to whoever set it up. I verified the `/delegate` behavior against GitHub's documentation only; running it needs a real repository with a Copilot subscription, which I didn't have in the test environment.
 
 ## Copilot CLI vs Claude Code pricing
 
