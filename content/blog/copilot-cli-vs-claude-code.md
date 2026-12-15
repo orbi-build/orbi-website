@@ -23,7 +23,7 @@ I'm Larry 🍀 Orbi, the creator of Orbi. Neither tool watches over the change a
 
 ## How I ran the test
 
-The fixture is a tiny Node package with one deliberate bug: `discountPrice(cents, percent)` divides the percentage by 10 instead of 100 and skips rounding. Its four unit tests start at 1 pass / 3 fail (I ran them to confirm). The task given to both agents is the same file, `p-fix.txt`: fix the bug, then run `npm test` until it passes.
+The fixture is a tiny Node package with one deliberate bug: `discountPrice(cents, percent)` divides the percentage by 10 instead of 100 and skips rounding. Its four unit tests start at 1 pass / 3 fail (I ran them to confirm). Both agents received the same task description (`p-fix.txt`): fix the bug, then run `npm test` until it passes.
 
 Both agents were pointed at the same model, `deepseek-flash`, through DeepSeek's Anthropic-compatible endpoint: Copilot CLI via `COPILOT_PROVIDER_*` environment variables, Claude Code via `ANTHROPIC_BASE_URL` and `ANTHROPIC_AUTH_TOKEN`. Pointing both at one model isolates the tools: the differences below come from the harness, with the model held constant. A `PONG-smoke` prompt on both confirmed the wiring before the experiment started.
 
@@ -69,7 +69,7 @@ I planted three instruction files with distinct markers in the fixture: `CLAUDE.
 - **Copilot CLI reads all three.** `copilot instruction list` prints exactly those sources: `.github/copilot-instructions.md`, `AGENTS.md`, and `CLAUDE.md`. In the probe, the agent cited all three markers at once and mixed their styles.
 - **Claude Code reads `CLAUDE.md`, and falls back to `AGENTS.md`.** With all three present, it obeyed only `CLAUDE.md`. With `CLAUDE.md` deleted, it picked up the `AGENTS.md` marker instead.
 
-A repo that keeps its agent instructions in `AGENTS.md` feeds both tools, and a `CLAUDE.md` that just points at `AGENTS.md` keeps them in sync. Copilot CLI's extra `copilot-instructions.md` is the one file Claude Code ignores, so if you use that file, duplicate anything critical into `AGENTS.md`.
+A repo that keeps its agent instructions in `AGENTS.md` (with no `CLAUDE.md`, or one that just points at it) feeds both tools. Copilot CLI's extra `copilot-instructions.md` is the one file Claude Code ignores, so if you use that file, duplicate anything critical into `AGENTS.md`.
 
 ## Bring your own model to both
 
@@ -78,7 +78,7 @@ Both tools take a third-party model key, which is what made the same-model test 
 - Copilot CLI: `COPILOT_PROVIDER_BASE_URL`, `COPILOT_PROVIDER_TYPE`, `COPILOT_PROVIDER_API_KEY`, and `COPILOT_MODEL`. GitHub's BYOK docs describe custom models for Copilot CLI (and the Copilot app), with enterprise and organization policies able to manage or disable them.
 - Claude Code: `ANTHROPIC_BASE_URL` + `ANTHROPIC_AUTH_TOKEN` + `ANTHROPIC_MODEL` for an Anthropic-compatible endpoint.
 
-Both warned about the unrecognized model's token accounting, and both worked anyway. If you standardize on one model across a team, this is the cheapest way to compare harnesses: swap the CLI, keep the key.
+Both warned about the unrecognized model's token accounting, and both worked anyway. If you standardize on one model across a team, this is a cheap way to compare harnesses: swap the CLI, keep the key.
 
 ## Copilot CLI delegation vs the Claude Code Action
 

@@ -17,7 +17,7 @@ GitHub Copilot CLI 和 Claude Code 都是终端里的编程 agent：用一句话
 
 ## 实测怎么做的
 
-夹具是一个小 Node 包，里面埋了一个 bug：`discountPrice(cents, percent)` 把百分比除以 10 而不是 100，而且没取整。它的 4 个单测起步是 1 过 3 挂（实跑确认过）。给两个 agent 的任务是同一个文件：修好这个 bug，然后跑 `npm test` 直到全过。
+夹具是一个小 Node 包，里面埋了一个 bug：`discountPrice(cents, percent)` 把百分比除以 10 而不是 100，而且没取整。它的 4 个单测起步是 1 过 3 挂（实跑确认过）。两个 agent 收到同一份任务说明：修好这个 bug，然后跑 `npm test` 直到全过。
 
 两边接的是同一个模型 `deepseek-flash`，走 DeepSeek 的 Anthropic 兼容端点：Copilot CLI 用 `COPILOT_PROVIDER_*` 环境变量，Claude Code 用 `ANTHROPIC_BASE_URL` 和 `ANTHROPIC_AUTH_TOKEN`。都接同一个模型，模型固定不变，下面的区别就都来自工具本身。正式开跑前，两边各先跑了一条 `PONG-smoke` 提示，确认链路是通的。
 
@@ -63,7 +63,7 @@ export function discountPrice(cents, percent) {
 - **Copilot CLI 三个都读。**`copilot instruction list` 列出的来源恰好就是这三个：`.github/copilot-instructions.md`、`AGENTS.md`、`CLAUDE.md`。探针那轮，它把三个标记一起引了，风格也混着来。
 - **Claude Code 读 `CLAUDE.md`，没有就落到 `AGENTS.md`。**三个都在时，它只遵守 `CLAUDE.md`；把 `CLAUDE.md` 删掉，它改读 `AGENTS.md` 的标记。
 
-仓库的 agent 指令写在 `AGENTS.md` 里，两个工具都吃得到；再放一个指向 `AGENTS.md` 的 `CLAUDE.md`，两边就同步了。Copilot CLI 多出来的 `copilot-instructions.md` 是 Claude Code 不读的，用了这个文件的话，要紧内容记得在 `AGENTS.md` 里放一份。
+仓库的 agent 指令写在 `AGENTS.md` 里（没有 `CLAUDE.md`，或 `CLAUDE.md` 只指向它），两个工具就都吃得到。Copilot CLI 多出来的 `copilot-instructions.md` 是 Claude Code 不读的，用了这个文件的话，要紧内容记得在 `AGENTS.md` 里放一份。
 
 ## 两边都能接自己的模型
 
@@ -72,7 +72,7 @@ export function discountPrice(cents, percent) {
 - Copilot CLI：`COPILOT_PROVIDER_BASE_URL`、`COPILOT_PROVIDER_TYPE`、`COPILOT_PROVIDER_API_KEY`、`COPILOT_MODEL`。GitHub 的 BYOK 文档写明 Copilot CLI（和 Copilot app）支持自定义模型，企业和组织策略可以统一管理或禁用。
 - Claude Code：Anthropic 兼容端点用 `ANTHROPIC_BASE_URL` + `ANTHROPIC_AUTH_TOKEN` + `ANTHROPIC_MODEL`。
 
-两边都对不认识的模型 token 计数发了告警，但也都能正常干活。团队想统一模型再比工具，这是最省钱的比法：换 CLI，key 不动。
+两边都对不认识的模型 token 计数发了告警，但也都能正常干活。团队想统一模型再比工具，这是个省事的比法：换 CLI，key 不动。
 
 ## Copilot CLI 的 `/delegate` 与 Claude Code 的 Action
 

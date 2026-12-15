@@ -229,7 +229,7 @@
 </tr>
 </tbody></table></div>
 <h2 id="实测怎么做的">实测怎么做的</h2>
-<p>夹具是一个小 Node 包，里面埋了一个 bug：<code class="post-code--spaced">discountPrice(cents, percent)</code> 把百分比除以 10 而不是 100，而且没取整。它的 4 个单测起步是 1 过 3 挂（实跑确认过）。给两个 agent 的任务是同一个文件：修好这个 bug，然后跑 <code class="post-code--spaced">npm test</code> 直到全过。</p>
+<p>夹具是一个小 Node 包，里面埋了一个 bug：<code class="post-code--spaced">discountPrice(cents, percent)</code> 把百分比除以 10 而不是 100，而且没取整。它的 4 个单测起步是 1 过 3 挂（实跑确认过）。两个 agent 收到同一份任务说明：修好这个 bug，然后跑 <code class="post-code--spaced">npm test</code> 直到全过。</p>
 <p>两边接的是同一个模型 <code class="post-code--single">deepseek-flash</code>，走 DeepSeek 的 Anthropic 兼容端点：Copilot CLI 用 <code class="post-code--single">COPILOT_PROVIDER_*</code> 环境变量，Claude Code 用 <code class="post-code--single">ANTHROPIC_BASE_URL</code> 和 <code class="post-code--single">ANTHROPIC_AUTH_TOKEN</code>。都接同一个模型，模型固定不变，下面的区别就都来自工具本身。正式开跑前，两边各先跑了一条 <code class="post-code--single">PONG-smoke</code> 提示，确认链路是通的。</p>
 <p>每轮都是夹具的全新副本、计时、记退出码。两组正向检查证明任务真的跑起来了，不是空转：一条只读提示（列出 <code class="post-code--single">src/</code> 下的文件），一条写入提示（创建内容为 <code class="post-code--single">pong-7f3a</code> 的 <code class="post-code--single">PONG.md</code>）。两个工具两项都过。修复任务每个工具各跑两遍，结果一致。</p>
 <p>两个工具都告警不认识 <code class="post-code--single">deepseek-flash</code> 的 token 计数方式（Claude Code 会假设 1m 的上下文窗口）。告警不影响任何一轮的正确性，但两边的 token 总数没法横比，所以本文不报 token 数。</p>
@@ -281,14 +281,14 @@
 <li><strong>Copilot CLI 三个都读。</strong><code class="post-code--spaced">copilot instruction list</code> 列出的来源恰好就是这三个：<code class="post-code--single">.github/copilot-instructions.md</code>、<code class="post-code--single">AGENTS.md</code>、<code class="post-code--single">CLAUDE.md</code>。探针那轮，它把三个标记一起引了，风格也混着来。</li>
 <li>**Claude Code 读 <code class="post-code--single">CLAUDE.md</code>，没有就落到 <code class="post-code--single">AGENTS.md</code>。**三个都在时，它只遵守 <code class="post-code--single">CLAUDE.md</code>；把 <code class="post-code--single">CLAUDE.md</code> 删掉，它改读 <code class="post-code--single">AGENTS.md</code> 的标记。</li>
 </ul>
-<p>仓库的 agent 指令写在 <code class="post-code--single">AGENTS.md</code> 里，两个工具都吃得到；再放一个指向 <code class="post-code--single">AGENTS.md</code> 的 <code class="post-code--single">CLAUDE.md</code>，两边就同步了。Copilot CLI 多出来的 <code class="post-code--single">copilot-instructions.md</code> 是 Claude Code 不读的，用了这个文件的话，要紧内容记得在 <code class="post-code--single">AGENTS.md</code> 里放一份。</p>
+<p>仓库的 agent 指令写在 <code class="post-code--single">AGENTS.md</code> 里（没有 <code class="post-code--single">CLAUDE.md</code>，或 <code class="post-code--single">CLAUDE.md</code> 只指向它），两个工具就都吃得到。Copilot CLI 多出来的 <code class="post-code--single">copilot-instructions.md</code> 是 Claude Code 不读的，用了这个文件的话，要紧内容记得在 <code class="post-code--single">AGENTS.md</code> 里放一份。</p>
 <h2 id="两边都能接自己的模型">两边都能接自己的模型</h2>
 <p>两个工具都支持第三方模型 key，这次的同模型实测就是靠它：</p>
 <ul>
 <li>Copilot CLI：<code class="post-code--single">COPILOT_PROVIDER_BASE_URL</code>、<code class="post-code--single">COPILOT_PROVIDER_TYPE</code>、<code class="post-code--single">COPILOT_PROVIDER_API_KEY</code>、<code class="post-code--single">COPILOT_MODEL</code>。GitHub 的 BYOK 文档写明 Copilot CLI（和 Copilot app）支持自定义模型，企业和组织策略可以统一管理或禁用。</li>
 <li>Claude Code：Anthropic 兼容端点用 <code class="post-code--single">ANTHROPIC_BASE_URL</code> + <code class="post-code--single">ANTHROPIC_AUTH_TOKEN</code> + <code class="post-code--single">ANTHROPIC_MODEL</code>。</li>
 </ul>
-<p>两边都对不认识的模型 token 计数发了告警，但也都能正常干活。团队想统一模型再比工具，这是最省钱的比法：换 CLI，key 不动。</p>
+<p>两边都对不认识的模型 token 计数发了告警，但也都能正常干活。团队想统一模型再比工具，这是个省事的比法：换 CLI，key 不动。</p>
 <h2 id="copilot-cli-的-delegate-与-claude-code-的-action">Copilot CLI 的 <code class="post-code--single">/delegate</code> 与 Claude Code 的 Action</h2>
 <p>GitHub 平台这一侧，两边的形态不一样：</p>
 <ul>
