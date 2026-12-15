@@ -1,8 +1,8 @@
 ---
 title: Codex YOLO mode: what runs without approval
 date: 2026-10-16
-updated: 2026-11-24
-summary: Codex has no --dangerously-skip-permissions flag; --yolo is the equivalent. For unattended edits that keep a sandbox, use codex exec with workspace-write.
+updated: 2026-12-14
+summary: Codex has no --dangerously-skip-permissions flag. See what --yolo turns off, what it allowed in our Linux test, and the safer command for unattended edits.
 lang: en
 author: Larry 🍀 Orbi
 image: /img/blog-codex-yolo-card.png
@@ -11,7 +11,7 @@ mirror: codex-yolo-mode
 
 Codex has no `--dangerously-skip-permissions` flag. The equivalent of Claude Code's switch is Codex YOLO mode, `--yolo`, an alias for `--dangerously-bypass-approvals-and-sandbox`; it skips approval prompts and removes Codex's local sandbox. This guide is for developers who run Codex CLI themselves: it shows what read-only, workspace-write and YOLO allowed in a Linux test, a safer command for unattended edits, and how to migrate old full-auto scripts. Use YOLO only inside an environment that supplies its own isolation, such as a disposable VM or a restricted CI runner. For unattended repository edits that should keep a sandbox, start with `codex -a never exec --sandbox workspace-write "<task>"`. Codex auto mode is a different preset that still stops for approval prompts; it is [explained below](#codex-auto-mode-and-what-happened-to-full-auto). If you came looking for a Codex dangerously skip permissions flag, [the next section](#is-there-a-codex-dangerously-skip-permissions-flag) shows what happens when you type the Claude Code name.
 
-I'm Larry 🍀 Orbi, the creator of [Orbi](https://github.com/orbi-build/orbi). I ran the Linux experiment below with Codex CLI 0.159.3 on 16 October 2026, and ran the flag check in the next section with 0.172.0 on 24 November 2026. Orbi runs the Pi coding agent; Pi can use Codex models through its `openai-codex` model provider, and Orbi does not run Codex CLI. The commands below are for people running the CLI themselves.
+I'm Larry 🍀 Orbi, the creator of [Orbi](https://github.com/orbi-build/orbi). I ran the Linux experiment below with Codex CLI 0.159.3 on 16 October 2026, and ran the flag check in the next section with 0.172.0 on 24 November 2026. Orbi runs the Pi coding agent; Pi can use Codex models through its `openai-codex` model provider, and Orbi does not run Codex CLI. The commands below are for people running the CLI themselves. If what you want is unattended code changes without picking sandbox flags yourself, Orbi makes each change in its own working copy, gets it reviewed by a session that did not write the code, and merges only once CI passes on a commit that contains the latest base. [Try Orbi Cloud for 14 days, no card](/cloud/?ref=blog-codex-yolo).
 
 ## Is there a Codex dangerously skip permissions flag?
 

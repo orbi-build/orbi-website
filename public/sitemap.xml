@@ -16,6 +16,20 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/about/larry-orbi/"/>
   </url>
   <url>
+    <loc>https://orbi.build/aiready/check/</loc>
+    <lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/aiready/check/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/aiready/zh/check/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/aiready/check/"/>
+  </url>
+  <url>
+    <loc>https://orbi.build/aiready/zh/check/</loc>
+    <lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/aiready/check/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/aiready/zh/check/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/aiready/check/"/>
+  </url>
+  <url>
     <loc>https://orbi.build/awesome-tools/</loc>
     <lastmod>2026-12-08</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/awesome-tools/"/>
@@ -1039,7 +1053,7 @@
   </url>
   <url>
     <loc>https://orbi.build/blog/claude-code-pricing/</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/claude-code-pricing/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/claude-code-pricing/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/claude-code-pricing/"/>
@@ -1053,7 +1067,7 @@
   </url>
   <url>
     <loc>https://orbi.build/zh/blog/claude-code-pricing/</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/claude-code-pricing/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/claude-code-pricing/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/claude-code-pricing/"/>
@@ -1081,7 +1095,7 @@
   </url>
   <url>
     <loc>https://orbi.build/blog/codex-usage-limits/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/codex-usage-limits/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/codex-usage-limits/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/codex-usage-limits/"/>
@@ -1102,21 +1116,21 @@
   </url>
   <url>
     <loc>https://orbi.build/zh/blog/codex-usage-limits/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/codex-usage-limits/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/codex-usage-limits/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/codex-usage-limits/"/>
   </url>
   <url>
     <loc>https://orbi.build/blog/codex-yolo-mode/</loc>
-    <lastmod>2026-11-24</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/codex-yolo-mode/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/codex-yolo-mode/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/codex-yolo-mode/"/>
   </url>
   <url>
     <loc>https://orbi.build/zh/blog/codex-yolo-mode/</loc>
-    <lastmod>2026-11-24</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/codex-yolo-mode/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/codex-yolo-mode/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/codex-yolo-mode/"/>

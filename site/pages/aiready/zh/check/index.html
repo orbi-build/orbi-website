@@ -1,0 +1,82 @@
+<!--orbi:page
+{
+  "output": "aiready/zh/check/index.html",
+  "lang": "zh",
+  "mirror": "aiready/check/index.html",
+  "layout": "pretty",
+  "lastmod": "2026-12-14",
+  "nav": {
+    "navId": "primary-navigation",
+    "siteBase": "https://orbi.build",
+    "systemHref": "/zh/#system",
+    "compareHref": "/zh/compare/",
+    "compareLabel": "竞品对比",
+    "compareDataCta": false,
+    "compareCurrent": false,
+    "costHref": "/zh/cloud/#pricing",
+    "costCurrent": false,
+    "compareCostSameLine": false,
+    "docsHref": "https://docs.orbi.build/zh",
+    "langSwitchHref": "/aiready/check/",
+    "langCurrentFirst": true
+  }
+}
+-->
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>这张 Issue 能直接交给 AI 吗？免费检查器</title><meta name="description" content="贴一张 GitHub Issue，看它有没有讲清可观察的结果、验收条件和只有一件事：这三条是 Orbi 在 AI 认领一张票之前跑的检查。"><link rel="canonical" href="https://orbi.build/aiready/zh/check/"><link rel="alternate" hreflang="en" href="https://orbi.build/aiready/check/"><link rel="alternate" hreflang="zh-CN" href="https://orbi.build/aiready/zh/check/"><link rel="alternate" hreflang="x-default" href="https://orbi.build/aiready/check/"><meta property="og:type" content="website"><meta property="og:url" content="https://orbi.build/aiready/zh/check/"><meta property="og:title" content="这张 Issue 能直接交给 AI 吗？免费检查器"><meta property="og:description" content="贴一张 GitHub Issue，看它能否通过 Orbi 把票交给 AI 之前跑的三条检查。"><meta property="og:image" content="https://orbi.build/img/og.png"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="/fonts/fonts.css"><link rel="stylesheet" href="/styles.css">
+
+  <style>
+    /* Page-scoped: the article typography of the /aiready/ page (Issue #610)
+       plus what this page adds to the credits estimator's card (public/
+       styles.css, Issue #1459) — a textarea, the three result rows, a native
+       <button>, and one solid CTA on a ground that underlines every link. */
+    .post-body { max-width: 52rem; margin: 0 auto; padding: 48px 24px 30px; }
+    .post-body p { margin: 14px 0; }
+    .post-body a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+    .post-body strong { font-weight: 600; }
+    /* The single solid button is a call to action, not inline prose. */
+    .post-body .button { text-decoration: none; }
+    .credits-calculator-field textarea { min-height: 132px; resize: vertical; }
+    /* A native <button> carries the browser's own face and fill; this one wears
+       .button-outline on the card, so it takes the page's font and stays hollow. */
+    .aiready-check-submit { margin-top: 14px; font-family: inherit; background: transparent; cursor: pointer; }
+    .aiready-check-submit:disabled { cursor: default; }
+    .aiready-check-results { margin: 14px 0 0; padding: 0; list-style: none; font-size: 0.95rem; line-height: 1.5; }
+    .aiready-check-results li { margin: 8px 0; }
+  </style></head>
+<body>
+  <a class="skip-link" href="#main-content">跳到正文</a>
+
+<!--@nav-->
+
+  <main id="main-content">
+    <article class="post-body"><h1>这张 Issue 能直接交给 AI 吗？</h1>
+      <p class="section-lede">贴一张 GitHub Issue。检测器按 Orbi 交给 AI 之前的三条检查逐条判，告诉你缺什么。</p>
+
+      <div class="credits-calculator" data-aiready-check data-empty="请贴 Issue 链接或正文。" data-link-only="只能读 GitHub Issue 的链接，请直接贴正文。" data-missing="读不到这张 Issue：仓库是私有的或不存在。请直接贴正文。" data-rate="GitHub 限制你所在网络每小时只能读 60 张 Issue，请直接贴正文。" data-unreachable="连不上 GitHub，请直接贴 Issue 正文。" data-failed="这次没检查成，请稍后再试。" data-too-long="这段文字比 GitHub Issue 允许的还长。" data-checking="检查中…" data-summary-fail="三条里通过 {n} 条。AI 拿到这张票会先退回来要补充。" data-summary-pass="三条全部通过。AI 可以照这张票直接开工。">
+        <h2 class="credits-calculator-title">检查一张 Issue</h2>
+        <label class="credits-calculator-field">
+          <span>公开 GitHub Issue 的链接，或 Issue 正文</span>
+          <textarea data-aiready-check-text rows="6"></textarea>
+        </label>
+        <button class="button button-outline aiready-check-submit" type="button" data-aiready-check-submit>检查这张 Issue</button>
+        <p class="credits-calculator-error" data-aiready-check-error hidden></p>
+        <p class="credits-calculator-result" data-aiready-check-summary hidden></p>
+        <ul class="aiready-check-results" data-aiready-check-results hidden>
+          <li data-check="observable_result"><span class="aiready-check-mark"></span> <strong>可观察的结果</strong>：<span data-check-reason></span></li>
+          <li data-check="acceptance_condition"><span class="aiready-check-mark"></span> <strong>验收条件</strong>：<span data-check-reason></span></li>
+          <li data-check="single_outcome"><span class="aiready-check-mark"></span> <strong>只有一件事</strong>：<span data-check-reason></span></li>
+        </ul>
+        <p class="subscribe-note">由 Cloudflare Workers AI 上的模型判断，不保存你贴的内容。</p>
+      </div>
+
+      <p>不想自己写票？在 Orbi Cloud 里说一句要改什么，Orbi 起草 Issue，一个 AI 交付，另一个 AI 审查。</p>
+      <p><a class="button button-signal" data-cta="aiready-check-cloud" href="/zh/cloud/login">免费试用 Orbi Cloud →</a></p>
+      <p>三条检查对应 <a href="/aiready/zh/">ai-ready 12 要素</a>的第 1、2 条，和 Orbi 开源的认领前检查用同一份判据。</p>
+    </article>
+  </main>
+
+<!--@footer-->
+
+  <script src="/demo.js" defer></script>
+</body>
+</html>

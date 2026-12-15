@@ -322,7 +322,7 @@
   {
     "slug": "claude-code-pricing",
     "title": "Claude Code pricing: Pro, Max, Ultra, Team and API",
-    "summary": "Compare Claude Code pricing for Pro, Max, Ultra and API access. Check limits, usage credits, API credit exclusions and which account pays before upgrading.",
+    "summary": "Compare Claude Code pricing for Pro, Max, Ultra, Team and API. Check limits, usage credits, API credit exclusions and which account pays before upgrading.",
     "zhSlug": "claude-code-pricing",
     "zhTitle": "Claude Code 价格：Pro、Max、Ultra、Team 和 API 怎么付费",
     "related": []
@@ -362,7 +362,7 @@
   {
     "slug": "codex-yolo-mode",
     "title": "Codex YOLO mode: what runs without approval",
-    "summary": "Codex has no --dangerously-skip-permissions flag; --yolo is the equivalent. For unattended edits that keep a sandbox, use codex exec with workspace-write.",
+    "summary": "Codex has no --dangerously-skip-permissions flag. See what --yolo turns off, what it allowed in our Linux test, and the safer command for unattended edits.",
     "zhSlug": "codex-yolo-mode",
     "zhTitle": "Codex YOLO mode 会放开什么权限",
     "related": []

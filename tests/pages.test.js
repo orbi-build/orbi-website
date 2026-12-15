@@ -603,6 +603,20 @@ describe("ai-ready methodology pages (Issue #195)", () => {
     }
   });
 
+  // Issue #1685: the free Issue checker is one click from the methodology page
+  // in the visitor's own language, and the link is absolute because these two
+  // pages are also served from aiready.sh.
+  it("links the Issue checker from under each page's lede (Issue #1685)", () => {
+    for (const [output, href] of [
+      ["aiready/index.html", "https://orbi.build/aiready/check/"],
+      ["aiready/zh/index.html", "https://orbi.build/aiready/zh/check/"],
+    ]) {
+      const html = shipped.get(output);
+      const afterLede = html.match(/<p class="section-lede">[\s\S]*?<\/p>(<p>[\s\S]*?<\/p>)/)?.[1] ?? "";
+      expect(afterLede, output).toContain(`href="${href}"`);
+    }
+  });
+
   it("keeps the Cloudflare Web Analytics beacon on every page whose source ships one (Issue #608)", async () => {
     // The beacon is not site-wide: standalone pages (aiready.sh) and pages
     // like privacy never carried one, so presence is pinned per source, not
@@ -2189,6 +2203,90 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1691: TechTrendin's free listing requires the official "Featured on
+  // TechTrendin" badge on the site first; the listing then verifies the backlink
+  // automatically. The official snippet carries no rel at all: that is what makes
+  // the backlink dofollow, and the anchor/image attributes ship verbatim.
+  // The row renders on the two language homes only (Issue #1466).
+  it("carries the techtrendin.com badge in the footer badge row, on en and zh (Issue #1691)", () => {
+    const badgeHref = "https://www.techtrendin.com";
+    const badge = `<a href="${badgeHref}" target="_blank"><img src="https://www.techtrendin.com/badges/featured-light.png" alt="Featured on TechTrendin" width="176" height="53" /></a>`;
+    for (const output of ["index.html", "zh/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      const occurrences = footer.split(badge).length - 1;
+      expect(occurrences, `${output}: the techtrendin.com badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, badgeHref);
+      expect(tag, `${output}: the techtrendin.com backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the badge must keep the official anchor attributes`)
+        .toBe(badge.slice(0, badge.indexOf(">") + 1));
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(track, `${output}: the badge belongs in the badge track`).toContain(badge);
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no badge-row backlink`)
+        .not.toContain("techtrendin.com");
+    }
+  });
+
+  // Issue #1693: AI Tool Hunt (aitoolhunt.best) offers the official dark badge
+  // on https://aitoolhunt.best/badge as an optional way to speed up review of
+  // Orbi's pending free submission. The snippet carries no rel at all: that is
+  // what makes the backlink dofollow, and the snippet ships verbatim.
+  // The row renders on the two language homes only (Issue #1466).
+  it("carries the aitoolhunt.best badge in the footer badge row, on en and zh (Issue #1693)", () => {
+    const badgeHref = "https://aitoolhunt.best";
+    const badge = `<a href="${badgeHref}" target="_blank" title="Featured on AI Tool Hunt"><img src="https://aitoolhunt.best/badge.svg" alt="Featured on AI Tool Hunt" width="220" height="54" /></a>`;
+    for (const output of ["index.html", "zh/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      const occurrences = footer.split(badge).length - 1;
+      expect(occurrences, `${output}: the aitoolhunt.best badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, badgeHref);
+      expect(tag, `${output}: the aitoolhunt.best backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the badge must keep the official anchor attributes`)
+        .toBe(badge.slice(0, badge.indexOf(">") + 1));
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(track, `${output}: the badge belongs in the badge track`).toContain(badge);
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no badge-row backlink`)
+        .not.toContain("aitoolhunt.best");
+    }
+  });
+
+  // Issue #1694: the official BaiPiaoJi "Verified Free Tier on BaiPiaoJi" badge
+  // snippet from https://baipiaoji.com/submit; placing it on the homepage and
+  // verifying upgrades the free listing to dofollow. The snippet ships verbatim
+  // with rel="noopener" only (no nofollow/ugc/sponsored).
+  // The row renders on the two language homes only (Issue #1466).
+  it("carries the baipiaoji.com badge in the footer badge row, on en and zh (Issue #1694)", () => {
+    const badgeHref = "https://baipiaoji.com/?utm_source=partner_badge";
+    const badge = `<a href="${badgeHref}" rel="noopener">Verified Free Tier on BaiPiaoJi</a>`;
+    for (const output of ["index.html", "zh/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      const occurrences = footer.split(badge).length - 1;
+      expect(occurrences, `${output}: the baipiaoji.com badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, badgeHref);
+      expect(tag, `${output}: the baipiaoji.com backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the badge must keep the official anchor attributes`)
+        .toBe(badge.slice(0, badge.indexOf(">") + 1));
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(track, `${output}: the badge belongs in the badge track`).toContain(badge);
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no badge-row backlink`)
+        .not.toContain("baipiaoji.com");
+    }
+  });
+
   // Issue #1466: the directory badge row stays on the two language homes, so the
   // remaining pages pay no backlink to any directory. The assertion derives the
   // row's links from the shipped home footers — never a hand-kept page list — and
@@ -2714,11 +2812,19 @@ describe("per-page head parameters (title / description / canonical)", () => {
   const canonicalOf = (output) =>
     shipped.get(output)?.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
 
+  // Issue #888: the two /aiready/ methodology pages are the only pages that
+  // canonically live on another host — aiready.sh serves them as its own
+  // article. Every other page, the Issue checker under /aiready/ included
+  // (Issue #1685), is canonical at its own orbi.build URL.
+  const AREADY_SH_CANONICALS = {
+    "aiready/index.html": "https://aiready.sh/",
+    "aiready/zh/index.html": "https://aiready.sh/zh/",
+  };
+
   it("keeps the canonical URL equal to the page's own URL", () => {
     for (const page of pages) {
-      const expectedBase = page.output.startsWith("aiready/") ? "https://aiready.sh" : "https://orbi.build";
       expect(canonicalOf(page.output), `${page.output}: canonical drifted`).toBe(
-        `${expectedBase}${page.output.startsWith("aiready/") ? (page.output === "aiready/index.html" ? "/" : "/zh/") : pathToHref(page.output)}`,
+        AREADY_SH_CANONICALS[page.output] ?? `https://orbi.build${pathToHref(page.output)}`,
       );
     }
   });
