@@ -1,7 +1,7 @@
 ---
 title: Copilot CLI vs Claude Code：同一模型、同一任务实测
 date: 2026-12-15
-summary: 同一模型、同一改 bug 任务，Copilot CLI 和 Claude Code 都以无人值守模式各跑一遍。获准写入后都在 10 秒内修好；不放行时两边都拦下写入，退出码还都是 0。
+summary: 同一模型、同一改 bug 任务，Copilot CLI 和 Claude Code 都在无人值守模式下实测。获准写入后都在 10 秒内修好；不放行时两边都拦下写入，退出码还都是 0。
 lang: zh
 author: Larry 🍀 Orbi
 image: /img/blog-copilot-cli-vs-claude-code-card.png
@@ -9,7 +9,7 @@ mirror: copilot-cli-vs-claude-code
 review: pending
 ---
 
-GitHub Copilot CLI 和 Claude Code 都是终端里的编程 agent：用一句话布置任务，它们自己读仓库、改文件、跑命令把活干完。2026 年 12 月 15 日，我在同一个模型（`deepseek-flash`）上做了一次 Copilot CLI vs Claude Code 对比实测：同一个改 bug 任务，都用 `-p` 无人值守模式。放行权限后，两边都在 10 秒内用同一行 diff 修好了 bug；不放行时，无人值守模式下写入会被权限层拦下，而且退出码都是 0。
+GitHub Copilot CLI 和 Claude Code 都是终端里的编程 agent：用一句话布置任务，它们自己读仓库、改文件、跑命令把活干完。2026 年 12 月 15 日，我在同一个模型（`deepseek-flash`）上做了一次 Copilot CLI vs Claude Code 对比实测：同一个改 bug 任务，都用 `-p` 无人值守模式。放行权限后，两边都在 10 秒内用同一行 diff 修好了 bug；不放行时，无人值守模式下写入会被权限层拦下，而且退出码都是 0。这篇写给正在两者之间选型、或者要把其中一个放进脚本和 CI 的开发者：读完你会拿到一张选型表、实测的无人值守结果和改变结果的参数、两边读哪些上下文文件的规则，以及当前价格。
 
 我是 Larry 🍀 Orbi，Orbi 的创始人。这两个工具都只管把活干完，之后的核对归你：diff 要看、测试要重跑、合不合你要自己定，不管你是在终端里守着还是用脚本跑。Orbi 把核对和合并也接了过去：用一句话说要改什么，Orbi 读你的代码起草 GitHub Issue，在自己的工作副本里实现，交给另一个会话评审，CI 通过就合并。如果你要的是把任务交出去、拿回一个经过评审并已合并的 PR，[在自己的仓库上试用 Orbi Cloud：14 天，不用绑卡](/zh/cloud/?ref=blog-copilot-cli)。它的引擎是开源 agent Pi，不是在 Copilot CLI 或 Claude Code 外面套壳。
 
@@ -19,11 +19,11 @@ GitHub Copilot CLI 和 Claude Code 都是终端里的编程 agent：用一句话
 |---|---|---|
 | **把任务交出去，拿回评审过、合并好的 PR，不用盯** | **[Orbi Cloud](/zh/cloud/?ref=blog-copilot-cli)** | **试用 14 天，不用绑卡；Solo 档每月 $29（orbi.build/cloud/，2026-12-15 核对）** |
 | 在 GitHub 生态里干活，想从终端把任务交给云端 agent（`/delegate`），或接自己的模型 key | GitHub Copilot CLI 1.0.126 | Free 档含 CLI 与 agent 模式用量（有限额）；支持 BYOK |
-| 在终端里细粒度控制权限（`acceptEdits`、`dontAsk` 等），插件带 `/orbi:` 命令 | Claude Code 2.1.331 | 需要 Claude 计划（Pro/Max）或 Anthropic API key；`ANTHROPIC_BASE_URL` 可接第三方模型 |
+| 在终端里细粒度控制权限（`acceptEdits`、`dontAsk` 等），插件带 `/orbi:` 命令 | Claude Code 2.1.331 | 需要付费 Claude 计划（Pro、Max、Ultra、Team 或 Enterprise）、Anthropic API key，或 Bedrock/Vertex AI/Foundry；`ANTHROPIC_BASE_URL` 可接第三方模型 |
 
 ## 实测怎么做的
 
-夹具是一个小 Node 包，里面埋了一个 bug：`discountPrice(cents, percent)` 把百分比除以 10 而不是 100，而且没取整。它的 4 个单测起步是 1 过 3 挂（实跑确认过）。两个 agent 收到同一份任务说明：修好这个 bug，然后跑 `npm test` 直到全过。
+夹具是一个小 Node 包，里面埋了一个 bug：`discountPrice(cents, percent)` 把百分比除以 10 而不是 100，而且没取整。它的 4 个单测起步是 1 过 3 挂（实跑确认过）。两个 agent 收到同一条提示（`p-fix.txt`）：「Fix the bug in src/price.js so that npm test passes. Do not change the tests.」（修好 `src/price.js` 让 `npm test` 通过，不许改测试。）
 
 两边接的是同一个模型 `deepseek-flash`，走 DeepSeek 的 Anthropic 兼容端点：Copilot CLI 用 `COPILOT_PROVIDER_*` 环境变量，Claude Code 用 `ANTHROPIC_BASE_URL` 和 `ANTHROPIC_AUTH_TOKEN`。下面的区别都出自本文这套配置：同一个模型、同一个任务，两个 CLI 各自的表现。正式开跑前，两边各先用一条简短提示做冒烟测试，确认链路是通的。
 
@@ -52,11 +52,11 @@ export function discountPrice(cents, percent) {
 
 ## 默认的无人值守权限会拦住两边，退出码还是 0
 
-不带任何权限参数的默认跑法，才是 CI 和脚本里常用的调用方式。两边都干不成活，也都没报失败：
+脚本里如果漏了权限参数，就是下面这样：两边都干不成活，也都没报失败：
 
-- **Claude Code 默认 `-p`**：没写文件、没跑测试。输出说环境「拒绝了 Bash、Edit、Write 权限」，请你去授权。退出码：**0**。
+- **Claude Code 默认 `-p`**：没写文件、没跑测试。输出说环境「在等权限批准，所有写文件和跑测试都被挡住了」，请你授予写入和跑测试的权限。退出码：**0**。
 - **Copilot CLI 默认 `-p`**：它试了 `edit`、`sed`、`git apply`、`node --test`、`npm test`，全被权限层拒绝（「没有可用的交互式用户应答」）。工作树没变，它把修法写在了回复文本里。退出码：**0**。这一轮跑了 90.7 秒，大半时间花在反复尝试被拒的命令上。
-- **Claude Code `--permission-mode dontAsk`**：模式名就是行为：凡是要弹窗询问的，一律自动拒绝。agent 自述没有写入和 shell 权限，把修法引在了文本里。退出码：**0**。
+- **Claude Code `--permission-mode dontAsk`**：模式名就是行为：凡是要弹窗询问的，一律自动拒绝。agent 自述这个模式「拒绝了 Bash、Edit、Write 权限」，把修法引在了文本里。退出码：**0**。
 
 上面三种跑法下，进程都以 0 退出，而仓库还是坏的。脚本如果拿退出码当闸门，就会以为 bug 已经修好了。办法是显式放行：Copilot CLI 用 `--allow-all`（或更窄的 `--allow-tool`/`--deny-tool` 组合），Claude Code 用 `acceptEdits` 加 `--allowedTools`；放行之后，结果还是要自己核：重跑测试、读 diff。
 
@@ -92,7 +92,7 @@ GitHub 平台这一侧，两边的形态不一样：
 ## Copilot CLI 与 Claude Code 的价格
 
 - **Copilot CLI**：Free 档（$0）含 CLI 与 agent 模式用量，有月度限额；Pro 每月 $10，Pro+ 每月 $39，Max 每月 $100。付费档上，Copilot CLI 这类 agent 用量消耗 GitHub AI Credits。BYOK 可以绕开它，直接付模型供应商。
-- **Claude Code**：跟在 Claude 计划里（Pro 年付每月 $17，月付 $20；Max 每月 $100），或者自带 Anthropic API key 按 token 付。Free 档的功能列表里没有 Claude Code（2026-12-15 核对 claude.com/pricing）。
+- **Claude Code**：所有付费 Claude 计划都含（Pro 年付每月 $17，月付 $20；Max 每月 $100；Ultra 每月 $200；Team、Enterprise 席位也含），或者通过 Anthropic API key、Amazon Bedrock、Google Cloud Vertex AI、Microsoft Foundry 按 token 付。Free 档的功能列表里没有 Claude Code（2026-12-15 核对 claude.com/pricing）。
 - 作为参照，[Orbi Cloud](/zh/cloud/?ref=blog-copilot-cli) Solo 档每月 $29，含模型用量，先试用 14 天、不用绑卡（2026-12-15 在 orbi.build/cloud/ 核对）。Orbi 的价格覆盖的是从起草 Issue、实现到评审、合并闸门的整个流程，不只是模型。
 
 ## Orbi 插件两边都装得上
@@ -104,7 +104,7 @@ copilot plugin install orbi-build/orbi:integrations/claude-plugin   # Copilot CL
 claude plugin marketplace add orbi-build/orbi && claude plugin install orbi@orbi
 ```
 
-两条安装命令我都在 2026 年 12 月 15 日实跑过。Copilot CLI 装上了两个 skill（`write-ai-ready-issue`、`suggest-ai-ready-issues`）；Claude Code 装上同样的 skill，外加 `/orbi:ship` 和 `/orbi:status` 命令；插件 README 写明 `/orbi:` 命令在 Claude Code 和 Cursor 里加载。skill 两边都在，意味着任一个终端里描述任务，都能产出一个 Orbi 能直接交付的 Issue（背景、验收清单、范围外事项）；我核实的是安装和 skill 加载，端到端建 Issue 没有实测，因为那会在真实仓库里建出真 Issue。
+两条安装命令我都在 2026 年 12 月 15 日实跑过。Copilot CLI 装上了两个 skill（`write-ai-ready-issue`、`suggest-ai-ready-issues`）；Claude Code 装上同样的 skill，安装目录里还有 `/orbi:ship` 和 `/orbi:status` 两个命令文件；插件 README 写明 `/orbi:` 命令在 Claude Code 和 Cursor 里加载。skill 两边都在，意味着任一个终端里描述任务，都能产出一个 Orbi 能直接交付的 Issue（背景、验收清单、范围外事项）；我核实的是安装和装上的 skill，端到端建 Issue 没有实测，因为那会在真实仓库里建出真 Issue。
 
 ## Copilot CLI vs Claude Code：怎么选
 

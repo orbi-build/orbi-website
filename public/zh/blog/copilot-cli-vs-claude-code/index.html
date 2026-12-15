@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Copilot CLI vs Claude Code：同一模型、同一任务实测 | Orbi</title>
-  <meta name="description" content="同一模型、同一改 bug 任务，Copilot CLI 和 Claude Code 都以无人值守模式各跑一遍。获准写入后都在 10 秒内修好；不放行时两边都拦下写入，退出码还都是 0。">
+  <meta name="description" content="同一模型、同一改 bug 任务，Copilot CLI 和 Claude Code 都在无人值守模式下实测。获准写入后都在 10 秒内修好；不放行时两边都拦下写入，退出码还都是 0。">
   <link rel="canonical" href="https://orbi.build/zh/blog/copilot-cli-vs-claude-code/">
   <link rel="alternate" type="text/markdown" href="https://orbi.build/zh/blog/copilot-cli-vs-claude-code/index.md">
   <link rel="alternate" hreflang="en" href="https://orbi.build/blog/copilot-cli-vs-claude-code/">
@@ -12,12 +12,12 @@
   <link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/copilot-cli-vs-claude-code/">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Copilot CLI vs Claude Code：同一模型、同一任务实测">
-  <meta property="og:description" content="同一模型、同一改 bug 任务，Copilot CLI 和 Claude Code 都以无人值守模式各跑一遍。获准写入后都在 10 秒内修好；不放行时两边都拦下写入，退出码还都是 0。">
+  <meta property="og:description" content="同一模型、同一改 bug 任务，Copilot CLI 和 Claude Code 都在无人值守模式下实测。获准写入后都在 10 秒内修好；不放行时两边都拦下写入，退出码还都是 0。">
   <meta property="og:url" content="https://orbi.build/zh/blog/copilot-cli-vs-claude-code/">
   <meta property="og:image" content="https://orbi.build/img/blog-copilot-cli-vs-claude-code-card.png">
   <meta property="og:image:alt" content="Copilot CLI vs Claude Code：同一模型、同一任务实测">
   <meta property="article:published_time" content="2026-12-15">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Copilot CLI vs Claude Code：同一模型、同一任务实测","datePublished":"2026-12-15","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/zh/blog/copilot-cli-vs-claude-code/","image":"https://orbi.build/img/blog-copilot-cli-vs-claude-code-card.png","inLanguage":"zh-CN","description":"同一模型、同一改 bug 任务，Copilot CLI 和 Claude Code 都以无人值守模式各跑一遍。获准写入后都在 10 秒内修好；不放行时两边都拦下写入，退出码还都是 0。","url":"https://orbi.build/zh/blog/copilot-cli-vs-claude-code/"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Copilot CLI vs Claude Code：同一模型、同一任务实测","datePublished":"2026-12-15","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/zh/blog/copilot-cli-vs-claude-code/","image":"https://orbi.build/img/blog-copilot-cli-vs-claude-code-card.png","inLanguage":"zh-CN","description":"同一模型、同一改 bug 任务，Copilot CLI 和 Claude Code 都在无人值守模式下实测。获准写入后都在 10 秒内修好；不放行时两边都拦下写入，退出码还都是 0。","url":"https://orbi.build/zh/blog/copilot-cli-vs-claude-code/"}</script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#06151b">
 
@@ -160,7 +160,7 @@
           <h1 id="post-title">Copilot CLI vs Claude Code：同一模型、同一任务实测</h1>
           <p class="post-byline"><a href="/zh/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-12-15">2026-12-15</time></p>
 
-          <p class="hero-lede">同一模型、同一改 bug 任务，Copilot CLI 和 Claude Code 都以无人值守模式各跑一遍。获准写入后都在 10 秒内修好；不放行时两边都拦下写入，退出码还都是 0。</p>
+          <p class="hero-lede">同一模型、同一改 bug 任务，Copilot CLI 和 Claude Code 都在无人值守模式下实测。获准写入后都在 10 秒内修好；不放行时两边都拦下写入，退出码还都是 0。</p>
         </section>
       </div>
     </div>
@@ -201,7 +201,7 @@
           <li><a class="post-toc-link" href="#相关">相关</a></li>
           </ol>
         </details>
-<p>GitHub Copilot CLI 和 Claude Code 都是终端里的编程 agent：用一句话布置任务，它们自己读仓库、改文件、跑命令把活干完。2026 年 12 月 15 日，我在同一个模型（<code class="post-code--single">deepseek-flash</code>）上做了一次 Copilot CLI vs Claude Code 对比实测：同一个改 bug 任务，都用 <code class="post-code--single">-p</code> 无人值守模式。放行权限后，两边都在 10 秒内用同一行 diff 修好了 bug；不放行时，无人值守模式下写入会被权限层拦下，而且退出码都是 0。</p>
+<p>GitHub Copilot CLI 和 Claude Code 都是终端里的编程 agent：用一句话布置任务，它们自己读仓库、改文件、跑命令把活干完。2026 年 12 月 15 日，我在同一个模型（<code class="post-code--single">deepseek-flash</code>）上做了一次 Copilot CLI vs Claude Code 对比实测：同一个改 bug 任务，都用 <code class="post-code--single">-p</code> 无人值守模式。放行权限后，两边都在 10 秒内用同一行 diff 修好了 bug；不放行时，无人值守模式下写入会被权限层拦下，而且退出码都是 0。这篇写给正在两者之间选型、或者要把其中一个放进脚本和 CI 的开发者：读完你会拿到一张选型表、实测的无人值守结果和改变结果的参数、两边读哪些上下文文件的规则，以及当前价格。</p>
 <p>我是 Larry 🍀 Orbi，Orbi 的创始人。这两个工具都只管把活干完，之后的核对归你：diff 要看、测试要重跑、合不合你要自己定，不管你是在终端里守着还是用脚本跑。Orbi 把核对和合并也接了过去：用一句话说要改什么，Orbi 读你的代码起草 GitHub Issue，在自己的工作副本里实现，交给另一个会话评审，CI 通过就合并。如果你要的是把任务交出去、拿回一个经过评审并已合并的 PR，<a href="/zh/cloud/?ref=blog-copilot-cli">在自己的仓库上试用 Orbi Cloud：14 天，不用绑卡</a>。它的引擎是开源 agent Pi，不是在 Copilot CLI 或 Claude Code 外面套壳。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a></aside>
 <h2 id="copilot-cli-vs-claude-code-一览">Copilot CLI vs Claude Code 一览</h2>
 <p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
@@ -225,11 +225,11 @@
 <tr>
 <th scope="row">在终端里细粒度控制权限（<code class="post-code--single">acceptEdits</code>、<code class="post-code--single">dontAsk</code> 等），插件带 <code class="post-code--single">/orbi:</code> 命令</th>
 <td>Claude Code 2.1.331</td>
-<td>需要 Claude 计划（Pro/Max）或 Anthropic API key；<code class="post-code--single">ANTHROPIC_BASE_URL</code> 可接第三方模型</td>
+<td>需要付费 Claude 计划（Pro、Max、Ultra、Team 或 Enterprise）、Anthropic API key，或 Bedrock/Vertex AI/Foundry；<code class="post-code--single">ANTHROPIC_BASE_URL</code> 可接第三方模型</td>
 </tr>
 </tbody></table></div>
 <h2 id="实测怎么做的">实测怎么做的</h2>
-<p>夹具是一个小 Node 包，里面埋了一个 bug：<code class="post-code--spaced">discountPrice(cents, percent)</code> 把百分比除以 10 而不是 100，而且没取整。它的 4 个单测起步是 1 过 3 挂（实跑确认过）。两个 agent 收到同一份任务说明：修好这个 bug，然后跑 <code class="post-code--spaced">npm test</code> 直到全过。</p>
+<p>夹具是一个小 Node 包，里面埋了一个 bug：<code class="post-code--spaced">discountPrice(cents, percent)</code> 把百分比除以 10 而不是 100，而且没取整。它的 4 个单测起步是 1 过 3 挂（实跑确认过）。两个 agent 收到同一条提示（<code class="post-code--single">p-fix.txt</code>）：「Fix the bug in src/price.js so that npm test passes. Do not change the tests.」（修好 <code class="post-code--single">src/price.js</code> 让 <code class="post-code--spaced">npm test</code> 通过，不许改测试。）</p>
 <p>两边接的是同一个模型 <code class="post-code--single">deepseek-flash</code>，走 DeepSeek 的 Anthropic 兼容端点：Copilot CLI 用 <code class="post-code--single">COPILOT_PROVIDER_*</code> 环境变量，Claude Code 用 <code class="post-code--single">ANTHROPIC_BASE_URL</code> 和 <code class="post-code--single">ANTHROPIC_AUTH_TOKEN</code>。下面的区别都出自本文这套配置：同一个模型、同一个任务，两个 CLI 各自的表现。正式开跑前，两边各先用一条简短提示做冒烟测试，确认链路是通的。</p>
 <p>每轮都是夹具的全新副本、计时、记退出码。两组正向检查核实了每轮实际做了什么：一条只读提示（列出 <code class="post-code--single">src/</code> 下的文件），一条写入提示（创建内容为 <code class="post-code--single">pong-7f3a</code> 的 <code class="post-code--single">PONG.md</code>）。两个工具两项都过。修复任务每个工具各跑两遍，diff 和测试结果在重复之间一致。</p>
 <p>两个工具都提示无法识别 <code class="post-code--single">deepseek-flash</code> 的 token 计数方式（Claude Code 会假设 1m 的上下文窗口）。告警不影响任何一轮的正确性，但两边的 token 总数没法横比，所以本文不报 token 数。</p>
@@ -267,11 +267,11 @@
 </code></pre></div>
 <p><code class="post-code--single">Math.floor</code> 对上的是「<code class="post-code--spaced">discountPrice(1999, 50) === 1000</code>」这条测试：未取整的折扣是 999.5 美分，<code class="post-code--single">Math.floor</code> 保证返回的价格是整数。两个工具都没碰仓库里的其他文件。Claude Code 约 5 秒，Copilot CLI 约 8 秒；任务这么小，测不出这点差距来自哪里。</p>
 <h2 id="默认的无人值守权限会拦住两边-退出码还是-0">默认的无人值守权限会拦住两边，退出码还是 0</h2>
-<p>不带任何权限参数的默认跑法，才是 CI 和脚本里常用的调用方式。两边都干不成活，也都没报失败：</p>
+<p>脚本里如果漏了权限参数，就是下面这样：两边都干不成活，也都没报失败：</p>
 <ul>
-<li><strong>Claude Code 默认 <code class="post-code--single">-p</code></strong>：没写文件、没跑测试。输出说环境「拒绝了 Bash、Edit、Write 权限」，请你去授权。退出码：<strong>0</strong>。</li>
+<li><strong>Claude Code 默认 <code class="post-code--single">-p</code></strong>：没写文件、没跑测试。输出说环境「在等权限批准，所有写文件和跑测试都被挡住了」，请你授予写入和跑测试的权限。退出码：<strong>0</strong>。</li>
 <li><strong>Copilot CLI 默认 <code class="post-code--single">-p</code></strong>：它试了 <code class="post-code--single">edit</code>、<code class="post-code--single">sed</code>、<code class="post-code--spaced">git apply</code>、<code class="post-code--spaced">node --test</code>、<code class="post-code--spaced">npm test</code>，全被权限层拒绝（「没有可用的交互式用户应答」）。工作树没变，它把修法写在了回复文本里。退出码：<strong>0</strong>。这一轮跑了 90.7 秒，大半时间花在反复尝试被拒的命令上。</li>
-<li><strong>Claude Code <code class="post-code--spaced">--permission-mode dontAsk</code></strong>：模式名就是行为：凡是要弹窗询问的，一律自动拒绝。agent 自述没有写入和 shell 权限，把修法引在了文本里。退出码：<strong>0</strong>。</li>
+<li><strong>Claude Code <code class="post-code--spaced">--permission-mode dontAsk</code></strong>：模式名就是行为：凡是要弹窗询问的，一律自动拒绝。agent 自述这个模式「拒绝了 Bash、Edit、Write 权限」，把修法引在了文本里。退出码：<strong>0</strong>。</li>
 </ul>
 <p>上面三种跑法下，进程都以 0 退出，而仓库还是坏的。脚本如果拿退出码当闸门，就会以为 bug 已经修好了。办法是显式放行：Copilot CLI 用 <code class="post-code--single">--allow-all</code>（或更窄的 <code class="post-code--single">--allow-tool</code>/<code class="post-code--single">--deny-tool</code> 组合），Claude Code 用 <code class="post-code--single">acceptEdits</code> 加 <code class="post-code--single">--allowedTools</code>；放行之后，结果还是要自己核：重跑测试、读 diff。</p>
 <p>Orbi 用另一个会话对照 Issue 评审改动，不达标就打回去修；CI 必须在包含最新基线的提交上通过，Orbi 才合并，agent 的退出码不作数。想每次合并都自己批，在 GitHub 分支保护里要求评审，Orbi 会等你点头。<a href="/zh/cloud/?ref=blog-copilot-cli">看看 Orbi Cloud 怎么运转 →</a></p>
@@ -299,7 +299,7 @@
 <h2 id="copilot-cli-与-claude-code-的价格">Copilot CLI 与 Claude Code 的价格</h2>
 <ul>
 <li><strong>Copilot CLI</strong>：Free 档（$0）含 CLI 与 agent 模式用量，有月度限额；Pro 每月 $10，Pro+ 每月 $39，Max 每月 $100。付费档上，Copilot CLI 这类 agent 用量消耗 GitHub AI Credits。BYOK 可以绕开它，直接付模型供应商。</li>
-<li><strong>Claude Code</strong>：跟在 Claude 计划里（Pro 年付每月 $17，月付 $20；Max 每月 $100），或者自带 Anthropic API key 按 token 付。Free 档的功能列表里没有 Claude Code（2026-12-15 核对 claude.com/pricing）。</li>
+<li><strong>Claude Code</strong>：所有付费 Claude 计划都含（Pro 年付每月 $17，月付 $20；Max 每月 $100；Ultra 每月 $200；Team、Enterprise 席位也含），或者通过 Anthropic API key、Amazon Bedrock、Google Cloud Vertex AI、Microsoft Foundry 按 token 付。Free 档的功能列表里没有 Claude Code（2026-12-15 核对 claude.com/pricing）。</li>
 <li>作为参照，<a href="/zh/cloud/?ref=blog-copilot-cli">Orbi Cloud</a> Solo 档每月 $29，含模型用量，先试用 14 天、不用绑卡（2026-12-15 在 orbi.build/cloud/ 核对）。Orbi 的价格覆盖的是从起草 Issue、实现到评审、合并闸门的整个流程，不只是模型。</li>
 </ul>
 <h2 id="orbi-插件两边都装得上">Orbi 插件两边都装得上</h2>
@@ -307,7 +307,7 @@
 <div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="已复制">复制</button><pre><code class="language-bash" data-copy-source>copilot plugin install orbi-build/orbi:integrations/claude-plugin   # Copilot CLI
 claude plugin marketplace add orbi-build/orbi &amp;&amp; claude plugin install orbi@orbi
 </code></pre></div>
-<p>两条安装命令我都在 2026 年 12 月 15 日实跑过。Copilot CLI 装上了两个 skill（<code class="post-code--single">write-ai-ready-issue</code>、<code class="post-code--single">suggest-ai-ready-issues</code>）；Claude Code 装上同样的 skill，外加 <code class="post-code--single">/orbi:ship</code> 和 <code class="post-code--single">/orbi:status</code> 命令；插件 README 写明 <code class="post-code--single">/orbi:</code> 命令在 Claude Code 和 Cursor 里加载。skill 两边都在，意味着任一个终端里描述任务，都能产出一个 Orbi 能直接交付的 Issue（背景、验收清单、范围外事项）；我核实的是安装和 skill 加载，端到端建 Issue 没有实测，因为那会在真实仓库里建出真 Issue。</p>
+<p>两条安装命令我都在 2026 年 12 月 15 日实跑过。Copilot CLI 装上了两个 skill（<code class="post-code--single">write-ai-ready-issue</code>、<code class="post-code--single">suggest-ai-ready-issues</code>）；Claude Code 装上同样的 skill，安装目录里还有 <code class="post-code--single">/orbi:ship</code> 和 <code class="post-code--single">/orbi:status</code> 两个命令文件；插件 README 写明 <code class="post-code--single">/orbi:</code> 命令在 Claude Code 和 Cursor 里加载。skill 两边都在，意味着任一个终端里描述任务，都能产出一个 Orbi 能直接交付的 Issue（背景、验收清单、范围外事项）；我核实的是安装和装上的 skill，端到端建 Issue 没有实测，因为那会在真实仓库里建出真 Issue。</p>
 <h2 id="copilot-cli-vs-claude-code-怎么选">Copilot CLI vs Claude Code：怎么选</h2>
 <ul>
 <li>任务想做完但不想全程盯着：Orbi。一句话说需求，Orbi 起草 Issue、评审改动、CI 通过就合并。<a href="/zh/cloud/?ref=blog-copilot-cli">在你的仓库上试试 →</a></li>

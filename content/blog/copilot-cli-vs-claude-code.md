@@ -9,7 +9,7 @@ mirror: copilot-cli-vs-claude-code
 review: pending
 ---
 
-GitHub Copilot CLI and Claude Code are two terminal coding agents: you give them a task in plain language, and they read your repository, edit files, and run commands to finish it. This Copilot CLI vs Claude Code comparison runs both on the same model (`deepseek-flash`) and the same one-line bug-fix task, headless with `-p`, on 15 December 2026. Both agents fixed the bug with the same one-line diff in under 10 seconds once you grant write and shell permissions; out of the box, the permission layer blocked both tools' writes in headless mode, and both still exited with code 0.
+GitHub Copilot CLI and Claude Code are two terminal coding agents: you give them a task in plain language, and they read your repository, edit files, and run commands to finish it. This Copilot CLI vs Claude Code comparison runs both on the same model (`deepseek-flash`) and the same one-line bug-fix task, headless with `-p`, on 15 December 2026. Both agents fixed the bug with the same one-line diff in under 10 seconds once you grant write and shell permissions; out of the box, the permission layer blocked both tools' writes in headless mode, and both still exited with code 0. If you are choosing between the two, or wiring one into a script or CI job, you get a decision table, the measured headless results and the flags that change them, the context-file rules, and current pricing.
 
 I'm Larry 🍀 Orbi, the creator of Orbi. Neither tool watches over the change after it is written. You still check the diff, rerun the tests independently, and decide whether to merge, whether you ran the agent interactively or from a script. Orbi takes that part on as well. You describe a change in a sentence; Orbi drafts the GitHub Issue from your code, implements it in its own working copy, has a separate session review it, and merges once your CI passes. If what you want is to hand off a task and get a reviewed, merged pull request back, [try Orbi Cloud on your own repository: 14 days, no card](/cloud/?ref=blog-copilot-cli). Its engine is Pi, an open-source agent, so it doesn't wrap Copilot CLI or Claude Code.
 
@@ -19,11 +19,11 @@ I'm Larry 🍀 Orbi, the creator of Orbi. Neither tool watches over the change a
 |---|---|---|
 | **Hand off a task and get a reviewed, merged PR without watching** | **[Orbi Cloud](/cloud/?ref=blog-copilot-cli)** | **14 days, no card; Solo $29/month (orbi.build/cloud/, checked 2026-12-15)** |
 | Pair live in the terminal, or run headless against GitHub's models, with `/delegate` handing tasks to the Copilot cloud agent | GitHub Copilot CLI 1.0.126 | Free plan includes CLI and agent-mode usage (limited); BYOK for your own model key |
-| Pair live in the terminal, or run headless with fine-grained permission modes and plugins with `/orbi:`-style commands | Claude Code 2.1.331 | Needs a Claude plan (Pro/Max) or an Anthropic API key; BYOK via `ANTHROPIC_BASE_URL` |
+| Pair live in the terminal, or run headless with fine-grained permission modes and plugins with `/orbi:`-style commands | Claude Code 2.1.331 | Needs a paid Claude plan (Pro, Max, Ultra, Team or Enterprise), an Anthropic API key, or Bedrock/Vertex AI/Foundry; BYOK via `ANTHROPIC_BASE_URL` |
 
 ## How I ran the test
 
-The fixture is a tiny Node package with one deliberate bug: `discountPrice(cents, percent)` divides the percentage by 10 instead of 100 and skips rounding. Its four unit tests start at 1 pass / 3 fail (I ran them to confirm). The two agents received the same task description (`p-fix.txt`): fix the bug, then run `npm test` until it passes.
+The fixture is a tiny Node package with one deliberate bug: `discountPrice(cents, percent)` divides the percentage by 10 instead of 100 and skips rounding. Its four unit tests start at 1 pass / 3 fail (I ran them to confirm). The two agents received the same prompt (`p-fix.txt`): "Fix the bug in src/price.js so that npm test passes. Do not change the tests."
 
 Both agents were pointed at the same model, `deepseek-flash`, through DeepSeek's Anthropic-compatible endpoint: Copilot CLI via `COPILOT_PROVIDER_*` environment variables, Claude Code via `ANTHROPIC_BASE_URL` and `ANTHROPIC_AUTH_TOKEN`. Holding the model constant, the differences below are what these two CLIs did on the same task, each under its own configuration. Before the experiment, each tool answered a one-line smoke prompt, which confirmed the wiring.
 
@@ -54,9 +54,9 @@ The `Math.floor` matches the test that expects `discountPrice(1999, 50) === 1000
 
 Without permission flags, neither agent could do its job, and neither reported failure:
 
-- Claude Code, default `-p`: no files written, no tests run. Its output says the environment "denied Bash, Edit, and Write permissions" and asks you to grant access. Exit code: **0**.
+- Claude Code, default `-p`: no files written, no tests run. Its output says the environment "is blocking all file writes and test runs pending permission approval" and asks you to grant write and test permissions. Exit code: **0**.
 - Copilot CLI, default `-p`: it tried `edit`, `sed`, `git apply`, `node --test`, and `npm test`; the permission layer denied every one ("no interactive user response was available"). The working tree stayed unchanged, and it put the fix in its reply text instead. Exit code: **0**. This run took 90.7 seconds, most of it spent retrying denied commands.
-- Claude Code `--permission-mode dontAsk`: the mode name tells you the behavior: anything that would prompt is denied automatically. The agent explained it had no write or shell access and quoted the fix in text. Exit code: **0**.
+- Claude Code `--permission-mode dontAsk`: the mode name tells you the behavior: anything that would prompt is denied automatically. The agent said the mode "denied Bash, Edit, and Write permissions" and quoted the fix in text. Exit code: **0**.
 
 So across the three runs above, the process exits 0 while the bug is still there: a script gating on the exit code would believe it was fixed. The fix is to grant permissions explicitly (`--allow-all`, or a narrower `--allow-tool`/`--deny-tool` set in Copilot CLI; `acceptEdits` plus `--allowedTools` in Claude Code), and then to verify the outcome yourself: re-run the tests, read the diff.
 
@@ -92,7 +92,7 @@ Neither automation merges on its own: the cloud agent stops at a draft PR that s
 ## Copilot CLI vs Claude Code pricing
 
 - **Copilot CLI**: the Free plan ($0) supports CLI and agent-mode usage with monthly limits; Pro is $10/month, Pro+ $39/month, Max $100/month. Agent-style usage, including Copilot CLI, consumes GitHub AI Credits on paid plans. BYOK lets you pay your model provider directly instead.
-- **Claude Code**: included with a Claude plan (Pro at $17/month annual, $20 monthly; Max at $100/month), or you bring an Anthropic API key and pay per token. The Free plan's feature list does not include Claude Code (checked claude.com/pricing on 2026-12-15).
+- **Claude Code**: included in all paid Claude plans (Pro at $17/month annual, $20 monthly; Max at $100/month; Ultra at $200/month; Team and Enterprise seats too), or you pay per token through an Anthropic API key, Amazon Bedrock, Google Cloud's Vertex AI, or Microsoft Foundry. The Free plan's feature list does not include Claude Code (checked claude.com/pricing on 2026-12-15).
 - **Orbi Cloud** for comparison: Solo is $29/month with model usage included, after a 14-day trial with no card (prices checked on orbi.build/cloud/ on 2026-12-15). Orbi's price covers the delivery loop itself: drafting the Issue, implementing the change, reviewing it, and gating the merge.
 
 ## The Orbi plugin installs on both
@@ -104,7 +104,7 @@ copilot plugin install orbi-build/orbi:integrations/claude-plugin   # Copilot CL
 claude plugin marketplace add orbi-build/orbi && claude plugin install orbi@orbi
 ```
 
-I ran both installs on 15 December 2026. Copilot CLI loaded the two skills (`write-ai-ready-issue`, `suggest-ai-ready-issues`); Claude Code loaded the same skills plus the `/orbi:ship` and `/orbi:status` commands; the plugin README says the `/orbi:` commands load in Claude Code and Cursor. With the skills loaded in both, you can describe a task in either terminal and get an Issue Orbi can deliver, with background, an acceptance checklist and out-of-scope items; I verified the installs and the loaded skills, not a full end-to-end Issue creation, which would create a real Issue on a live repository.
+I ran both installs on 15 December 2026. Copilot CLI installed the two skills (`write-ai-ready-issue`, `suggest-ai-ready-issues`); Claude Code installed the same skills, and its install folder also carries the `/orbi:ship` and `/orbi:status` command files; the plugin README says the `/orbi:` commands load in Claude Code and Cursor. With the skills installed in both, you can describe a task in either terminal and get an Issue Orbi can deliver, with background, an acceptance checklist and out-of-scope items; I verified the installs and the installed skills, not a full end-to-end Issue creation, which would create a real Issue on a live repository.
 
 ## Copilot CLI vs Claude Code: which should you pick
 
