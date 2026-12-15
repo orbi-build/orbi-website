@@ -2231,6 +2231,34 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1693: AI Tool Hunt (aitoolhunt.best) offers the official dark badge
+  // on https://aitoolhunt.best/badge as an optional way to speed up review of
+  // Orbi's pending free submission. The snippet carries no rel at all: that is
+  // what makes the backlink dofollow, and the snippet ships verbatim.
+  // The row renders on the two language homes only (Issue #1466).
+  it("carries the aitoolhunt.best badge in the footer badge row, on en and zh (Issue #1693)", () => {
+    const badgeHref = "https://aitoolhunt.best";
+    const badge = `<a href="${badgeHref}" target="_blank" title="Featured on AI Tool Hunt"><img src="https://aitoolhunt.best/badge.svg" alt="Featured on AI Tool Hunt" width="220" height="54" /></a>`;
+    for (const output of ["index.html", "zh/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      const occurrences = footer.split(badge).length - 1;
+      expect(occurrences, `${output}: the aitoolhunt.best badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, badgeHref);
+      expect(tag, `${output}: the aitoolhunt.best backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the badge must keep the official anchor attributes`)
+        .toBe(badge.slice(0, badge.indexOf(">") + 1));
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(track, `${output}: the badge belongs in the badge track`).toContain(badge);
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no badge-row backlink`)
+        .not.toContain("aitoolhunt.best");
+    }
+  });
+
   // Issue #1466: the directory badge row stays on the two language homes, so the
   // remaining pages pay no backlink to any directory. The assertion derives the
   // row's links from the shipped home footers — never a hand-kept page list — and
