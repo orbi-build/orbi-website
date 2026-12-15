@@ -5,7 +5,7 @@ date: 2026-12-15
 
 GitHub Copilot CLI 和 Claude Code 都是终端里的编程 agent：用一句话布置任务，它们自己读仓库、改文件、跑命令把活干完。2026 年 12 月 15 日，我在同一个模型（`deepseek-flash`）上做了一次 Copilot CLI vs Claude Code 对比实测：同一个改 bug 任务，都用 `-p` 无人值守模式。放行权限后，两边都在 10 秒内用同一行 diff 修好了 bug；不放行时，两边都在无人值守模式下拒绝写入，而且退出码都是 0。
 
-我是 Larry 🍀 Orbi，Orbi 的创始人。这两个工具都只管把活干完，干完之后的核对归你：diff 要看、测试要重跑、合不合你要自己定，不管你是在终端里守着还是用脚本跑。Orbi 把这一段也接了过去：用一句话说要改什么，Orbi 读你的代码起草 GitHub Issue，在自己的工作副本里实现，交给另一个会话评审，CI 通过就合并。如果你要的是把任务交出去、拿回一个经过评审并已合并的 PR，[在自己的仓库上试用 Orbi Cloud：14 天，不用绑卡](/zh/cloud/?ref=blog-copilot-cli)。它的引擎是开源 agent Pi，不是在 Copilot CLI 或 Claude Code 外面套壳。
+我是 Larry 🍀 Orbi，Orbi 的创始人。这两个工具都只管把活干完，干完之后的核对归你：diff 要看、测试要重跑、合不合你要自己定，不管你是在终端里守着还是用脚本跑。Orbi 把核对和合并也接了过去：用一句话说要改什么，Orbi 读你的代码起草 GitHub Issue，在自己的工作副本里实现，交给另一个会话评审，CI 通过就合并。如果你要的是把任务交出去、拿回一个经过评审并已合并的 PR，[在自己的仓库上试用 Orbi Cloud：14 天，不用绑卡](/zh/cloud/?ref=blog-copilot-cli)。它的引擎是开源 agent Pi，不是在 Copilot CLI 或 Claude Code 外面套壳。
 
 ## Copilot CLI vs Claude Code 一览
 
@@ -87,7 +87,7 @@ GitHub 平台这一侧，两边的形态不一样：
 
 - **Copilot CLI**：Free 档（$0）含 CLI 与 agent 模式用量，有月度限额；Pro 每月 $10，Pro+ 每月 $39，Max 每月 $100。付费档上，Copilot CLI 这类 agent 用量消耗 GitHub AI Credits。BYOK 可以绕开它，直接付模型供应商。
 - **Claude Code**：跟在 Claude 计划里（Pro 年付每月 $17，月付 $20；Max 每月 $100），或者自带 Anthropic API key 按 token 付。Free 档的功能列表里没有 Claude Code（2026-12-15 核对 claude.com/pricing）。
-- 作为参照，[Orbi Cloud](/zh/cloud/?ref=blog-copilot-cli) Solo 档每月 $29，含模型用量，先试用 14 天、不用绑卡（2026-12-15 在 orbi.build/cloud/ 核对）。Orbi 的价格覆盖的是整条交付环：起草 Issue、实现、评审、合并闸门，不只是模型。
+- 作为参照，[Orbi Cloud](/zh/cloud/?ref=blog-copilot-cli) Solo 档每月 $29，含模型用量，先试用 14 天、不用绑卡（2026-12-15 在 orbi.build/cloud/ 核对）。Orbi 的价格覆盖的是从起草 Issue、实现到评审、合并闸门的整个流程，不只是模型。
 
 ## Orbi 插件两边都装得上
 
@@ -107,11 +107,11 @@ claude plugin marketplace add orbi-build/orbi && claude plugin install orbi@orbi
 - 想在终端里细粒度控制权限（`acceptEdits`、`dontAsk`、`bypassPermissions`）、插件带命令：Claude Code。
 - 想公平比 harness：像上面那样把两边接到同一个模型 key 上，diff 它们的行为。
 
-真正会咬人的是无人值守权限和上下文文件这两处：前者靠一次性写死的放行参数解决，后者靠把指令集中写进 `AGENTS.md`。
+真正会咬人的是无人值守权限和上下文文件这两处：前者用明确的放行参数解决（放行后仍要核对结果），后者靠把指令集中写进 `AGENTS.md`。
 
 ## Orbi 的位置
 
-两个 CLI 都不替你做评审和合并，Orbi 把这一段接了过去，适合你不想全程盯着的活：backlog 里的一个 bug、一套挂掉的测试、一次文档更新。
+两个 CLI 都不负责评审和合并；Orbi 把这两步也接了过去，适合你不想全程盯着的活：backlog 里的一个 bug、一套挂掉的测试、一次文档更新。
 
 1. 注册 Orbi Cloud，在选好的仓库上装 Orbi GitHub App。
 2. 一句话说要改什么。Orbi 读你的仓库，一两分钟起草出 Issue。
