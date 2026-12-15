@@ -11,7 +11,7 @@ GitHub Copilot CLI 和 Claude Code 都是终端里的编程 agent：用一句话
 
 | 你想要什么 | 工具 | 说明 |
 |---|---|---|
-| **把任务交出去，拿回评审过、合并好的 PR，不用盯** | **[Orbi Cloud](/zh/cloud/?ref=blog-copilot-cli)** | **试用 14 天，不用绑卡；Solo 档每月 $29（orbi.build/cloud/，2026-12-15 核对）** |
+| **把任务交出去，拿回评审过、合并好的 PR，不用盯** | **[Orbi Cloud](/zh/cloud/?ref=blog-copilot-cli)** | **试用 14 天，不用绑卡；Solo 档每月 $29，创始会员名额内每月 $14.50（orbi.build/cloud/，2026-12-15 核对）** |
 | 在 GitHub 生态里干活，想从终端把任务交给云端 agent（`/delegate`），或接自己的模型 key | GitHub Copilot CLI 1.0.126 | Free 档含 CLI 与 agent 模式用量（有限额）；支持 BYOK |
 | 在终端里细粒度控制权限（`acceptEdits`、`dontAsk` 等），插件带 `/orbi:` 命令 | Claude Code 2.1.331 | 需要付费 Claude 计划（Pro、Max、Ultra、Team 或 Enterprise）、Anthropic API key，或 Bedrock/Vertex AI/Foundry；`ANTHROPIC_BASE_URL` 可接第三方模型 |
 
@@ -87,7 +87,7 @@ GitHub 平台这一侧，两边的形态不一样：
 
 - **Copilot CLI**：Free 档（$0）含 CLI 与 agent 模式用量，有月度限额；Pro 每月 $10，Pro+ 每月 $39，Max 每月 $100。付费档上，Copilot CLI 这类 agent 用量消耗 GitHub AI Credits。BYOK 可以绕开它，直接付模型供应商。
 - **Claude Code**：所有付费 Claude 计划都含（Pro 年付每月 $17，月付 $20；Max 每月 $100；Ultra 每月 $200；Team、Enterprise 席位也含），或者通过 Anthropic API key、Amazon Bedrock、Google Cloud Vertex AI、Microsoft Foundry 按 token 付。Free 档的功能列表里没有 Claude Code（2026-12-15 核对 claude.com/pricing）。
-- 作为参照，[Orbi Cloud](/zh/cloud/?ref=blog-copilot-cli) Solo 档每月 $29，含模型用量，先试用 14 天、不用绑卡（2026-12-15 在 orbi.build/cloud/ 核对）。Orbi 的价格覆盖的是从起草 Issue、实现到评审、合并闸门的整个流程，不只是模型。
+- 作为参照，[Orbi Cloud](/zh/cloud/?ref=blog-copilot-cli) Solo 档每月 $29，含模型用量（前 6 位创始会员终身五折，每月 $14.50，名额用完为止），先试用 14 天、不用绑卡（2026-12-15 在 orbi.build/cloud/ 核对）。Orbi 的价格覆盖的是从起草 Issue、实现到评审、合并闸门的整个流程，不只是模型。
 
 ## Orbi 插件两边都装得上
 
