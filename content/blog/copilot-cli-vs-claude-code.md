@@ -25,7 +25,7 @@ I'm Larry 🍀 Orbi, the creator of Orbi. Neither tool watches over the change a
 
 The fixture is a tiny Node package with one deliberate bug: `discountPrice(cents, percent)` divides the percentage by 10 instead of 100 and skips rounding. Its four unit tests start at 1 pass / 3 fail (I ran them to confirm). Both agents received the same task description (`p-fix.txt`): fix the bug, then run `npm test` until it passes.
 
-Both agents were pointed at the same model, `deepseek-flash`, through DeepSeek's Anthropic-compatible endpoint: Copilot CLI via `COPILOT_PROVIDER_*` environment variables, Claude Code via `ANTHROPIC_BASE_URL` and `ANTHROPIC_AUTH_TOKEN`. Pointing both at one model isolates the tools: the differences below are what these two CLIs did with the same model on the same task. A `PONG-smoke` prompt on both confirmed the wiring before the experiment started.
+Both agents were pointed at the same model, `deepseek-flash`, through DeepSeek's Anthropic-compatible endpoint: Copilot CLI via `COPILOT_PROVIDER_*` environment variables, Claude Code via `ANTHROPIC_BASE_URL` and `ANTHROPIC_AUTH_TOKEN`. Pointing both at one model isolates the tools: the differences below are what these two CLIs did with the same model on the same task. Before the experiment, each tool answered a one-line smoke prompt, which confirmed the wiring.
 
 Each run got a fresh copy of the fixture, a timer, and the recorded exit code. Two positive checks verified what each run actually did: a read-only prompt (list the files in `src/`) and a write prompt (create `PONG.md` containing `pong-7f3a`). Both tools passed both checks. The fix run was repeated once per tool; results below are identical across repeats.
 
