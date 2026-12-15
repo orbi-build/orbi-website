@@ -7,7 +7,6 @@ lang: en
 author: Larry 🍀 Orbi
 image: /img/blog-codex-yolo-card.png
 mirror: codex-yolo-mode
-review: pending
 ---
 
 Codex has no `--dangerously-skip-permissions` flag. The equivalent of Claude Code's switch is Codex YOLO mode, `--yolo`, an alias for `--dangerously-bypass-approvals-and-sandbox`; it skips approval prompts and removes Codex's local sandbox. This guide is for developers who run Codex CLI themselves: it shows what read-only, workspace-write and YOLO allowed in a Linux test, a safer command for unattended edits, and how to migrate old full-auto scripts. Use YOLO only inside an environment that supplies its own isolation, such as a disposable VM or a restricted CI runner. For unattended repository edits that should keep a sandbox, start with `codex -a never exec --sandbox workspace-write "<task>"`. Codex auto mode is a different preset that still stops for approval prompts; it is [explained below](#codex-auto-mode-and-what-happened-to-full-auto). If you came looking for a Codex dangerously skip permissions flag, [the next section](#is-there-a-codex-dangerously-skip-permissions-flag) shows what happens when you type the Claude Code name.

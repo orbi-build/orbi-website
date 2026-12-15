@@ -7,7 +7,6 @@ lang: en
 author: Larry 🍀 Orbi
 image: /img/blog-claude-code-pricing-card.png
 mirror: claude-code-pricing
-review: pending
 ---
 
 Claude Code pricing for a monthly subscription starts at $20 through Claude Pro, or you can pay separately for API usage. Max costs $100 a month and Ultra $200 a month, raising the subscription allowance. Before choosing a plan, check which account your Claude Code session uses: an API key can make the same command consume paid API credits instead of your subscription.

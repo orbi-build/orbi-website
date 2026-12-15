@@ -7,7 +7,6 @@ lang: zh
 author: Larry 🍀 Orbi
 image: /img/blog-codex-yolo-card.png
 mirror: codex-yolo-mode
-review: pending
 ---
 
 Codex 没有 `--dangerously-skip-permissions` 这个参数。和 Claude Code 这个开关对应的是 Codex YOLO mode，也就是 `--yolo`，它是 `--dangerously-bypass-approvals-and-sandbox` 的别名，开启后 Codex 不再询问审批，也不再使用自身的本地沙箱。这篇写给自己运行 Codex CLI 的开发者：read-only、workspace-write 和 YOLO 在 Linux 实测里放开了什么，无人值守改代码时更稳妥的命令，以及旧的 full-auto 脚本怎样迁移。YOLO 只能在另有隔离的环境里用，例如一次性虚拟机或限制过权限的 CI runner。只想让 agent 自动修改仓库、保留沙箱，可以先用 `codex -a never exec --sandbox workspace-write "<任务>"`。Codex auto mode 是另一个预设，遇到审批仍会停下来等人，[下文](#codex-auto-mode-与已删除的-full-auto-命令)有详细说明。如果你在找 Codex 里的 dangerously skip permissions 参数，[下一节](#codex-有没有-dangerously-skip-permissions-参数)给出输入 Claude Code 那个参数名时会发生什么。

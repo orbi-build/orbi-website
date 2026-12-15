@@ -7,7 +7,6 @@ lang: zh
 author: Larry 🍀 Orbi
 image: /img/blog-claude-code-pricing-card.png
 mirror: claude-code-pricing
-review: pending
 ---
 
 Claude Code 按月订阅，Pro 每月 20 美元起；也可以不走订阅，通过 API 按量付费。Max 每月 100 美元、Ultra 每月 200 美元，提高的是订阅用量额度。选套餐之前，先确认当前会话用了哪个账号：同一条命令，设了 API key 就可能走 API 账单，不再消耗订阅内含额度。
