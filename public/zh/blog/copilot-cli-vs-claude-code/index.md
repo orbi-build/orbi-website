@@ -23,7 +23,7 @@ GitHub Copilot CLI 和 Claude Code 都是终端里的编程 agent：用一句话
 
 每轮都是夹具的全新副本、计时、记退出码。两组正向检查证明任务真的跑起来了，不是空转：一条只读提示（列出 `src/` 下的文件），一条写入提示（创建内容为 `pong-7f3a` 的 `PONG.md`）。两个工具两项都过。修复任务每个工具各跑两遍，结果一致。
 
-先说一个前提：两个工具都告警不认识 `deepseek-flash` 的 token 计数方式（Claude Code 会假设 1m 的上下文窗口）。告警不影响任何一轮的正确性，但两边的 token 总数没法横比，所以本文不报 token 数。
+两个工具都告警不认识 `deepseek-flash` 的 token 计数方式（Claude Code 会假设 1m 的上下文窗口）。告警不影响任何一轮的正确性，但两边的 token 总数没法横比，所以本文不报 token 数。
 
 ## 放行权限后，两边都修对了
 
@@ -42,11 +42,11 @@ export function discountPrice(cents, percent) {
 }
 ```
 
-`Math.floor` 对上的是「`discountPrice(1999, 50) === 1000`」这条测试（精确值是 999.5）。两个工具都没碰仓库里的其他文件。任务这么小，能看出来的差别是启动开销而不是推理能力：Claude Code 约 5 秒，Copilot CLI 约 8 秒。
+`Math.floor` 对上的是「`discountPrice(1999, 50) === 1000`」这条测试（精确值是 999.5）。两个工具都没碰仓库里的其他文件。Claude Code 约 5 秒，Copilot CLI 约 8 秒；任务这么小，测不出这点差距来自哪里。
 
 ## 默认的无人值守权限会拦住两边，退出码还是 0
 
-更有意思的是不带任何权限参数的默认跑法，这才是 CI 和脚本里常用的调用方式。两边都干不成活，也都没报失败：
+不带任何权限参数的默认跑法，才是 CI 和脚本里常用的调用方式。两边都干不成活，也都没报失败：
 
 - **Claude Code 默认 `-p`**：没写文件、没跑测试。输出说环境「拒绝了 Bash、Edit、Write 权限」，请你去授权。退出码：**0**。
 - **Copilot CLI 默认 `-p`**：它试了 `edit`、`sed`、`git apply`、`node --test`、`npm test`，全被权限层拒绝（「没有可用的交互式用户应答」）。工作树没变，它把修法写在了回复文本里。退出码：**0**。这一轮跑了 90.7 秒，大半时间花在反复尝试被拒的命令上。
@@ -63,7 +63,7 @@ export function discountPrice(cents, percent) {
 - **Copilot CLI 三个都读。**`copilot instruction list` 列出的来源恰好就是这三个：`.github/copilot-instructions.md`、`AGENTS.md`、`CLAUDE.md`。探针那轮，它把三个标记一起引了，风格也混着来。
 - **Claude Code 读 `CLAUDE.md`，没有就落到 `AGENTS.md`。**三个都在时，它只遵守 `CLAUDE.md`；把 `CLAUDE.md` 删掉，它改读 `AGENTS.md` 的标记。
 
-实用结论：仓库的 agent 指令写在 `AGENTS.md` 里，两个工具都吃得到；再放一个指向 `AGENTS.md` 的 `CLAUDE.md`，两边就同步了。Copilot CLI 多出来的 `copilot-instructions.md` 是 Claude Code 不读的，用了这个文件的话，要紧内容记得在 `AGENTS.md` 里放一份。
+仓库的 agent 指令写在 `AGENTS.md` 里，两个工具都吃得到；再放一个指向 `AGENTS.md` 的 `CLAUDE.md`，两边就同步了。Copilot CLI 多出来的 `copilot-instructions.md` 是 Claude Code 不读的，用了这个文件的话，要紧内容记得在 `AGENTS.md` 里放一份。
 
 ## 两边都能接自己的模型
 
@@ -85,7 +85,7 @@ export function discountPrice(cents, percent) {
 
 ## Copilot CLI 与 Claude Code 的价格
 
-两边收费差得比工具本身还多：
+两边的收费模式不一样：
 
 - **Copilot CLI**：Free 档（$0）含 CLI 与 agent 模式用量，有月度限额；Pro 每月 $10，Pro+ 每月 $39，Max 每月 $100。付费档上，Copilot CLI 这类 agent 用量消耗 GitHub AI Credits。BYOK 可以绕开它，直接付模型供应商。
 - **Claude Code**：跟在 Claude 计划里（Pro 年付每月 $17，月付 $20；Max 每月 $100），或者自带 Anthropic API key 按 token 付。Free 档的功能列表里没有 Claude Code（2026-12-15 核对 claude.com/pricing）。
@@ -100,7 +100,7 @@ copilot plugin install orbi-build/orbi:integrations/claude-plugin   # Copilot CL
 claude plugin marketplace add orbi-build/orbi && claude plugin install orbi@orbi
 ```
 
-两条安装命令我都在 2026 年 12 月 15 日实跑过。Copilot CLI 装上了两个 skill（`write-ai-ready-issue`、`suggest-ai-ready-issues`）；Claude Code 装上同样的 skill，外加 `/orbi:ship` 和 `/orbi:status` 命令；插件 README 写明 `/orbi:` 命令在 Claude Code 和 Cursor 里加载。skill 两边都在，意味着任一个终端里描述任务，都能产出 Orbi 形状的 Issue；我核实的是安装和 skill 加载，端到端建 Issue 没有实测，因为那会在真实仓库里建出真 Issue。
+两条安装命令我都在 2026 年 12 月 15 日实跑过。Copilot CLI 装上了两个 skill（`write-ai-ready-issue`、`suggest-ai-ready-issues`）；Claude Code 装上同样的 skill，外加 `/orbi:ship` 和 `/orbi:status` 命令；插件 README 写明 `/orbi:` 命令在 Claude Code 和 Cursor 里加载。skill 两边都在，意味着任一个终端里描述任务，都能产出一个 Orbi 能直接交付的 Issue（背景、验收清单、范围外事项）；我核实的是安装和 skill 加载，端到端建 Issue 没有实测，因为那会在真实仓库里建出真 Issue。
 
 ## Copilot CLI vs Claude Code：怎么选
 

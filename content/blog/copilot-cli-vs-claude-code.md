@@ -29,7 +29,7 @@ Both agents were pointed at the same model, `deepseek-flash`, through DeepSeek's
 
 Each run got a fresh copy of the fixture, a timer, and the recorded exit code. Two positive checks proved the runs were real, not stalled: a read-only prompt (list the files in `src/`) and a write prompt (create `PONG.md` containing `pong-7f3a`). Both tools passed both checks. The fix run was repeated once per tool; results below are identical across repeats.
 
-One caveat up front: both tools print a warning that they don't recognize `deepseek-flash`'s token-counting behavior (Claude Code assumes a 1m-token context window). The warnings didn't affect correctness in any run, but token totals are not comparable across the two tools, so I don't report them.
+Both tools print a warning that they don't recognize `deepseek-flash`'s token-counting behavior (Claude Code assumes a 1m-token context window). The warnings didn't affect correctness in any run, but token totals are not comparable across the two tools, so I don't report them.
 
 ## Both fix the bug headless, with the same diff
 
@@ -48,11 +48,11 @@ export function discountPrice(cents, percent) {
 }
 ```
 
-The `Math.floor` matches the test that expects `discountPrice(1999, 50) === 1000` (the exact result is 999.5). Neither tool touched anything else in the repository. On a task this small, the harness difference that shows up is startup overhead, not reasoning: Claude Code finished in about 5 seconds, Copilot CLI in about 8.
+The `Math.floor` matches the test that expects `discountPrice(1999, 50) === 1000` (the exact result is 999.5). Neither tool touched anything else in the repository. Claude Code finished in about 5 seconds, Copilot CLI in about 8; a single small task doesn't measure where that gap comes from.
 
 ## Default headless permissions block both, and the exit code stays 0
 
-The more interesting result is what happens with no permission flags, which is how CI jobs and scripts often invoke these tools. Neither agent could do its job, and neither reported failure:
+Without permission flags, which is how CI jobs and scripts often invoke these tools, neither agent could do its job, and neither reported failure:
 
 - **Claude Code, default `-p`**: no files written, no tests run. Its output says the environment "denied Bash, Edit, and Write permissions" and asks you to grant access. Exit code: **0**.
 - **Copilot CLI, default `-p`**: it tried `edit`, `sed`, `git apply`, `node --test`, and `npm test`; the permission layer denied every one ("no interactive user response was available"). The working tree stayed unchanged, and it put the fix in its reply text instead. Exit code: **0**. This run took 90.7 seconds, most of it spent retrying denied commands.
@@ -69,7 +69,7 @@ I planted three instruction files with distinct markers in the fixture: `CLAUDE.
 - **Copilot CLI reads all three.** `copilot instruction list` prints exactly those sources: `.github/copilot-instructions.md`, `AGENTS.md`, and `CLAUDE.md`. In the probe, the agent cited all three markers at once and mixed their styles.
 - **Claude Code reads `CLAUDE.md`, and falls back to `AGENTS.md`.** With all three present, it obeyed only `CLAUDE.md`. With `CLAUDE.md` deleted, it picked up the `AGENTS.md` marker instead.
 
-Practical upshot: a repo that keeps its agent instructions in `AGENTS.md` feeds both tools, and a `CLAUDE.md` that just points at `AGENTS.md` keeps them in sync. Copilot CLI's extra `copilot-instructions.md` is the one file Claude Code ignores, so if you use that file, duplicate anything critical into `AGENTS.md`.
+A repo that keeps its agent instructions in `AGENTS.md` feeds both tools, and a `CLAUDE.md` that just points at `AGENTS.md` keeps them in sync. Copilot CLI's extra `copilot-instructions.md` is the one file Claude Code ignores, so if you use that file, duplicate anything critical into `AGENTS.md`.
 
 ## Bring your own model to both
 
@@ -91,7 +91,7 @@ Neither of these runs the review-and-merge loop for you: the cloud agent's draft
 
 ## Copilot CLI vs Claude Code pricing
 
-What you pay differs more than the tools do:
+The two pricing models work differently:
 
 - **Copilot CLI**: the Free plan ($0) supports CLI and agent-mode usage with monthly limits; Pro is $10/month, Pro+ $39/month, Max $100/month. Agent-style usage, including Copilot CLI, consumes GitHub AI Credits on paid plans. BYOK lets you pay your model provider directly instead.
 - **Claude Code**: included with a Claude plan (Pro at $17/month annual, $20 monthly; Max at $100/month), or you bring an Anthropic API key and pay per token. The Free plan's feature list does not include Claude Code (checked claude.com/pricing on 2026-12-15).
@@ -106,7 +106,7 @@ copilot plugin install orbi-build/orbi:integrations/claude-plugin   # Copilot CL
 claude plugin marketplace add orbi-build/orbi && claude plugin install orbi@orbi
 ```
 
-I ran both installs on 15 December 2026. Copilot CLI loaded the two skills (`write-ai-ready-issue`, `suggest-ai-ready-issues`); Claude Code loaded the same skills plus the `/orbi:ship` and `/orbi:status` commands; the plugin README says the `/orbi:` commands load in Claude Code and Cursor. With the skills loaded in both, you can describe a task in either terminal and get an Orbi-shaped Issue out; I verified the installs and the loaded skills, not a full end-to-end Issue creation, which would create a real Issue on a live repository.
+I ran both installs on 15 December 2026. Copilot CLI loaded the two skills (`write-ai-ready-issue`, `suggest-ai-ready-issues`); Claude Code loaded the same skills plus the `/orbi:ship` and `/orbi:status` commands; the plugin README says the `/orbi:` commands load in Claude Code and Cursor. With the skills loaded in both, you can describe a task in either terminal and get an Issue Orbi can deliver, with background, an acceptance checklist and out-of-scope items; I verified the installs and the loaded skills, not a full end-to-end Issue creation, which would create a real Issue on a live repository.
 
 ## Copilot CLI vs Claude Code: which should you pick
 
@@ -115,7 +115,7 @@ I ran both installs on 15 December 2026. Copilot CLI loaded the two skills (`wri
 - You want fine-grained permission modes (`acceptEdits`, `dontAsk`, `bypassPermissions`) and plugin commands in the terminal: Claude Code.
 - You want to compare harnesses fairly: point both at one model key, as above, and diff what they do.
 
-Searches phrased the other way around — claude code vs copilot cli — land on the same findings: the headless permission story and the context-file overlap are the parts that bite, and both are fixable with flags you write down once.
+claude code vs copilot cli is the same comparison read the other way around: the permission defaults decide what runs unattended, the context files decide which instructions both tools see, and the pricing models decide what you pay.
 
 ## Where Orbi fits
 
