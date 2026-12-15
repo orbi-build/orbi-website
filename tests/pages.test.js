@@ -2259,6 +2259,34 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1694: the official BaiPiaoJi "Verified Free Tier on BaiPiaoJi" badge
+  // snippet from https://baipiaoji.com/submit; placing it on the homepage and
+  // verifying upgrades the free listing to dofollow. The snippet ships verbatim
+  // with rel="noopener" only (no nofollow/ugc/sponsored).
+  // The row renders on the two language homes only (Issue #1466).
+  it("carries the baipiaoji.com badge in the footer badge row, on en and zh (Issue #1694)", () => {
+    const badgeHref = "https://baipiaoji.com/?utm_source=partner_badge";
+    const badge = `<a href="${badgeHref}" rel="noopener">Verified Free Tier on BaiPiaoJi</a>`;
+    for (const output of ["index.html", "zh/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      const occurrences = footer.split(badge).length - 1;
+      expect(occurrences, `${output}: the baipiaoji.com badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, badgeHref);
+      expect(tag, `${output}: the baipiaoji.com backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the badge must keep the official anchor attributes`)
+        .toBe(badge.slice(0, badge.indexOf(">") + 1));
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(track, `${output}: the badge belongs in the badge track`).toContain(badge);
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no badge-row backlink`)
+        .not.toContain("baipiaoji.com");
+    }
+  });
+
   // Issue #1466: the directory badge row stays on the two language homes, so the
   // remaining pages pay no backlink to any directory. The assertion derives the
   // row's links from the shipped home footers — never a hand-kept page list — and
