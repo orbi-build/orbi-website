@@ -1,7 +1,7 @@
 ---
 title: Copilot CLI vs Claude Code：同一模型、同一任务实测
 date: 2026-12-15
-summary: 同一个模型、同一个改 bug 任务，Copilot CLI 和 Claude Code 无人值守各跑一遍。放行权限后两边都秒修好；不放行时两边都拦下写入，退出码还都是 0。
+summary: 同一个模型、同一个改 bug 任务，Copilot CLI 和 Claude Code 都以无人值守模式各跑一遍。获准写入后都在 10 秒内修好；不放行时两边都拦下写入，退出码还都是 0。
 lang: zh
 author: Larry 🍀 Orbi
 image: /img/blog-copilot-cli-vs-claude-code-card.png
@@ -9,9 +9,9 @@ mirror: copilot-cli-vs-claude-code
 review: pending
 ---
 
-GitHub Copilot CLI 和 Claude Code 都是终端里的编程 agent：用一句话布置任务，它们自己读仓库、改文件、跑命令把活干完。这组 Copilot CLI vs Claude Code 实测在 2026 年 12 月 15 日把两者接到同一个模型（`deepseek-flash`）上，跑同一个改 bug 任务，都用 `-p` 无人值守模式。放行权限后，两边都在 10 秒内用同一行 diff 修好了 bug；不放行时，两边都在无人值守模式下拒绝写入，而且退出码都是 0。
+GitHub Copilot CLI 和 Claude Code 都是终端里的编程 agent：用一句话布置任务，它们自己读仓库、改文件、跑命令把活干完。2026 年 12 月 15 日，我在同一个模型（`deepseek-flash`）上做了一次 Copilot CLI vs Claude Code 对比实测：同一个改 bug 任务，都用 `-p` 无人值守模式。放行权限后，两边都在 10 秒内用同一行 diff 修好了 bug；不放行时，两边都在无人值守模式下拒绝写入，而且退出码都是 0。
 
-我是 Larry 🍀 Orbi，Orbi 的创始人。这两个工具都只管把活干完，干完之后的核对归你：diff 要看、测试要重跑、合不合你要自己定，不管你是在终端里守着还是用脚本跑。Orbi 把这一段也接了过去：用一句话说要改什么，Orbi 读你的代码起草 GitHub Issue，在自己的工作副本里实现，交给另一个会话评审，CI 通过就合并。如果你要的是把任务交出去、拿回一个评审过、合并好的 PR，[在自己的仓库上试用 Orbi Cloud：14 天，不用绑卡](/zh/cloud/?ref=blog-copilot-cli)。它的引擎是开源 agent Pi，不是在 Copilot CLI 或 Claude Code 外面套壳。
+我是 Larry 🍀 Orbi，Orbi 的创始人。这两个工具都只管把活干完，干完之后的核对归你：diff 要看、测试要重跑、合不合你要自己定，不管你是在终端里守着还是用脚本跑。Orbi 把这一段也接了过去：用一句话说要改什么，Orbi 读你的代码起草 GitHub Issue，在自己的工作副本里实现，交给另一个会话评审，CI 通过就合并。如果你要的是把任务交出去、拿回一个经过评审并已合并的 PR，[在自己的仓库上试用 Orbi Cloud：14 天，不用绑卡](/zh/cloud/?ref=blog-copilot-cli)。它的引擎是开源 agent Pi，不是在 Copilot CLI 或 Claude Code 外面套壳。
 
 ## Copilot CLI vs Claude Code 一览
 
@@ -60,7 +60,7 @@ export function discountPrice(cents, percent) {
 
 上面三种跑法下，进程都以 0 退出，而仓库还是坏的。脚本如果拿退出码当闸门，就会以为 bug 已经修好了。办法是显式放行：Copilot CLI 用 `--allow-all`（或更窄的 `--allow-tool`/`--deny-tool` 组合），Claude Code 用 `acceptEdits` 加 `--allowedTools`；放行之后，结果还是要自己核：重跑测试、读 diff。
 
-这一步核对，Orbi 替你做了。Orbi 用另一个会话对照 Issue 评审改动，不达标就打回去修；CI 必须在包含最新基线的提交上通过，Orbi 才合并，agent 的退出码不作数。想每次合并都自己批，在 GitHub 分支保护里要求评审，Orbi 会等你点头。[看看 Orbi Cloud 怎么运转 →](/zh/cloud/?ref=blog-copilot-cli)
+Orbi 用另一个会话对照 Issue 评审改动，不达标就打回去修；CI 必须在包含最新基线的提交上通过，Orbi 才合并，agent 的退出码不作数。想每次合并都自己批，在 GitHub 分支保护里要求评审，Orbi 会等你点头。[看看 Orbi Cloud 怎么运转 →](/zh/cloud/?ref=blog-copilot-cli)
 
 ## 两边各读哪些上下文文件
 
@@ -113,11 +113,11 @@ claude plugin marketplace add orbi-build/orbi && claude plugin install orbi@orbi
 - 想在终端里细粒度控制权限（`acceptEdits`、`dontAsk`、`bypassPermissions`）、插件带命令：Claude Code。
 - 想公平比 harness：像上面那样把两边接到同一个模型 key 上，diff 它们的行为。
 
-把比较反过来读（claude code vs copilot cli），结论不变：真正会咬人的是无人值守权限和上下文文件这两处，而这两处都能靠一次性写死的参数解决。
+真正会咬人的是无人值守权限和上下文文件这两处：前者靠一次性写死的放行参数解决，后者靠把指令集中写进 `AGENTS.md`。
 
 ## Orbi 的位置
 
-Orbi 把两个 CLI 都留给你的评审、合并环也接了过去，适合你不想全程盯着的活：backlog 里的一个 bug、一套挂掉的测试、一次文档更新。
+两个 CLI 都不替你做评审和合并，Orbi 把这一段接了过去，适合你不想全程盯着的活：backlog 里的一个 bug、一套挂掉的测试、一次文档更新。
 
 1. 注册 Orbi Cloud，在选好的仓库上装 Orbi GitHub App。
 2. 一句话说要改什么。Orbi 读你的仓库，一两分钟起草出 Issue。
