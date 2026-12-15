@@ -9,9 +9,9 @@ mirror: copilot-cli-vs-claude-code
 review: pending
 ---
 
-GitHub Copilot CLI 和 Claude Code 都是终端里的编程 agent：用一句话布置任务，它们自己读仓库、改文件、跑命令把活干完。2026 年 12 月 15 日，我在同一个模型（`deepseek-flash`）上做了一次 Copilot CLI vs Claude Code 对比实测：同一个改 bug 任务，都用 `-p` 无人值守模式。放行权限后，两边都在 10 秒内用同一行 diff 修好了 bug；不放行时，两边都在无人值守模式下拒绝写入，而且退出码都是 0。
+GitHub Copilot CLI 和 Claude Code 都是终端里的编程 agent：用一句话布置任务，它们自己读仓库、改文件、跑命令把活干完。2026 年 12 月 15 日，我在同一个模型（`deepseek-flash`）上做了一次 Copilot CLI vs Claude Code 对比实测：同一个改 bug 任务，都用 `-p` 无人值守模式。放行权限后，两边都在 10 秒内用同一行 diff 修好了 bug；不放行时，无人值守模式下写入会被权限层拦下，而且退出码都是 0。
 
-我是 Larry 🍀 Orbi，Orbi 的创始人。这两个工具都只管把活干完，干完之后的核对归你：diff 要看、测试要重跑、合不合你要自己定，不管你是在终端里守着还是用脚本跑。Orbi 把核对和合并也接了过去：用一句话说要改什么，Orbi 读你的代码起草 GitHub Issue，在自己的工作副本里实现，交给另一个会话评审，CI 通过就合并。如果你要的是把任务交出去、拿回一个经过评审并已合并的 PR，[在自己的仓库上试用 Orbi Cloud：14 天，不用绑卡](/zh/cloud/?ref=blog-copilot-cli)。它的引擎是开源 agent Pi，不是在 Copilot CLI 或 Claude Code 外面套壳。
+我是 Larry 🍀 Orbi，Orbi 的创始人。这两个工具都只管把活干完，之后的核对归你：diff 要看、测试要重跑、合不合你要自己定，不管你是在终端里守着还是用脚本跑。Orbi 把核对和合并也接了过去：用一句话说要改什么，Orbi 读你的代码起草 GitHub Issue，在自己的工作副本里实现，交给另一个会话评审，CI 通过就合并。如果你要的是把任务交出去、拿回一个经过评审并已合并的 PR，[在自己的仓库上试用 Orbi Cloud：14 天，不用绑卡](/zh/cloud/?ref=blog-copilot-cli)。它的引擎是开源 agent Pi，不是在 Copilot CLI 或 Claude Code 外面套壳。
 
 ## Copilot CLI vs Claude Code 一览
 
@@ -25,11 +25,11 @@ GitHub Copilot CLI 和 Claude Code 都是终端里的编程 agent：用一句话
 
 夹具是一个小 Node 包，里面埋了一个 bug：`discountPrice(cents, percent)` 把百分比除以 10 而不是 100，而且没取整。它的 4 个单测起步是 1 过 3 挂（实跑确认过）。两个 agent 收到同一份任务说明：修好这个 bug，然后跑 `npm test` 直到全过。
 
-两边接的是同一个模型 `deepseek-flash`，走 DeepSeek 的 Anthropic 兼容端点：Copilot CLI 用 `COPILOT_PROVIDER_*` 环境变量，Claude Code 用 `ANTHROPIC_BASE_URL` 和 `ANTHROPIC_AUTH_TOKEN`。下面的区别都出自本文这套配置：同一个模型、同一个任务，两个 CLI 各自的表现。正式开跑前，两边各先回了一条一行式的冒烟测试提示，确认链路是通的。
+两边接的是同一个模型 `deepseek-flash`，走 DeepSeek 的 Anthropic 兼容端点：Copilot CLI 用 `COPILOT_PROVIDER_*` 环境变量，Claude Code 用 `ANTHROPIC_BASE_URL` 和 `ANTHROPIC_AUTH_TOKEN`。下面的区别都出自本文这套配置：同一个模型、同一个任务，两个 CLI 各自的表现。正式开跑前，两边各先用一条简短提示做冒烟测试，确认链路是通的。
 
 每轮都是夹具的全新副本、计时、记退出码。两组正向检查证明任务真的跑起来了，不是空转：一条只读提示（列出 `src/` 下的文件），一条写入提示（创建内容为 `pong-7f3a` 的 `PONG.md`）。两个工具两项都过。修复任务每个工具各跑两遍，结果一致。
 
-两个工具都告警不认识 `deepseek-flash` 的 token 计数方式（Claude Code 会假设 1m 的上下文窗口）。告警不影响任何一轮的正确性，但两边的 token 总数没法横比，所以本文不报 token 数。
+两个工具都提示无法识别 `deepseek-flash` 的 token 计数方式（Claude Code 会假设 1m 的上下文窗口）。告警不影响任何一轮的正确性，但两边的 token 总数没法横比，所以本文不报 token 数。
 
 ## 放行权限后，两边都修对了
 
@@ -87,7 +87,7 @@ GitHub 平台这一侧，两边的形态不一样：
 - Copilot CLI 可以把任务交给 Copilot 云端 agent：`/delegate complete the API integration tests`（或者给提示词加 `&` 前缀），云端 agent 就在后台开一个 draft PR，默认指向你当前分支，加 `--base` 可以换。CLI 本身也能跑在 GitHub Actions 里。
 - Claude Code 有专门的 GitHub Action（`anthropics/claude-code-action`），响应 PR 和 issue 里的 `@claude` 提及、实现改动，认证支持 Anthropic API key、Bedrock、Vertex AI、Foundry。
 
-但这两条路都不替你做评审、合并这一环：云端 agent 的 draft PR 还是要你审，Action 也要配置它的人盯着。`/delegate` 的行为我只对了 GitHub 官方文档，没有实测：它要真实仓库和 Copilot 订阅席位，测试环境里没有。
+但这两条路都不替你做评审、合并这一环：云端 agent 的 draft PR 还是要你审，Action 则跑在你自己仓库里的 workflow 文件上。`/delegate` 的行为我只对了 GitHub 官方文档，没有实测：它要真实仓库和 Copilot 订阅席位，测试环境里没有。
 
 ## Copilot CLI 与 Claude Code 的价格
 
@@ -113,7 +113,7 @@ claude plugin marketplace add orbi-build/orbi && claude plugin install orbi@orbi
 - 想在终端里细粒度控制权限（`acceptEdits`、`dontAsk`、`bypassPermissions`）、插件带命令：Claude Code。
 - 想公平比 harness：像上面那样把两边接到同一个模型 key 上，diff 它们的行为。
 
-真正会咬人的是无人值守权限和上下文文件这两处：前者用明确的放行参数解决（放行后仍要核对结果），后者靠把指令集中写进 `AGENTS.md`。
+真正容易出问题的是无人值守权限和上下文文件这两处：前者用明确的放行参数解决（放行后仍要核对结果），后者靠把指令集中写进 `AGENTS.md`。
 
 ## Orbi 的位置
 

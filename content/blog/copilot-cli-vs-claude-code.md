@@ -9,7 +9,7 @@ mirror: copilot-cli-vs-claude-code
 review: pending
 ---
 
-GitHub Copilot CLI and Claude Code are two terminal coding agents: you give them a task in plain language, and they read your repository, edit files, and run commands to finish it. This Copilot CLI vs Claude Code comparison runs both on the same model (`deepseek-flash`) and the same one-line bug-fix task, headless with `-p`, on 15 December 2026. Both agents fixed the bug with the same one-line diff in under 10 seconds once you grant write and shell permissions; out of the box, both refused those permissions in headless mode and still exited with code 0.
+GitHub Copilot CLI and Claude Code are two terminal coding agents: you give them a task in plain language, and they read your repository, edit files, and run commands to finish it. This Copilot CLI vs Claude Code comparison runs both on the same model (`deepseek-flash`) and the same one-line bug-fix task, headless with `-p`, on 15 December 2026. Both agents fixed the bug with the same one-line diff in under 10 seconds once you grant write and shell permissions; out of the box, the permission layer blocked both tools' writes in headless mode, and both still exited with code 0.
 
 I'm Larry 🍀 Orbi, the creator of Orbi. Neither tool watches over the change after it is written. You still check the diff, rerun the tests independently, and decide whether to merge, whether you ran the agent interactively or from a script. Orbi takes that part on as well: describe a change in a sentence, Orbi drafts the GitHub Issue from your code, implements it in its own working copy, has a separate session review it, and merges once your CI passes. If what you want is to hand off a task and get a reviewed, merged pull request back, [try Orbi Cloud on your own repository: 14 days, no card](/cloud/?ref=blog-copilot-cli). Its engine is Pi, an open-source agent, so it doesn't wrap Copilot CLI or Claude Code.
 
@@ -23,9 +23,9 @@ I'm Larry 🍀 Orbi, the creator of Orbi. Neither tool watches over the change a
 
 ## How I ran the test
 
-The fixture is a tiny Node package with one deliberate bug: `discountPrice(cents, percent)` divides the percentage by 10 instead of 100 and skips rounding. Its four unit tests start at 1 pass / 3 fail (I ran them to confirm). Both agents received the same task description (`p-fix.txt`): fix the bug, then run `npm test` until it passes.
+The fixture is a tiny Node package with one deliberate bug: `discountPrice(cents, percent)` divides the percentage by 10 instead of 100 and skips rounding. Its four unit tests start at 1 pass / 3 fail (I ran them to confirm). The two agents received the same task description (`p-fix.txt`): fix the bug, then run `npm test` until it passes.
 
-Both agents were pointed at the same model, `deepseek-flash`, through DeepSeek's Anthropic-compatible endpoint: Copilot CLI via `COPILOT_PROVIDER_*` environment variables, Claude Code via `ANTHROPIC_BASE_URL` and `ANTHROPIC_AUTH_TOKEN`. Pointing both at one model isolates the tools: the differences below are what these two CLIs did with the same model on the same task. Before the experiment, each tool answered a one-line smoke prompt, which confirmed the wiring.
+Both agents were pointed at the same model, `deepseek-flash`, through DeepSeek's Anthropic-compatible endpoint: Copilot CLI via `COPILOT_PROVIDER_*` environment variables, Claude Code via `ANTHROPIC_BASE_URL` and `ANTHROPIC_AUTH_TOKEN`. Holding the model constant, the differences below are what these two CLIs did on the same task, each under its own configuration. Before the experiment, each tool answered a one-line smoke prompt, which confirmed the wiring.
 
 Each run got a fresh copy of the fixture, a timer, and the recorded exit code. Two positive checks verified what each run actually did: a read-only prompt (list the files in `src/`) and a write prompt (create `PONG.md` containing `pong-7f3a`). Both tools passed both checks. The fix run was repeated once per tool; results below are identical across repeats.
 
@@ -87,7 +87,7 @@ On the GitHub side, the two work differently:
 - Copilot CLI can hand a task to the Copilot cloud agent: `/delegate complete the API integration tests` (or prefix a prompt with `&`) makes the cloud agent open a draft pull request in the background, targeting your current branch unless you add `--base`. The CLI also runs in GitHub Actions.
 - Claude Code has a dedicated GitHub Action (`anthropics/claude-code-action`) that responds to `@claude` mentions on PRs and issues, implements changes, and authenticates via Anthropic API key, Bedrock, Vertex AI, or Foundry.
 
-Both leave the merge decision to a human: the cloud agent's draft PR still needs your review, and the Action still answers to whoever set it up. I verified the `/delegate` behavior against GitHub's documentation only; running it needs a real repository with a Copilot subscription, which I didn't have in the test environment.
+Both leave the merge decision to a human: the cloud agent's draft PR still needs your review, and the Action runs from a workflow file that lives in your own repository. I verified the `/delegate` behavior against GitHub's documentation only; running it needs a real repository with a Copilot subscription, which I didn't have in the test environment.
 
 ## Copilot CLI vs Claude Code pricing
 
@@ -128,5 +128,5 @@ Orbi handles the review-and-merge loop both CLIs leave to you, which suits the t
 ## Related
 
 - [Orbi compared with Claude Code](/compare/claude-code/)
-- [Pi vs Codex on the same model: 4 coding tasks](/blog/pi-coding-agent-vs-codex/) — the same test design against OpenAI's CLI
+- [Pi vs Codex on the same model: 4 coding tasks](/blog/pi-coding-agent-vs-codex/): the same test design against OpenAI's CLI
 - [Orbi Cloud](/cloud/?ref=blog-copilot-cli)
