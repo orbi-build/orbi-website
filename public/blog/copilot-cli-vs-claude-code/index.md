@@ -5,7 +5,7 @@ date: 2026-12-15
 
 GitHub Copilot CLI and Claude Code are two terminal coding agents: you give them a task in plain language, and they read your repository, edit files, and run commands to finish it. This Copilot CLI vs Claude Code comparison runs both on the same model (`deepseek-flash`) and the same one-line bug-fix task, headless with `-p`, on 15 December 2026. Both agents fixed the bug with the same one-line diff in under 10 seconds once you grant write and shell permissions; out of the box, the permission layer blocked both tools' writes in headless mode, and both still exited with code 0.
 
-I'm Larry 🍀 Orbi, the creator of Orbi. Neither tool watches over the change after it is written. You still check the diff, rerun the tests independently, and decide whether to merge, whether you ran the agent interactively or from a script. Orbi takes that part on as well: describe a change in a sentence, Orbi drafts the GitHub Issue from your code, implements it in its own working copy, has a separate session review it, and merges once your CI passes. If what you want is to hand off a task and get a reviewed, merged pull request back, [try Orbi Cloud on your own repository: 14 days, no card](/cloud/?ref=blog-copilot-cli). Its engine is Pi, an open-source agent, so it doesn't wrap Copilot CLI or Claude Code.
+I'm Larry 🍀 Orbi, the creator of Orbi. Neither tool watches over the change after it is written. You still check the diff, rerun the tests independently, and decide whether to merge, whether you ran the agent interactively or from a script. Orbi takes that part on as well. You describe a change in a sentence; Orbi drafts the GitHub Issue from your code, implements it in its own working copy, has a separate session review it, and merges once your CI passes. If what you want is to hand off a task and get a reviewed, merged pull request back, [try Orbi Cloud on your own repository: 14 days, no card](/cloud/?ref=blog-copilot-cli). Its engine is Pi, an open-source agent, so it doesn't wrap Copilot CLI or Claude Code.
 
 ## Copilot CLI vs Claude Code at a glance
 
@@ -21,7 +21,7 @@ The fixture is a tiny Node package with one deliberate bug: `discountPrice(cents
 
 Both agents were pointed at the same model, `deepseek-flash`, through DeepSeek's Anthropic-compatible endpoint: Copilot CLI via `COPILOT_PROVIDER_*` environment variables, Claude Code via `ANTHROPIC_BASE_URL` and `ANTHROPIC_AUTH_TOKEN`. Holding the model constant, the differences below are what these two CLIs did on the same task, each under its own configuration. Before the experiment, each tool answered a one-line smoke prompt, which confirmed the wiring.
 
-Each run got a fresh copy of the fixture, a timer, and the recorded exit code. Two positive checks verified what each run actually did: a read-only prompt (list the files in `src/`) and a write prompt (create `PONG.md` containing `pong-7f3a`). Both tools passed both checks. The fix run was repeated once per tool; results below are identical across repeats.
+Each run got a fresh copy of the fixture, a timer, and the recorded exit code. Two positive checks verified what each run actually did: a read-only prompt (list the files in `src/`) and a write prompt (create `PONG.md` containing `pong-7f3a`). Each tool passed both checks. The fix run was repeated once per tool; the diff and the test results were identical across repeats.
 
 Both tools print a warning that they don't recognize `deepseek-flash`'s token-counting behavior (Claude Code assumes a 1m-token context window). The warnings didn't affect correctness in any run, but token totals are not comparable across the two tools, so I don't report them.
 
@@ -42,7 +42,7 @@ export function discountPrice(cents, percent) {
 }
 ```
 
-The `Math.floor` matches the test that expects `discountPrice(1999, 50) === 1000` (the exact result is 999.5). Neither tool touched anything else in the repository. Claude Code finished in about 5 seconds, Copilot CLI in about 8; a single small task doesn't measure where that gap comes from.
+The `Math.floor` matches the test that expects `discountPrice(1999, 50) === 1000`: the unrounded discount is 999.5 cents, and `Math.floor` keeps the returned price an integer. Neither tool touched anything else in the repository. Claude Code finished in about 5 seconds, Copilot CLI in about 8; a single small task doesn't measure where that gap comes from.
 
 ## Default headless permissions block both, and the exit code stays 0
 
@@ -54,7 +54,7 @@ Without permission flags, neither agent could do its job, and neither reported f
 
 So across the three runs above, the process exits 0 while the bug is still there: a script gating on the exit code would believe it was fixed. The fix is to grant permissions explicitly (`--allow-all`, or a narrower `--allow-tool`/`--deny-tool` set in Copilot CLI; `acceptEdits` plus `--allowedTools` in Claude Code), and then to verify the outcome yourself: re-run the tests, read the diff.
 
-Orbi runs that verification for you. A separate session reviews the change against the Issue and sends it back for repair when it falls short, CI has to pass on a head that contains the latest base, and only then does Orbi merge. If you want to approve each merge yourself, require a review in GitHub branch protection and Orbi waits for it. [See how Orbi Cloud works →](/cloud/?ref=blog-copilot-cli)
+Orbi runs that verification for you. A separate session reviews the change against the Issue and sends it back for repair when it falls short. CI then has to pass on a head that contains the latest base, and only then does Orbi merge. If you want to approve each merge yourself, require a review in GitHub branch protection and Orbi waits for it. [See how Orbi Cloud works →](/cloud/?ref=blog-copilot-cli)
 
 ## Which context files each tool reads
 
@@ -81,7 +81,7 @@ On the GitHub side, the two work differently:
 - Copilot CLI can hand a task to the Copilot cloud agent: `/delegate complete the API integration tests` (or prefix a prompt with `&`) makes the cloud agent open a draft pull request in the background, targeting your current branch unless you add `--base`. The CLI also runs in GitHub Actions.
 - Claude Code has a dedicated GitHub Action (`anthropics/claude-code-action`) that responds to `@claude` mentions on PRs and issues, implements changes, and authenticates via Anthropic API key, Bedrock, Vertex AI, or Foundry.
 
-Both leave the merge decision to a human: the cloud agent's draft PR still needs your review, and the Action runs from a workflow file that lives in your own repository. I verified the `/delegate` behavior against GitHub's documentation only; running it needs a real repository with a Copilot subscription, which I didn't have in the test environment.
+Neither automation merges on its own: the cloud agent stops at a draft PR that still needs your review, and the Action's workflow file lives in your repository, under your team's control. I verified the `/delegate` behavior against GitHub's documentation only; running it needs a real repository with a Copilot subscription, which I didn't have in the test environment.
 
 ## Copilot CLI vs Claude Code pricing
 

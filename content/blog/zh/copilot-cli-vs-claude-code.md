@@ -27,7 +27,7 @@ GitHub Copilot CLI 和 Claude Code 都是终端里的编程 agent：用一句话
 
 两边接的是同一个模型 `deepseek-flash`，走 DeepSeek 的 Anthropic 兼容端点：Copilot CLI 用 `COPILOT_PROVIDER_*` 环境变量，Claude Code 用 `ANTHROPIC_BASE_URL` 和 `ANTHROPIC_AUTH_TOKEN`。下面的区别都出自本文这套配置：同一个模型、同一个任务，两个 CLI 各自的表现。正式开跑前，两边各先用一条简短提示做冒烟测试，确认链路是通的。
 
-每轮都是夹具的全新副本、计时、记退出码。两组正向检查证明任务真的跑起来了，不是空转：一条只读提示（列出 `src/` 下的文件），一条写入提示（创建内容为 `pong-7f3a` 的 `PONG.md`）。两个工具两项都过。修复任务每个工具各跑两遍，结果一致。
+每轮都是夹具的全新副本、计时、记退出码。两组正向检查核实了每轮实际做了什么：一条只读提示（列出 `src/` 下的文件），一条写入提示（创建内容为 `pong-7f3a` 的 `PONG.md`）。两个工具两项都过。修复任务每个工具各跑两遍，diff 和测试结果在重复之间一致。
 
 两个工具都提示无法识别 `deepseek-flash` 的 token 计数方式（Claude Code 会假设 1m 的上下文窗口）。告警不影响任何一轮的正确性，但两边的 token 总数没法横比，所以本文不报 token 数。
 
@@ -48,7 +48,7 @@ export function discountPrice(cents, percent) {
 }
 ```
 
-`Math.floor` 对上的是「`discountPrice(1999, 50) === 1000`」这条测试（精确值是 999.5）。两个工具都没碰仓库里的其他文件。Claude Code 约 5 秒，Copilot CLI 约 8 秒；任务这么小，测不出这点差距来自哪里。
+`Math.floor` 对上的是「`discountPrice(1999, 50) === 1000`」这条测试：未取整的折扣是 999.5 美分，`Math.floor` 保证返回的价格是整数。两个工具都没碰仓库里的其他文件。Claude Code 约 5 秒，Copilot CLI 约 8 秒；任务这么小，测不出这点差距来自哪里。
 
 ## 默认的无人值守权限会拦住两边，退出码还是 0
 
