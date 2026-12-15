@@ -276,6 +276,10 @@ Shipping notes from the root domain: what each delivery run hit, what fixed
 it, and the numbers behind both, traced to the issues they came from. RSS
 feed of the English posts: https://orbi.build/blog/feed.xml
 
+- Copilot CLI vs Claude Code: same model, same task (English):
+  https://orbi.build/blog/copilot-cli-vs-claude-code/
+- Copilot CLI vs Claude Code：同一模型、同一任务实测 (Chinese):
+  https://orbi.build/zh/blog/copilot-cli-vs-claude-code/
 - Warp Factories: what the Open Factory Spec leaves out (English):
   https://orbi.build/blog/warp-open-factory-spec/
 - Warp 的 Open Factory Spec 没管合并门禁和评审轮数 (Chinese):

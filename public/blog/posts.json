@@ -1,5 +1,13 @@
 [
   {
+    "slug": "copilot-cli-vs-claude-code",
+    "title": "Copilot CLI vs Claude Code: same model, same task",
+    "summary": "Copilot CLI vs Claude Code on one model, one bug-fix task: both fixed it headless with permissions granted; by default both blocked writes and exited 0.",
+    "zhSlug": "copilot-cli-vs-claude-code",
+    "zhTitle": "Copilot CLI vs Claude Code：同一模型、同一任务实测",
+    "related": []
+  },
+  {
     "slug": "warp-open-factory-spec",
     "title": "Warp Factories: what the Open Factory Spec leaves out",
     "summary": "Warp's Open Factory Spec v0.1 defines stages, workers and scorers, not a merge gate or round limit. We validated a real delivery loop against it.",
