@@ -357,7 +357,7 @@ img {
 .hero-proof-item {
   display: grid;
   gap: 2px;
-  padding: 18px 24px 20px;
+  padding: 10px 24px;
   border-right: 1px solid var(--line-dark);
 }
 .hero-proof-item:last-child { border-right: 0; }
