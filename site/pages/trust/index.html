@@ -1,7 +1,7 @@
 <!--orbi:page
 {
   "output": "trust/index.html",
-  "lastmod": "2026-11-24",
+  "lastmod": "2026-12-16",
   "lang": "en",
   "mirror": "zh/trust/index.html",
   "layout": "pretty",
@@ -80,7 +80,7 @@
   <main id="main-content">
     <div class="night">
       <section class="compare-hero shell" aria-labelledby="trust-title">
-        <p class="eyebrow">Orbi · Trust &amp; Security · reviewed 2026-11-24</p>
+        <p class="eyebrow">Orbi · Trust &amp; Security · reviewed 2026-12-16</p>
         <h1 id="trust-title">Let AI ship your code without having to trust it</h1>
         <p class="hero-lede"><strong>Orbi lets AI write, review and merge your code, and it is built so you never have to trust the AI, or us, to do that.</strong> Merges pass gates the model cannot open. The final controls stay on GitHub, in your hands. The engine is open source, and it works with any AI model, so you are never locked in to Orbi or to an AI vendor. Every answer below links to the code, the documentation or the public record behind it.</p>
         <div class="cta-row">
@@ -99,6 +99,7 @@
         <div class="stat"><strong>1</strong><span>step on GitHub revokes Orbi Cloud’s access</span></div>
         <div class="stat"><strong>$0</strong><span>per-token overage: when an allowance runs out, new work pauses</span></div>
       </div>
+      <p class="section-lede">Orbi Cloud commits to 99.5% monthly availability, measured publicly on <a href="https://status.orbi.build">status.orbi.build</a>. The status page lists the current status and 90-day availability of orbi.build, Orbi Cloud, the docs and the blog.</p>
     </section>
 
     <section class="compare-section shell" id="neutral" aria-labelledby="neutral-title">
@@ -201,6 +202,54 @@
       </ul>
     </section>
 
+    <section class="compare-section shell" id="safeguards" aria-labelledby="safeguards-title">
+      <p class="section-tag">HOW IT RUNS</p>
+      <h2 class="orbi-compare-section-h2" id="safeguards-title">Monitoring, secrets, control and releases</h2>
+      <p class="section-lede">The gates decide what can merge. These are the operational facts behind them, each linked to the code or documentation that backs it.</p>
+      <ul class="event-list">
+        <li class="orbi-event-list-li">
+          <span class="event-era">Monitoring</span>
+          <div>
+            <strong>How does Orbi notice when something is wrong?</strong>
+            <p class="orbi-event-list-p">The Runner checks its own health on every tick. A crash loop or a stale pickup files a deduplicated health Issue in the repository named by <code>health_alert_repo</code>. With Telegram configured, it sends a message when a delivery needs a person (<code>ai-blocked</code>, <code>ai-needs-detail</code>, <code>ai-awaiting-merge</code> or a human-review wait) and when an Orbi-opened PR merges. Orbi Cloud and website availability are monitored on <a href="https://status.orbi.build">status.orbi.build</a>.</p>
+            <p class="src-note orbi-event-list-p"><a class="orbi-src-note-a" href="https://docs.orbi.build/operations?ref=trust-page">Health alerts</a> · <a class="orbi-src-note-a" href="https://docs.orbi.build/configuration?ref=trust-page">Configuration</a> · <a class="orbi-src-note-a" href="https://docs.orbi.build/notifications?ref=trust-page">Telegram notifications</a></p>
+          </div>
+        </li>
+        <li class="orbi-event-list-li">
+          <span class="event-era">Secrets</span>
+          <div>
+            <strong>Can secrets leak into comments or logs?</strong>
+            <p class="orbi-event-list-p">Every Orbi comment posted to GitHub goes through one shared formatter that redacts secrets (orbi v0.7.77). Logs are redacted by construction: command lines carrying secrets are logged as <code>&lt;redacted&gt;</code>, and the full prompt and token never reach the journal or progress comments.</p>
+            <p class="src-note orbi-event-list-p"><a class="orbi-src-note-a" href="https://docs.orbi.build/security?ref=trust-page">Security: secrets and logs</a> · <a class="orbi-src-note-a" href="https://github.com/orbi-build/orbi/releases/tag/v0.7.77">orbi v0.7.77 release notes</a></p>
+          </div>
+        </li>
+        <li class="orbi-event-list-li">
+          <span class="event-era">Control</span>
+          <div>
+            <strong>Who can steer a delivery?</strong>
+            <p class="orbi-event-list-p">Issue commands (<code>/orbi</code>) and the recovery scene used to resume a delivery are accepted only from authors GitHub reports as having <code>write</code> or <code>admin</code> permission on the repository. Orbi reads GitHub’s reported repository permission, not the comment’s <code>authorAssociation</code>.</p>
+            <p class="src-note orbi-event-list-p"><a class="orbi-src-note-a" href="https://docs.orbi.build/security?ref=trust-page">Security: trusted comments</a> · <a class="orbi-src-note-a" href="https://docs.orbi.build/safety-matrix?ref=trust-page">Safety matrix</a></p>
+          </div>
+        </li>
+        <li class="orbi-event-list-li">
+          <span class="event-era">Network</span>
+          <div>
+            <strong>Are agent sessions sandboxed or offline?</strong>
+            <p class="orbi-event-list-p">No. A session has full network access — there is no network sandbox or command whitelist. On Cloud, each customer runs as a separate operating-system user with its own home directory and credentials; self-hosted, the session runs as the Runner’s user and inherits its environment.</p>
+            <p class="src-note orbi-event-list-p"><a class="orbi-src-note-a" href="https://docs.orbi.build/security?ref=trust-page">Security</a> · <a class="orbi-src-note-a" href="https://docs.orbi.build/workflow?ref=trust-page">Workflow: what a session gets</a> · <a class="orbi-src-note-a" href="https://cloud-docs.orbi.build/security">Cloud security</a></p>
+          </div>
+        </li>
+        <li class="orbi-event-list-li">
+          <span class="event-era">Releases</span>
+          <div>
+            <strong>Does a person confirm before a release?</strong>
+            <p class="orbi-event-list-p">Only if you opt in. With <code>release_confirmation = true</code> in <code>.github/orbi.toml</code> (default <code>false</code>), when the active Milestone has no open Issue left and no release ticket yet, Orbi posts one decision notice in the repository and waits; the release ticket opens only after a maintainer comments <code>/orbi milestone &lt;version&gt;</code> on it. That confirms opening the release task, not the release itself: releases still follow their own gates rather than the pull request review, and a release task can push a version commit directly to the base branch before it tags and publishes.</p>
+            <p class="src-note orbi-event-list-p"><a class="orbi-src-note-a" href="https://docs.orbi.build/configuration?ref=trust-page">Configuration: release_confirmation</a> · <a class="orbi-src-note-a" href="https://docs.orbi.build/workflow?ref=trust-page">Workflow: release wait</a></p>
+          </div>
+        </li>
+      </ul>
+    </section>
+
     <section class="compare-section shell" id="not-covered" aria-labelledby="limits-title">
       <p class="section-tag">NOT COVERED</p>
       <h2 class="orbi-compare-section-h2" id="limits-title">What we do not promise</h2>
@@ -237,9 +286,9 @@
           </div>
         </details>
         <details class="faq-item">
-          <summary><span>06</span>Cloud is provided as available, without guarantees of correctness</summary>
+          <summary><span>06</span>Cloud commits to availability, not correctness or a model provider</summary>
           <div class="faq-answer">
-            <p class="orbi-faq-answer-p">The terms of service do not guarantee uninterrupted service, a particular model provider, delivery success or correct changes, and you remain responsible for what you merge and deploy. The gates above are how Orbi earns trust; the terms say plainly what is and is not promised.</p>
+            <p class="orbi-faq-answer-p">Except for the 99.5% monthly availability commitment above, the terms of service do not promise uninterrupted service, a particular model provider, delivery success or correct changes, and you remain responsible for what you merge and deploy. The gates above are how Orbi earns trust; the terms say plainly what is and is not promised.</p>
           </div>
         </details>
       </div>
