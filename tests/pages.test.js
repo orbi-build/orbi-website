@@ -2231,6 +2231,33 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1701: Gappsy holds Orbi's free listing until its daily crawler finds
+  // the official "Find us on Gappsy" dark badge on the site; the snippet carries
+  // rel="noopener" only, so the backlink is dofollow, and the snippet ships
+  // verbatim. The row renders on the two language homes only (Issue #1466).
+  it("carries the gappsy.com badge in the footer badge row, on en and zh (Issue #1701)", () => {
+    const badgeHref = "https://www.gappsy.com/tools/orbi-2/?utm_source=gappsy_badge&amp;utm_medium=referral&amp;utm_campaign=listed";
+    const badge = `<a href="${badgeHref}" target="_blank" rel="noopener" title="Find us on Gappsy"><img src="https://www.gappsy.com/badges/gappsy-find-us-dark.svg" alt="Find us on Gappsy" width="136" height="52" style="display:inline-block;width:136px;height:52px;border:0;" /></a>`;
+    for (const output of ["index.html", "zh/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      const occurrences = footer.split(badge).length - 1;
+      expect(occurrences, `${output}: the gappsy.com badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, badgeHref);
+      expect(tag, `${output}: the gappsy.com backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the badge must keep the official anchor attributes`)
+        .toBe(badge.slice(0, badge.indexOf(">") + 1));
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(track, `${output}: the badge belongs in the badge track`).toContain(badge);
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no badge-row backlink`)
+        .not.toContain("gappsy.com");
+    }
+  });
+
   // Issue #1693: AI Tool Hunt (aitoolhunt.best) offers the official dark badge
   // on https://aitoolhunt.best/badge as an optional way to speed up review of
   // Orbi's pending free submission. The snippet carries no rel at all: that is
