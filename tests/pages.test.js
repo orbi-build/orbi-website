@@ -2286,6 +2286,81 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1713: eight directory badges whose free listings wait on this badge
+  // being on the homepage; every official snippet ships verbatim and dofollow
+  // (no nofollow/ugc/sponsored). The row renders on the two language homes only.
+  it("carries the eight directory badges in the footer badge row, on en and zh (Issue #1713)", () => {
+    const badges = [
+      {
+        name: "FWFW",
+        href: "https://fwfw.app/item/orbi",
+        snippet: '<a href="https://fwfw.app/item/orbi" target="_blank"><img src="https://fwfw.app/badge-white.svg" width="250" height="54" alt="Featured on FWFW" /></a>',
+      },
+      {
+        name: "Toolkit Index",
+        href: "https://toolkitindex.com/products/orbi",
+        snippet: '<a href="https://toolkitindex.com/products/orbi"><img src="https://toolkitindex.com/assets/images/badge.png" alt="Listed on Toolkit Index" height="54"></a>',
+      },
+      {
+        name: "Beam Tools",
+        href: "https://beamtools.com/tool/orbi",
+        snippet: '<a href="https://beamtools.com/tool/orbi"><img src="https://beamtools.com/assets/images/badge.png" alt="Listed on Beam Tools" height="54"></a>',
+      },
+      {
+        name: "Acid Tools",
+        href: "https://acidtools.com/ai/orbi",
+        snippet: '<a href="https://acidtools.com/ai/orbi"><img src="https://acidtools.com/assets/images/badge.png" alt="Listed on Acid Tools" height="54"></a>',
+      },
+      {
+        name: "KittyLaunch",
+        href: "https://kittylaunch.com/p/orbi?utm_source=badge",
+        snippet: '<a href="https://kittylaunch.com/p/orbi?utm_source=badge" target="_blank" rel="noopener"><img src="https://kittylaunch.com/api/public/badges/launch_badge.svg?style=pill&amp;theme=light" width="296" alt="Orbi, Verified by KittyLaunch" data-kittylaunch-badge="1" /></a>',
+      },
+      {
+        name: "ToastLaunch",
+        href: "https://toastlaunch.com/products/orbi",
+        snippet: '<a href="https://toastlaunch.com/products/orbi" data-toastlaunch="orbi"><img src="https://toastlaunch.com/badges/live/orbi/light.svg" alt="Featured on ToastLaunch" height="54"></a>',
+      },
+      {
+        name: "Next Launch",
+        href: "https://nextlaunch.io/projects/orbi",
+        snippet: '<a href="https://nextlaunch.io/projects/orbi" target="_blank" title="Featured on Next Launch"><img src="https://nextlaunch.io/images/badges/nextlaunch-badge-light.svg" alt="Featured on Next Launch" style="width: 175px; height: auto;" /></a>',
+      },
+      {
+        name: "FindAIforWork",
+        href: "https://findaiforwork.com/tools/orbi",
+        snippet: '<a href="https://findaiforwork.com/tools/orbi"><img src="https://findaiforwork.com/badges/listed-on-find-ai-for-work.svg?v=20261119-1" alt="Listed on FindAIforWork" width="200" height="54"></a>',
+      },
+    ];
+    const gappsyIndex = `https://www.gappsy.com/tools/orbi-2/?utm_source=gappsy_badge&amp;utm_medium=referral&amp;utm_campaign=listed`;
+    for (const output of ["index.html", "zh/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      let previous = gappsyIndex ? footer.indexOf(gappsyIndex) : -1;
+      for (const { name, href, snippet } of badges) {
+        const occurrences = footer.split(snippet).length - 1;
+        expect(occurrences, `${output}: the ${name} badge must ship its official snippet exactly once in the footer`)
+          .toBe(1);
+        const tag = footerAnchorTag(footer, href);
+        expect(tag, `${output}: the ${name} backlink must be dofollow`)
+          .not.toMatch(/nofollow|ugc|sponsored/);
+        expect(tag, `${output}: the ${name} badge must keep the official anchor attributes`)
+          .toBe(snippet.slice(0, snippet.indexOf(">") + 1));
+        expect(track, `${output}: the ${name} badge belongs in the badge track`).toContain(snippet);
+        const position = footer.indexOf(snippet);
+        expect(position, `${output}: the ${name} badge must follow the previous badge`).toBeGreaterThan(previous);
+        previous = position;
+      }
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      for (const { name, href } of badges) {
+        expect(html, `${output}: an inner page carries no ${name} badge-row backlink`)
+          .not.toContain(href);
+      }
+    }
+  });
+
   // Issue #1693: AI Tool Hunt (aitoolhunt.best) offers the official dark badge
   // on https://aitoolhunt.best/badge as an optional way to speed up review of
   // Orbi's pending free submission. The snippet carries no rel at all: that is
