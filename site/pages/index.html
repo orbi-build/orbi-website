@@ -254,6 +254,16 @@
             <li class="orbi-trust-line-li orbi-trust-line-paper-li">Self-hosted — your repository and keys stay on your machine</li>
             <li class="orbi-trust-line-li orbi-trust-line-paper-li">Bring your own model</li>
           </ul>
+          <div class="security-glance" role="group" aria-label="Security and operations">
+            <p class="security-availability">Orbi Cloud commits to 99.5% monthly availability, measured publicly on <a href="https://status.orbi.build">status.orbi.build</a>.</p>
+            <ul class="security-list">
+              <li><strong><a href="/trust/#safeguards">Isolation</a>:</strong> Each task runs in its own working copy; on Cloud, each customer runs as a separate OS user. Agent sessions are not network-sandboxed — they keep full network access.</li>
+              <li><strong><a href="/trust/#safeguards">Permissions</a>:</strong> The GitHub App reaches only the repositories you authorize; <code>/orbi</code> commands accept only authors GitHub reports with <code>write</code> or <code>admin</code> permission on the repository.</li>
+              <li><strong><a href="/trust/#safeguards">Monitoring</a>:</strong> The Runner files a deduplicated health Issue when it detects a crash loop or a stale pickup and can send Telegram notifications; Cloud and website availability are public on <a href="https://status.orbi.build">status.orbi.build</a>.</li>
+              <li><strong><a href="/trust/#safeguards">Secrets</a>:</strong> Orbi redacts secrets in the comments it posts to GitHub and in its logs.</li>
+              <li><strong><a href="/trust/#questions">Human gates</a>:</strong> Optional acceptance gate and <code>ai-blocked</code> label; the merge is pinned to the reviewed commit and requires CI to pass on the latest base; <code>release_confirmation</code> confirms opening a release task, not the release itself.</li>
+            </ul>
+          </div>
           <div class="cta-row"><a class="text-link" href="/trust/">How Orbi lets AI ship code without you having to trust it →</a></div>
         </div>
       </section>
