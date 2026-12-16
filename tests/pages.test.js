@@ -2286,10 +2286,10 @@ describe("one unified footer on every content page", () => {
     }
   });
 
-  // Issue #1713: eight directory badges whose free listings wait on this badge
+  // Issue #1713: nine directory badges whose free listings wait on this badge
   // being on the homepage; every official snippet ships verbatim and dofollow
   // (no nofollow/ugc/sponsored). The row renders on the two language homes only.
-  it("carries the eight directory badges in the footer badge row, on en and zh (Issue #1713)", () => {
+  it("carries the nine directory badges in the footer badge row, on en and zh (Issue #1713)", () => {
     const badges = [
       {
         name: "FWFW",
@@ -2330,6 +2330,11 @@ describe("one unified footer on every content page", () => {
         name: "FindAIforWork",
         href: "https://findaiforwork.com/tools/orbi",
         snippet: '<a href="https://findaiforwork.com/tools/orbi"><img src="https://findaiforwork.com/badges/listed-on-find-ai-for-work.svg?v=20261119-1" alt="Listed on FindAIforWork" width="200" height="54"></a>',
+      },
+      {
+        name: "SaaS Tools Dir",
+        href: "https://saastoolsdir.com/product/orbi",
+        snippet: '<a href="https://saastoolsdir.com/product/orbi"><img src="https://saastoolsdir.com/assets/images/badge.png" alt="Listed on SaaS Tools Dir" height="54"></a>',
       },
     ];
     const gappsyIndex = `https://www.gappsy.com/tools/orbi-2/?utm_source=gappsy_badge&amp;utm_medium=referral&amp;utm_campaign=listed`;
