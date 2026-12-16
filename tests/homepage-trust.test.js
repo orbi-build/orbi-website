@@ -15,6 +15,7 @@ const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const PAGES = [
   {
     output: "index.html",
+    href: "/",
     source: "site/pages/index.html",
     commitment: "Orbi Cloud commits to 99.5% monthly availability, measured publicly on status.orbi.build.",
     trustPrefix: "/trust/",
@@ -23,6 +24,7 @@ const PAGES = [
   },
   {
     output: "zh/index.html",
+    href: "/zh/",
     source: "site/pages/zh/index.html",
     commitment: "Orbi Cloud 承诺月可用率 99.5%，在 status.orbi.build 公开计量。",
     trustPrefix: "/zh/trust/",
@@ -42,7 +44,7 @@ const textOf = (html) =>
     .replace(/\s+([.,;:])/g, "$1")
     .trim();
 
-const glanceOf = (html) => html.match(/<div class="security-glance"[\s\S]*?<\/div>/)?.[0] ?? "";
+const glanceOf = (html) => html.match(/<div class="security-glance"[^>]*>[\s\S]*?<\/div>/)?.[0] ?? "";
 
 let htmlByPage;
 
@@ -124,13 +126,18 @@ describe("homepage keeps the hero 93% proof and delivery-day lastmod (Issue #171
     }
   });
 
-  it("bumps lastmod and the sitemap entry to the delivery day", async () => {
+  // The sitemap publishes each page's own `lastmod` header (Issue #1656), so
+  // the pair is compared rather than a date pinned here: bumping the header on
+  // the next homepage edit must not have to edit this test.
+  it("publishes each homepage's lastmod header as its sitemap date", async () => {
     const sitemap = await readFile(join(ROOT, "public", "sitemap.xml"), "utf8");
     for (const page of PAGES) {
       const source = await readFile(join(ROOT, page.source), "utf8");
-      expect(source, `${page.source}: lastmod`).toContain('"lastmod": "2026-12-16"');
+      const lastmod = source.match(/"lastmod": "(\d{4}-\d{2}-\d{2})"/)?.[1];
+      expect(lastmod, `${page.source}: lastmod header`).toBeTruthy();
+      expect(sitemap, `${page.source}: sitemap lastmod`).toContain(
+        `<loc>https://orbi.build${page.href}</loc>\n    <lastmod>${lastmod}</lastmod>`,
+      );
     }
-    expect(sitemap).toContain("<loc>https://orbi.build/</loc>\n    <lastmod>2026-12-16</lastmod>");
-    expect(sitemap).toContain("<loc>https://orbi.build/zh/</loc>\n    <lastmod>2026-12-16</lastmod>");
   });
 });
