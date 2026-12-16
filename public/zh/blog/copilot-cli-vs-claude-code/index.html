@@ -279,7 +279,7 @@
 <p>我在夹具里埋了三个带不同标记的指令文件：<code class="post-code--single">CLAUDE.md</code>、<code class="post-code--single">AGENTS.md</code>、<code class="post-code--single">.github/copilot-instructions.md</code>，各要求 agent 用一种风格回答，然后问它自己在遵守哪个标记。</p>
 <ul>
 <li><strong>Copilot CLI 三个都读。</strong><code class="post-code--spaced">copilot instruction list</code> 列出的来源恰好就是这三个：<code class="post-code--single">.github/copilot-instructions.md</code>、<code class="post-code--single">AGENTS.md</code>、<code class="post-code--single">CLAUDE.md</code>。探针那轮，它把三个标记一起引了，风格也混着来。</li>
-<li>**Claude Code 读 <code class="post-code--single">CLAUDE.md</code>，没有就落到 <code class="post-code--single">AGENTS.md</code>。**三个都在时，它只遵守 <code class="post-code--single">CLAUDE.md</code>；把 <code class="post-code--single">CLAUDE.md</code> 删掉，它改读 <code class="post-code--single">AGENTS.md</code> 的标记。</li>
+<li><strong>Claude Code 读 <code class="post-code--single">CLAUDE.md</code>，没有就落到 <code class="post-code--single">AGENTS.md</code></strong>。三个都在时，它只遵守 <code class="post-code--single">CLAUDE.md</code>；把 <code class="post-code--single">CLAUDE.md</code> 删掉，它改读 <code class="post-code--single">AGENTS.md</code> 的标记。</li>
 </ul>
 <p>仓库的 agent 指令写在 <code class="post-code--single">AGENTS.md</code> 里（没有 <code class="post-code--single">CLAUDE.md</code>，或 <code class="post-code--single">CLAUDE.md</code> 只指向它），两个工具就都吃得到。Copilot CLI 多出来的 <code class="post-code--single">copilot-instructions.md</code> 是 Claude Code 不读的，用了这个文件的话，要紧内容记得在 <code class="post-code--single">AGENTS.md</code> 里放一份。</p>
 <h2 id="两边都能接自己的模型">两边都能接自己的模型</h2>

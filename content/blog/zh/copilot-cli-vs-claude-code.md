@@ -67,7 +67,7 @@ Orbi 用另一个会话对照 Issue 评审改动，不达标就打回去修；CI
 我在夹具里埋了三个带不同标记的指令文件：`CLAUDE.md`、`AGENTS.md`、`.github/copilot-instructions.md`，各要求 agent 用一种风格回答，然后问它自己在遵守哪个标记。
 
 - **Copilot CLI 三个都读。**`copilot instruction list` 列出的来源恰好就是这三个：`.github/copilot-instructions.md`、`AGENTS.md`、`CLAUDE.md`。探针那轮，它把三个标记一起引了，风格也混着来。
-- **Claude Code 读 `CLAUDE.md`，没有就落到 `AGENTS.md`。**三个都在时，它只遵守 `CLAUDE.md`；把 `CLAUDE.md` 删掉，它改读 `AGENTS.md` 的标记。
+- **Claude Code 读 `CLAUDE.md`，没有就落到 `AGENTS.md`**。三个都在时，它只遵守 `CLAUDE.md`；把 `CLAUDE.md` 删掉，它改读 `AGENTS.md` 的标记。
 
 仓库的 agent 指令写在 `AGENTS.md` 里（没有 `CLAUDE.md`，或 `CLAUDE.md` 只指向它），两个工具就都吃得到。Copilot CLI 多出来的 `copilot-instructions.md` 是 Claude Code 不读的，用了这个文件的话，要紧内容记得在 `AGENTS.md` 里放一份。
 
