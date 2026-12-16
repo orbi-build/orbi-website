@@ -1,7 +1,7 @@
 <!--orbi:page
 {
   "output": "zh/trust/index.html",
-  "lastmod": "2026-11-24",
+  "lastmod": "2026-12-16",
   "lang": "zh",
   "mirror": "trust/index.html",
   "layout": "pretty",
@@ -80,7 +80,7 @@
   <main id="main-content">
     <div class="night">
       <section class="compare-hero shell" aria-labelledby="trust-title">
-        <p class="eyebrow">Orbi · 信任与安全 · 2026-11-24 核对</p>
+        <p class="eyebrow">Orbi · 信任与安全 · 2026-12-16 核对</p>
         <h1 id="trust-title">放手让 AI 交付代码，而不必信任 AI</h1>
         <p class="hero-lede"><strong>Orbi 让 AI 写代码、审代码、合并代码，但它的设计让你既不必信任 AI，也不必信任我们。</strong>每次合并都要通过模型打不开的门禁；最后的控制权留在 GitHub 上，握在你手里。引擎开源，任何 AI 模型都能用，你既不会被 Orbi 锁定，也不会被某一家 AI 厂商锁定。下面每个回答都链接到背后的代码、文档或公开记录。</p>
         <div class="cta-row">
@@ -99,6 +99,7 @@
         <div class="stat"><strong>1</strong><span>步操作，在 GitHub 上撤销 Orbi Cloud 的访问</span></div>
         <div class="stat"><strong>$0</strong><span>按 token 超额计费：额度用完，新任务暂停</span></div>
       </div>
+      <p class="section-lede">Orbi Cloud 承诺月可用率 99.5%，在 <a href="https://status.orbi.build">status.orbi.build</a> 公开计量。状态页列出 orbi.build、Cloud、文档和博客的当前状态与近 90 天可用率。</p>
     </section>
 
     <section class="compare-section shell" id="neutral" aria-labelledby="neutral-title">
@@ -201,6 +202,54 @@
       </ul>
     </section>
 
+    <section class="compare-section shell" id="safeguards" aria-labelledby="safeguards-title">
+      <p class="section-tag">运行与防护</p>
+      <h2 class="orbi-compare-section-h2" id="safeguards-title">监控、密钥、控制权与发版</h2>
+      <p class="section-lede">门禁决定什么可以合并。下面是门禁背后的运行事实，每一条都链接到支撑它的代码或文档。</p>
+      <ul class="event-list">
+        <li class="orbi-event-list-li">
+          <span class="event-era">监控</span>
+          <div>
+            <strong>出问题时 Orbi 怎么发现？</strong>
+            <p class="orbi-event-list-p">Runner 每个 tick 检查自身健康状况。出现崩溃循环或领取停滞时，会在 <code>health_alert_repo</code> 指向的仓库里开一张去重的健康 Issue。配置 Telegram 后，交付需要人处理（<code>ai-blocked</code>、<code>ai-needs-detail</code>、<code>ai-awaiting-merge</code> 或人工验收等待）以及 Orbi 开的 PR 合并时，会发送消息。Orbi Cloud 和网站的可用性由 <a href="https://status.orbi.build">status.orbi.build</a> 监控。</p>
+            <p class="src-note orbi-event-list-p"><a class="orbi-src-note-a" href="https://docs.orbi.build/zh/operations?ref=trust-page-zh">健康告警</a> · <a class="orbi-src-note-a" href="https://docs.orbi.build/zh/configuration?ref=trust-page-zh">配置</a> · <a class="orbi-src-note-a" href="https://docs.orbi.build/zh/notifications?ref=trust-page-zh">Telegram 通知</a></p>
+          </div>
+        </li>
+        <li class="orbi-event-list-li">
+          <span class="event-era">密钥</span>
+          <div>
+            <strong>密钥会泄漏到评论或日志里吗？</strong>
+            <p class="orbi-event-list-p">Orbi 发到 GitHub 的每条评论都经过统一的格式化，会遮掉密钥（orbi v0.7.77）。日志按构造脱敏：带密钥的命令行记为 <code>&lt;redacted&gt;</code>，完整 prompt 和 token 不进 journal 和进度评论。</p>
+            <p class="src-note orbi-event-list-p"><a class="orbi-src-note-a" href="https://docs.orbi.build/zh/security?ref=trust-page-zh">安全：密钥与日志</a> · <a class="orbi-src-note-a" href="https://github.com/orbi-build/orbi/releases/tag/v0.7.77">orbi v0.7.77 发布说明</a></p>
+          </div>
+        </li>
+        <li class="orbi-event-list-li">
+          <span class="event-era">控制权</span>
+          <div>
+            <strong>谁能给交付下指令？</strong>
+            <p class="orbi-event-list-p">Issue 里的 <code>/orbi</code> 命令和恢复现场，只认 GitHub 报告为对本仓库有 <code>write</code> 或 <code>admin</code> 权限的作者；引擎按 GitHub 报告的仓库权限判断，不看评论的 <code>authorAssociation</code>。</p>
+            <p class="src-note orbi-event-list-p"><a class="orbi-src-note-a" href="https://docs.orbi.build/zh/security?ref=trust-page-zh">安全：受信任的评论</a> · <a class="orbi-src-note-a" href="https://docs.orbi.build/zh/safety-matrix?ref=trust-page-zh">安全矩阵</a></p>
+          </div>
+        </li>
+        <li class="orbi-event-list-li">
+          <span class="event-era">网络</span>
+          <div>
+            <strong>代理会话有沙箱或断网限制吗？</strong>
+            <p class="orbi-event-list-p">没有。代理会话拥有完整网络访问权限——没有网络沙箱，也没有命令白名单。Cloud 上每个客户以独立的操作系统用户运行，拥有自己的家目录和凭据；自托管时，会话以 Runner 的用户运行并继承其环境。</p>
+            <p class="src-note orbi-event-list-p"><a class="orbi-src-note-a" href="https://docs.orbi.build/zh/security?ref=trust-page-zh">安全</a> · <a class="orbi-src-note-a" href="https://docs.orbi.build/zh/workflow?ref=trust-page-zh">工作流：会话能拿到什么</a> · <a class="orbi-src-note-a" href="https://cloud-docs.orbi.build/zh/security">Cloud 安全</a></p>
+          </div>
+        </li>
+        <li class="orbi-event-list-li">
+          <span class="event-era">发版</span>
+          <div>
+            <strong>发版前会等人确认吗？</strong>
+            <p class="orbi-event-list-p">只有主动开启才算。在 <code>.github/orbi.toml</code> 里设置 <code>release_confirmation = true</code>（默认 <code>false</code>）后，当 active Milestone 已无未关闭 Issue 且还没有 release ticket 时，Orbi 会在仓库里发一条决定通知并等待；只有维护者在该通知下评论 <code>/orbi milestone &lt;version&gt;</code>，才会创建 release ticket。这确认的是“打开 release 任务”，不是发布本身：发版仍走自己的门禁，不走 PR 评审，发版任务可以先向 base 分支推送版本提交，再打 tag、发布说明。</p>
+            <p class="src-note orbi-event-list-p"><a class="orbi-src-note-a" href="https://docs.orbi.build/zh/configuration?ref=trust-page-zh">配置：release_confirmation</a> · <a class="orbi-src-note-a" href="https://docs.orbi.build/zh/workflow?ref=trust-page-zh">工作流：发布等待</a></p>
+          </div>
+        </li>
+      </ul>
+    </section>
+
     <section class="compare-section shell" id="not-covered" aria-labelledby="limits-title">
       <p class="section-tag">不在保障范围内</p>
       <h2 class="orbi-compare-section-h2" id="limits-title">我们不承诺的事</h2>
@@ -237,9 +286,9 @@
           </div>
         </details>
         <details class="faq-item">
-          <summary><span>06</span>Cloud 按现状提供，不保证结果正确</summary>
+          <summary><span>06</span>Cloud 承诺可用率，不保证结果正确或模型供应商</summary>
           <div class="faq-answer">
-            <p class="orbi-faq-answer-p">服务条款不保证服务不中断、不保证使用某个特定的模型供应商、不保证交付成功或改动正确；你合并和部署的东西仍由你负责。上面的门禁是 Orbi 赢得信任的方式，条款则把承诺和不承诺的内容写清楚。</p>
+            <p class="orbi-faq-answer-p">除上面的 99.5% 月可用率承诺外，服务条款不保证不中断服务、不保证使用特定的模型供应商、不保证交付成功或改动正确；你合并和部署的东西仍由你负责。上面的门禁是 Orbi 赢得信任的方式，条款则把承诺和不承诺的内容写清楚。</p>
           </div>
         </details>
       </div>
