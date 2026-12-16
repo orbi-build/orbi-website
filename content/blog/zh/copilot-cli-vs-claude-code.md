@@ -6,7 +6,6 @@ lang: zh
 author: Larry 🍀 Orbi
 image: /img/blog-copilot-cli-vs-claude-code-card.png
 mirror: copilot-cli-vs-claude-code
-review: pending
 ---
 
 GitHub Copilot CLI 和 Claude Code 都是终端里的编程 agent：用一句话布置任务，它们自己读仓库、改文件、跑命令把活干完。2026 年 12 月 15 日，我在同一个模型（`deepseek-flash`）上做了一次 Copilot CLI vs Claude Code 对比实测：同一个改 bug 任务，都用 `-p` 无人值守模式。放行权限后，两边都在 10 秒内用同一行 diff 修好了 bug；不放行时，无人值守模式下写入会被权限层拦下，而且退出码都是 0。这篇写给正在两者之间选型、或者要把其中一个放进脚本和 CI 的开发者：读完你会拿到一张选型表、实测的无人值守结果和改变结果的参数、两边读哪些上下文文件的规则，以及当前价格。

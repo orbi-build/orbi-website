@@ -6,7 +6,6 @@ lang: en
 author: Larry 🍀 Orbi
 image: /img/blog-copilot-cli-vs-claude-code-card.png
 mirror: copilot-cli-vs-claude-code
-review: pending
 ---
 
 GitHub Copilot CLI and Claude Code are two terminal coding agents: you give them a task in plain language, and they read your repository, edit files, and run commands to finish it. This Copilot CLI vs Claude Code comparison runs both on the same model (`deepseek-flash`) and the same one-line bug-fix task, headless with `-p`, on 15 December 2026. Both agents fixed the bug with the same one-line diff in under 10 seconds once you grant write and shell permissions; out of the box, the permission layer blocked both tools' writes in headless mode, and both still exited with code 0. If you are choosing between the two, or wiring one into a script or CI job, you get a decision table, the measured headless results and the flags that change them, the context-file rules, and current pricing.
