@@ -189,11 +189,13 @@ describe("homepage hero proof bar (Issue #710)", () => {
       '<strong data-repo="orbi" data-stat="prs" data-floor="600">0</strong><span>PRs merged by Orbi on its own repo</span>',
       '<strong data-repo="orbi" data-stat="releases" data-floor="80">0</strong><span>releases shipped</span>',
       '<strong>Open source</strong><span>AGPL-3.0, self-host free</span>',
+      '<strong>93%</strong><span>of 2,237 merged deliveries passed review in one round · <a href="/data/">see the data</a></span>',
     ],
     "zh/index.html": [
       '<strong data-repo="orbi" data-stat="prs" data-floor="600">0</strong><span>Orbi 在自己仓库合并的 PR</span>',
       '<strong data-repo="orbi" data-stat="releases" data-floor="80">0</strong><span>个版本已发布</span>',
       '<strong>开源</strong><span>AGPL-3.0，自托管免费</span>',
+      '<strong>93%</strong><span>2,237 次已合并交付里一轮评审就通过 · <a href="/zh/data/">看数据</a></span>',
     ],
   };
 
@@ -204,6 +206,32 @@ describe("homepage hero proof bar (Issue #710)", () => {
       const bar = proofBar(html);
       expect(bar, `${output}: proof bar`).not.toBe("");
       expect(bar.match(/<div class="hero-proof-item">[\s\S]*?<\/div>/g), output).toEqual(items.map((item) => `<div class="hero-proof-item">${item}</div>`));
+    });
+  }
+});
+
+// Issue #1710: the delivery-reliability figure is static in the raw HTML so a
+// crawler that never runs demo.js still sees it, and it links to /data/.
+describe("homepage static delivery reliability proof (Issue #1710)", () => {
+  const expected = {
+    "index.html": {
+      copy: '<strong>93%</strong><span>of 2,237 merged deliveries passed review in one round · <a href="/data/">see the data</a></span>',
+      href: 'href="/data/"',
+    },
+    "zh/index.html": {
+      copy: '<strong>93%</strong><span>2,237 次已合并交付里一轮评审就通过 · <a href="/zh/data/">看数据</a></span>',
+      href: 'href="/zh/data/"',
+    },
+  };
+
+  for (const [output, info] of Object.entries(expected)) {
+    it(`${output} ships the 93% reliability item and data link without JS`, () => {
+      const html = shipped.get(output);
+      const bar = proofBar(html);
+      expect(bar, `${output}: proof bar`).not.toBe("");
+      expect(bar, output).toContain(info.copy);
+      expect(bar, output).toContain(info.href);
+      expect(bar.match(/<div class="hero-proof-item">/g), `${output}: proof item count`).toHaveLength(4);
     });
   }
 });
