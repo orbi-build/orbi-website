@@ -88,8 +88,10 @@ const footerRegion = (html) => region(html, '<footer class="site-footer shell">'
 // to the link itself: the shared footer carries other rel="nofollow" links, so
 // "the footer contains no nofollow" says nothing about one specific backlink.
 const footerAnchorTag = (html, href) => {
-  const start = html.indexOf(`<a href="${href}"`);
-  return start < 0 ? "" : html.slice(start, html.indexOf(">", start) + 1);
+  for (const match of html.matchAll(/<a\b[^>]*>/g)) {
+    if (match[0].includes(`href="${href}"`)) return match[0];
+  }
+  return "";
 };
 const mainRegion = (html) => region(html, '<main id="main-content">', "</main>");
 const countMatches = (html, re) => [...html.matchAll(re)].length;
@@ -2342,6 +2344,56 @@ describe("one unified footer on every content page", () => {
       const footer = footerRegion(shipped.get(output));
       const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
       let previous = gappsyIndex ? footer.indexOf(gappsyIndex) : -1;
+      for (const { name, href, snippet } of badges) {
+        const occurrences = footer.split(snippet).length - 1;
+        expect(occurrences, `${output}: the ${name} badge must ship its official snippet exactly once in the footer`)
+          .toBe(1);
+        const tag = footerAnchorTag(footer, href);
+        expect(tag, `${output}: the ${name} backlink must be dofollow`)
+          .not.toMatch(/nofollow|ugc|sponsored/);
+        expect(tag, `${output}: the ${name} badge must keep the official anchor attributes`)
+          .toBe(snippet.slice(0, snippet.indexOf(">") + 1));
+        expect(track, `${output}: the ${name} badge belongs in the badge track`).toContain(snippet);
+        const position = footer.indexOf(snippet);
+        expect(position, `${output}: the ${name} badge must follow the previous badge`).toBeGreaterThan(previous);
+        previous = position;
+      }
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      for (const { name, href } of badges) {
+        expect(html, `${output}: an inner page carries no ${name} badge-row backlink`)
+          .not.toContain(href);
+      }
+    }
+  });
+
+  // Issue #1724: three directory badges whose free listings wait on this badge
+  // being on the homepage; every official snippet ships verbatim and dofollow
+  // (no nofollow/ugc/sponsored). The row renders on the two language homes only.
+  it("carries the tool0.org, submithunt.com and saasdirectory.dev badges in the footer badge row, on en and zh (Issue #1724)", () => {
+    const badges = [
+      {
+        name: "Tool0",
+        href: "https://tool0.org",
+        snippet: '<a target="_blank" href="https://tool0.org"><img src="https://tool0.org/theme/nav001/default/style/submit_badge_light.svg" alt="Featured on tool0.org" height="54"></a>',
+      },
+      {
+        name: "SubmitHunt",
+        href: "https://www.submithunt.com",
+        snippet: '<a href="https://www.submithunt.com" target="_blank"><img src="https://www.submithunt.com/badge-light.svg" alt="Featured on Submit Hunt" width="240" height="66" /></a>',
+      },
+      {
+        name: "SaaS Directory",
+        href: "https://saasdirectory.dev/tool/orbi",
+        snippet: '<a href="https://saasdirectory.dev/tool/orbi" target="_blank" rel="noopener noreferrer"><img src="https://saasdirectory.dev/badge-featured-light.svg" alt="Featured on SaaS Directory" width="133" height="36" /></a>',
+      },
+    ];
+    const lastExisting = "https://saastoolsdir.com/product/orbi";
+    for (const output of ["index.html", "zh/index.html"]) {
+      const footer = footerRegion(shipped.get(output));
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      let previous = footer.indexOf(lastExisting);
       for (const { name, href, snippet } of badges) {
         const occurrences = footer.split(snippet).length - 1;
         expect(occurrences, `${output}: the ${name} badge must ship its official snippet exactly once in the footer`)
