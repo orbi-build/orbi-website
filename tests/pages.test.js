@@ -4332,7 +4332,7 @@ describe("Article publish and update dates (Issue #889)", () => {
     "zh/compare/codex/index.html": ["2026-09-07", "2026-10-18"],
     "compare/cursor/index.html": ["2026-09-17", "2026-10-04"],
     "zh/compare/cursor/index.html": ["2026-09-17", "2026-10-04"],
-    "compare/devin/index.html": ["2026-09-07", "2026-10-08"],
+    "compare/devin/index.html": ["2026-09-07", "2026-12-18"],
     "zh/compare/devin/index.html": ["2026-09-07", "2026-09-24"],
     "compare/github-copilot-coding-agent/index.html": ["2026-09-07", "2026-10-08"],
     "zh/compare/github-copilot-coding-agent/index.html": ["2026-09-07", "2026-09-24"],
