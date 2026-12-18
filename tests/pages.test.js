@@ -533,75 +533,12 @@ image: /img/blog-t.png
   });
 });
 
-describe("email subscription forms (Issue #665)", () => {
-  it("renders exactly one form and script on every page with the shared footer", () => {
+describe("retired email subscription form", () => {
+  it("ships no subscription form or script on any page", () => {
     for (const [output, html] of shipped) {
-      if (!html.includes('<footer class="site-footer shell">')) continue;
-      expect(countMatches(html, /data-subscribe-form/g), `${output}: form count`).toBe(1);
-      expect(countMatches(html, /<script src="\/subscribe\.js" defer><\/script>/g), `${output}: script count`).toBe(1);
-      expect(html.indexOf('data-subscribe-form')).toBeLessThan(html.indexOf('<footer class="site-footer shell">'));
-      expect(mainRegion(html)).not.toContain("data-subscribe-form");
-      const htmlLang = html.match(/<html lang="([^"]+)"/)?.[1];
-      const formLang = html.match(/<input type="hidden" name="lang" value="([^"]+)"/)?.[1];
-      expect(formLang, `${output}: subscription language`).toBe(htmlLang === "zh-CN" ? "zh" : "en");
-      expect(html, `${output}: subscription submit button`).toContain('<button class="button button-ghost" type="submit">');
+      expect(html, `${output}: subscription form`).not.toContain("data-subscribe-form");
+      expect(html, `${output}: subscription script`).not.toContain("/subscribe.js");
     }
-    expect(styles, "subscription ghost button style").toMatch(/\.subscribe-form \.button-ghost\s*\{[^}]*background:\s*transparent;[^}]*border:\s*1px solid var\(--line\);[^}]*color:\s*var\(--ink\);[^}]*border-radius:\s*var\(--radius-control\);/);
-  });
-
-  // Issue #1315: the newsletter turned double opt-in on in production, so a
-  // submission no longer subscribes anyone — the hint has to send the visitor
-  // to the confirmation mail instead of saying they are subscribed.
-  it("tells the visitor to confirm the subscription by email (Issue #1315)", () => {
-    const expected = {
-      en: "Check your inbox and click the confirmation link to finish subscribing.",
-      zh: "请到邮箱点确认链接，确认后就订阅好了。",
-    };
-    const seen = new Set();
-    for (const [output, html] of shipped) {
-      if (!html.includes("data-subscribe-form")) continue;
-      const formLang = html.match(/<input type="hidden" name="lang" value="([^"]+)"/)?.[1];
-      seen.add(formLang);
-      expect(html, `${output}: subscription success copy`).toContain(`data-success="${expected[formLang]}"`);
-    }
-    // A build that shipped no form would otherwise pass without evidence.
-    expect([...seen].sort(), "languages whose subscription copy was checked").toEqual(["en", "zh"]);
-  });
-
-  // Issue #1320: the newsletter covers new features, hands-on posts and the
-  // numbers from our own work, not "one real delivery" a week — the box has to
-  // say what the issues actually contain.
-  it("describes what the newsletter actually covers (Issue #1320)", () => {
-    const expected = {
-      en: {
-        title: "What is new in Orbi, every week",
-        note: "One email a week: new features, hands-on posts and numbers from our own work with Orbi. Unsubscribe anytime.",
-      },
-      zh: {
-        title: "Orbi 这周又能多做什么",
-        note: "每周一封：新功能、实测文章，还有我们自己用 Orbi 干活的数据。随时退订。",
-      },
-    };
-    const seen = new Set();
-    for (const [output, html] of shipped) {
-      if (!html.includes("data-subscribe-form")) continue;
-      const formLang = html.match(/<input type="hidden" name="lang" value="([^"]+)"/)?.[1];
-      seen.add(formLang);
-      const copy = expected[formLang];
-      expect(html, `${output}: subscription title copy`).toContain(`<h2 class="subscribe-title" id="subscribe-title">${copy.title}</h2>`);
-      expect(html, `${output}: subscription note copy`).toContain(`<p class="subscribe-note">${copy.note}</p>`);
-      expect(html, `${output}: retired delivery claim`).not.toMatch(/每周一个真实交付|One real delivery, every week/);
-    }
-    expect([...seen].sort(), "languages whose subscription copy was checked").toEqual(["en", "zh"]);
-  });
-
-  it("keeps subscription markup in one source partial", async () => {
-    const sources = await Promise.all([
-      ...pages.map((page) => readFile(join(ROOT, "site", "pages", page.source), "utf8")),
-      readFile(join(ROOT, "site", "partials", "post.html"), "utf8"),
-    ]);
-    expect(sources.join("\n")).not.toMatch(/subscribe-form|subscribe-box/);
-    expect(await readFile(join(ROOT, "site", "partials", "subscribe.html"), "utf8")).toMatch(/subscribe-form|subscribe-box/);
   });
 });
 

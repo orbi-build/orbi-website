@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFile } from "node:fs/promises";
 import pricing from "../src/pricing.json";
-import worker, { assetResponse, cloudLoginResponse, fetchAsset, FOUNDING_AVATARS_KV_KEY, ghJson, githubHeaders, handleFetch, loadFoundingAvatars, loadStats, normalizedPathRedirect, PROD_HOSTS, STATS_KV_KEY, statsResponse, subscribeResponse } from "../src/worker.js";
+import worker, { assetResponse, cloudLoginResponse, fetchAsset, FOUNDING_AVATARS_KV_KEY, ghJson, githubHeaders, handleFetch, loadFoundingAvatars, loadStats, normalizedPathRedirect, PROD_HOSTS, STATS_KV_KEY, statsResponse } from "../src/worker.js";
 
 // Issue #917: the Worker reads its stats snapshot from the STATS_KV binding;
 // only the 5-minute cron (or, while KV is still empty, a single request)
@@ -1468,77 +1468,16 @@ describe("plaintext /status (Issue #173)", () => {
   });
 });
 
-describe("email subscription route (Issue #674)", () => {
-  const env = (newsletter, cloud = vi.fn()) => ({ NEWSLETTER_SUBSCRIBE_SECRET: "subscribe-secret", NEWSLETTER: { fetch: newsletter }, CLOUD: { fetch: cloud } });
-
-  it("forwards the newsletter request with attribution, page pathname, and secret", async () => {
-    let sent;
-    const cloud = vi.fn();
-    const newsletter = async (request) => { sent = request; return new Response("ok"); };
-    const request = new Request("https://beta.orbi.build/subscribe", {
-      method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json", Cookie: "vid=visitor-1; ref=x-2609240130", Referer: "https://orbi.build/zh/cloud/" },
-      body: "email=ada%40example.com&lang=zh",
-    });
-    const response = await subscribeResponse(request, env(newsletter, cloud));
-    expect(response.status).toBe(200);
-    expect(cloud).not.toHaveBeenCalled();
-    expect(sent.url).toBe("https://newsletter.orbi.build/api/subscribe");
-    expect(sent.headers.get("Authorization")).toBe("Bearer subscribe-secret");
-    expect(await sent.json()).toEqual({ email: "ada@example.com", lang: "zh", ref: "x-2609240130", vid: "visitor-1", page: "/zh/cloud/" });
-    expect(await response.json()).toEqual({ ok: true });
-  });
-
-  it("returns invalid-email failure when newsletter returns 400", async () => {
-    const request = new Request("https://beta.orbi.build/subscribe", {
+describe("retired email subscription route", () => {
+  it("no longer forwards POST /subscribe to the newsletter", async () => {
+    const newsletter = vi.fn();
+    const assets = { fetch: vi.fn(async () => new Response("not found", { status: 404 })) };
+    const response = await handleFetch(new Request("https://orbi.build/subscribe", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: "not-an-email", lang: "zh" }),
-    });
-    const response = await subscribeResponse(request, env(async () => new Response("bad", { status: 400 })));
-    expect(response.status).toBe(400);
-    expect(await response.json()).toEqual({ error: "invalid_email" });
-  });
-
-  it("maps newsletter failures and exceptions to 502", async () => {
-    const request = new Request("https://beta.orbi.build/subscribe", {
-      method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: "email=ada%40example.com&lang=en",
-    });
-    for (const newsletter of [
-      async () => new Response("created", { status: 201 }),
-      async () => new Response("down", { status: 500 }),
-      async () => { throw new Error("network down"); },
-    ]) {
-      const response = await subscribeResponse(request.clone(), env(newsletter));
-      expect(response.status).toBe(502);
-      expect(await response.json()).toEqual({ error: "unavailable" });
-    }
-  });
-
-  it("returns 503 and logs when newsletter configuration is missing", async () => {
-    const error = vi.spyOn(console, "error").mockImplementation(() => {});
-    try {
-      for (const missing of [{ NEWSLETTER_SUBSCRIBE_SECRET: "subscribe-secret" }, { NEWSLETTER: { fetch: vi.fn() } }]) {
-        const response = await subscribeResponse(new Request("https://beta.orbi.build/subscribe", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: "ada@example.com", lang: "en" }),
-        }), missing);
-        expect(response.status).toBe(503);
-        expect(await response.json()).toEqual({ error: "unavailable" });
-      }
-      expect(error).toHaveBeenCalledTimes(2);
-    } finally {
-      error.mockRestore();
-    }
-  });
-
-  it("answers JSON only, never a redirect", async () => {
-    const response = await subscribeResponse(new Request("https://beta.orbi.build/subscribe", {
-      method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: "email=ada%40example.com&lang=zh",
-    }), env(async () => new Response("ok")));
-    expect(response.status).toBe(200);
-    expect(response.headers.get("Content-Type")).toBe("application/json; charset=utf-8");
-    expect(await response.json()).toEqual({ ok: true });
+      body: JSON.stringify({ email: "ada@example.com", lang: "en" }),
+    }), { ASSETS: assets, NEWSLETTER: { fetch: newsletter }, NEWSLETTER_SUBSCRIBE_SECRET: "s" });
+    expect(response.status).toBeGreaterThanOrEqual(400);
+    expect(newsletter).not.toHaveBeenCalled();
   });
 });
 

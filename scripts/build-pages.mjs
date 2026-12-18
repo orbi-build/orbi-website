@@ -472,7 +472,7 @@ export function renderFooter(page) {
     ([en, zh, enLabel, zhLabel]) =>
       `      <a href="${base(t.langPrefix ? zh : en)}">${t.langPrefix ? zhLabel : enLabel}</a>`
   ).join("\n");
-  return `${renderSubscribe(page.lang)}\n  <script src="/subscribe.js" defer></script>\n\n${fill(footerPartial(isHome), {
+  return `${fill(footerPartial(isHome), {
     HOME_HREF: base(t.homeHref),
     HOME_ARIA: t.homeAria,
     TAGLINE: t.tagline,
@@ -1649,30 +1649,6 @@ function renderGuide(guide, template, posts, guidesData) {
 
 // A post's page: the rendered CommonMark body inside the post template, with
 // the shared nav and footer rendered exactly as for site/pages/**.
-function renderSubscribe(lang) {
-  const zh = lang === "zh";
-  return fill(SUBSCRIBE_PARTIAL, {
-    // Issue #1320: the newsletter now covers the week's new features, the
-    // hands-on posts and the merge/release numbers from our own work, so the
-    // box describes that instead of promising "one real delivery" a week.
-    SUBSCRIBE_TITLE: zh ? "Orbi 这周又能多做什么" : "What is new in Orbi, every week",
-    // Issue #1315: the newsletter runs double opt-in in production, so a
-    // submission only sends the confirmation mail — it does not subscribe the
-    // visitor. The hint has to say so, or a real visitor stops there thinking
-    // it is done.
-    SUBSCRIBE_SUCCESS: zh ? "请到邮箱点确认链接，确认后就订阅好了。" : "Check your inbox and click the confirmation link to finish subscribing.",
-    SUBSCRIBE_INVALID: zh ? "邮箱格式不对" : "That email address doesn't look right",
-    SUBSCRIBE_UNAVAILABLE: zh ? "暂时无法订阅，请重试。" : "Subscription is temporarily unavailable. Please try again.",
-    SUBSCRIBE_LABEL: zh ? "邮箱地址" : "Email address",
-    SUBSCRIBE_PLACEHOLDER: zh ? "你的邮箱" : "you@example.com",
-    SUBSCRIBE_LANG: lang,
-    SUBSCRIBE_BUTTON: zh ? "订阅" : "Subscribe",
-    SUBSCRIBE_NOTE: zh
-      ? "每周一封：新功能、实测文章，还有我们自己用 Orbi 干活的数据。随时退订。"
-      : "One email a week: new features, hands-on posts and numbers from our own work with Orbi. Unsubscribe anytime.",
-  });
-}
-
 export function insertInlinePostCta(html, cta) {
   const paragraphs = [...html.matchAll(/<p\b[\s\S]*?<\/p>/g)];
   if (paragraphs.length < 3) return html;
@@ -1987,7 +1963,6 @@ async function walkPages(dir) {
 
 let NAV_PARTIAL;
 let FOOTER_PARTIAL;
-let SUBSCRIBE_PARTIAL;
 
 function renderLlmsFull(template, renderedPages, matrixCsv) {
   const sections = {
@@ -2010,7 +1985,6 @@ function renderLlmsFull(template, renderedPages, matrixCsv) {
 export async function buildPages(outDir, { contentDir = CONTENT_DIR, guidesDir = GUIDES_DIR, socialProofPath = SOCIAL_PROOF_PATH, cloudEvidencePath = CLOUD_EVIDENCE_PATH } = {}) {
   NAV_PARTIAL = await readFile(join(PARTIALS_DIR, "nav.html"), "utf8");
   FOOTER_PARTIAL = await readFile(join(PARTIALS_DIR, "footer.html"), "utf8");
-  SUBSCRIBE_PARTIAL = await readFile(join(PARTIALS_DIR, "subscribe.html"), "utf8");
   const CHAT_PARTIAL = await readFile(join(PARTIALS_DIR, "chat.html"), "utf8");
   const POST_TEMPLATE = await readFile(join(PARTIALS_DIR, "post.html"), "utf8");
   const GUIDE_TEMPLATE = await readFile(join(PARTIALS_DIR, "guide.html"), "utf8");

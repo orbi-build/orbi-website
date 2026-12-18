@@ -6,7 +6,7 @@ updated: 2026-11-20
 
 Orbi weekly is the email I send once a week about what changed in Orbi. It covers new features with a short demo, a delivery Orbi made, and numbers from the repositories where Orbi builds itself. Each issue below is the text subscribers received, dated the day it went out. Prices, free allowances and screens in older issues may have changed since.
 
-To get the next issue by email, use the subscribe box at the bottom of this page.
+The email goes to Orbi Cloud users; signing in with GitHub on [Orbi Cloud](/cloud/?ref=guide-newsletter) adds you, and every email has an unsubscribe link.
 
 ## All issues
 
