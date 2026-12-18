@@ -59,12 +59,6 @@ crons = ["0 * * * *"]
 binding = "CLOUD"
 service = "orbi-cloud-control-plane"
 
-# Newsletter subscriptions use the dedicated newsletter Worker; CLOUD remains
-# the transport for visit reporting.
-[[services]]
-binding = "NEWSLETTER"
-service = "orbi-newsletter"
-
 [[routes]]
 pattern = "orbi.build"
 custom_domain = true
@@ -128,10 +122,6 @@ crons = ["0 * * * *"]
 [[env.beta.services]]
 binding = "CLOUD"
 service = "orbi-cloud-control-plane-e2e"
-
-[[env.beta.services]]
-binding = "NEWSLETTER"
-service = "orbi-newsletter-beta"
 
 [[env.beta.routes]]
 pattern = "beta.orbi.build/*"

@@ -91,7 +91,6 @@ const SNAPSHOT_KV_CACHE_TTL_SECONDS = 3600;
 const CLOUD_LOGIN_ROUTE = "/cloud/login";
 const ZH_CLOUD_LOGIN_ROUTE = "/zh/cloud/login";
 const APPLY_ROUTE = "/cloud/apply";
-const SUBSCRIBE_ROUTE = "/subscribe";
 // Issue #1685: the free Issue checker under /aiready/, one route for both
 // languages. GET and HEAD are the tool page itself (an external link checker
 // probes with HEAD), only POST runs the check — see aireadyCheckResponse.
@@ -1238,9 +1237,6 @@ async function handleFetch(request, env, ctx) {
       return goneResponse();
     }
 
-    if (route === SUBSCRIBE_ROUTE) {
-      return subscribeResponse(request, env);
-    }
 
     // Issue #1685: GET and HEAD fall through to the assets, which serve the
     // generated tool page; POST runs the check; any other method is a 405.
@@ -1294,68 +1290,6 @@ async function handleFetch(request, env, ctx) {
       ? await Promise.all([foundingAvatars(env, ctx), homepageStats(env, ctx)])
       : [{ logins: [], total: 0 }, null];
     return assetResponse(asset, Boolean(env.CLOUD_LOGIN_URL), founding, request, env, ctx, stats);
-}
-
-// Issue #541: the subscription endpoint answers JSON only — the form is
-// submitted by subscribe.js, so the no-JS 303 redirect branch is gone.
-function subscriptionResponse(status, body) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json; charset=utf-8", ...SECURITY_HEADERS },
-  });
-}
-
-async function subscribeResponse(request, env) {
-  if (request.method !== "POST") return new Response(null, { status: 405, headers: SECURITY_HEADERS });
-  let fields;
-  try {
-    fields = (request.headers.get("Content-Type") || "").includes("application/json")
-      ? await request.json()
-      : Object.fromEntries(await request.formData());
-  } catch {
-    return subscriptionResponse(400, { error: "invalid_request" });
-  }
-  const email = typeof fields?.email === "string" ? fields.email.trim() : "";
-  const lang = fields?.lang === "zh" ? "zh" : fields?.lang === "en" ? "en" : null;
-  if (!email || !lang) return subscriptionResponse(400, { error: "invalid_request" });
-  if (!env.NEWSLETTER || !env.NEWSLETTER_SUBSCRIBE_SECRET) {
-    console.error("subscribe_unavailable: newsletter configuration is missing");
-    return subscriptionResponse(503, { error: "unavailable" });
-  }
-  let page = "";
-  try {
-    page = new URL(request.headers.get("Referer") || "").pathname;
-  } catch {
-    // An absent or malformed Referer does not prevent a subscription.
-  }
-  const payload = {
-    email,
-    lang,
-    ref: cookieFrom(request, "ref") || "",
-    vid: cookieFrom(request, "vid") || "",
-    page,
-  };
-  try {
-    const newsletterRequest = new Request("https://newsletter.orbi.build/api/subscribe", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${env.NEWSLETTER_SUBSCRIBE_SECRET}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(5000),
-    });
-    const response = await env.NEWSLETTER.fetch(newsletterRequest);
-    if (response.status === 400) return subscriptionResponse(400, { error: "invalid_email" });
-    if (response.status !== 200) {
-      console.error("subscribe_upstream_rejected", response.status);
-      return subscriptionResponse(502, { error: "unavailable" });
-    }
-    return subscriptionResponse(200, { ok: true });
-  } catch (err) {
-    console.error("subscribe_failed:", err && err.message ? err.message : err);
-    return subscriptionResponse(502, { error: "unavailable" });
-  }
 }
 
 // Issue #1685: the three checks Orbi runs before it claims a ticket, copied
@@ -1753,7 +1687,7 @@ function withAttribution(request, response, env, ctx) {
   return stamped;
 }
 
-export { assetResponse, cloudLoginResponse, fetchAsset, fillHomepageStats, FOUNDING_AVATARS_KV_KEY, ghJson, githubHeaders, handleFetch, loadFoundingAvatars, loadStats, PROD_HOSTS, STATS_KV_KEY, statsResponse, subscribeResponse, normalizedPathRedirect };
+export { assetResponse, cloudLoginResponse, fetchAsset, fillHomepageStats, FOUNDING_AVATARS_KV_KEY, ghJson, githubHeaders, handleFetch, loadFoundingAvatars, loadStats, PROD_HOSTS, STATS_KV_KEY, statsResponse, normalizedPathRedirect };
 
 export default {
   // Third arg (ctx) carries waitUntil: the visit attribution report rides
