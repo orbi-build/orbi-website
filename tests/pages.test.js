@@ -533,75 +533,12 @@ image: /img/blog-t.png
   });
 });
 
-describe("email subscription forms (Issue #665)", () => {
-  it("renders exactly one form and script on every page with the shared footer", () => {
+describe("retired email subscription form", () => {
+  it("ships no subscription form or script on any page", () => {
     for (const [output, html] of shipped) {
-      if (!html.includes('<footer class="site-footer shell">')) continue;
-      expect(countMatches(html, /data-subscribe-form/g), `${output}: form count`).toBe(1);
-      expect(countMatches(html, /<script src="\/subscribe\.js" defer><\/script>/g), `${output}: script count`).toBe(1);
-      expect(html.indexOf('data-subscribe-form')).toBeLessThan(html.indexOf('<footer class="site-footer shell">'));
-      expect(mainRegion(html)).not.toContain("data-subscribe-form");
-      const htmlLang = html.match(/<html lang="([^"]+)"/)?.[1];
-      const formLang = html.match(/<input type="hidden" name="lang" value="([^"]+)"/)?.[1];
-      expect(formLang, `${output}: subscription language`).toBe(htmlLang === "zh-CN" ? "zh" : "en");
-      expect(html, `${output}: subscription submit button`).toContain('<button class="button button-ghost" type="submit">');
+      expect(html, `${output}: subscription form`).not.toContain("data-subscribe-form");
+      expect(html, `${output}: subscription script`).not.toContain("/subscribe.js");
     }
-    expect(styles, "subscription ghost button style").toMatch(/\.subscribe-form \.button-ghost\s*\{[^}]*background:\s*transparent;[^}]*border:\s*1px solid var\(--line\);[^}]*color:\s*var\(--ink\);[^}]*border-radius:\s*var\(--radius-control\);/);
-  });
-
-  // Issue #1315: the newsletter turned double opt-in on in production, so a
-  // submission no longer subscribes anyone — the hint has to send the visitor
-  // to the confirmation mail instead of saying they are subscribed.
-  it("tells the visitor to confirm the subscription by email (Issue #1315)", () => {
-    const expected = {
-      en: "Check your inbox and click the confirmation link to finish subscribing.",
-      zh: "请到邮箱点确认链接，确认后就订阅好了。",
-    };
-    const seen = new Set();
-    for (const [output, html] of shipped) {
-      if (!html.includes("data-subscribe-form")) continue;
-      const formLang = html.match(/<input type="hidden" name="lang" value="([^"]+)"/)?.[1];
-      seen.add(formLang);
-      expect(html, `${output}: subscription success copy`).toContain(`data-success="${expected[formLang]}"`);
-    }
-    // A build that shipped no form would otherwise pass without evidence.
-    expect([...seen].sort(), "languages whose subscription copy was checked").toEqual(["en", "zh"]);
-  });
-
-  // Issue #1320: the newsletter covers new features, hands-on posts and the
-  // numbers from our own work, not "one real delivery" a week — the box has to
-  // say what the issues actually contain.
-  it("describes what the newsletter actually covers (Issue #1320)", () => {
-    const expected = {
-      en: {
-        title: "What is new in Orbi, every week",
-        note: "One email a week: new features, hands-on posts and numbers from our own work with Orbi. Unsubscribe anytime.",
-      },
-      zh: {
-        title: "Orbi 这周又能多做什么",
-        note: "每周一封：新功能、实测文章，还有我们自己用 Orbi 干活的数据。随时退订。",
-      },
-    };
-    const seen = new Set();
-    for (const [output, html] of shipped) {
-      if (!html.includes("data-subscribe-form")) continue;
-      const formLang = html.match(/<input type="hidden" name="lang" value="([^"]+)"/)?.[1];
-      seen.add(formLang);
-      const copy = expected[formLang];
-      expect(html, `${output}: subscription title copy`).toContain(`<h2 class="subscribe-title" id="subscribe-title">${copy.title}</h2>`);
-      expect(html, `${output}: subscription note copy`).toContain(`<p class="subscribe-note">${copy.note}</p>`);
-      expect(html, `${output}: retired delivery claim`).not.toMatch(/每周一个真实交付|One real delivery, every week/);
-    }
-    expect([...seen].sort(), "languages whose subscription copy was checked").toEqual(["en", "zh"]);
-  });
-
-  it("keeps subscription markup in one source partial", async () => {
-    const sources = await Promise.all([
-      ...pages.map((page) => readFile(join(ROOT, "site", "pages", page.source), "utf8")),
-      readFile(join(ROOT, "site", "partials", "post.html"), "utf8"),
-    ]);
-    expect(sources.join("\n")).not.toMatch(/subscribe-form|subscribe-box/);
-    expect(await readFile(join(ROOT, "site", "partials", "subscribe.html"), "utf8")).toMatch(/subscribe-form|subscribe-box/);
   });
 });
 
@@ -2415,6 +2352,38 @@ describe("one unified footer on every content page", () => {
         expect(html, `${output}: an inner page carries no ${name} badge-row backlink`)
           .not.toContain(href);
       }
+    }
+  });
+
+  // Issue #1730: the official DodoLaunch light-theme badge, verified by the
+  // directory against the homepage's initial HTML; the snippet ships verbatim
+  // and dofollow (no rel attribute, no nofollow/ugc/sponsored). The row renders
+  // on the two language homes only.
+  it("carries the DodoLaunch badge in the footer badge row, on en and zh (Issue #1730)", () => {
+    const href = "https://dodolaunch.com/p/orbi?ref=badge";
+    const snippet = '<a href="https://dodolaunch.com/p/orbi?ref=badge" target="_blank"><img src="https://dodolaunch.com/badge/orbi?theme=light&type=launched" alt="Orbi on DodoLaunch" width="200" height="54" /></a>';
+    const lastExisting = "https://saasdirectory.dev/tool/orbi";
+    for (const output of ["index.html", "zh/index.html"]) {
+      const html = shipped.get(output);
+      expect(html).toContain('href="https://dodolaunch.com/p/orbi?ref=badge"');
+      expect(html).toContain('src="https://dodolaunch.com/badge/orbi?theme=light&type=launched"');
+      const footer = footerRegion(html);
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(footer.split(snippet).length - 1, `${output}: the DodoLaunch badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, href);
+      expect(tag, `${output}: the DodoLaunch backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the DodoLaunch badge must keep the official anchor attributes`)
+        .toBe(snippet.slice(0, snippet.indexOf(">") + 1));
+      expect(track, `${output}: the DodoLaunch badge belongs in the badge track`).toContain(snippet);
+      expect(footer.indexOf(snippet), `${output}: the DodoLaunch badge must follow the previous badge`)
+        .toBeGreaterThan(footer.indexOf(lastExisting));
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no DodoLaunch badge-row backlink`)
+        .not.toContain(href);
     }
   });
 
@@ -4332,7 +4301,7 @@ describe("Article publish and update dates (Issue #889)", () => {
     "zh/compare/codex/index.html": ["2026-09-07", "2026-10-18"],
     "compare/cursor/index.html": ["2026-09-17", "2026-10-04"],
     "zh/compare/cursor/index.html": ["2026-09-17", "2026-10-04"],
-    "compare/devin/index.html": ["2026-09-07", "2026-10-08"],
+    "compare/devin/index.html": ["2026-09-07", "2026-12-18"],
     "zh/compare/devin/index.html": ["2026-09-07", "2026-09-24"],
     "compare/github-copilot-coding-agent/index.html": ["2026-09-07", "2026-10-08"],
     "zh/compare/github-copilot-coding-agent/index.html": ["2026-09-07", "2026-09-24"],

@@ -316,33 +316,6 @@ export async function assertEngagementEndpoint(targetURL) {
   }
 }
 
-async function assertSubscriptionFlow(browser, path, expectedSuccess, expectedInvalid) {
-  const page = await newSmokePage(browser);
-  try {
-    await page.goto(`${targetURL}${path}`, { waitUntil: "load" });
-    const email = page.locator("[data-subscribe-form] input[type=email]");
-    const submit = page.locator("[data-subscribe-form] button[type=submit]");
-    const status = page.locator("[data-subscribe-status]");
-    const waitForStatus = (expected) => page.waitForFunction(
-      ([selector, text]) => document.querySelector(selector)?.textContent?.trim() === text,
-      ["[data-subscribe-status]", expected],
-    );
-
-    await email.fill("invalid@example.com");
-    await submit.click();
-    await waitForStatus(expectedInvalid);
-    await email.fill("smoke@example.com");
-    await submit.click();
-    await waitForStatus(expectedSuccess);
-    const text = (await status.textContent())?.trim();
-    if (text !== expectedSuccess) {
-      throw new Error(`${path} subscription displayed ${JSON.stringify(text)}, expected ${JSON.stringify(expectedSuccess)}`);
-    }
-  } finally {
-    await page.close();
-  }
-}
-
 export async function assertCloudLoginRedirect(targetURL) {
   if (!process.env.BASE_URL) return;
   const expectation = resolveCloudLoginExpect(process.env.CLOUD_LOGIN_EXPECT);
@@ -2527,8 +2500,6 @@ async function main() {
     await assertEngagementEndpoint(targetURL);
     await assertCloudLoginRedirect(targetURL);
     if (!process.env.BASE_URL) {
-      await assertSubscriptionFlow(browser, "/evidence/", "Check your inbox and click the confirmation link to finish subscribing.", "That email address doesn't look right");
-      await assertSubscriptionFlow(browser, "/zh/evidence/", "请到邮箱点确认链接，确认后就订阅好了。", "邮箱格式不对");
     }
     await assertPublishedInstallScript(browser);
     await assertInstallCopiesOneLiner(browser, "/");

@@ -41,19 +41,13 @@ const pricingReplacements = {
   [pricing.measuredSoloLargeCodebaseDeliveriesToken]: pricing.measuredSoloLargeCodebaseDeliveries,
 };
 
-// Issue #1315: the newsletter runs double opt-in in production, so the success
-// hint sends the visitor to the confirmation mail — and it is a full sentence.
-// The longest of the new copy is the point: a status line that wrapped out of
-// the box would drag the page sideways here.
-const SUCCESS_EN = "Check your inbox and click the confirmation link to finish subscribing.";
-const SUCCESS_ZH = "请到邮箱点确认链接，确认后就订阅好了。";
 const pages = [
-  ["home-en", "/", SUCCESS_EN],
-  ["cloud-en", "/cloud/", SUCCESS_EN],
-  ["blog-en", "/blog/claude-code-github-actions-who-merges/", SUCCESS_EN],
-  ["home-zh", "/zh/", SUCCESS_ZH],
-  ["cloud-zh", "/zh/cloud/", SUCCESS_ZH],
-  ["blog-zh", "/zh/blog/claude-code-github-actions-who-merges/", SUCCESS_ZH],
+  ["home-en", "/"],
+  ["cloud-en", "/cloud/"],
+  ["blog-en", "/blog/claude-code-github-actions-who-merges/"],
+  ["home-zh", "/zh/"],
+  ["cloud-zh", "/zh/cloud/"],
+  ["blog-zh", "/zh/blog/claude-code-github-actions-who-merges/"],
 ];
 const widths = [1440, 1100, 1026, 900, 390];
 const contentTypes = {
@@ -126,8 +120,8 @@ afterAll(async () => {
 // one outcome: at phone and desktop widths the document never scrolls
 // horizontally.
 describe("the footer keeps the page inside the viewport (Issues #337, #665, #1207)", () => {
-  for (const [name, path, successText] of pages) {
-    it(`${name} keeps the subscription aligned and never scrolls sideways`, async () => {
+  for (const [name, path] of pages) {
+    it(`${name} never scrolls sideways`, async () => {
       const page = await guardedPage(browser, baseUrl);
       try {
         await page.setViewportSize({ width: widths[0], height: 900 });
@@ -135,21 +129,15 @@ describe("the footer keeps the page inside the viewport (Issues #337, #665, #120
         for (const width of widths) {
           await page.setViewportSize({ width, height: 900 });
           const footer = page.locator("footer.site-footer");
-          const subscription = page.locator(".subscribe-box");
           const result = await footer.evaluate((element) => {
             const documentElement = document.documentElement;
             const rect = element.getBoundingClientRect();
-            const subscriptionRect = document.querySelector(".subscribe-box").getBoundingClientRect();
-            const inputRect = document.querySelector("[data-subscribe-form] input[type=email]").getBoundingClientRect();
             const groups = [...element.querySelectorAll(".footer-group")].map((group) => {
               const groupRect = group.getBoundingClientRect();
               return { left: Math.round(groupRect.left), top: Math.round(groupRect.top) };
             });
             return {
               footerWidth: Math.round(rect.width),
-              subscriptionLeft: Math.round(subscriptionRect.left),
-              subscriptionRight: Math.round(subscriptionRect.right),
-              inputVisible: inputRect.width > 0 && inputRect.height > 0,
               overflow: documentElement.scrollWidth - documentElement.clientWidth,
               groupCount: groups.length,
               groupLefts: [...new Set(groups.map((group) => group.left))],
@@ -158,11 +146,7 @@ describe("the footer keeps the page inside the viewport (Issues #337, #665, #120
               columnsAlignItems: getComputedStyle(element.querySelector("nav:not(.footer-friends)")).alignItems,
             };
           });
-          const footerRect = await footer.boundingBox();
           expect(result.footerWidth, `${path} at ${width}px footer width`).toBeLessThanOrEqual(width);
-          expect(result.subscriptionLeft, `${path} at ${width}px subscription left edge`).toBe(Math.round(footerRect.x));
-          expect(result.subscriptionRight, `${path} at ${width}px subscription right edge`).toBe(Math.round(footerRect.x + footerRect.width));
-          expect(result.inputVisible, `${path} at ${width}px subscription input visible`).toBe(true);
           expect(result.overflow, `${path} at ${width}px document overflow`).toBe(0);
           expect(result.groupCount, `${path} at ${width}px groups`).toBe(5);
           if (width >= 981) {
@@ -173,15 +157,7 @@ describe("the footer keeps the page inside the viewport (Issues #337, #665, #120
             expect(result.groupLefts, `${path} at ${width}px group alignment`).toHaveLength(1);
             expect(result.groupRows, `${path} at ${width}px group rows`).toBe(5);
           }
-          if (width === 1440 || width === 390) {
-            await subscription.screenshot({
-              path: `.orbi/subscription-${name}-${width}.png`,
-            });
-          }
         }
-        await page.locator("[data-subscribe-form] input[type=email]").fill(`${name}@example.com`);
-        await page.locator("[data-subscribe-form] button[type=submit]").click();
-        await expect.poll(async () => (await page.locator("[data-subscribe-status]").textContent())?.trim()).toBe(successText);
       } finally {
         await page.close();
       }

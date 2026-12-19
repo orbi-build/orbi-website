@@ -48,7 +48,7 @@
   },
   "about": { "@id": "https://orbi.build/#software" },
   "datePublished": "2026-09-07",
-  "dateModified": "2026-10-08",
+  "dateModified": "2026-12-18",
   "author": {"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},
   "publisher": { "@type": "Organization", "name": "Orbi", "url": "https://orbi.build/", "logo": { "@type": "ImageObject", "url": "https://orbi.build/logo-mark.svg" } }
 }
@@ -93,7 +93,7 @@
       <section class="compare-hero shell" aria-labelledby="compare-title">
         <p class="eyebrow">Comparison · sources dated below</p>
         <h1 id="compare-title">Open-source Devin alternative: Orbi vs Devin</h1>
-        <p class="post-byline"><a href="/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-09-07">2026-09-07</time> · <time class="post-updated" datetime="2026-10-08">Updated 8 Oct 2026</time></p>
+        <p class="post-byline"><a href="/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-09-07">2026-09-07</time> · <time class="post-updated" datetime="2026-12-18">Updated 18 Dec 2026</time></p>
         <p class="hero-lede"><strong>Hire an engineer, or run a delivery line.</strong> Devin is Cognition's managed autonomous engineer: you delegate from Slack or the web, it works in Cognition's cloud, and it returns pull requests. Orbi is an open-source (AGPL-3.0), self-hosted delivery system: your machine, your model keys, your GitHub queue. Both end in a reviewed PR — the real comparison is who owns the machine, the model, and the meter. Every claim below carries a source.</p>
         <div class="cta-row">
           <a class="button button-signal" href="https://docs.orbi.build">Self-host Orbi</a>
@@ -231,7 +231,7 @@
           </table>
         </div>
         <p class="src-note">Sources: <a class="orbi-src-note-a" href="https://cognition.com" rel="noopener">cognition.com</a> and <a class="orbi-src-note-a" href="https://docs.devin.ai" rel="noopener">docs.devin.ai</a> (managed cloud, in-house models); <a class="orbi-src-note-a" href="https://docs.devin.ai/admin/billing/self-serve" rel="noopener">Devin — self-serve plans</a> and <a class="orbi-src-note-a" href="https://docs.devin.ai/admin/billing/usage" rel="noopener">usage metering</a> (quota, credits, enterprise ACUs) — verified 2026-09-07. Claude Code: <a class="orbi-src-note-a" href="https://code.claude.com/docs/en/overview" rel="noopener">overview</a> and <a class="orbi-src-note-a" href="https://code.claude.com/docs/en/costs" rel="noopener">costs</a> — verified 2026-10-08.</p>
-        <p>Want the Devin shape — a task that runs itself to a pull request and on to a merged, tagged release — while keeping Claude Code as the agent? Wrap it in Orbi. Orbi is open source (AGPL-3.0), defaults to Pi, and can drive Claude Code through an adapter, with the adapter's caveat written down in the <a class="orbi-src-note-a" href="/guides/pi-coding-agent/">Pi coding agent guide</a>. Orbi claims an <code>ai-ready</code> Issue, runs the coding session, reviews the frozen head, merges the reviewed code once CI passes and publishes the tag; the boundary it adds is compared against Claude Code on its own in <a class="orbi-src-note-a" href="/compare/claude-code/">Orbi vs Claude Code</a>. The same delivery line runs Orbi's own repository, and the record is public: <a class="orbi-src-note-a" href="https://github.com/orbi-build/orbi/issues/852" rel="noopener">Issue #852</a> was claimed, planned and tested by the runner, <a class="orbi-src-note-a" href="https://github.com/orbi-build/orbi/pull/854" rel="noopener">PR #854</a> merged with no human review, and the fix shipped in <a class="orbi-src-note-a" href="https://github.com/orbi-build/orbi/releases/tag/v0.5.5" rel="noopener">release v0.5.5</a>.</p>
+        <p>Want the Devin shape — a task that runs itself to a pull request and on to a merged, tagged release — while keeping Claude Code as the agent? Wrap it in Orbi. Orbi is open source (AGPL-3.0), and its delivery runner uses the <a class="orbi-src-note-a" href="/guides/pi-coding-agent/">Pi coding agent</a>. Keeping Claude Code as the everyday agent is a separate, documented path: the <a class="orbi-src-note-a" href="https://github.com/orbi-build/orbi/blob/main/integrations/claude-plugin/README.md" rel="noopener">Orbi Claude Code plugin</a> — its <code>/orbi:</code> commands load in Claude Code and Cursor — writes the task up as an Issue Orbi can deliver. Orbi claims an <code>ai-ready</code> Issue, runs the coding session, reviews the frozen head, merges the reviewed code once CI passes and publishes the tag; the boundary it adds is compared against Claude Code on its own in <a class="orbi-src-note-a" href="/compare/claude-code/">Orbi vs Claude Code</a>. The same delivery line runs Orbi's own repository, and the record is public: <a class="orbi-src-note-a" href="https://github.com/orbi-build/orbi/issues/852" rel="noopener">Issue #852</a> was claimed, planned and tested by the runner, <a class="orbi-src-note-a" href="https://github.com/orbi-build/orbi/pull/854" rel="noopener">PR #854</a> merged with no human review, and the fix shipped in <a class="orbi-src-note-a" href="https://github.com/orbi-build/orbi/releases/tag/v0.5.5" rel="noopener">release v0.5.5</a>.</p>
       </div>
     </section>
 
@@ -283,7 +283,7 @@
     <section class="compare-section shell" id="sources" aria-labelledby="sources-title">
       <p class="section-tag">PROVENANCE</p>
       <h2 class="orbi-compare-section-h2" id="sources-title">Sources and verification dates</h2>
-      <p class="section-lede">Every factual claim on this page maps to a dated source below. The product and documentation sources were checked on 2026-09-07; Devin's pricing page was fetched on 2026-09-24; Claude Code's overview and cost pages were checked on 2026-10-08. This page is a snapshot, so re-check the sources before you bet architecture on them.</p>
+      <p class="section-lede">Every factual claim on this page maps to a dated source below. The product and documentation sources were checked on 2026-09-07; Devin's pricing page was fetched on 2026-09-24; Claude Code's overview and cost pages were checked on 2026-10-08; the Orbi Claude Code plugin README was checked on 2026-12-18. This page is a snapshot, so re-check the sources before you bet architecture on them.</p>
       <ul class="source-list">
         <li class="orbi-source-list-li">
           <strong ><a class="orbi-source-list-a" href="https://devin.ai/pricing" rel="noopener">Devin official pricing</a> — Free, Pro, Max, Teams, and Enterprise plans; message-based usage wording; dedicated deployment option</strong>
@@ -316,6 +316,11 @@
           <small>docs.orbi.build · github.com/orbi-build/orbi</small>
         </li>
         <li class="orbi-source-list-li">
+          <strong ><a class="orbi-source-list-a" href="https://github.com/orbi-build/orbi/blob/main/integrations/claude-plugin/README.md" rel="noopener">Orbi Claude Code plugin README</a> — the plugin writes ai-ready Issues; <code>/orbi:ship</code> and <code>/orbi:status</code> load in Claude Code and Cursor</strong>
+          <span class="source-date">verified 2026-12-18</span>
+          <small>github.com/orbi-build/orbi</small>
+        </li>
+        <li class="orbi-source-list-li">
           <strong ><a class="orbi-source-list-a" href="https://github.com/orbi-build/orbi/issues/852" rel="noopener">orbi-build/orbi delivery record</a> — Issue #852 claimed, planned and tested by the runner; PR #854 merged without human review; shipped as release v0.5.5</strong>
           <span class="source-date">verified 2026-10-08</span>
           <small>github.com/orbi-build/orbi</small>
@@ -344,20 +349,6 @@
       </div>
     <p ><a href="https://aiready.sh/">Is your Issue ai-ready? The 12 factors</a></p></section>
   <section class="related-links shell" aria-labelledby="related-links-title"><h2 id="related-links-title">Related guides</h2><ul><li><a href="/guides/autonomous-coding-agent/">Autonomous coding agent</a></li></ul></section></main>
-
-<section class="subscribe-box shell" aria-labelledby="subscribe-title">
-  <h2 class="subscribe-title" id="subscribe-title">What is new in Orbi, every week</h2>
-  <form class="subscribe-form" action="/subscribe" method="post" data-subscribe-form data-success="Check your inbox and click the confirmation link to finish subscribing." data-invalid="That email address doesn't look right" data-unavailable="Subscription is temporarily unavailable. Please try again.">
-    <label class="sr-only" for="subscribe-email-en">Email address</label>
-    <input id="subscribe-email-en" type="email" name="email" autocomplete="email" required placeholder="you@example.com">
-    <input type="hidden" name="lang" value="en">
-    <button class="button button-ghost" type="submit">Subscribe</button>
-    <p class="subscribe-status" data-subscribe-status aria-live="polite"></p>
-  </form>
-  <p class="subscribe-note">One email a week: new features, hands-on posts and numbers from our own work with Orbi. Unsubscribe anytime.</p>
-</section>
-
-  <script src="/subscribe.js" defer></script>
 
   <footer class="site-footer shell">
     <div class="footer-brand">
