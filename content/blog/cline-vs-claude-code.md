@@ -136,7 +136,7 @@ For other editors, Cline's [ACP support](https://docs.cline.bot/usage/acp) conne
 
 ## The task and commands to repeat it
 
-The headless test is older than the sections above. I ran it on 18 November 2026 on Linux with Node `v22.23.1`, Claude Code `2.1.322` and Cline CLI `3.0.74`. Both used `deepseek-flash`, identified by DeepSeek as DeepSeek-V4.1-Flash. I ran everything under an isolated HOME, with configuration directories created new for this test and shared by all runs of the same agent, so my own instructions and permission settings could not affect the results.
+I ran the headless test on 18 November 2026 on Linux with Node `v22.23.1`, Claude Code `2.1.322` and Cline CLI `3.0.74`. Both used `deepseek-flash`, identified by DeepSeek as DeepSeek-V4.1-Flash. I ran everything under an isolated HOME, with configuration directories created new for this test and shared by all runs of the same agent, so my own instructions and permission settings could not affect the results.
 
 The fixture was a three-file Node repository. `npm test` ran `node --test`; two of four tests initially failed. The function replaced each separator individually and left hyphens at the edges.
 

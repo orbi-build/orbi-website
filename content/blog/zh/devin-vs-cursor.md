@@ -32,7 +32,7 @@ Devin 的文档既提到人决定是否合并，也提到 Devin 可以执行合�
 
 ## 编辑器：Cursor 和原来叫 Windsurf 的 Devin Desktop
 
-Windsurf 在 [2026 年 6 月 2 日改名](https://devin.ai/blog/windsurf-is-now-devin-desktop)为 Devin Desktop。[FAQ](https://docs.devin.ai/desktop/devin-desktop-faq) 的原话是 “the same IDE, same editor”。所以现在搜 “Devin vs Windsurf”，找到的是同一品牌下的产品。
+Windsurf 在 [2026 年 6 月 2 日改名](https://devin.ai/blog/windsurf-is-now-devin-desktop)为 Devin Desktop。[FAQ](https://docs.devin.ai/desktop/devin-desktop-faq) 的原话是 “the same IDE, same editor”。所以 Devin 和 Windsurf 现在是同一品牌下的产品。
 
 [Devin Desktop](https://devin.ai/blog/windsurf-is-now-devin-desktop) 是带 agent 管理器的完整 IDE。它内置的本机 agent 叫 Devin Local，接替了原来的 Cascade。Desktop 还能运行 Codex、Claude Agent、OpenCode，以及其他支持 ACP 的 agent；ACP 是它用来接入外部 agent 的协议。它[可以只用本机 agent](https://docs.devin.ai/desktop/devin-desktop-faq)，不接 Devin Cloud。[Free](https://devin.ai/pricing) 提供少量 agent 额度、有限的模型选择，以及不限次数的行内编辑和 Tab 补全。
 
@@ -40,7 +40,7 @@ Windsurf 在 [2026 年 6 月 2 日改名](https://devin.ai/blog/windsurf-is-now-
 
 ## 云端 agent：Devin Cloud 和 Cursor Cloud Agents 怎么接任务
 
-搜 Cursor agent vs Devin 的人，要比的是 Devin Cloud 和 Cursor Cloud Agents；后者[以前叫 Background Agents](https://cursor.com/docs/cloud-agent)。
+比较 Cursor 的 agent 和 Devin，实际要比的是 Devin Cloud 和 Cursor Cloud Agents；后者[以前叫 Background Agents](https://cursor.com/docs/cloud-agent)。
 
 | | Devin Cloud | Cursor Cloud Agents |
 |---|---|---|

@@ -4,7 +4,7 @@ date: 2026-10-16
 updated: 2026-12-14
 ---
 
-Codex 没有 `--dangerously-skip-permissions` 这个参数。和 Claude Code 这个开关对应的是 Codex YOLO mode，也就是 `--yolo`，它是 `--dangerously-bypass-approvals-and-sandbox` 的别名，开启后 Codex 不再询问审批，也不再使用自身的本地沙箱。这篇写给自己运行 Codex CLI 的开发者：read-only、workspace-write 和 YOLO 在 Linux 实测里放开了什么，无人值守改代码时更稳妥的命令，以及旧的 full-auto 脚本怎样迁移。YOLO 只能在另有隔离的环境里用，例如一次性虚拟机或限制过权限的 CI runner。只想让 agent 自动修改仓库、保留沙箱，可以先用 `codex -a never exec --sandbox workspace-write "<任务>"`。Codex auto mode 是另一个预设，遇到审批仍会停下来等人，[下文](#codex-auto-mode-与已删除的-full-auto-命令)有详细说明。如果你在找 Codex 里的 dangerously skip permissions 参数，[下一节](#codex-有没有-dangerously-skip-permissions-参数)给出输入 Claude Code 那个参数名时会发生什么。
+Codex 没有 `--dangerously-skip-permissions` 这个参数。和 Claude Code 这个开关对应的是 Codex YOLO mode，也就是 `--yolo`，它是 `--dangerously-bypass-approvals-and-sandbox` 的别名，开启后 Codex 不再询问审批，也不再使用自身的本地沙箱。这篇写给自己运行 Codex CLI 的开发者：read-only、workspace-write 和 YOLO 在 Linux 实测里放开了什么，无人值守改代码时更稳妥的命令，以及旧的 full-auto 脚本怎样迁移。YOLO 只能在另有隔离的环境里用，例如一次性虚拟机或限制过权限的 CI runner。只想让 agent 自动修改仓库、保留沙箱，可以先用 `codex -a never exec --sandbox workspace-write "<任务>"`。Codex auto mode 是另一个预设，遇到审批仍会停下来等人，[下文](#codex-auto-mode-与已删除的-full-auto-命令)有详细说明。Codex 有没有 Claude Code 那样的 dangerously skip permissions 参数，[下一节](#codex-有没有-dangerously-skip-permissions-参数)给出答案，以及照着输入那个参数名会发生什么。
 
 我是 Larry 🍀 Orbi，[Orbi](https://github.com/orbi-build/orbi) 的创始人。2026 年 10 月 16 日，我用 Codex CLI 0.159.3 做了下面的 Linux 实验；下一节的参数检查是 2026 年 11 月 24 日用 0.172.0 做的。Orbi 运行的是编码 agent Pi，Pi 可以通过 `openai-codex` 模型来源使用 Codex 模型，Orbi 不运行 Codex CLI；本文命令供直接使用 CLI 的开发者参考。如果你要的是无人值守地改代码、又不想自己挑沙箱参数，Orbi 把每个改动放在自己的工作副本里做，由没写这段代码的会话评审，CI 在包含最新基线的提交上通过才合并。Orbi Cloud [试用 14 天，不用绑卡](/zh/cloud/?ref=blog-codex-yolo)。
 

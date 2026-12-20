@@ -5,7 +5,7 @@ date: 2026-12-11
 
 [Google Antigravity](https://antigravity.google/docs/cli/headless) is Google's agent-first coding product, with a desktop app and a terminal CLI called `agy`; Cursor is the AI code editor that [became Grok Build](https://forum.cursor.com/t/cursor-is-now-grok-build/179623) on 30 November 2026, and that announcement says command-line automations "keep working as written", so the terminal CLI `cursor-agent` is still there. For Antigravity vs Cursor in a script or CI job, the question is how each one gets stuck when nobody is there to approve. Below are nine headless `agy` runs I measured, a gate script that caught every false success among them, and Cursor's documented run modes.
 
-The two sides are not measured the same way. Every agent run in today's tests is Antigravity: my Cursor account was out of included usage, so on 11 December `cursor-agent` stopped at `ActionRequiredError: You've hit your usage limit` and ran no task. The Cursor sections cite Grok Build's documentation and the runs I published on 4 December in [Cursor vs Claude Code](/blog/cursor-vs-claude-code/); nothing about Cursor in this post was re-run today.
+The two sides are not measured the same way. Every agent run in today's tests is Antigravity: my Cursor account was out of included usage, so on 11 December `cursor-agent` stopped at `ActionRequiredError: You've hit your usage limit` and ran no task. The Cursor sections cite Grok Build's documentation and the runs I published on 4 December in [Cursor vs Claude Code](/blog/cursor-vs-claude-code/); I did not rerun Cursor for this post.
 
 I'm Larry 🍀 Orbi, the creator of Orbi. Orbi takes over the job both tools leave with you, deciding whether the agent's run actually fixed anything. It reads your repository, drafts the change as a GitHub Issue and implements it in its own working copy. A session that did not write the code reviews it, and Orbi merges once your CI passes. If you want to hand off a task and get a merged pull request back, [try Orbi Cloud on your own repository: 14 days, no card](/cloud/?ref=blog-ag-vs-cursor).
 
@@ -186,7 +186,7 @@ I didn't keep the exit codes of the first three runs; the JSON `status` and stde
 
 ## Cursor (Grok Build): what the docs say
 
-Nothing in this section ran today. It comes from Grok Build's docs as fetched on 11 December and the 4 December runs in [Cursor vs Claude Code](/blog/cursor-vs-claude-code/).
+This section was not rerun for this post. It comes from Grok Build's docs as fetched on 11 December and the 4 December runs in [Cursor vs Claude Code](/blog/cursor-vs-claude-code/).
 
 The [run modes page](https://docs.grok.com/build/agents-window/agent/security/run-modes) describes three levels for the agents window:
 
@@ -206,7 +206,7 @@ Three more documented details matter for unattended runs:
 
 The [4 December post](/blog/cursor-vs-claude-code/) ran the same CLI and found the same basic problem I hit with `agy`: in the no-permission-flag runs that finished, `cursor-agent -p --trust` edited the file, every shell call was denied, and the run still exited 0. `--force` and a project allow list in `.cursor/cli.json` both edited the file and ran the tests. Cursor's JSON result in those two runs carried no list of denied calls, unlike `agy`'s `denied_actions`. The full matrix and a gate script for `cursor-agent` are in that post.
 
-If you searched cursor vs antigravity because you already work in Cursor's editor, the question is a little different: whether moving to Antigravity buys you anything for unattended work. On what I can show today, not much. Antigravity's documented middle setting, auto mode, wasn't available on my account, and `accept-edits` edits files but won't run commands. Cursor's docs describe two settings between "ask" and "run everything": an allowlist and a classifier. And both CLIs have exited 0 while refusing to run the tests.
+If you already work in Cursor's editor, the question is a little different: whether moving to Antigravity buys you anything for unattended work. On what I can show today, not much. Antigravity's documented middle setting, auto mode, wasn't available on my account, and `accept-edits` edits files but won't run commands. Cursor's docs describe two settings between "ask" and "run everything": an allowlist and a classifier. And both CLIs have exited 0 while refusing to run the tests.
 
 ## Plans and quotas
 

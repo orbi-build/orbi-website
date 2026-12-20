@@ -163,7 +163,7 @@ These flags and subcommands were checked against the `--help` output of Pi 1.7.0
 
 ## Isolating config and context files
 
-In my first round on 1 November, I pointed `PI_CODING_AGENT_DIR` and `CLAUDE_CONFIG_DIR` at empty folders and assumed both harnesses were isolated. Both still picked up my personal files: Pi read `~/AGENTS.md`, a parent directory's `AGENTS.md`, and 8 skills from `~/.agents/skills`; Claude Code read `~/.claude/CLAUDE.md` and a parent directory's `CLAUDE.md`. Two independent reviewers caught those paths in the session logs, and I discarded that round's numbers.
+In my first round on 1 November, I pointed `PI_CODING_AGENT_DIR` and `CLAUDE_CONFIG_DIR` at empty folders and assumed both harnesses were isolated. Both still picked up my personal files: Pi read `~/AGENTS.md`, a parent directory's `AGENTS.md`, and 8 skills from `~/.agents/skills`; Claude Code read `~/.claude/CLAUDE.md` and a parent directory's `CLAUDE.md`. The session logs showed those paths, and I discarded that round's numbers.
 
 When benchmarking coding harnesses, set `HOME` to an empty temporary directory, strip inherited variables with `env -i`, and run outside any directory tree containing `AGENTS.md` or `CLAUDE.md`. Before trusting any token count, grep the session transcripts for your real home path. On 3 December, that check returned `ctx=none` across all 39 runs, giving clean no-op baselines of 1,539 tokens for Pi 1.7.0 and 11,462 for default Claude Code 2.1.331.
 

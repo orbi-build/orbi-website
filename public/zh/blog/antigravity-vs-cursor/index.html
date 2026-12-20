@@ -439,7 +439,7 @@ python3 -m unittest
 <p>前三次的退出码我没留存，上表的 <code class="post-code--single">status</code> 和 stderr 来自存档输出。模型名错了会直接报错，和文档写的一样，不会悄悄换模型。没设 key 这条有版本差异：11 月 19 日的 <code class="post-code--spaced">agy 1.5.12</code> <a href="/zh/blog/antigravity-vs-claude-code/">明确提示 <code class="post-code--single">GEMINI_API_KEY</code> 未设置</a>，1.5.28 改成了账号资格检查的消息，容易让人去查谷歌账号。</p>
 <p><code class="post-code--single">--sandbox</code> 是个开关：CLI 参考文档写的是布尔、默认 <code class="post-code--single">false</code>。照 <code class="post-code--single">cursor-agent</code> 的习惯写 <code class="post-code--spaced">--sandbox &lt;mode&gt;</code> 就会失败：实测 <code class="post-code--spaced">--sandbox disabled</code> 报 <code class="post-code--spaced">unexpected argument</code>，<code class="post-code--single">--sandbox=disabled</code> 报 <code class="post-code--single">strconv.ParseBool</code>；<code class="post-code--single">--sandbox=true</code>、<code class="post-code--single">--sandbox=false</code> 能解析。</p>
 <h2 id="cursor-grok-build-一侧-文档怎么说">Cursor（Grok Build）一侧：文档怎么说</h2>
-<p>这一节今天没有运行，全部来自 12 月 11 日抓取的 Grok Build 文档，以及 12 月 4 日的实测。</p>
+<p>这一节没有为本文重跑，内容来自 12 月 11 日抓取的 Grok Build 文档，以及 12 月 4 日的实测。</p>
 <p><a href="https://docs.grok.com/build/agents-window/agent/security/run-modes">运行模式文档</a>列了三档：</p>
 <p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
 <thead>
@@ -477,7 +477,7 @@ python3 -m unittest
 <li><strong>Cloud send 会把任务送到云端</strong>。<a href="https://docs.grok.com/build/features/cloud-send">Cloud send</a> 把当前会话交给云端代理，未推送的提交和未提交的改动会推到一个新的临时分支，要求 Grok Build 2.0 以上。</li>
 </ul>
 <p><a href="/zh/blog/cursor-vs-claude-code/">12 月 4 日那篇</a>跑的是同一个 CLI，碰到的毛病和今天 <code class="post-code--single">agy</code> 是一类：不加权限参数、跑完的那几次里，<code class="post-code--spaced">cursor-agent -p --trust</code> 改了文件、shell 调用全被拒，退出码仍是 0；<code class="post-code--single">--force</code> 和 <code class="post-code--single">.cursor/cli.json</code> 白名单都能改完并跑测试。Cursor 在 <code class="post-code--single">--force</code> 和白名单那两次的 JSON 里没有被拒调用的列表，<code class="post-code--single">agy</code> 至少有 <code class="post-code--single">denied_actions</code>。</p>
-<p>反过来，如果你搜 cursor vs antigravity 是因为平时就在用 Cursor 编辑器：就无人值守这件事，换到 Antigravity 我今天看不出明显收益。Antigravity 文档里的中间档 auto 在我的账号上用不了，<code class="post-code--single">accept-edits</code> 改文件但不跑命令；Cursor 文档在「全问」和「全放」之间有白名单和分类器两档。两边的 CLI 都出现过拒跑测试却退出 0。</p>
+<p>反过来，如果你平时就在用 Cursor 编辑器：就无人值守这件事，换到 Antigravity 我今天看不出明显收益。Antigravity 文档里的中间档 auto 在我的账号上用不了，<code class="post-code--single">accept-edits</code> 改文件但不跑命令；Cursor 文档在「全问」和「全放」之间有白名单和分类器两档。两边的 CLI 都出现过拒跑测试却退出 0。</p>
 <h2 id="套餐与配额">套餐与配额</h2>
 <p><a href="https://antigravity.google/docs/plans">Antigravity 套餐页</a>（12 月 11 日核对）：所有套餐都含 Gemini 模型、无限 Tab 补全和 CLI；Free 和 Google AI Plus 额度每周刷新，付费的 Google AI Pro（试用档额度更低、模型更少）和 Ultra 每 5 小时刷新、能用前沿模型，还能买 AI credits 支付超额。<a href="https://antigravity.google/docs/models">模型页</a>把 Claude Sonnet 5.5 和 Opus 5.5（thinking）列在 Enterprise、Ultra，以及付费且非试用的 Google AI Pro 下。自带 Gemini key 按 API 计价、不占套餐额度，我测的就是这条路。两页都没写美元价格。</p>
 <p>Cursor 的 <code class="post-code--single">cursor.com/pricing</code> 现在跳到 <code class="post-code--single">grok.com/pricing</code>，12 月 11 日对我的请求返回 403，这里不写价格，12 月 4 日的价格见<a href="/zh/blog/cursor-vs-claude-code/">那篇</a>。</p>

@@ -74,7 +74,7 @@ Read the table by row. On the bugs where the guard matters (the first two rows),
 
 ## What an independent review said, and what happened next
 
-We planned to make the gated guard Orbi's default, opened a ticket for it, [orbi#1501](https://github.com/orbi-build/orbi/issues/1501), and Orbi opened the PR. Then the maintainer asked how we knew it was right, and we stopped. We labelled the ticket `ai-blocked` and asked an independent reviewer to find what was wrong with the decision, using the data above. Its conclusion was not to merge this as the default, for four reasons.
+We planned to make the gated guard Orbi's default, opened a ticket for it, [orbi#1501](https://github.com/orbi-build/orbi/issues/1501), and Orbi opened the PR. Then the maintainer asked how we knew it was right, and we stopped. We labelled the ticket `ai-blocked`, which stops Orbi from working on it, and asked an independent reviewer to find what was wrong with the decision, using the data above. Its conclusion was not to merge this as the default, for four reasons.
 
 - **The shipped version wasn't the tested version.** The gate asked the implementer to write its decision into the PR body. But Orbi's runner writes the PR body, not the agent, so the line never appeared and the reviewer had nothing to check. We moved the decision into `.orbi/plan.md`, which the reviewer already reads. That fix (v19b) was itself a change, and it hadn't been benchmarked yet.
 - **The cost falls on everyone.** Most Orbi users' bugs look like the ordinary set, where the original harness already passes and the guard only adds cost.

@@ -166,9 +166,9 @@ Cursor 的 [Cloud Agents 文档](https://docs.grok.com/build/agents-window/cloud
 
 ## Windsurf（现 Devin Desktop）与 Claude Code
 
-2026 年 6 月 2 日，Cognition [把 Windsurf 改名为 Devin Desktop](https://devin.ai/blog/windsurf-is-now-devin-desktop)。它仍是编辑器，多了一个 agent 管理器：本地 agent 由 Devin Local 取代了 Cascade，公告说“Devin Desktop 上线时支持 Codex、Claude Agent、OpenCode，以及任何兼容 ACP 的 agent”。Devin 的 [ACP 文档](https://docs.devin.ai/desktop/acp)列出了“Claude Agent — Anthropic's coding agent”，链接指向 anthropic.com/claude-code。文档还说，使用外部 ACP agent 时，计费在你和该 agent 的提供方之间直接结算，认证也在 agent 里完成，比如用它的 `/login`。照文档的说法，在 Devin Desktop 里这样跑 Claude，用的是你的 Anthropic 账号，不消耗 Devin 额度；这一点我没有实测。如果你是搜 Windsurf 和 Claude Code 对比来的：Devin Desktop 是编辑器，Claude Code 以终端为主（也有 IDE 扩展），两者的主要入口不同。前面那套编辑器还是终端的思路照样适用，看你想在哪里检查改动，由哪个账号给模型付钱。
+2026 年 6 月 2 日，Cognition [把 Windsurf 改名为 Devin Desktop](https://devin.ai/blog/windsurf-is-now-devin-desktop)。它仍是编辑器，多了一个 agent 管理器：本地 agent 由 Devin Local 取代了 Cascade，公告说“Devin Desktop 上线时支持 Codex、Claude Agent、OpenCode，以及任何兼容 ACP 的 agent”。Devin 的 [ACP 文档](https://docs.devin.ai/desktop/acp)列出了“Claude Agent — Anthropic's coding agent”，链接指向 anthropic.com/claude-code。文档还说，使用外部 ACP agent 时，计费在你和该 agent 的提供方之间直接结算，认证也在 agent 里完成，比如用它的 `/login`。照文档的说法，在 Devin Desktop 里这样跑 Claude，用的是你的 Anthropic 账号，不消耗 Devin 额度；这一点我没有实测。如果你在 Windsurf 和 Claude Code 之间选：Devin Desktop 是编辑器，Claude Code 以终端为主（也有 IDE 扩展），两者的主要入口不同。前面那套编辑器还是终端的思路照样适用，看你想在哪里检查改动，由哪个账号给模型付钱。
 
-我在 2026 年 12 月 4 日查看时，[Devin Desktop 页面](https://devin.ai/desktop)列的是 Free 0 美元、Pro 每月 20 美元、Max 每月 200 美元。我没有上手用过 Devin Desktop。如果你搜的是 Windsurf、Cursor、Claude Code 三者对比，编辑器那一侧的比较见 [Devin 与 Cursor 对比](/zh/blog/devin-vs-cursor/)。
+我在 2026 年 12 月 4 日查看时，[Devin Desktop 页面](https://devin.ai/desktop)列的是 Free 0 美元、Pro 每月 20 美元、Max 每月 200 美元。我没有上手用过 Devin Desktop。如果你还在 Windsurf（现在叫 Devin Desktop）、Cursor、Claude Code 三者之间比较，编辑器那一侧的比较见 [Devin 与 Cursor 对比](/zh/blog/devin-vs-cursor/)。
 
 ## 用一个自己能判断的任务评估两边
 
