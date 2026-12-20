@@ -1,5 +1,13 @@
 [
   {
+    "slug": "orbi-weekly-11",
+    "title": "Orbi weekly #11: we published all our delivery data",
+    "summary": "2,281 merged deliveries, a median of $0.17 each, 92% merged after one review. The numbers, the method and the limits, on one page.",
+    "zhSlug": "orbi-weekly-11",
+    "zhTitle": "Orbi 周报 #11：我们把全部交付数据公开了",
+    "related": []
+  },
+  {
     "slug": "copilot-cli-vs-claude-code",
     "title": "Copilot CLI vs Claude Code: same model, same task",
     "summary": "Copilot CLI vs Claude Code, same model, one bug: with permissions granted both fixed it in headless mode; in default runs both blocked writes and exited 0.",

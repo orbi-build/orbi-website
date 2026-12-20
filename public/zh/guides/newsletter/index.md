@@ -10,6 +10,7 @@ Orbi 周报是我每周发一次的邮件，讲这一周 Orbi 有什么变化：
 
 ## 全部期数
 
+- [Orbi 周报 #11：我们把全部交付数据公开了](https://orbi.build/zh/blog/orbi-weekly-11/) (2026-12-20)
 - [Orbi 周报 #10：每周复盘一次，看交付合并后为什么返工](https://orbi.build/zh/blog/orbi-weekly-10/) (2026-12-11)
 - [Orbi 周报 #9：没想好改什么，也能直接开工](https://orbi.build/zh/blog/orbi-weekly-9/) (2026-12-04)
 - [Orbi 周报 #8：写需求可以附截图了，同事按 GitHub 权限一起用](https://orbi.build/zh/blog/orbi-weekly-8/) (2026-11-26)
