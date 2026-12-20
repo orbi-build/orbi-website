@@ -2452,6 +2452,39 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1734: the official SaaSRove light-theme badge from
+  // https://saasrove.com/badge; the snippet ships verbatim and dofollow
+  // (rel="noopener" only, no nofollow/ugc/sponsored). The free listing is not
+  // submitted yet and requires this visible badge. The row renders on the two
+  // language homes only.
+  it("carries the SaaSRove badge in the footer badge row, on en and zh (Issue #1734)", () => {
+    const href = "https://saasrove.com";
+    const snippet = '<a href="https://saasrove.com" target="_blank" rel="noopener"><img src="https://saasrove.com/light.svg" alt="Featured on SaaSRove" width="160" height="48" /></a>';
+    const lastExisting = "https://www.aitoolfinder.com/";
+    for (const output of ["index.html", "zh/index.html"]) {
+      const html = shipped.get(output);
+      expect(html).toContain('href="https://saasrove.com"');
+      expect(html).toContain('src="https://saasrove.com/light.svg"');
+      const footer = footerRegion(html);
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(footer.split(snippet).length - 1, `${output}: the SaaSRove badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, href);
+      expect(tag, `${output}: the SaaSRove backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the SaaSRove badge must keep the official anchor attributes`)
+        .toBe(snippet.slice(0, snippet.indexOf(">") + 1));
+      expect(track, `${output}: the SaaSRove badge belongs in the badge track`).toContain(snippet);
+      expect(footer.indexOf(snippet), `${output}: the SaaSRove badge must follow the previous badge`)
+        .toBeGreaterThan(footer.indexOf(lastExisting));
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no SaaSRove badge-row backlink`)
+        .not.toContain(href);
+    }
+  });
+
   // Issue #1693: AI Tool Hunt (aitoolhunt.best) offers the official dark badge
   // on https://aitoolhunt.best/badge as an optional way to speed up review of
   // Orbi's pending free submission. The snippet carries no rel at all: that is
