@@ -3,7 +3,7 @@
 <link rel="canonical" href="https://orbi.build/zh/guides/autonomous-coding-agent/"><link rel="alternate" hreflang="en" href="https://orbi.build/guides/autonomous-coding-agent/"><link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/guides/autonomous-coding-agent/"><link rel="alternate" hreflang="x-default" href="https://orbi.build/guides/autonomous-coding-agent/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#06151b">
 <meta property="og:type" content="article"><meta property="og:site_name" content="Orbi"><meta property="og:locale" content="zh_CN"><meta property="og:locale:alternate" content="en_US"><meta property="og:url" content="https://orbi.build/zh/guides/autonomous-coding-agent/"><meta property="og:title" content="开源自主编程 agent，无人值守做到发版 | Orbi"><meta property="og:description" content="Orbi 把打了 ai-ready 标签的 Issue 做成评审过的 PR，合并后打 tag 发布 Release；检查不过就停下等人，全程无人值守。"><meta property="og:image" content="https://orbi.build/img/og-autonomous-coding-agent.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="开源自主编程 agent，无人值守做到发版"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="开源自主编程 agent，无人值守做到发版 | Orbi"><meta name="twitter:description" content="Orbi 把打了 ai-ready 标签的 Issue 做成评审过的 PR，合并后打 tag 发布 Release；检查不过就停下等人，全程无人值守。"><meta name="twitter:image" content="https://orbi.build/img/og-autonomous-coding-agent.png">
 <link rel="stylesheet" href="/fonts/fonts.css"><link rel="stylesheet" href="/styles.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"开源的自主编程 agent，从 Issue 无人值守做到发版","description":"Orbi 把打了 ai-ready 标签的 Issue 做成评审过的 PR，合并后打 tag 发布 Release；检查不过就停下等人，全程无人值守。","inLanguage":"zh-CN","url":"https://orbi.build/zh/guides/autonomous-coding-agent/","datePublished":"2026-09-29","dateModified":"2026-12-20","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"什么是自主编程 agent？","acceptedAnswer":{"@type":"Answer","text":"你交给它一个编程任务。它在自己的环境里无人值守地干活，交回一个结果，比如一个分支或一个 pull request。"}},{"@type":"Question","name":"自主编程 agent 是真的吗？","acceptedAnswer":{"@type":"Answer","text":"真的。你可以跟着 Issue #2123、PR #2124 一路看到 v0.7.38。代码是 Orbi 写的，评审是它自己做的，合并时 PR 上没有人工评审。"}},{"@type":"Question","name":"哪个自主编程 agent 最好？","acceptedAnswer":{"@type":"Answer","text":"看你希望它停在哪一步。想每个改动都自己评审、自己合并，就选交回分支或 PR 的 agent。希望检查通过后由它合并、由你决定发版时打出带 tag 的 Release，就选 Orbi。"}},{"@type":"Question","name":"ChatGPT 是自主编程 agent 吗？","acceptedAnswer":{"@type":"Answer","text":"日常聊天里，ChatGPT 在对话中回答你。OpenAI 的 Codex Cloud 在云端跑编程任务，把改动交回给你，由你评审后提交或开成 PR。"}},{"@type":"Question","name":"真的无人值守吗？","acceptedAnswer":{"@type":"Answer","text":"检查通过时，从 Issue 到合并是无人值守的；发版由你发起。PR 评审五轮后仍没拿到批准，或者某项 CI 检查没过，Orbi 都会停下等你。"}},{"@type":"Question","name":"它用什么模型？","acceptedAnswer":{"@type":"Answer","text":"自托管的 Orbi 可以接任何 OpenAI 兼容 API，包括 DeepSeek，也可以用 ChatGPT/Codex 订阅登录。"}},{"@type":"Question","name":"花多少钱？","acceptedAnswer":{"@type":"Answer","text":"自托管 Orbi 免费，模型费用付给你的模型服务商。Orbi Cloud 的月度订阅里含 token，额度用完就暂停新的交付。每次交付的实测成本见成本页。"}},{"@type":"Question","name":"和 Devin 比怎么样？","acceptedAnswer":{"@type":"Answer","text":"用 Devin，你可以在 Devin Review 里合并 PR，或者打开 GitHub 的 auto-merge。Orbi 在 CI 于最新基线上通过后合并评审过的 PR，还能发布带 tag 的 Release。"}},{"@type":"Question","name":"流程的终点在哪？","acceptedAnswer":{"@type":"Answer","text":"编程任务到 PR 合并为止。你发起发版时，Orbi 发布带 tag 的 GitHub Release。从 Issue 到发版共六步，见 Issue 到发版指南。"}},{"@type":"Question","name":"Orbi 是「自主 AI 软件工程师」吗？","acceptedAnswer":{"@type":"Answer","text":"是的，从 Issue 到合并。发版由你发起，评审结论发在 Issue 楼里。"}}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://orbi.build/zh/"},{"@type":"ListItem","position":2,"name":"指南","item":"https://orbi.build/zh/guides/"},{"@type":"ListItem","position":3,"name":"开源的自主编程 agent，从 Issue 无人值守做到发版","item":"https://orbi.build/zh/guides/autonomous-coding-agent/"}]}</script></head><body><a class="skip-link" href="#main-content">跳到正文</a>  <div class="night nav-shell">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"开源的自主编程 agent，从 Issue 无人值守做到发版","description":"Orbi 把打了 ai-ready 标签的 Issue 做成评审过的 PR，合并后打 tag 发布 Release；检查不过就停下等人，全程无人值守。","inLanguage":"zh-CN","url":"https://orbi.build/zh/guides/autonomous-coding-agent/","datePublished":"2026-09-29","dateModified":"2026-12-20","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"什么是自主编程 agent？","acceptedAnswer":{"@type":"Answer","text":"你交给它一个编程任务。它在自己的环境里无人值守地干活，交回一个结果，比如一个分支或一个 pull request。"}},{"@type":"Question","name":"自主编程 agent 是真的吗？","acceptedAnswer":{"@type":"Answer","text":"真的。你可以跟着 Issue #2123、PR #2124 一路看到 v0.7.38。代码是 Orbi 写的，评审是它自己做的，合并时 PR 上没有人工评审。"}},{"@type":"Question","name":"哪个自主编程 agent 最好？","acceptedAnswer":{"@type":"Answer","text":"看你希望它停在哪一步。想每个改动都自己评审、自己合并，就选交回分支或 PR 的 agent。希望检查通过后由它合并，并自动或按你的安排发布带 tag 的 Release，就选 Orbi。"}},{"@type":"Question","name":"ChatGPT 是自主编程 agent 吗？","acceptedAnswer":{"@type":"Answer","text":"日常聊天里，ChatGPT 在对话中回答你。OpenAI 的 Codex Cloud 在云端跑编程任务，把改动交回给你，由你评审后提交或开成 PR。"}},{"@type":"Question","name":"真的无人值守吗？","acceptedAnswer":{"@type":"Answer","text":"检查通过时，从 Issue 到合并是无人值守的；版本的里程碑里放好发版票，发版也不用人管。PR 评审五轮后仍没拿到批准，或者某项 CI 检查没过，Orbi 都会停下等你。"}},{"@type":"Question","name":"它用什么模型？","acceptedAnswer":{"@type":"Answer","text":"Orbi 跑在 Pi 上，自托管时 Pi 支持的模型都能用，包括 DeepSeek、Gemini、OpenRouter、ChatGPT/Codex 订阅登录和本地模型。Orbi Cloud 的模型用量含在订阅里。"}},{"@type":"Question","name":"花多少钱？","acceptedAnswer":{"@type":"Answer","text":"自托管 Orbi 免费，模型费用付给你的模型服务商。Orbi Cloud 的月度订阅里含 token，额度用完就暂停新的交付。每次交付的实测成本见成本页。"}},{"@type":"Question","name":"和 Devin 比怎么样？","acceptedAnswer":{"@type":"Answer","text":"用 Devin，你可以在 Devin Review 里合并 PR，或者打开 GitHub 的 auto-merge。Orbi 在 CI 于最新基线上通过后合并评审过的 PR，还能发布带 tag 的 Release。"}},{"@type":"Question","name":"流程的终点在哪？","acceptedAnswer":{"@type":"Answer","text":"编程任务到 PR 合并为止。发版以带 tag 的 GitHub Release 结束，可以自动发，也可以由你发起。从 Issue 到发版共六步，见 Issue 到发版指南。"}},{"@type":"Question","name":"Orbi 是「自主 AI 软件工程师」吗？","acceptedAnswer":{"@type":"Answer","text":"是的，从 Issue 到合并。让它自动发版的话，发版也由它完成；评审结论发在 Issue 楼里。"}}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://orbi.build/zh/"},{"@type":"ListItem","position":2,"name":"指南","item":"https://orbi.build/zh/guides/"},{"@type":"ListItem","position":3,"name":"开源的自主编程 agent，从 Issue 无人值守做到发版","item":"https://orbi.build/zh/guides/autonomous-coding-agent/"}]}</script></head><body><a class="skip-link" href="#main-content">跳到正文</a>  <div class="night nav-shell">
     <header class="site-header">
       <a class="wordmark" href="/zh/" aria-label="Orbi 首页">
         <img class="wordmark-mark" src="/logo-mark-on-dark.svg" width="28" height="28" alt="">
@@ -22,10 +22,10 @@
     </header>
   </div><main id="main-content">
 <div class="night"><nav class="breadcrumbs compare-hero shell" aria-label="面包屑"><a href="/zh/">首页</a><span aria-hidden="true"> › </span><a href="/zh/guides/">指南</a><span aria-hidden="true"> › </span><span aria-current="page" title="开源的自主编程 agent，从 Issue 无人值守做到发版">开源的自主编程 agent，从 Issue 无人值守做到发版</span></nav><section class="compare-hero shell" aria-labelledby="aca-title"><p class="eyebrow">自主编程 agent · 开源</p><h1 id="aca-title">开源的自主编程 agent，从 Issue 无人值守做到发版</h1>
-<p class="post-byline"><a href="/zh/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-09-29">2026-09-29</time> · <time class="post-updated" datetime="2026-12-20">更新于 2026-12-20</time></p><p class="hero-lede"><strong>Orbi 把一个改动从 GitHub Issue 做到合并；你要发版时，再打 tag 发布 Release。</strong>一句话说改动，Orbi 读代码起草 Issue。它写代码、开 PR，由另一个 AI 会话评审，CI 在最新基线上通过后合并，合并前不需要人工评审代码。</p><div class="cta-row"><a class="button button-signal" href="https://github.com/orbi-build/orbi?ref=seo-autonomous-coding-agent">自托管 Orbi ↗</a><a class="button button-ghost" href="/zh/cloud/?ref=seo-autonomous-coding-agent">用 Cloud 运行 →</a></div></section></div>
+<p class="post-byline"><a href="/zh/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-09-29">2026-09-29</time> · <time class="post-updated" datetime="2026-12-20">更新于 2026-12-20</time></p><p class="hero-lede"><strong>Orbi 把一个改动从 GitHub Issue 做到合并，再打 tag 发布 Release；发版可以自动跑，也可以等你点头。</strong>一句话说改动，Orbi 读代码起草 Issue。它写代码、开 PR，由另一个 AI 会话评审，CI 在最新基线上通过后合并，合并前不需要人工评审代码。</p><div class="cta-row"><a class="button button-signal" href="https://github.com/orbi-build/orbi?ref=seo-autonomous-coding-agent">自托管 Orbi ↗</a><a class="button button-ghost" href="/zh/cloud/?ref=seo-autonomous-coding-agent">用 Cloud 运行 →</a></div></section></div>
 <section class="compare-section shell">
 <p class="section-lede"><strong>自主编程 agent</strong> 是接过编程任务、在自己的环境里干活的 AI。你可以把它搁在一边不管，回来看结果，比如一个 pull request。</p>
-<p class="section-lede">Orbi 是一个开源的自主编程 agent。在 Orbi Cloud 的状态页点「写需求」，用一两句话说要改什么，Orbi 读代码写出 Issue，草稿好了就直接开工，只有缺信息时才来问你。GitHub 上已经有 Issue 的，给它打上 <code>ai-ready</code> 也行。Orbi 写代码、开 pull request（PR），并在另一个会话里评审。检查通过后，Orbi 合并 PR。什么时候发版由你决定，Orbi 只在你发起时打 tag 发布 Release。<a href="/zh/cloud/?ref=seo-autonomous-coding-agent">试用 14 天，不用绑卡</a>。</p>
+<p class="section-lede">Orbi 是一个开源的自主编程 agent。在 Orbi Cloud 的状态页点「写需求」，用一两句话说要改什么，Orbi 读代码写出 Issue，草稿好了就直接开工，只有缺信息时才来问你。GitHub 上已经有 Issue 的，给它打上 <code>ai-ready</code> 也行。Orbi 写代码、开 pull request（PR），并在另一个会话里评审。检查通过后，Orbi 合并 PR。发版也可以自动：把发版票提前放进版本的里程碑，这个版本的活全部合并后，Orbi 自己发布；也可以每次由你发起。<a href="/zh/cloud/?ref=seo-autonomous-coding-agent">试用 14 天，不用绑卡</a>。</p>
 </section>
 <section class="compare-section compare-section-tint" aria-labelledby="levels-title">
 <div class="shell">
@@ -34,7 +34,7 @@
 <li><strong>在编辑器里给建议。</strong>助手随你输入提示代码，接受哪些、怎么组装改动、什么时候提交评审，都由你挑。</li>
 <li><strong>交回一个分支或 PR。</strong>它干活时你可以走开。改动交回给你，由你评审、合并进项目。</li>
 <li><strong>自动合并。</strong>你的自动化测试和其它持续集成（CI）检查通过后，agent 自己合并评审过的改动。</li>
-<li><strong>打出带 tag 的 Release。</strong>发什么、什么时候发，由你定。agent 跑发版检查，按你选定的版本号打 tag，发布 Release。</li>
+<li><strong>打出带 tag 的 Release。</strong>版本号和范围由你定。agent 跑发版检查、打 tag、发布 Release，这个版本的活合并完自动发，或者由你发起。</li>
 </ol>
 <p class="section-lede">用 Devin 和 Copilot，由你合并，或者打开 GitHub auto-merge；用 Codex Cloud 和 Jules，由你合并；Cursor 和 OpenHands 的文档没写谁来合并。表里标「文档未写」的格子，指对应文档没写这一步。</p>
 <div class="compare-table-wrap" role="region" aria-labelledby="levels-title" tabindex="0">
@@ -187,7 +187,7 @@
 <li class="orbi-event-list-li">
 <span class="event-era">范围</span>
 <div><strong>它停在 PR、合并，还是发版？</strong>
-<p class="orbi-event-list-p">Orbi 在检查通过后合并评审过的 PR，你发起发版时打出带 tag 的 Release。</p>
+<p class="orbi-event-list-p">Orbi 在检查通过后合并评审过的 PR，并发布带 tag 的 Release：版本的活合并完自动发，或者等你发起。</p>
 </div>
 </li>
 <li class="orbi-event-list-li">
@@ -205,7 +205,7 @@
 <li class="orbi-event-list-li">
 <span class="event-era">部署</span>
 <div><strong>跑在哪里，用谁家的模型？</strong>
-<p class="orbi-event-list-p">可以自托管，接 OpenAI 兼容的服务商或 ChatGPT/Codex 登录；也可以用 Orbi Cloud，模型用量含在订阅里。</p>
+<p class="orbi-event-list-p">可以自托管，用 Pi 支持的任何模型；也可以用 Orbi Cloud，模型用量含在订阅里。</p>
 </div>
 </li>
 <li class="orbi-event-list-li">
@@ -220,13 +220,13 @@
 <div class="shell">
 <h2 class="orbi-compare-section-h2" id="aea-title">Orbi 是「自主 AI 软件工程师」吗？</h2>
 <p class="section-lede">对你交给它的工作，是的。问题和目标由你定，写在 Orbi Cloud 的需求里或 GitHub Issue 里，Orbi 负责从实现到合并。评审结论写在 Issue 楼里，你可以对着自己写的验收项看结果。</p>
-<p class="section-lede">发什么版也由你定。开一张发版票，写清版本和范围；开了发版确认的话，在 Orbi 的通知下回复 <code>/orbi milestone &lt;版本&gt;</code>，它替你开票。</p>
+<p class="section-lede">发版也可以不用你管：提前把发版票放进版本的里程碑，这个版本的活合并完，Orbi 自己发布。想每次自己批准，就等准备好了再开票，或者打开发版确认，在 Orbi 的通知下回复 <code>/orbi milestone &lt;版本&gt;</code>。</p>
 <p class="section-lede">已经在用 Claude Code 或 Cursor？用 <a href="https://github.com/orbi-build/orbi/blob/main/integrations/claude-plugin/README.md" rel="noopener">Orbi Claude Code 插件</a>，把手上的任务写成 <code>ai-ready</code> 的 Issue。</p>
 </div>
 </section>
 <section class="compare-section shell" aria-labelledby="run-title">
 <h2 class="orbi-compare-section-h2" id="run-title">自托管 Orbi，或者用 Orbi Cloud</h2>
-<p class="section-lede">想跑在自己的机器上，从 <a href="https://github.com/orbi-build/orbi?ref=seo-autonomous-coding-agent" rel="noopener">GitHub</a> 取 Python runner，代码按 AGPL-3.0 开源。可以接任何 OpenAI 兼容 API，比如 DeepSeek，也可以用 ChatGPT/Codex 订阅登录，两种都在 <a href="https://docs.orbi.build/providers" rel="noopener">provider 文档</a>里。</p>
+<p class="section-lede">想跑在自己的机器上，从 <a href="https://github.com/orbi-build/orbi?ref=seo-autonomous-coding-agent" rel="noopener">GitHub</a> 取 Python runner，代码按 AGPL-3.0 开源。Orbi 跑在 Pi 上，Pi 支持的模型都能用：DeepSeek、Gemini、OpenRouter 这类托管 API，ChatGPT/Codex 订阅登录，或者本地模型，接法见 <a href="https://docs.orbi.build/providers" rel="noopener">provider 文档</a>。</p>
 <p class="section-lede">用 Orbi Cloud，GitHub 登录后接入仓库。Cloud 给每个接入的仓库单开一个 Unix 用户。Solo 和 Pro 套餐都含每月 token 额度，用完暂停新交付，不产生超额费用。<a href="/zh/cloud/?ref=seo-autonomous-coding-agent">试用 14 天，不用绑卡</a>。</p>
 </section>
 <section class="compare-section compare-section-tint" aria-labelledby="cost-title">
@@ -241,20 +241,20 @@
       <div class="faq-list">
         <details class="faq-item" open><summary><span>01</span>什么是自主编程 agent？</summary><div class="faq-answer"><p class="orbi-faq-answer-p">你交给它一个编程任务。它在自己的环境里无人值守地干活，交回一个结果，比如一个分支或一个 pull request。</p></div></details>
         <details class="faq-item"><summary><span>02</span>自主编程 agent 是真的吗？</summary><div class="faq-answer"><p class="orbi-faq-answer-p">真的。你可以跟着 <a href="https://github.com/orbi-build/orbi/issues/2123" rel="noopener">Issue #2123</a>、<a href="https://github.com/orbi-build/orbi/pull/2124" rel="noopener">PR #2124</a> 一路看到 <a href="https://github.com/orbi-build/orbi/releases/tag/v0.7.38" rel="noopener">v0.7.38</a>。代码是 Orbi 写的，评审是它自己做的，合并时 PR 上没有人工评审。</p></div></details>
-        <details class="faq-item"><summary><span>03</span>哪个自主编程 agent 最好？</summary><div class="faq-answer"><p class="orbi-faq-answer-p">看你希望它停在哪一步。想每个改动都自己评审、自己合并，就选交回分支或 PR 的 agent。希望检查通过后由它合并、由你决定发版时打出带 tag 的 Release，就选 Orbi。</p></div></details>
+        <details class="faq-item"><summary><span>03</span>哪个自主编程 agent 最好？</summary><div class="faq-answer"><p class="orbi-faq-answer-p">看你希望它停在哪一步。想每个改动都自己评审、自己合并，就选交回分支或 PR 的 agent。希望检查通过后由它合并，并自动或按你的安排发布带 tag 的 Release，就选 Orbi。</p></div></details>
         <details class="faq-item"><summary><span>04</span>ChatGPT 是自主编程 agent 吗？</summary><div class="faq-answer"><p class="orbi-faq-answer-p">日常聊天里，ChatGPT 在对话中回答你。OpenAI 的 <a href="https://developers.openai.com/codex/cloud" rel="noopener">Codex Cloud</a> 在云端跑编程任务，把改动交回给你，由你评审后提交或开成 PR。</p></div></details>
-        <details class="faq-item"><summary><span>05</span>真的无人值守吗？</summary><div class="faq-answer"><p class="orbi-faq-answer-p">检查通过时，从 Issue 到合并是无人值守的；发版由你发起。PR 评审五轮后仍没拿到批准，或者某项 CI 检查没过，Orbi 都会停下等你。</p></div></details>
-        <details class="faq-item"><summary><span>06</span>它用什么模型？</summary><div class="faq-answer"><p class="orbi-faq-answer-p">自托管的 Orbi 可以接任何 OpenAI 兼容 API，包括 DeepSeek，也可以用 ChatGPT/Codex 订阅登录。</p></div></details>
+        <details class="faq-item"><summary><span>05</span>真的无人值守吗？</summary><div class="faq-answer"><p class="orbi-faq-answer-p">检查通过时，从 Issue 到合并是无人值守的；版本的里程碑里放好发版票，发版也不用人管。PR 评审五轮后仍没拿到批准，或者某项 CI 检查没过，Orbi 都会停下等你。</p></div></details>
+        <details class="faq-item"><summary><span>06</span>它用什么模型？</summary><div class="faq-answer"><p class="orbi-faq-answer-p">Orbi 跑在 Pi 上，自托管时 Pi 支持的模型都能用，包括 DeepSeek、Gemini、OpenRouter、ChatGPT/Codex 订阅登录和本地模型。Orbi Cloud 的模型用量含在订阅里。</p></div></details>
         <details class="faq-item"><summary><span>07</span>花多少钱？</summary><div class="faq-answer"><p class="orbi-faq-answer-p">自托管 Orbi 免费，模型费用付给你的模型服务商。Orbi Cloud 的月度订阅里含 token，额度用完就暂停新的交付。每次交付的实测成本见<a href="/zh/cost/">成本页</a>。</p></div></details>
         <details class="faq-item"><summary><span>08</span>和 Devin 比怎么样？</summary><div class="faq-answer"><p class="orbi-faq-answer-p">用 <a href="/zh/compare/devin/">Devin</a>，你可以在 Devin Review 里合并 PR，或者打开 GitHub 的 auto-merge。Orbi 在 CI 于最新基线上通过后合并评审过的 PR，还能发布带 tag 的 Release。</p></div></details>
-        <details class="faq-item"><summary><span>09</span>流程的终点在哪？</summary><div class="faq-answer"><p class="orbi-faq-answer-p">编程任务到 PR 合并为止。你发起发版时，Orbi 发布带 tag 的 GitHub Release。从 Issue 到发版共六步，见 <a href="/zh/guides/issue-to-release/">Issue 到发版指南</a>。</p></div></details>
-        <details class="faq-item"><summary><span>10</span>Orbi 是「自主 AI 软件工程师」吗？</summary><div class="faq-answer"><p class="orbi-faq-answer-p">是的，从 Issue 到合并。发版由你发起，评审结论发在 Issue 楼里。</p></div></details>
+        <details class="faq-item"><summary><span>09</span>流程的终点在哪？</summary><div class="faq-answer"><p class="orbi-faq-answer-p">编程任务到 PR 合并为止。发版以带 tag 的 GitHub Release 结束，可以自动发，也可以由你发起。从 Issue 到发版共六步，见 <a href="/zh/guides/issue-to-release/">Issue 到发版指南</a>。</p></div></details>
+        <details class="faq-item"><summary><span>10</span>Orbi 是「自主 AI 软件工程师」吗？</summary><div class="faq-answer"><p class="orbi-faq-answer-p">是的，从 Issue 到合并。让它自动发版的话，发版也由它完成；评审结论发在 Issue 楼里。</p></div></details>
       </div>
     </div>
   </section>
 <section class="closing shell" aria-labelledby="start-title">
 <h2 class="orbi-closing-h2" id="start-title">和 Orbi 一起交第一张 GitHub Issue</h2>
-<p>接入一个仓库，用一句话说清一个能复现的 bug：发生了什么、你预期什么、相关的场景应该怎样。Orbi 读代码写出 Issue 并开工。Orbi 写修复，另一个会话评审，CI 通过后合并，评审结论发在 Issue 楼里。想发版时，开一张发版票，写清版本和范围。</p>
+<p>接入一个仓库，用一句话说清一个能复现的 bug：发生了什么、你预期什么、相关的场景应该怎样。Orbi 读代码写出 Issue 并开工。Orbi 写修复，另一个会话评审，CI 通过后合并，评审结论发在 Issue 楼里。要发版，把发版票放进版本的里程碑，这批活合并完 Orbi 自己发；想手动控制，就在想发的时候再开票。</p>
 <div class="cta-row">
 <a class="button button-dark" href="https://github.com/orbi-build/orbi?ref=seo-autonomous-coding-agent">自托管 Orbi ↗</a>
 <a class="text-link" href="/zh/cloud/?ref=seo-autonomous-coding-agent">试用 14 天，不用绑卡 →</a>
