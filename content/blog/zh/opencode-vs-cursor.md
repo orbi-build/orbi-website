@@ -1,32 +1,33 @@
 ---
 title: OpenCode vs Cursor：命令行、价格与无人值守运行
 date: 2026-11-16
-summary: OpenCode 和 Cursor 在无头命令行运行、凭据、价格上的对照，附真实命令输出，以及两家 GitHub App 在公开仓库开出的 PR 数量。
+updated: 2026-12-21
+summary: OpenCode 和 Cursor 在无头命令行运行、凭据、价格上的对照，附真实命令输出（Cursor 仅测未登录状态，登录后行为引自文档），以及两家 GitHub App 在公开仓库开出的 PR 数量。
 lang: zh
 author: Larry 🍀 Orbi
 image: /img/blog-opencode-vs-cursor-card.png
 mirror: opencode-vs-cursor
 ---
 
-OpenCode vs Cursor 这个选择，一边是开源的终端编程 agent，一边是订阅制产品。[OpenCode 由 anomalyco 开源，采用 MIT 许可](https://github.com/anomalyco/opencode)（仓库原先在 `sst/opencode`），[模型由你自己接](https://opencode.ai/docs/providers/)；[Cursor 是订阅制产品](https://cursor.com/help/account-and-billing/pricing)，有 AI 编辑器、[云端 agent](https://cursor.com/docs/cloud-agent) 和[叫 `agent` 的命令行](https://cursor.com/docs/cli/overview)。这篇写给要把任务放进脚本、cron 或 CI 无人值守执行的开发者和团队负责人，关注的是无头运行（不开交互界面，直接在脚本里跑）。下面有两个命令行在密钥缺失或写错时的输出和退出码，有 OpenCode 跑四个小任务的结果，有两家截至 2026 年 11 月 16 日的价格，还有两家 GitHub App 在公开仓库开出的 PR（pull request，合并请求）数量。凭据是先遇到的区别：OpenCode 没有密钥也用免费模型跑了，Cursor 则停了下来。测试机器上没有 Cursor 账号，我没有注册，也没有付费，所以没有做登录后的 Cursor 运行；下文登录后的行为都引自 Cursor 文档。
+OpenCode vs Cursor 这个选择，一边是开源的终端编程 agent，一边是订阅制产品。[OpenCode 由 anomalyco 开源，采用 MIT 许可](https://github.com/anomalyco/opencode)（仓库原先在 `sst/opencode`），[模型由你自己接](https://opencode.ai/docs/providers/)；[Cursor 是订阅制产品](https://cursor.com/help/account-and-billing/pricing)，有 AI 编辑器、[云端 agent](https://cursor.com/docs/cloud-agent) 和[叫 `agent` 的命令行](https://cursor.com/docs/cli/overview)。这篇写给要把任务放进脚本、cron 或 CI 无人值守执行的开发者和团队负责人，关注的是无头运行（不开交互界面，直接在脚本里跑）。下面有两个命令行在密钥缺失或写错时的输出和退出码，有 OpenCode 跑四个小任务的结果，有两家截至 2026 年 11 月 16 日的价格，还有两家 GitHub App 在公开仓库开出的 PR（pull request，合并请求）数量。凭据是先遇到的区别：OpenCode 没有密钥也用免费模型跑了，Cursor 则停了下来。测试机器上没有 Cursor 账号，我没有注册，也没有付费，所以没有做登录后的 Cursor 运行；下文登录后的行为都引自 Cursor 文档。测试之后有一处改名要说明：Cursor 在 2026 年 11 月 30 日的[公告](https://forum.cursor.com/t/cursor-is-now-grok-build/179623)里把编辑器改名为 Grok Build 桌面应用，原 Grok Build 终端工具改为配套产品；公告说调用 `agent` 的命令行与 API 自动化照旧可用，文中 cursor.com 文档链接现已跳转到 docs.grok.com（2026-12-21 核实）。
 
-我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 用另一个开源终端 agent Pi，把 GitHub Issue 推进到实现、独立评审和合并。它与 Cursor 的云端 agent 部分存在竞争关系，读「Orbi 能接哪部分工作」一节时，请把这层关系算进去。
+我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 用另一个开源终端 agent Pi，把 GitHub Issue 推进到实现、独立评审和合并。它与 Cursor 的云端 agent 部分存在竞争关系，读「Orbi 能接哪部分工作」一节时，请把这层关系算进去。想把任务交出去、拿回一个已合并的 PR，可以[在自己的仓库上试用 Orbi Cloud：14 天，不用绑卡](/zh/cloud/?ref=blog-oc-vs-cursor)。
 
 ## OpenCode 和 Cursor 的区别一览
 
-这张 OpenCode 和 Cursor 对比表里，Cursor 一栏的能力来自它的文档，我没有登录实测。Free/Plus 的价格说的是套餐，我没有验证这两档能否使用 CLI。
+第一列的 Orbi 是我的产品。Cursor 一栏的能力来自它的文档，我没有登录实测。Free/Plus 的价格说的是套餐，我没有验证这两档能否使用 CLI。
 
-| | OpenCode | Cursor |
-|---|---|---|
-| 是什么 | [终端编程 agent](https://opencode.ai/docs/cli/) | [编辑器、云端 agent](https://cursor.com/docs/cloud-agent)、[CLI](https://cursor.com/docs/cli/overview) |
-| 许可 / 源码 | [MIT，开源](https://github.com/anomalyco/opencode) | [订阅制产品](https://cursor.com/help/account-and-billing/pricing) |
-| agent 在哪运行 | [自己的机器](https://opencode.ai/docs/cli/)或 [CI runner](https://opencode.ai/v1/docs/github/) | 编辑器和 CLI 在自己的机器上；[请求经过 Cursor](https://cursor.com/help/models-and-usage/api-keys)，[CLI 需要访问它的 API](https://cursor.com/docs/cli/github-actions)；[云端 agent 在 Cursor 云端运行](https://cursor.com/docs/cloud-agent) |
-| 模型 | [自己接入的 provider](https://opencode.ai/docs/providers/)、[免费模型](https://opencode.ai/docs/console/models/)，可选 [Go](https://opencode.ai/docs/console/go/)/[Console](https://opencode.ai/docs/console/) | [套餐包含 Grok、Composer；Premium 起可用第三方模型，按 API 标价计费](https://cursor.com/help/account-and-billing/pricing)；[可在编辑器设置中填自己的密钥](https://cursor.com/help/models-and-usage/api-keys) |
-| 无头运行命令 | [`opencode run "..."`](https://opencode.ai/docs/cli/) | [`agent -p "..."`](https://cursor.com/docs/cli/headless) |
-| 脚本用的凭据 | [provider 密钥](https://opencode.ai/docs/providers/)，如 `DEEPSEEK_API_KEY`；我的测试里免费模型不需要密钥 | [`CURSOR_API_KEY`](https://cursor.com/docs/cli/reference/authentication) |
-| 没有凭据时 | 用免费模型，退出码 0：[我的测试](#凭据缺失或错误时会发生什么) | `Authentication required`，退出码 1：[我的测试](#凭据缺失或错误时会发生什么) |
-| 最低费用的运行方式 | [$0 免费模型](https://opencode.ai/docs/console/models/)，或[自备密钥，向 provider 付费](https://opencode.ai/docs/providers/)；可选 [Go，每月 $10](https://opencode.ai/docs/console/go/) | [Free $0，用量有限；Plus 每月 $8；云端 agent 和第三方模型从每月 $30 的 Premium 开始](https://cursor.com/help/account-and-billing/pricing)；哪几档能用 CLI 我没有验证 |
-| GitHub 入口 | [`/opencode` 或 `/oc`，在自己的 Actions runner 上运行；仅见于 V1 文档](https://opencode.ai/v1/docs/github/) | [在 PR 或 Issue 上写 `@cursor` 启动云端 agent](https://cursor.com/docs/cloud-agent) |
+| | **Orbi** | OpenCode | Cursor |
+|---|---|---|---|
+| 是什么 | **交付 agent：GitHub Issue 进、经过评审的合并出**（[文档](https://docs.orbi.build)） | [终端编程 agent](https://opencode.ai/docs/cli/) | [编辑器、云端 agent](https://cursor.com/docs/cloud-agent)、[CLI](https://cursor.com/docs/cli/overview) |
+| 许可 / 源码 | **AGPL-3.0 开源，或 Sustainable Use License**（[仓库](https://github.com/orbi-build/orbi)） | [MIT，开源](https://github.com/anomalyco/opencode) | [订阅制产品](https://cursor.com/help/account-and-billing/pricing) |
+| agent 在哪运行 | **自己的机器和 Git worktree；[Orbi Cloud](/cloud/?ref=blog-oc-vs-cursor) 托管运行环境** | [自己的机器](https://opencode.ai/docs/cli/)或 [CI runner](https://opencode.ai/v1/docs/github/) | 编辑器和 CLI 在自己的机器上；[请求经过 Cursor](https://cursor.com/help/models-and-usage/api-keys)，[CLI 需要访问它的 API](https://cursor.com/docs/cli/github-actions)；[云端 agent 在 Cursor 云端运行](https://cursor.com/docs/cloud-agent) |
+| 模型 | **Pi 接入的 provider、任意端点（自备密钥）；Orbi Cloud 包含模型用量** | [自己接入的 provider](https://opencode.ai/docs/providers/)、[免费模型](https://opencode.ai/docs/console/models/)，可选 [Go](https://opencode.ai/docs/console/go/)/[Console](https://opencode.ai/docs/console/) | [套餐包含 Grok、Composer；Premium 起可用第三方模型，按 API 标价计费](https://cursor.com/help/account-and-billing/pricing)；[可在编辑器设置中填自己的密钥](https://cursor.com/help/models-and-usage/api-keys) |
+| 无头运行命令 | **从 GitHub Issue 无人值守运行；引擎是 [Pi](/zh/blog/pi-coding-agent-vs-opencode/)** | [`opencode run "..."`](https://opencode.ai/docs/cli/) | [`agent -p "..."`](https://cursor.com/docs/cli/headless) |
+| 脚本用的凭据 | **自己部署时用自备 provider 密钥、任意端点；Orbi Cloud 包含用量** | [provider 密钥](https://opencode.ai/docs/providers/)，如 `DEEPSEEK_API_KEY`；我的测试里免费模型不需要密钥 | [`CURSOR_API_KEY`](https://cursor.com/docs/cli/reference/authentication) |
+| 没有凭据时 | **Orbi Cloud 套餐包含模型用量** | 用免费模型，退出码 0：[我的测试](#凭据缺失或错误时会发生什么) | `Authentication required`，退出码 1：[我的测试](#凭据缺失或错误时会发生什么) |
+| 最低费用的运行方式 | **自己部署免费、自备模型密钥；[Cloud Solo](/cloud/?ref=blog-oc-vs-cursor) 每月 US$29、创始会员每月 US$14.50** | [$0 免费模型](https://opencode.ai/docs/console/models/)，或[自备密钥，向 provider 付费](https://opencode.ai/docs/providers/)；可选 [Go，每月 $10](https://opencode.ai/docs/console/go/) | [Free $0，用量有限；Plus 每月 $8；云端 agent 和第三方模型从每月 $30 的 Premium 开始](https://cursor.com/help/account-and-billing/pricing)；哪几档能用 CLI 我没有验证 |
+| GitHub 入口 | **一句话说清要改什么，或把 Issue 打上 `ai-ready` 交给它** | [`/opencode` 或 `/oc`，在自己的 Actions runner 上运行；仅见于 V1 文档](https://opencode.ai/v1/docs/github/) | [在 PR 或 Issue 上写 `@cursor` 启动云端 agent；Slack 和 Linear 用 `@Build`，GitHub 按文档仍用 `@cursor`](https://cursor.com/docs/cloud-agent) |
 
 用 OpenCode，模型和机器由你自己准备。用 Cursor，你买的是套餐，云端 agent 的机器也包含在内。
 
@@ -203,17 +204,22 @@ gh api -X GET search/issues \
 
 ## OpenCode 和 Cursor 哪个好用，我按这几条选
 
+- **Orbi，如果你要的是一张 Issue 走到经过评审的合并：你用一句话说清要改什么，Orbi 读代码起草 GitHub Issue，在自己的工作副本里实现，没写过这段代码的会话评审改动、把问题打回修复，评审通过且 CI 在包含最新基线的提交上全绿才合并。[试用 Orbi Cloud：14 天，不用绑卡](/zh/cloud/?ref=blog-oc-vs-cursor)。**
 - 要带补全功能、按订阅付费的[编辑器](https://cursor.com/help/account-and-billing/pricing)，选 Cursor。我没有上手比较过编辑器。
 - 要自己选 [provider](https://opencode.ai/docs/providers/)、在自己的[机器或 CI runner](https://opencode.ai/v1/docs/github/) 上跑，或者[读源码](https://github.com/anomalyco/opencode)，选 OpenCode。
 - 要无人值守地跑 Cursor，提供 [`CURSOR_API_KEY`](https://cursor.com/docs/cli/reference/authentication)，并确保[能访问 Cursor 的 API](https://cursor.com/docs/cli/github-actions)。[云端 agent 和第三方模型从 Premium 开始提供](https://cursor.com/help/account-and-billing/pricing)。
 - 要无人值守地跑 OpenCode，用 `-m` 固定模型，设置 `OPENCODE_DISABLE_FREE_MODELS=1`，加权限规则，再自己验证结果。
-- 买席位前，我会在自己仓库的副本上，让两者用一周处理同样的真实任务票，再统计合并了哪些。
+- 买席位前，我会在自己仓库的副本上，让 OpenCode 和 Cursor 用同一批真实 GitHub Issue 各跑一周，再统计合并了哪些。
+
+无人值守的运行，核对结果的事留给了你自己。Orbi 把这个闭环接过去：没写过这段代码的会话评审改动、把问题打回修复，评审通过且 CI 在包含最新基线的提交上全绿才合并。[试用 Orbi Cloud：14 天，不用绑卡](/zh/cloud/?ref=blog-oc-vs-cursor)。
 
 ## Orbi 能接哪部分工作
 
-Orbi 不评审也不合并 OpenCode 或 Cursor 开出的 PR。它从打了 `ai-ready` 标签的 GitHub Issue 开始：先实现，再由独立会话评审，修复发现的问题，评审通过且 CI 全绿后合并。需要人工批准时，它会停下来。发版由人发起。
+Orbi 不评审也不合并 OpenCode 或 Cursor 开出的 PR。它从 GitHub Issue 开始：先实现，再由独立会话评审，修复发现的问题，评审通过且 CI 全绿后合并。需要人工批准时，它会停下来。发版由人发起。
 
-Orbi 没有编辑器，也没有终端聊天，唯一的任务入口是 GitHub Issue。它的引擎是 [Pi，和 OpenCode 一样是开源终端 agent](/zh/blog/pi-coding-agent-vs-opencode/)。[Orbi 对比 Cursor](/zh/compare/cursor/) 写了交接方式。想在编辑器或终端里和 agent 一起写代码，就不用考虑 Orbi。
+Orbi 没有编辑器，也没有终端聊天，任务都落到 GitHub Issue 上。它的引擎是 [Pi，和 OpenCode 一样是开源终端 agent](/zh/blog/pi-coding-agent-vs-opencode/)。[Orbi 对比 Cursor](/zh/compare/cursor/) 写了交接方式。Orbi 覆盖的是交付线：GitHub Issue 进、经过评审的合并出；想在编辑器或终端里和 agent 边聊边写，还是用 Cursor 或 OpenCode。
+
+两种开工方式，后面的步骤一样：你用一句话说清要改什么，Orbi 读代码起草 GitHub Issue——已有 Issue 的，打上 `ai-ready` 标签交给 Orbi 也行；Orbi 在自己的工作副本里实现，没写过这段代码的会话评审、把发现的问题打回修复，评审通过且 CI 在包含最新基线的提交上全绿才合并。Orbi Cloud 把这条交付线跑在托管环境上：Solo 每月 US$29，含每月 400M 模型 tokens，创始会员五折 US$14.50（终身），试用不用绑卡。[试用 Orbi Cloud：14 天，不用绑卡 →](/zh/cloud/?ref=blog-oc-vs-cursor)
 
 ## 相关
 

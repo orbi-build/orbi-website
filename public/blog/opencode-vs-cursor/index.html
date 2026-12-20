@@ -17,7 +17,7 @@
   <meta property="og:image" content="https://orbi.build/img/blog-opencode-vs-cursor-card.png">
   <meta property="og:image:alt" content="OpenCode vs Cursor: CLI, pricing and unattended runs">
   <meta property="article:published_time" content="2026-11-16">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"OpenCode vs Cursor: CLI, pricing and unattended runs","datePublished":"2026-11-16","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/blog/opencode-vs-cursor/","image":"https://orbi.build/img/blog-opencode-vs-cursor-card.png","inLanguage":"en","description":"OpenCode and Cursor compared on headless CLI runs, credentials and prices, with real command output and counts of the public PRs their GitHub Apps opened.","url":"https://orbi.build/blog/opencode-vs-cursor/"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"OpenCode vs Cursor: CLI, pricing and unattended runs","datePublished":"2026-11-16","dateModified":"2026-12-21","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/blog/opencode-vs-cursor/","image":"https://orbi.build/img/blog-opencode-vs-cursor-card.png","inLanguage":"en","description":"OpenCode and Cursor compared on headless CLI runs, credentials and prices, with real command output and counts of the public PRs their GitHub Apps opened.","url":"https://orbi.build/blog/opencode-vs-cursor/"}</script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#06151b">
 
@@ -158,7 +158,7 @@
         <section class="post-hero" aria-labelledby="post-title">
           <p class="eyebrow">Blog</p>
           <h1 id="post-title">OpenCode vs Cursor: CLI, pricing and unattended runs</h1>
-          <p class="post-byline"><a href="/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-11-16">2026-11-16</time></p>
+          <p class="post-byline"><a href="/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-11-16">2026-11-16</time> · <time class="post-updated" datetime="2026-12-21">Updated 21 Dec 2026</time></p>
 
           <p class="hero-lede">OpenCode and Cursor compared on headless CLI runs, credentials and prices, with real command output and counts of the public PRs their GitHub Apps opened.</p>
         </section>
@@ -203,62 +203,72 @@
           <li><a class="post-toc-link" href="#related">Related</a></li>
           </ol>
         </details>
-<p>OpenCode vs Cursor is a choice between an open-source terminal agent and a subscription product. <a href="https://github.com/anomalyco/opencode">OpenCode is an MIT-licensed terminal coding agent from anomalyco</a> (the repository formerly at <code class="post-code--single">sst/opencode</code>) that uses <a href="https://opencode.ai/docs/providers/">whichever model provider you connect</a>. <a href="https://cursor.com/help/account-and-billing/pricing">Cursor is a subscription product</a> with an AI editor, <a href="https://cursor.com/docs/cloud-agent">cloud agents</a> and a <a href="https://cursor.com/docs/cli/overview">terminal CLI called <code class="post-code--single">agent</code></a>. This post is for developers and team leads who want to run either one unattended in scripts, cron or CI. Below are each CLI&#39;s output and exit codes when the key is missing or wrong, OpenCode&#39;s results on four small tasks, both price lists as of 16 November 2026, and counts of the pull requests (PRs) the two GitHub Apps opened in public repositories. Credentials are the first difference: OpenCode ran on a free model without a key; Cursor stopped. I have no Cursor account on the test machine and did not create or pay for one, so I made no logged-in Cursor run; authenticated behaviour below comes from Cursor&#39;s docs.</p>
-<p>I&#39;m Larry 🍀 Orbi, the creator of Orbi. Orbi takes GitHub Issues through implementation, separate review and merge using Pi, another open-source terminal agent; it overlaps with Cursor&#39;s cloud-agent half, so read the section on where Orbi fits with that in mind.</p><aside class="post-cta-inline"><span>Orbi takes your Issues all the way to a release.</span><a class="button button-signal" data-cta="post-inline-start" href="/cloud/login">Try Orbi Cloud free →</a></aside>
+<p>OpenCode vs Cursor is a choice between an open-source terminal agent and a subscription product. <a href="https://github.com/anomalyco/opencode">OpenCode is an MIT-licensed terminal coding agent from anomalyco</a> (the repository formerly at <code class="post-code--single">sst/opencode</code>) that uses <a href="https://opencode.ai/docs/providers/">whichever model provider you connect</a>. <a href="https://cursor.com/help/account-and-billing/pricing">Cursor is a subscription product</a> with an AI editor, <a href="https://cursor.com/docs/cloud-agent">cloud agents</a> and a <a href="https://cursor.com/docs/cli/overview">terminal CLI called <code class="post-code--single">agent</code></a>. This post is for developers and team leads who want to run either one unattended in scripts, cron or CI. Below are each CLI&#39;s output and exit codes when the key is missing or wrong, OpenCode&#39;s results on four small tasks, both price lists as of 16 November 2026, and counts of the pull requests (PRs) the two GitHub Apps opened in public repositories. Credentials are the first difference: OpenCode ran on a free model without a key; Cursor stopped. I have no Cursor account on the test machine and did not create or pay for one, so I made no logged-in Cursor run; authenticated behaviour below comes from Cursor&#39;s docs. One naming update since the test: on 30 November 2026 Cursor <a href="https://forum.cursor.com/t/cursor-is-now-grok-build/179623">announced</a> that the editor becomes the Grok Build desktop app and the Grok Build TUI its companion terminal product; the announcement says command-line and API automations that call <code class="post-code--single">agent</code> keep working as written, and the cursor.com docs URLs linked here now redirect to docs.grok.com (checked 2026-12-21).</p>
+<p>I&#39;m Larry 🍀 Orbi, the creator of Orbi. Orbi takes GitHub Issues through implementation, separate review and merge using Pi, another open-source terminal agent; it overlaps with Cursor&#39;s cloud-agent half, so read the section on where Orbi fits with that in mind. If you want to hand a task over and get a merged pull request back, <a href="/cloud/?ref=blog-oc-vs-cursor">try Orbi Cloud on your own repository: 14 days, no card</a>.</p><aside class="post-cta-inline"><span>Orbi takes your Issues all the way to a release.</span><a class="button button-signal" data-cta="post-inline-start" href="/cloud/login">Try Orbi Cloud free →</a></aside>
 <h2 id="opencode-vs-cursor-at-a-glance">OpenCode vs Cursor at a glance</h2>
-<p>Cursor&#39;s docs say it has the capabilities in its column; I did not test them signed in.</p>
+<p>The first-column Orbi is my product. Cursor&#39;s docs say it has the capabilities in its column; I did not test them signed in.</p>
 <p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
 <thead>
 <tr>
 <th scope="col"></th>
+<th scope="col"><strong>Orbi</strong></th>
 <th scope="col">OpenCode</th>
 <th scope="col">Cursor</th>
 </tr>
 </thead>
 <tbody><tr>
 <th scope="row">What it is</th>
+<td><strong>Delivery agent: a GitHub Issue in, a reviewed merge out</strong> (<a href="https://docs.orbi.build">docs</a>)</td>
 <td><a href="https://opencode.ai/docs/cli/">Terminal coding agent</a></td>
 <td><a href="https://cursor.com/docs/cloud-agent">Editor, cloud agents</a>, <a href="https://cursor.com/docs/cli/overview">CLI</a></td>
 </tr>
 <tr>
 <th scope="row">Licence / source</th>
+<td><strong>AGPL-3.0, open source, or Sustainable Use License</strong> (<a href="https://github.com/orbi-build/orbi">repository</a>)</td>
 <td><a href="https://github.com/anomalyco/opencode">MIT, open source</a></td>
 <td><a href="https://cursor.com/help/account-and-billing/pricing">Subscription product</a></td>
 </tr>
 <tr>
 <th scope="row">Where the agent runs</th>
+<td><strong>Your machine and Git worktree; <a href="/cloud/?ref=blog-oc-vs-cursor">Orbi Cloud</a> hosts the runner</strong></td>
 <td><a href="https://opencode.ai/docs/cli/">Your machine</a> or <a href="https://opencode.ai/v1/docs/github/">CI runner</a></td>
 <td>Editor/CLI on your machine; <a href="https://cursor.com/help/models-and-usage/api-keys">requests through Cursor</a>, <a href="https://cursor.com/docs/cli/github-actions">CLI needs its API</a>; <a href="https://cursor.com/docs/cloud-agent">cloud agents in Cursor&#39;s cloud</a></td>
 </tr>
 <tr>
 <th scope="row">Models</th>
+<td><strong>Pi&#39;s connected providers, any endpoint (BYOK); Orbi Cloud includes model usage</strong></td>
 <td><a href="https://opencode.ai/docs/providers/">Connected providers</a>, <a href="https://opencode.ai/docs/console/models/">free models</a>, optional <a href="https://opencode.ai/docs/console/go/">Go</a>/<a href="https://opencode.ai/docs/console/">Console</a></td>
 <td><a href="https://cursor.com/help/account-and-billing/pricing">Grok, Composer in plan; third-party models from Premium at API list price</a>; <a href="https://cursor.com/help/models-and-usage/api-keys">own keys in editor settings</a></td>
 </tr>
 <tr>
 <th scope="row">Headless command</th>
+<td><strong>Runs unattended from a GitHub Issue; engine is <a href="/blog/pi-coding-agent-vs-opencode/">Pi</a></strong></td>
 <td><a href="https://opencode.ai/docs/cli/"><code class="post-code--spaced">opencode run &quot;...&quot;</code></a></td>
 <td><a href="https://cursor.com/docs/cli/headless"><code class="post-code--spaced">agent -p &quot;...&quot;</code></a></td>
 </tr>
 <tr>
 <th scope="row">Credential for scripts</th>
+<td><strong>Your provider key when self-hosting, any endpoint; Orbi Cloud includes usage</strong></td>
 <td><a href="https://opencode.ai/docs/providers/">Provider key</a>, e.g. <code class="post-code--single">DEEPSEEK_API_KEY</code>; free models need none in my test</td>
 <td><a href="https://cursor.com/docs/cli/reference/authentication"><code class="post-code--single">CURSOR_API_KEY</code></a></td>
 </tr>
 <tr>
 <th scope="row">With no credential</th>
+<td><strong>Orbi Cloud includes model usage in the plan</strong></td>
 <td>Free model, exit 0: <a href="#what-happens-when-the-credential-is-missing-or-wrong">my test</a></td>
 <td><code class="post-code--spaced">Authentication required</code>, exit 1: <a href="#what-happens-when-the-credential-is-missing-or-wrong">my test</a></td>
 </tr>
 <tr>
 <th scope="row">Cheapest way to run it</th>
+<td><strong>Self-hosted is free with your own model key; <a href="/cloud/?ref=blog-oc-vs-cursor">Cloud Solo</a> US$29/month, founding members US$14.50/month</strong></td>
 <td><a href="https://opencode.ai/docs/console/models/">$0 free models</a> or <a href="https://opencode.ai/docs/providers/">own key, provider bill</a>; <a href="https://opencode.ai/docs/console/go/">Go $10/month optional</a></td>
 <td><a href="https://cursor.com/help/account-and-billing/pricing">Free $0 limited; Plus $8/month; cloud agents and third-party models from Premium $30/month</a>; which plans include the CLI is not verified</td>
 </tr>
 <tr>
 <th scope="row">GitHub entry point</th>
+<td><strong>Describe the change in a sentence, or hand it an Issue labelled <code class="post-code--single">ai-ready</code></strong></td>
 <td><a href="https://opencode.ai/v1/docs/github/"><code class="post-code--single">/opencode</code> or <code class="post-code--single">/oc</code>, your Actions runner; V1 docs only</a></td>
-<td><a href="https://cursor.com/docs/cloud-agent"><code class="post-code--single">@cursor</code> on a PR or issue starts a cloud agent</a></td>
+<td><a href="https://cursor.com/docs/cloud-agent"><code class="post-code--single">@cursor</code> on a PR or issue starts a cloud agent; Slack and Linear use <code class="post-code--single">@Build</code>, GitHub stays <code class="post-code--single">@cursor</code> per the docs</a></td>
 </tr>
 </tbody></table></div>
 <p>With OpenCode you bring the model and machine. With Cursor you buy the plan, including the machine for cloud agents. I could not verify whether the Free or Plus plan includes CLI access.</p>
@@ -614,15 +624,18 @@ opencode run --standalone -m deepseek/deepseek-flash &quot;your prompt&quot;
 <p>Replace <code class="post-code--single">OWNER/REPO</code>, the App slug (<code class="post-code--single">cursor</code> or <code class="post-code--single">opencode-agent</code>) and dates; drop <code class="post-code--single">is:merged</code> for the total. <code class="post-code--single">author:app/cursor</code> is how GitHub search names PRs whose author is <code class="post-code--single">cursor[bot]</code>. Keep <code class="post-code--spaced">-X GET</code>: <a href="https://cli.github.com/manual/gh_api">with <code class="post-code--single">-f</code> alone, <code class="post-code--spaced">gh api</code> switches to POST</a>. It needs GitHub CLI logged in. My tests returned 17 merged PRs in a repository with matches; no matches printed 0 and exited 0. A nonexistent repository or App produced <code class="post-code--spaced">gh: Validation Failed (HTTP 422)</code> and exit 1. The search API allows 30 requests a minute. The <a href="/blog/devin-vs-cursor/#count-it-yourself">fuller script</a> counts the other states too.</p>
 <h2 id="which-one-to-choose-and-what-i-d-check-first">Which one to choose, and what I&#39;d check first</h2>
 <ul>
+<li><strong>Orbi, if the job is an Issue that should reach a reviewed merge: describe the change in a sentence and Orbi drafts the GitHub Issue, implements it in its own working copy, a separate session reviews the change and sends findings back for fixes, and it merges only once review passes and CI is green on the latest base. <a href="/cloud/?ref=blog-oc-vs-cursor">Try Orbi Cloud: 14 days, no card</a>.</strong></li>
 <li>Choose Cursor for an <a href="https://cursor.com/help/account-and-billing/pricing">editor with completions and a subscription bill</a>. I have not compared the editors hands-on.</li>
 <li>Choose OpenCode to pick your own <a href="https://opencode.ai/docs/providers/">provider</a>, run on your own <a href="https://opencode.ai/v1/docs/github/">machine or CI runner</a>, or <a href="https://github.com/anomalyco/opencode">read the source</a>.</li>
 <li>For unattended Cursor runs, supply <a href="https://cursor.com/docs/cli/reference/authentication"><code class="post-code--single">CURSOR_API_KEY</code></a> and <a href="https://cursor.com/docs/cli/github-actions">access to Cursor&#39;s API</a>. <a href="https://cursor.com/help/account-and-billing/pricing">Cloud agents and third-party models start at Premium</a>.</li>
 <li>For unattended OpenCode runs, pin <code class="post-code--single">-m</code>, set <code class="post-code--single">OPENCODE_DISABLE_FREE_MODELS=1</code>, add permission rules and verify results yourself.</li>
-<li>Before buying seats, I&#39;d run the same real tickets through both on copies of my repository for a week and count what merged.</li>
+<li>Before buying seats, I&#39;d run the same real GitHub Issues through OpenCode and Cursor on copies of my repository for a week and count what merged.</li>
 </ul>
+<p>Unattended runs leave the checking to you. Orbi closes that loop: an independent session reviews the change and sends findings back for fixes, and it merges only once review passes and CI is green on the latest base. <a href="/cloud/?ref=blog-oc-vs-cursor">Try Orbi Cloud: 14 days, no card</a>.</p>
 <h2 id="where-orbi-fits-and-where-it-doesn-t">Where Orbi fits, and where it doesn&#39;t</h2>
-<p>Orbi does not review or merge PRs opened by OpenCode or Cursor. Its work starts with a GitHub Issue labelled <code class="post-code--single">ai-ready</code>: it implements, has a separate session review, fixes findings, and merges when review passes and CI is green. It stops for required human approval. A release starts when a person requests it.</p>
-<p>Orbi has no editor or terminal chat; its only intake is a GitHub Issue. Its engine is <a href="/blog/pi-coding-agent-vs-opencode/">Pi, an open-source terminal agent like OpenCode</a>. The <a href="/compare/cursor/">Cursor comparison</a> covers the handoff. Anyone wanting to pair with an agent in an editor or terminal should skip Orbi.</p>
+<p>Orbi does not review or merge PRs opened by OpenCode or Cursor. Its work starts with a GitHub Issue: it implements, has a separate session review, fixes findings, and merges when review passes and CI is green. It stops for required human approval. A release starts when a person requests it.</p>
+<p>Orbi has no editor or terminal chat; tasks arrive as GitHub Issues. Its engine is <a href="/blog/pi-coding-agent-vs-opencode/">Pi, an open-source terminal agent like OpenCode</a>. The <a href="/compare/cursor/">Cursor comparison</a> covers the handoff. What Orbi covers is the delivery line: a GitHub Issue in, a reviewed merge out; if you want to code together with an agent in an editor or terminal, use Cursor or OpenCode.</p>
+<p>Two ways to start, the same steps after: describe the change in a sentence and Orbi drafts it as a GitHub Issue — or hand it an Issue you already labelled <code class="post-code--single">ai-ready</code>; Orbi implements it in its own working copy, a session that did not write the code reviews it and sends findings back for fixes, and it merges only once review passes and CI is green on the latest base. Orbi Cloud runs this line on hosted infrastructure: Solo lists at US$29/month with 400M model tokens a month, founding members pay US$14.50 (50% off for life), and the trial needs no card. <a href="/cloud/?ref=blog-oc-vs-cursor">Try Orbi Cloud: 14 days, no card →</a></p>
 <aside class="post-cta">
   <h2>Orbi takes your Issues all the way to a release.</h2>
   <a class="button button-signal" data-cta="post-start" href="/cloud/login">Try Orbi Cloud free →</a>
