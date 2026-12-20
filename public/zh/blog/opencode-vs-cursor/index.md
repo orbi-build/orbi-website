@@ -12,17 +12,17 @@ OpenCode vs Cursor 这个选择，一边是开源的终端编程 agent，一边�
 
 这张 OpenCode 和 Cursor 对比表里，Cursor 一栏的能力来自它的文档，我没有登录实测。Free/Plus 的价格说的是套餐，我没有验证这两档能否使用 CLI。
 
-| | OpenCode | Cursor |
-|---|---|---|
-| 是什么 | [终端编程 agent](https://opencode.ai/docs/cli/) | [编辑器、云端 agent](https://cursor.com/docs/cloud-agent)、[CLI](https://cursor.com/docs/cli/overview) |
-| 许可 / 源码 | [MIT，开源](https://github.com/anomalyco/opencode) | [订阅制产品](https://cursor.com/help/account-and-billing/pricing) |
-| agent 在哪运行 | [自己的机器](https://opencode.ai/docs/cli/)或 [CI runner](https://opencode.ai/v1/docs/github/) | 编辑器和 CLI 在自己的机器上；[请求经过 Cursor](https://cursor.com/help/models-and-usage/api-keys)，[CLI 需要访问它的 API](https://cursor.com/docs/cli/github-actions)；[云端 agent 在 Cursor 云端运行](https://cursor.com/docs/cloud-agent) |
-| 模型 | [自己接入的 provider](https://opencode.ai/docs/providers/)、[免费模型](https://opencode.ai/docs/console/models/)，可选 [Go](https://opencode.ai/docs/console/go/)/[Console](https://opencode.ai/docs/console/) | [套餐包含 Grok、Composer；Premium 起可用第三方模型，按 API 标价计费](https://cursor.com/help/account-and-billing/pricing)；[可在编辑器设置中填自己的密钥](https://cursor.com/help/models-and-usage/api-keys) |
-| 无头运行命令 | [`opencode run "..."`](https://opencode.ai/docs/cli/) | [`agent -p "..."`](https://cursor.com/docs/cli/headless) |
-| 脚本用的凭据 | [provider 密钥](https://opencode.ai/docs/providers/)，如 `DEEPSEEK_API_KEY`；我的测试里免费模型不需要密钥 | [`CURSOR_API_KEY`](https://cursor.com/docs/cli/reference/authentication) |
-| 没有凭据时 | 用免费模型，退出码 0：[我的测试](#凭据缺失或错误时会发生什么) | `Authentication required`，退出码 1：[我的测试](#凭据缺失或错误时会发生什么) |
-| 最低费用的运行方式 | [$0 免费模型](https://opencode.ai/docs/console/models/)，或[自备密钥，向 provider 付费](https://opencode.ai/docs/providers/)；可选 [Go，每月 $10](https://opencode.ai/docs/console/go/) | [Free $0，用量有限；Plus 每月 $8；云端 agent 和第三方模型从每月 $30 的 Premium 开始](https://cursor.com/help/account-and-billing/pricing)；哪几档能用 CLI 我没有验证 |
-| GitHub 入口 | [`/opencode` 或 `/oc`，在自己的 Actions runner 上运行；仅见于 V1 文档](https://opencode.ai/v1/docs/github/) | [在 PR 或 Issue 上写 `@cursor` 启动云端 agent；Slack 和 Linear 用 `@Build`，GitHub 按文档仍用 `@cursor`](https://cursor.com/docs/cloud-agent) |
+| | **Orbi** | OpenCode | Cursor |
+|---|---|---|---|
+| 是什么 | **交付 agent：GitHub Issue 进、经过评审的合并出**（[文档](https://docs.orbi.build)） | [终端编程 agent](https://opencode.ai/docs/cli/) | [编辑器、云端 agent](https://cursor.com/docs/cloud-agent)、[CLI](https://cursor.com/docs/cli/overview) |
+| 许可 / 源码 | **AGPL-3.0 或 Sustainable Use License，[开源](https://github.com/orbi-build/orbi)** | [MIT，开源](https://github.com/anomalyco/opencode) | [订阅制产品](https://cursor.com/help/account-and-billing/pricing) |
+| agent 在哪运行 | **自己的机器和 Git worktree；[Orbi Cloud](/cloud/?ref=blog-oc-vs-cursor) 托管运行环境** | [自己的机器](https://opencode.ai/docs/cli/)或 [CI runner](https://opencode.ai/v1/docs/github/) | 编辑器和 CLI 在自己的机器上；[请求经过 Cursor](https://cursor.com/help/models-and-usage/api-keys)，[CLI 需要访问它的 API](https://cursor.com/docs/cli/github-actions)；[云端 agent 在 Cursor 云端运行](https://cursor.com/docs/cloud-agent) |
+| 模型 | **Pi 接入的 provider、任意端点（自备密钥）；Orbi Cloud 包含模型用量** | [自己接入的 provider](https://opencode.ai/docs/providers/)、[免费模型](https://opencode.ai/docs/console/models/)，可选 [Go](https://opencode.ai/docs/console/go/)/[Console](https://opencode.ai/docs/console/) | [套餐包含 Grok、Composer；Premium 起可用第三方模型，按 API 标价计费](https://cursor.com/help/account-and-billing/pricing)；[可在编辑器设置中填自己的密钥](https://cursor.com/help/models-and-usage/api-keys) |
+| 无头运行命令 | **从 GitHub Issue 无人值守运行；引擎是 [Pi](/zh/blog/pi-coding-agent-vs-opencode/)** | [`opencode run "..."`](https://opencode.ai/docs/cli/) | [`agent -p "..."`](https://cursor.com/docs/cli/headless) |
+| 脚本用的凭据 | **自己部署时用自备 provider 密钥、任意端点；Orbi Cloud 包含用量** | [provider 密钥](https://opencode.ai/docs/providers/)，如 `DEEPSEEK_API_KEY`；我的测试里免费模型不需要密钥 | [`CURSOR_API_KEY`](https://cursor.com/docs/cli/reference/authentication) |
+| 没有凭据时 | **Orbi Cloud 套餐包含模型用量** | 用免费模型，退出码 0：[我的测试](#凭据缺失或错误时会发生什么) | `Authentication required`，退出码 1：[我的测试](#凭据缺失或错误时会发生什么) |
+| 最低费用的运行方式 | **自己部署免费、自备模型密钥；[Cloud Solo](/cloud/?ref=blog-oc-vs-cursor) 每月 US$29、创始会员 US$14.50** | [$0 免费模型](https://opencode.ai/docs/console/models/)，或[自备密钥，向 provider 付费](https://opencode.ai/docs/providers/)；可选 [Go，每月 $10](https://opencode.ai/docs/console/go/) | [Free $0，用量有限；Plus 每月 $8；云端 agent 和第三方模型从每月 $30 的 Premium 开始](https://cursor.com/help/account-and-billing/pricing)；哪几档能用 CLI 我没有验证 |
+| GitHub 入口 | **一句话说清要改什么，或把 Issue 打上 `ai-ready` 交给它** | [`/opencode` 或 `/oc`，在自己的 Actions runner 上运行；仅见于 V1 文档](https://opencode.ai/v1/docs/github/) | [在 PR 或 Issue 上写 `@cursor` 启动云端 agent；Slack 和 Linear 用 `@Build`，GitHub 按文档仍用 `@cursor`](https://cursor.com/docs/cloud-agent) |
 
 用 OpenCode，模型和机器由你自己准备。用 Cursor，你买的是套餐，云端 agent 的机器也包含在内。
 

@@ -211,52 +211,62 @@
 <thead>
 <tr>
 <th scope="col"></th>
+<th scope="col"><strong>Orbi</strong></th>
 <th scope="col">OpenCode</th>
 <th scope="col">Cursor</th>
 </tr>
 </thead>
 <tbody><tr>
 <th scope="row">What it is</th>
+<td><strong>Delivery agent: a GitHub Issue in, a reviewed merge out</strong> (<a href="https://docs.orbi.build">docs</a>)</td>
 <td><a href="https://opencode.ai/docs/cli/">Terminal coding agent</a></td>
 <td><a href="https://cursor.com/docs/cloud-agent">Editor, cloud agents</a>, <a href="https://cursor.com/docs/cli/overview">CLI</a></td>
 </tr>
 <tr>
 <th scope="row">Licence / source</th>
+<td><strong>AGPL-3.0 or Sustainable Use License, <a href="https://github.com/orbi-build/orbi">open source</a></strong></td>
 <td><a href="https://github.com/anomalyco/opencode">MIT, open source</a></td>
 <td><a href="https://cursor.com/help/account-and-billing/pricing">Subscription product</a></td>
 </tr>
 <tr>
 <th scope="row">Where the agent runs</th>
+<td><strong>Your machine and Git worktree; <a href="/cloud/?ref=blog-oc-vs-cursor">Orbi Cloud</a> hosts the runner</strong></td>
 <td><a href="https://opencode.ai/docs/cli/">Your machine</a> or <a href="https://opencode.ai/v1/docs/github/">CI runner</a></td>
 <td>Editor/CLI on your machine; <a href="https://cursor.com/help/models-and-usage/api-keys">requests through Cursor</a>, <a href="https://cursor.com/docs/cli/github-actions">CLI needs its API</a>; <a href="https://cursor.com/docs/cloud-agent">cloud agents in Cursor&#39;s cloud</a></td>
 </tr>
 <tr>
 <th scope="row">Models</th>
+<td><strong>Pi&#39;s connected providers, any endpoint (BYOK); Orbi Cloud includes model usage</strong></td>
 <td><a href="https://opencode.ai/docs/providers/">Connected providers</a>, <a href="https://opencode.ai/docs/console/models/">free models</a>, optional <a href="https://opencode.ai/docs/console/go/">Go</a>/<a href="https://opencode.ai/docs/console/">Console</a></td>
 <td><a href="https://cursor.com/help/account-and-billing/pricing">Grok, Composer in plan; third-party models from Premium at API list price</a>; <a href="https://cursor.com/help/models-and-usage/api-keys">own keys in editor settings</a></td>
 </tr>
 <tr>
 <th scope="row">Headless command</th>
+<td><strong>Runs unattended from a GitHub Issue; engine is <a href="/blog/pi-coding-agent-vs-opencode/">Pi</a></strong></td>
 <td><a href="https://opencode.ai/docs/cli/"><code class="post-code--spaced">opencode run &quot;...&quot;</code></a></td>
 <td><a href="https://cursor.com/docs/cli/headless"><code class="post-code--spaced">agent -p &quot;...&quot;</code></a></td>
 </tr>
 <tr>
 <th scope="row">Credential for scripts</th>
+<td><strong>Your provider key when self-hosting, any endpoint; Orbi Cloud includes usage</strong></td>
 <td><a href="https://opencode.ai/docs/providers/">Provider key</a>, e.g. <code class="post-code--single">DEEPSEEK_API_KEY</code>; free models need none in my test</td>
 <td><a href="https://cursor.com/docs/cli/reference/authentication"><code class="post-code--single">CURSOR_API_KEY</code></a></td>
 </tr>
 <tr>
 <th scope="row">With no credential</th>
+<td><strong>Orbi Cloud includes model usage in the plan</strong></td>
 <td>Free model, exit 0: <a href="#what-happens-when-the-credential-is-missing-or-wrong">my test</a></td>
 <td><code class="post-code--spaced">Authentication required</code>, exit 1: <a href="#what-happens-when-the-credential-is-missing-or-wrong">my test</a></td>
 </tr>
 <tr>
 <th scope="row">Cheapest way to run it</th>
+<td><strong>Self-hosted is free with your own model key; <a href="/cloud/?ref=blog-oc-vs-cursor">Cloud Solo</a> US$29/month, founding members US$14.50</strong></td>
 <td><a href="https://opencode.ai/docs/console/models/">$0 free models</a> or <a href="https://opencode.ai/docs/providers/">own key, provider bill</a>; <a href="https://opencode.ai/docs/console/go/">Go $10/month optional</a></td>
 <td><a href="https://cursor.com/help/account-and-billing/pricing">Free $0 limited; Plus $8/month; cloud agents and third-party models from Premium $30/month</a>; which plans include the CLI is not verified</td>
 </tr>
 <tr>
 <th scope="row">GitHub entry point</th>
+<td><strong>Describe the change in a sentence, or hand it an Issue labelled <code class="post-code--single">ai-ready</code></strong></td>
 <td><a href="https://opencode.ai/v1/docs/github/"><code class="post-code--single">/opencode</code> or <code class="post-code--single">/oc</code>, your Actions runner; V1 docs only</a></td>
 <td><a href="https://cursor.com/docs/cloud-agent"><code class="post-code--single">@cursor</code> on a PR or issue starts a cloud agent; Slack and Linear use <code class="post-code--single">@Build</code>, GitHub stays <code class="post-code--single">@cursor</code> per the docs</a></td>
 </tr>

@@ -211,52 +211,62 @@
 <thead>
 <tr>
 <th scope="col"></th>
+<th scope="col"><strong>Orbi</strong></th>
 <th scope="col">OpenCode</th>
 <th scope="col">Cursor</th>
 </tr>
 </thead>
 <tbody><tr>
 <th scope="row">是什么</th>
+<td><strong>交付 agent：GitHub Issue 进、经过评审的合并出</strong>（<a href="https://docs.orbi.build">文档</a>）</td>
 <td><a href="https://opencode.ai/docs/cli/">终端编程 agent</a></td>
 <td><a href="https://cursor.com/docs/cloud-agent">编辑器、云端 agent</a>、<a href="https://cursor.com/docs/cli/overview">CLI</a></td>
 </tr>
 <tr>
 <th scope="row">许可 / 源码</th>
+<td><strong>AGPL-3.0 或 Sustainable Use License，<a href="https://github.com/orbi-build/orbi">开源</a></strong></td>
 <td><a href="https://github.com/anomalyco/opencode">MIT，开源</a></td>
 <td><a href="https://cursor.com/help/account-and-billing/pricing">订阅制产品</a></td>
 </tr>
 <tr>
 <th scope="row">agent 在哪运行</th>
+<td><strong>自己的机器和 Git worktree；<a href="/cloud/?ref=blog-oc-vs-cursor">Orbi Cloud</a> 托管运行环境</strong></td>
 <td><a href="https://opencode.ai/docs/cli/">自己的机器</a>或 <a href="https://opencode.ai/v1/docs/github/">CI runner</a></td>
 <td>编辑器和 CLI 在自己的机器上；<a href="https://cursor.com/help/models-and-usage/api-keys">请求经过 Cursor</a>，<a href="https://cursor.com/docs/cli/github-actions">CLI 需要访问它的 API</a>；<a href="https://cursor.com/docs/cloud-agent">云端 agent 在 Cursor 云端运行</a></td>
 </tr>
 <tr>
 <th scope="row">模型</th>
+<td><strong>Pi 接入的 provider、任意端点（自备密钥）；Orbi Cloud 包含模型用量</strong></td>
 <td><a href="https://opencode.ai/docs/providers/">自己接入的 provider</a>、<a href="https://opencode.ai/docs/console/models/">免费模型</a>，可选 <a href="https://opencode.ai/docs/console/go/">Go</a>/<a href="https://opencode.ai/docs/console/">Console</a></td>
 <td><a href="https://cursor.com/help/account-and-billing/pricing">套餐包含 Grok、Composer；Premium 起可用第三方模型，按 API 标价计费</a>；<a href="https://cursor.com/help/models-and-usage/api-keys">可在编辑器设置中填自己的密钥</a></td>
 </tr>
 <tr>
 <th scope="row">无头运行命令</th>
+<td><strong>从 GitHub Issue 无人值守运行；引擎是 <a href="/zh/blog/pi-coding-agent-vs-opencode/">Pi</a></strong></td>
 <td><a href="https://opencode.ai/docs/cli/"><code class="post-code--spaced">opencode run &quot;...&quot;</code></a></td>
 <td><a href="https://cursor.com/docs/cli/headless"><code class="post-code--spaced">agent -p &quot;...&quot;</code></a></td>
 </tr>
 <tr>
 <th scope="row">脚本用的凭据</th>
+<td><strong>自己部署时用自备 provider 密钥、任意端点；Orbi Cloud 包含用量</strong></td>
 <td><a href="https://opencode.ai/docs/providers/">provider 密钥</a>，如 <code class="post-code--single">DEEPSEEK_API_KEY</code>；我的测试里免费模型不需要密钥</td>
 <td><a href="https://cursor.com/docs/cli/reference/authentication"><code class="post-code--single">CURSOR_API_KEY</code></a></td>
 </tr>
 <tr>
 <th scope="row">没有凭据时</th>
+<td><strong>Orbi Cloud 套餐包含模型用量</strong></td>
 <td>用免费模型，退出码 0：<a href="#%E5%87%AD%E6%8D%AE%E7%BC%BA%E5%A4%B1%E6%88%96%E9%94%99%E8%AF%AF%E6%97%B6%E4%BC%9A%E5%8F%91%E7%94%9F%E4%BB%80%E4%B9%88">我的测试</a></td>
 <td><code class="post-code--spaced">Authentication required</code>，退出码 1：<a href="#%E5%87%AD%E6%8D%AE%E7%BC%BA%E5%A4%B1%E6%88%96%E9%94%99%E8%AF%AF%E6%97%B6%E4%BC%9A%E5%8F%91%E7%94%9F%E4%BB%80%E4%B9%88">我的测试</a></td>
 </tr>
 <tr>
 <th scope="row">最低费用的运行方式</th>
+<td><strong>自己部署免费、自备模型密钥；<a href="/cloud/?ref=blog-oc-vs-cursor">Cloud Solo</a> 每月 US$29、创始会员 US$14.50</strong></td>
 <td><a href="https://opencode.ai/docs/console/models/">$0 免费模型</a>，或<a href="https://opencode.ai/docs/providers/">自备密钥，向 provider 付费</a>；可选 <a href="https://opencode.ai/docs/console/go/">Go，每月 $10</a></td>
 <td><a href="https://cursor.com/help/account-and-billing/pricing">Free $0，用量有限；Plus 每月 $8；云端 agent 和第三方模型从每月 $30 的 Premium 开始</a>；哪几档能用 CLI 我没有验证</td>
 </tr>
 <tr>
 <th scope="row">GitHub 入口</th>
+<td><strong>一句话说清要改什么，或把 Issue 打上 <code class="post-code--single">ai-ready</code> 交给它</strong></td>
 <td><a href="https://opencode.ai/v1/docs/github/"><code class="post-code--single">/opencode</code> 或 <code class="post-code--single">/oc</code>，在自己的 Actions runner 上运行；仅见于 V1 文档</a></td>
 <td><a href="https://cursor.com/docs/cloud-agent">在 PR 或 Issue 上写 <code class="post-code--single">@cursor</code> 启动云端 agent；Slack 和 Linear 用 <code class="post-code--single">@Build</code>，GitHub 按文档仍用 <code class="post-code--single">@cursor</code></a></td>
 </tr>
