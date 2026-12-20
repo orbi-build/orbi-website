@@ -2,7 +2,7 @@
 title: OpenCode vs Cursor：命令行、价格与无人值守运行
 date: 2026-11-16
 updated: 2026-12-21
-summary: OpenCode 和 Cursor 在无头命令行运行、凭据、价格上的对照，附真实命令输出，以及两家 GitHub App 在公开仓库开出的 PR 数量。
+summary: OpenCode 和 Cursor 在无头命令行运行、凭据、价格上的对照，附真实命令输出（Cursor 仅测未登录状态，登录后行为引自文档），以及两家 GitHub App 在公开仓库开出的 PR 数量。
 lang: zh
 author: Larry 🍀 Orbi
 image: /img/blog-opencode-vs-cursor-card.png
@@ -217,9 +217,9 @@ gh api -X GET search/issues \
 
 Orbi 不评审也不合并 OpenCode 或 Cursor 开出的 PR。它从打了 `ai-ready` 标签的 GitHub Issue 开始：先实现，再由独立会话评审，修复发现的问题，评审通过且 CI 全绿后合并。需要人工批准时，它会停下来。发版由人发起。
 
-Orbi 没有编辑器，也没有终端聊天，唯一的任务入口是 GitHub Issue。它的引擎是 [Pi，和 OpenCode 一样是开源终端 agent](/zh/blog/pi-coding-agent-vs-opencode/)。[Orbi 对比 Cursor](/zh/compare/cursor/) 写了交接方式。Orbi 覆盖的是交付线：GitHub Issue 进、经过评审的合并出；编辑器或终端里的结对形态由对应的工具承担。
+Orbi 没有编辑器，也没有终端聊天，任务都落到 GitHub Issue 上：自己写 Issue，或一句话说清要改什么让 Orbi 起草。它的引擎是 [Pi，和 OpenCode 一样是开源终端 agent](/zh/blog/pi-coding-agent-vs-opencode/)。[Orbi 对比 Cursor](/zh/compare/cursor/) 写了交接方式。Orbi 覆盖的是交付线：GitHub Issue 进、经过评审的合并出；想在编辑器或终端里和 agent 边聊边写，还是用 Cursor 或 OpenCode。
 
-步骤两边一样：你用一句话说清要改什么，Orbi 读代码起草 GitHub Issue——已有 Issue 的，打上 `ai-ready` 标签交给 Orbi 也行；Orbi 在自己的工作副本里实现，没写过这段代码的会话评审、把发现的问题打回修复，CI 在包含最新基线的提交上通过才合并。Orbi Cloud 把这条交付线跑在托管环境上：Solo 每月 US$29，含每月 400M 模型 tokens，创始会员五折 US$14.50（终身），试用不用绑卡。[试用 Orbi Cloud：14 天，不用绑卡 →](/zh/cloud/?ref=blog-oc-vs-cursor)
+自己部署和用 Orbi Cloud，步骤一样：你用一句话说清要改什么，Orbi 读代码起草 GitHub Issue——已有 Issue 的，打上 `ai-ready` 标签交给 Orbi 也行；Orbi 在自己的工作副本里实现，没写过这段代码的会话评审、把发现的问题打回修复，CI 在包含最新基线的提交上通过才合并。Orbi Cloud 把这条交付线跑在托管环境上：Solo 每月 US$29，含每月 400M 模型 tokens，创始会员五折 US$14.50（终身），试用不用绑卡。[试用 Orbi Cloud：14 天，不用绑卡 →](/zh/cloud/?ref=blog-oc-vs-cursor)
 
 ## 相关
 

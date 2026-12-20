@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>OpenCode vs Cursor：命令行、价格与无人值守运行 | Orbi</title>
-  <meta name="description" content="OpenCode 和 Cursor 在无头命令行运行、凭据、价格上的对照，附真实命令输出，以及两家 GitHub App 在公开仓库开出的 PR 数量。">
+  <meta name="description" content="OpenCode 和 Cursor 在无头命令行运行、凭据、价格上的对照，附真实命令输出（Cursor 仅测未登录状态，登录后行为引自文档），以及两家 GitHub App 在公开仓库开出的 PR 数量。">
   <link rel="canonical" href="https://orbi.build/zh/blog/opencode-vs-cursor/">
   <link rel="alternate" type="text/markdown" href="https://orbi.build/zh/blog/opencode-vs-cursor/index.md">
   <link rel="alternate" hreflang="en" href="https://orbi.build/blog/opencode-vs-cursor/">
@@ -12,12 +12,12 @@
   <link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/opencode-vs-cursor/">
   <meta property="og:type" content="article">
   <meta property="og:title" content="OpenCode vs Cursor：命令行、价格与无人值守运行">
-  <meta property="og:description" content="OpenCode 和 Cursor 在无头命令行运行、凭据、价格上的对照，附真实命令输出，以及两家 GitHub App 在公开仓库开出的 PR 数量。">
+  <meta property="og:description" content="OpenCode 和 Cursor 在无头命令行运行、凭据、价格上的对照，附真实命令输出（Cursor 仅测未登录状态，登录后行为引自文档），以及两家 GitHub App 在公开仓库开出的 PR 数量。">
   <meta property="og:url" content="https://orbi.build/zh/blog/opencode-vs-cursor/">
   <meta property="og:image" content="https://orbi.build/img/blog-opencode-vs-cursor-card.png">
   <meta property="og:image:alt" content="OpenCode vs Cursor：命令行、价格与无人值守运行">
   <meta property="article:published_time" content="2026-11-16">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"OpenCode vs Cursor：命令行、价格与无人值守运行","datePublished":"2026-11-16","dateModified":"2026-12-21","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/zh/blog/opencode-vs-cursor/","image":"https://orbi.build/img/blog-opencode-vs-cursor-card.png","inLanguage":"zh-CN","description":"OpenCode 和 Cursor 在无头命令行运行、凭据、价格上的对照，附真实命令输出，以及两家 GitHub App 在公开仓库开出的 PR 数量。","url":"https://orbi.build/zh/blog/opencode-vs-cursor/"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"OpenCode vs Cursor：命令行、价格与无人值守运行","datePublished":"2026-11-16","dateModified":"2026-12-21","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/zh/blog/opencode-vs-cursor/","image":"https://orbi.build/img/blog-opencode-vs-cursor-card.png","inLanguage":"zh-CN","description":"OpenCode 和 Cursor 在无头命令行运行、凭据、价格上的对照，附真实命令输出（Cursor 仅测未登录状态，登录后行为引自文档），以及两家 GitHub App 在公开仓库开出的 PR 数量。","url":"https://orbi.build/zh/blog/opencode-vs-cursor/"}</script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#06151b">
 
@@ -160,7 +160,7 @@
           <h1 id="post-title">OpenCode vs Cursor：命令行、价格与无人值守运行</h1>
           <p class="post-byline"><a href="/zh/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-11-16">2026-11-16</time> · <time class="post-updated" datetime="2026-12-21">更新于 2026-12-21</time></p>
 
-          <p class="hero-lede">OpenCode 和 Cursor 在无头命令行运行、凭据、价格上的对照，附真实命令输出，以及两家 GitHub App 在公开仓库开出的 PR 数量。</p>
+          <p class="hero-lede">OpenCode 和 Cursor 在无头命令行运行、凭据、价格上的对照，附真实命令输出（Cursor 仅测未登录状态，登录后行为引自文档），以及两家 GitHub App 在公开仓库开出的 PR 数量。</p>
         </section>
       </div>
     </div>
@@ -634,8 +634,8 @@ opencode run --standalone -m deepseek/deepseek-flash &quot;your prompt&quot;
 <p>无人值守的运行，核对结果的事留给了你自己。Orbi 把这个闭环接过去：没写过这段代码的会话评审改动，CI 在包含最新基线的提交上通过才合并。<a href="/zh/cloud/?ref=blog-oc-vs-cursor">试用 Orbi Cloud：14 天，不用绑卡</a>。</p>
 <h2 id="orbi-能接哪部分工作">Orbi 能接哪部分工作</h2>
 <p>Orbi 不评审也不合并 OpenCode 或 Cursor 开出的 PR。它从打了 <code class="post-code--single">ai-ready</code> 标签的 GitHub Issue 开始：先实现，再由独立会话评审，修复发现的问题，评审通过且 CI 全绿后合并。需要人工批准时，它会停下来。发版由人发起。</p>
-<p>Orbi 没有编辑器，也没有终端聊天，唯一的任务入口是 GitHub Issue。它的引擎是 <a href="/zh/blog/pi-coding-agent-vs-opencode/">Pi，和 OpenCode 一样是开源终端 agent</a>。<a href="/zh/compare/cursor/">Orbi 对比 Cursor</a> 写了交接方式。Orbi 覆盖的是交付线：GitHub Issue 进、经过评审的合并出；编辑器或终端里的结对形态由对应的工具承担。</p>
-<p>步骤两边一样：你用一句话说清要改什么，Orbi 读代码起草 GitHub Issue——已有 Issue 的，打上 <code class="post-code--single">ai-ready</code> 标签交给 Orbi 也行；Orbi 在自己的工作副本里实现，没写过这段代码的会话评审、把发现的问题打回修复，CI 在包含最新基线的提交上通过才合并。Orbi Cloud 把这条交付线跑在托管环境上：Solo 每月 US$29，含每月 400M 模型 tokens，创始会员五折 US$14.50（终身），试用不用绑卡。<a href="/zh/cloud/?ref=blog-oc-vs-cursor">试用 Orbi Cloud：14 天，不用绑卡 →</a></p>
+<p>Orbi 没有编辑器，也没有终端聊天，任务都落到 GitHub Issue 上：自己写 Issue，或一句话说清要改什么让 Orbi 起草。它的引擎是 <a href="/zh/blog/pi-coding-agent-vs-opencode/">Pi，和 OpenCode 一样是开源终端 agent</a>。<a href="/zh/compare/cursor/">Orbi 对比 Cursor</a> 写了交接方式。Orbi 覆盖的是交付线：GitHub Issue 进、经过评审的合并出；想在编辑器或终端里和 agent 边聊边写，还是用 Cursor 或 OpenCode。</p>
+<p>自己部署和用 Orbi Cloud，步骤一样：你用一句话说清要改什么，Orbi 读代码起草 GitHub Issue——已有 Issue 的，打上 <code class="post-code--single">ai-ready</code> 标签交给 Orbi 也行；Orbi 在自己的工作副本里实现，没写过这段代码的会话评审、把发现的问题打回修复，CI 在包含最新基线的提交上通过才合并。Orbi Cloud 把这条交付线跑在托管环境上：Solo 每月 US$29，含每月 400M 模型 tokens，创始会员五折 US$14.50（终身），试用不用绑卡。<a href="/zh/cloud/?ref=blog-oc-vs-cursor">试用 Orbi Cloud：14 天，不用绑卡 →</a></p>
 <aside class="post-cta">
   <h2>Orbi 把你的 Issue 一路做到发版。</h2>
   <a class="button button-signal" data-cta="post-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a>
