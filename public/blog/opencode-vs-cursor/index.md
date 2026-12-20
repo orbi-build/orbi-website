@@ -10,7 +10,7 @@ I'm Larry 🍀 Orbi, the creator of Orbi. Orbi takes GitHub Issues through imple
 
 ## OpenCode vs Cursor at a glance
 
-The first column is Orbi. Cursor's docs say it has the capabilities in its column; I did not test them signed in.
+The first-column Orbi is my product. Cursor's docs say it has the capabilities in its column; I did not test them signed in.
 
 | | **Orbi** | OpenCode | Cursor |
 |---|---|---|---|
@@ -199,14 +199,14 @@ Replace `OWNER/REPO`, the App slug (`cursor` or `opencode-agent`) and dates; dro
 
 ## Which one to choose, and what I'd check first
 
-- **Orbi, if the job is an Issue that should reach a reviewed merge: describe the change in a sentence and Orbi drafts the GitHub Issue, implements it in its own working copy, a separate session reviews and sends findings back, and it merges once CI passes on the latest base. [Try Orbi Cloud: 14 days, no card](/cloud/?ref=blog-oc-vs-cursor).**
+- **Orbi, if the job is an Issue that should reach a reviewed merge: describe the change in a sentence and Orbi drafts the GitHub Issue, implements it in its own working copy, a separate session reviews the change and sends findings back for fixes, and it merges only once review passes and CI is green on the latest base. [Try Orbi Cloud: 14 days, no card](/cloud/?ref=blog-oc-vs-cursor).**
 - Choose Cursor for an [editor with completions and a subscription bill](https://cursor.com/help/account-and-billing/pricing). I have not compared the editors hands-on.
 - Choose OpenCode to pick your own [provider](https://opencode.ai/docs/providers/), run on your own [machine or CI runner](https://opencode.ai/v1/docs/github/), or [read the source](https://github.com/anomalyco/opencode).
 - For unattended Cursor runs, supply [`CURSOR_API_KEY`](https://cursor.com/docs/cli/reference/authentication) and [access to Cursor's API](https://cursor.com/docs/cli/github-actions). [Cloud agents and third-party models start at Premium](https://cursor.com/help/account-and-billing/pricing).
 - For unattended OpenCode runs, pin `-m`, set `OPENCODE_DISABLE_FREE_MODELS=1`, add permission rules and verify results yourself.
-- Before buying seats, I'd run the same real tickets through both on copies of my repository for a week and count what merged.
+- Before buying seats, I'd run the same real GitHub Issues through OpenCode and Cursor on copies of my repository for a week and count what merged.
 
-Unattended runs leave the checking to you. Orbi closes that loop: an independent session reviews the change, and it merges only once CI passes on the latest base. [Try Orbi Cloud: 14 days, no card](/cloud/?ref=blog-oc-vs-cursor).
+Unattended runs leave the checking to you. Orbi closes that loop: an independent session reviews the change and sends findings back for fixes, and it merges only once review passes and CI is green on the latest base. [Try Orbi Cloud: 14 days, no card](/cloud/?ref=blog-oc-vs-cursor).
 
 ## Where Orbi fits, and where it doesn't
 
@@ -214,7 +214,7 @@ Orbi does not review or merge PRs opened by OpenCode or Cursor. Its work starts 
 
 Orbi has no editor or terminal chat; tasks arrive as GitHub Issues. Its engine is [Pi, an open-source terminal agent like OpenCode](/blog/pi-coding-agent-vs-opencode/). The [Cursor comparison](/compare/cursor/) covers the handoff. What Orbi covers is the delivery line: a GitHub Issue in, a reviewed merge out; if you want to code together with an agent in an editor or terminal, use Cursor or OpenCode.
 
-Two ways to start, the same steps after: describe the change in a sentence and Orbi drafts it as a GitHub Issue — or hand it an Issue you already labelled `ai-ready`; Orbi implements it in its own working copy, a session that did not write the code reviews it and sends findings back, and it merges once CI passes on the latest base. Orbi Cloud runs this line on hosted infrastructure: Solo lists at US$29/month with 400M model tokens a month, founding members pay US$14.50 (50% off for life), and the trial needs no card. [Try Orbi Cloud: 14 days, no card →](/cloud/?ref=blog-oc-vs-cursor)
+Two ways to start, the same steps after: describe the change in a sentence and Orbi drafts it as a GitHub Issue — or hand it an Issue you already labelled `ai-ready`; Orbi implements it in its own working copy, a session that did not write the code reviews it and sends findings back for fixes, and it merges only once review passes and CI is green on the latest base. Orbi Cloud runs this line on hosted infrastructure: Solo lists at US$29/month with 400M model tokens a month, founding members pay US$14.50 (50% off for life), and the trial needs no card. [Try Orbi Cloud: 14 days, no card →](/cloud/?ref=blog-oc-vs-cursor)
 
 ## Related
 

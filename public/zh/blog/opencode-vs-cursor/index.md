@@ -10,7 +10,7 @@ OpenCode vs Cursor 这个选择，一边是开源的终端编程 agent，一边�
 
 ## OpenCode 和 Cursor 的区别一览
 
-第一列是 Orbi。Cursor 一栏的能力来自它的文档，我没有登录实测。Free/Plus 的价格说的是套餐，我没有验证这两档能否使用 CLI。
+第一列的 Orbi 是我的产品。Cursor 一栏的能力来自它的文档，我没有登录实测。Free/Plus 的价格说的是套餐，我没有验证这两档能否使用 CLI。
 
 | | **Orbi** | OpenCode | Cursor |
 |---|---|---|---|
@@ -199,14 +199,14 @@ gh api -X GET search/issues \
 
 ## OpenCode 和 Cursor 哪个好用，我按这几条选
 
-- **Orbi，如果你要的是一张 Issue 走到经过评审的合并：你用一句话说清要改什么，Orbi 读代码起草 GitHub Issue，在自己的工作副本里实现，没写过这段代码的会话评审、把问题打回修复，CI 在包含最新基线的提交上通过才合并。[试用 Orbi Cloud：14 天，不用绑卡](/zh/cloud/?ref=blog-oc-vs-cursor)。**
+- **Orbi，如果你要的是一张 Issue 走到经过评审的合并：你用一句话说清要改什么，Orbi 读代码起草 GitHub Issue，在自己的工作副本里实现，没写过这段代码的会话评审改动、把问题打回修复，评审通过且 CI 在包含最新基线的提交上全绿才合并。[试用 Orbi Cloud：14 天，不用绑卡](/zh/cloud/?ref=blog-oc-vs-cursor)。**
 - 要带补全功能、按订阅付费的[编辑器](https://cursor.com/help/account-and-billing/pricing)，选 Cursor。我没有上手比较过编辑器。
 - 要自己选 [provider](https://opencode.ai/docs/providers/)、在自己的[机器或 CI runner](https://opencode.ai/v1/docs/github/) 上跑，或者[读源码](https://github.com/anomalyco/opencode)，选 OpenCode。
 - 要无人值守地跑 Cursor，提供 [`CURSOR_API_KEY`](https://cursor.com/docs/cli/reference/authentication)，并确保[能访问 Cursor 的 API](https://cursor.com/docs/cli/github-actions)。[云端 agent 和第三方模型从 Premium 开始提供](https://cursor.com/help/account-and-billing/pricing)。
 - 要无人值守地跑 OpenCode，用 `-m` 固定模型，设置 `OPENCODE_DISABLE_FREE_MODELS=1`，加权限规则，再自己验证结果。
-- 买席位前，我会在自己仓库的副本上，让两者用一周处理同样的真实任务票，再统计合并了哪些。
+- 买席位前，我会在自己仓库的副本上，让 OpenCode 和 Cursor 用同一批真实 GitHub Issue 各跑一周，再统计合并了哪些。
 
-无人值守的运行，核对结果的事留给了你自己。Orbi 把这个闭环接过去：没写过这段代码的会话评审改动，CI 在包含最新基线的提交上通过才合并。[试用 Orbi Cloud：14 天，不用绑卡](/zh/cloud/?ref=blog-oc-vs-cursor)。
+无人值守的运行，核对结果的事留给了你自己。Orbi 把这个闭环接过去：没写过这段代码的会话评审改动、把问题打回修复，评审通过且 CI 在包含最新基线的提交上全绿才合并。[试用 Orbi Cloud：14 天，不用绑卡](/zh/cloud/?ref=blog-oc-vs-cursor)。
 
 ## Orbi 能接哪部分工作
 
@@ -214,7 +214,7 @@ Orbi 不评审也不合并 OpenCode 或 Cursor 开出的 PR。它从 GitHub Issu
 
 Orbi 没有编辑器，也没有终端聊天，任务都落到 GitHub Issue 上。它的引擎是 [Pi，和 OpenCode 一样是开源终端 agent](/zh/blog/pi-coding-agent-vs-opencode/)。[Orbi 对比 Cursor](/zh/compare/cursor/) 写了交接方式。Orbi 覆盖的是交付线：GitHub Issue 进、经过评审的合并出；想在编辑器或终端里和 agent 边聊边写，还是用 Cursor 或 OpenCode。
 
-两种开工方式，后面的步骤一样：你用一句话说清要改什么，Orbi 读代码起草 GitHub Issue——已有 Issue 的，打上 `ai-ready` 标签交给 Orbi 也行；Orbi 在自己的工作副本里实现，没写过这段代码的会话评审、把发现的问题打回修复，CI 在包含最新基线的提交上通过才合并。Orbi Cloud 把这条交付线跑在托管环境上：Solo 每月 US$29，含每月 400M 模型 tokens，创始会员五折 US$14.50（终身），试用不用绑卡。[试用 Orbi Cloud：14 天，不用绑卡 →](/zh/cloud/?ref=blog-oc-vs-cursor)
+两种开工方式，后面的步骤一样：你用一句话说清要改什么，Orbi 读代码起草 GitHub Issue——已有 Issue 的，打上 `ai-ready` 标签交给 Orbi 也行；Orbi 在自己的工作副本里实现，没写过这段代码的会话评审、把发现的问题打回修复，评审通过且 CI 在包含最新基线的提交上全绿才合并。Orbi Cloud 把这条交付线跑在托管环境上：Solo 每月 US$29，含每月 400M 模型 tokens，创始会员五折 US$14.50（终身），试用不用绑卡。[试用 Orbi Cloud：14 天，不用绑卡 →](/zh/cloud/?ref=blog-oc-vs-cursor)
 
 ## 相关
 
