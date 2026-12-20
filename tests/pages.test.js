@@ -2387,6 +2387,38 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1732: the official WebSoftReview badge; free inclusion requires the
+  // badge on the homepage first, then verification. The snippet ships verbatim
+  // and dofollow (rel="noopener" only, no nofollow/ugc/sponsored). The row
+  // renders on the two language homes only.
+  it("carries the WebSoftReview badge in the footer badge row, on en and zh (Issue #1732)", () => {
+    const href = "https://websoftreview.com";
+    const snippet = '<a href="https://websoftreview.com" target="_blank" rel="noopener"><img src="https://websoftreview.com/badge.svg" alt="Listed on WebSoftReview" width="200" height="54" /></a>';
+    const lastExisting = "https://dodolaunch.com/p/orbi?ref=badge";
+    for (const output of ["index.html", "zh/index.html"]) {
+      const html = shipped.get(output);
+      expect(html).toContain('href="https://websoftreview.com"');
+      expect(html).toContain('src="https://websoftreview.com/badge.svg"');
+      const footer = footerRegion(html);
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(footer.split(snippet).length - 1, `${output}: the WebSoftReview badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, href);
+      expect(tag, `${output}: the WebSoftReview backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the WebSoftReview badge must keep the official anchor attributes`)
+        .toBe(snippet.slice(0, snippet.indexOf(">") + 1));
+      expect(track, `${output}: the WebSoftReview badge belongs in the badge track`).toContain(snippet);
+      expect(footer.indexOf(snippet), `${output}: the WebSoftReview badge must follow the previous badge`)
+        .toBeGreaterThan(footer.indexOf(lastExisting));
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no WebSoftReview badge-row backlink`)
+        .not.toContain(href);
+    }
+  });
+
   // Issue #1733: the official Ai Tool Finder (aitoolfinder.com) badge from
   // https://www.aitoolfinder.com/submit.php; the snippet ships verbatim (double
   // slash in the image path included) and dofollow (no rel attribute). The
