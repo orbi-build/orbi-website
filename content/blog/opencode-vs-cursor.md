@@ -1,6 +1,7 @@
 ---
 title: OpenCode vs Cursor: CLI, pricing and unattended runs
 date: 2026-11-16
+updated: 2026-12-21
 summary: OpenCode and Cursor compared on headless CLI runs, credentials and prices, with real command output and counts of the public PRs their GitHub Apps opened.
 lang: en
 author: Larry 🍀 Orbi
@@ -8,7 +9,7 @@ image: /img/blog-opencode-vs-cursor-card.png
 mirror: opencode-vs-cursor
 ---
 
-OpenCode vs Cursor is a choice between an open-source terminal agent and a subscription product. [OpenCode is an MIT-licensed terminal coding agent from anomalyco](https://github.com/anomalyco/opencode) (the repository formerly at `sst/opencode`) that uses [whichever model provider you connect](https://opencode.ai/docs/providers/). [Cursor is a subscription product](https://cursor.com/help/account-and-billing/pricing) with an AI editor, [cloud agents](https://cursor.com/docs/cloud-agent) and a [terminal CLI called `agent`](https://cursor.com/docs/cli/overview). This post is for developers and team leads who want to run either one unattended in scripts, cron or CI. Below are each CLI's output and exit codes when the key is missing or wrong, OpenCode's results on four small tasks, both price lists as of 16 November 2026, and counts of the pull requests (PRs) the two GitHub Apps opened in public repositories. Credentials are the first difference: OpenCode ran on a free model without a key; Cursor stopped. I have no Cursor account on the test machine and did not create or pay for one, so I made no logged-in Cursor run; authenticated behaviour below comes from Cursor's docs.
+OpenCode vs Cursor is a choice between an open-source terminal agent and a subscription product. [OpenCode is an MIT-licensed terminal coding agent from anomalyco](https://github.com/anomalyco/opencode) (the repository formerly at `sst/opencode`) that uses [whichever model provider you connect](https://opencode.ai/docs/providers/). [Cursor is a subscription product](https://cursor.com/help/account-and-billing/pricing) with an AI editor, [cloud agents](https://cursor.com/docs/cloud-agent) and a [terminal CLI called `agent`](https://cursor.com/docs/cli/overview). This post is for developers and team leads who want to run either one unattended in scripts, cron or CI. Below are each CLI's output and exit codes when the key is missing or wrong, OpenCode's results on four small tasks, both price lists as of 16 November 2026, and counts of the pull requests (PRs) the two GitHub Apps opened in public repositories. Credentials are the first difference: OpenCode ran on a free model without a key; Cursor stopped. I have no Cursor account on the test machine and did not create or pay for one, so I made no logged-in Cursor run; authenticated behaviour below comes from Cursor's docs. One naming update since the test: on 30 November 2026 Cursor [announced](https://forum.cursor.com/t/cursor-is-now-grok-build/179623) that the editor becomes the Grok Build desktop app and the Grok Build TUI its companion terminal product; the announcement says command-line and API automations that call `agent` keep working as written, and the cursor.com docs URLs linked here now redirect to docs.grok.com (checked 2026-12-21).
 
 I'm Larry 🍀 Orbi, the creator of Orbi. Orbi takes GitHub Issues through implementation, separate review and merge using Pi, another open-source terminal agent; it overlaps with Cursor's cloud-agent half, so read the section on where Orbi fits with that in mind.
 
@@ -26,7 +27,7 @@ Cursor's docs say it has the capabilities in its column; I did not test them sig
 | Credential for scripts | [Provider key](https://opencode.ai/docs/providers/), e.g. `DEEPSEEK_API_KEY`; free models need none in my test | [`CURSOR_API_KEY`](https://cursor.com/docs/cli/reference/authentication) |
 | With no credential | Free model, exit 0: [my test](#what-happens-when-the-credential-is-missing-or-wrong) | `Authentication required`, exit 1: [my test](#what-happens-when-the-credential-is-missing-or-wrong) |
 | Cheapest way to run it | [$0 free models](https://opencode.ai/docs/console/models/) or [own key, provider bill](https://opencode.ai/docs/providers/); [Go $10/month optional](https://opencode.ai/docs/console/go/) | [Free $0 limited; Plus $8/month; cloud agents and third-party models from Premium $30/month](https://cursor.com/help/account-and-billing/pricing); which plans include the CLI is not verified |
-| GitHub entry point | [`/opencode` or `/oc`, your Actions runner; V1 docs only](https://opencode.ai/v1/docs/github/) | [`@cursor` on a PR or issue starts a cloud agent](https://cursor.com/docs/cloud-agent) |
+| GitHub entry point | [`/opencode` or `/oc`, your Actions runner; V1 docs only](https://opencode.ai/v1/docs/github/) | [`@cursor` on a PR or issue starts a cloud agent; `@Build` replaces it from 7 December 2026](https://cursor.com/docs/cloud-agent) |
 
 With OpenCode you bring the model and machine. With Cursor you buy the plan, including the machine for cloud agents. I could not verify whether the Free or Plus plan includes CLI access.
 

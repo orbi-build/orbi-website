@@ -1,9 +1,10 @@
 ---
 title: "OpenCode vs Cursor：命令行、价格与无人值守运行"
 date: 2026-11-16
+updated: 2026-12-21
 ---
 
-OpenCode vs Cursor 这个选择，一边是开源的终端编程 agent，一边是订阅制产品。[OpenCode 由 anomalyco 开源，采用 MIT 许可](https://github.com/anomalyco/opencode)（仓库原先在 `sst/opencode`），[模型由你自己接](https://opencode.ai/docs/providers/)；[Cursor 是订阅制产品](https://cursor.com/help/account-and-billing/pricing)，有 AI 编辑器、[云端 agent](https://cursor.com/docs/cloud-agent) 和[叫 `agent` 的命令行](https://cursor.com/docs/cli/overview)。这篇写给要把任务放进脚本、cron 或 CI 无人值守执行的开发者和团队负责人，关注的是无头运行（不开交互界面，直接在脚本里跑）。下面有两个命令行在密钥缺失或写错时的输出和退出码，有 OpenCode 跑四个小任务的结果，有两家截至 2026 年 11 月 16 日的价格，还有两家 GitHub App 在公开仓库开出的 PR（pull request，合并请求）数量。凭据是先遇到的区别：OpenCode 没有密钥也用免费模型跑了，Cursor 则停了下来。测试机器上没有 Cursor 账号，我没有注册，也没有付费，所以没有做登录后的 Cursor 运行；下文登录后的行为都引自 Cursor 文档。
+OpenCode vs Cursor 这个选择，一边是开源的终端编程 agent，一边是订阅制产品。[OpenCode 由 anomalyco 开源，采用 MIT 许可](https://github.com/anomalyco/opencode)（仓库原先在 `sst/opencode`），[模型由你自己接](https://opencode.ai/docs/providers/)；[Cursor 是订阅制产品](https://cursor.com/help/account-and-billing/pricing)，有 AI 编辑器、[云端 agent](https://cursor.com/docs/cloud-agent) 和[叫 `agent` 的命令行](https://cursor.com/docs/cli/overview)。这篇写给要把任务放进脚本、cron 或 CI 无人值守执行的开发者和团队负责人，关注的是无头运行（不开交互界面，直接在脚本里跑）。下面有两个命令行在密钥缺失或写错时的输出和退出码，有 OpenCode 跑四个小任务的结果，有两家截至 2026 年 11 月 16 日的价格，还有两家 GitHub App 在公开仓库开出的 PR（pull request，合并请求）数量。凭据是先遇到的区别：OpenCode 没有密钥也用免费模型跑了，Cursor 则停了下来。测试机器上没有 Cursor 账号，我没有注册，也没有付费，所以没有做登录后的 Cursor 运行；下文登录后的行为都引自 Cursor 文档。测试之后有一处改名要说明：Cursor 在 2026 年 11 月 30 日的[公告](https://forum.cursor.com/t/cursor-is-now-grok-build/179623)里把编辑器改名为 Grok Build 桌面应用，原 Grok Build 终端工具改为配套产品；公告说调用 `agent` 的命令行与 API 自动化照旧可用，文中 cursor.com 文档链接现已跳转到 docs.grok.com（2026-12-21 核实）。
 
 我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 用另一个开源终端 agent Pi，把 GitHub Issue 推进到实现、独立评审和合并。它与 Cursor 的云端 agent 部分存在竞争关系，读「Orbi 能接哪部分工作」一节时，请把这层关系算进去。
 
@@ -21,7 +22,7 @@ OpenCode vs Cursor 这个选择，一边是开源的终端编程 agent，一边�
 | 脚本用的凭据 | [provider 密钥](https://opencode.ai/docs/providers/)，如 `DEEPSEEK_API_KEY`；我的测试里免费模型不需要密钥 | [`CURSOR_API_KEY`](https://cursor.com/docs/cli/reference/authentication) |
 | 没有凭据时 | 用免费模型，退出码 0：[我的测试](#凭据缺失或错误时会发生什么) | `Authentication required`，退出码 1：[我的测试](#凭据缺失或错误时会发生什么) |
 | 最低费用的运行方式 | [$0 免费模型](https://opencode.ai/docs/console/models/)，或[自备密钥，向 provider 付费](https://opencode.ai/docs/providers/)；可选 [Go，每月 $10](https://opencode.ai/docs/console/go/) | [Free $0，用量有限；Plus 每月 $8；云端 agent 和第三方模型从每月 $30 的 Premium 开始](https://cursor.com/help/account-and-billing/pricing)；哪几档能用 CLI 我没有验证 |
-| GitHub 入口 | [`/opencode` 或 `/oc`，在自己的 Actions runner 上运行；仅见于 V1 文档](https://opencode.ai/v1/docs/github/) | [在 PR 或 Issue 上写 `@cursor` 启动云端 agent](https://cursor.com/docs/cloud-agent) |
+| GitHub 入口 | [`/opencode` 或 `/oc`，在自己的 Actions runner 上运行；仅见于 V1 文档](https://opencode.ai/v1/docs/github/) | [在 PR 或 Issue 上写 `@cursor` 启动云端 agent；2026-12-07 起改用 `@Build`](https://cursor.com/docs/cloud-agent) |
 
 用 OpenCode，模型和机器由你自己准备。用 Cursor，你买的是套餐，云端 agent 的机器也包含在内。
 

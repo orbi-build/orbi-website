@@ -17,7 +17,7 @@
   <meta property="og:image" content="https://orbi.build/img/blog-opencode-vs-cursor-card.png">
   <meta property="og:image:alt" content="OpenCode vs Cursor：命令行、价格与无人值守运行">
   <meta property="article:published_time" content="2026-11-16">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"OpenCode vs Cursor：命令行、价格与无人值守运行","datePublished":"2026-11-16","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/zh/blog/opencode-vs-cursor/","image":"https://orbi.build/img/blog-opencode-vs-cursor-card.png","inLanguage":"zh-CN","description":"OpenCode 和 Cursor 在无头命令行运行、凭据、价格上的对照，附真实命令输出，以及两家 GitHub App 在公开仓库开出的 PR 数量。","url":"https://orbi.build/zh/blog/opencode-vs-cursor/"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"OpenCode vs Cursor：命令行、价格与无人值守运行","datePublished":"2026-11-16","dateModified":"2026-12-21","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/zh/blog/opencode-vs-cursor/","image":"https://orbi.build/img/blog-opencode-vs-cursor-card.png","inLanguage":"zh-CN","description":"OpenCode 和 Cursor 在无头命令行运行、凭据、价格上的对照，附真实命令输出，以及两家 GitHub App 在公开仓库开出的 PR 数量。","url":"https://orbi.build/zh/blog/opencode-vs-cursor/"}</script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#06151b">
 
@@ -158,7 +158,7 @@
         <section class="post-hero" aria-labelledby="post-title">
           <p class="eyebrow">博客</p>
           <h1 id="post-title">OpenCode vs Cursor：命令行、价格与无人值守运行</h1>
-          <p class="post-byline"><a href="/zh/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-11-16">2026-11-16</time></p>
+          <p class="post-byline"><a href="/zh/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-11-16">2026-11-16</time> · <time class="post-updated" datetime="2026-12-21">更新于 2026-12-21</time></p>
 
           <p class="hero-lede">OpenCode 和 Cursor 在无头命令行运行、凭据、价格上的对照，附真实命令输出，以及两家 GitHub App 在公开仓库开出的 PR 数量。</p>
         </section>
@@ -203,7 +203,7 @@
           <li><a class="post-toc-link" href="#相关">相关</a></li>
           </ol>
         </details>
-<p>OpenCode vs Cursor 这个选择，一边是开源的终端编程 agent，一边是订阅制产品。<a href="https://github.com/anomalyco/opencode">OpenCode 由 anomalyco 开源，采用 MIT 许可</a>（仓库原先在 <code class="post-code--single">sst/opencode</code>），<a href="https://opencode.ai/docs/providers/">模型由你自己接</a>；<a href="https://cursor.com/help/account-and-billing/pricing">Cursor 是订阅制产品</a>，有 AI 编辑器、<a href="https://cursor.com/docs/cloud-agent">云端 agent</a> 和<a href="https://cursor.com/docs/cli/overview">叫 <code class="post-code--single">agent</code> 的命令行</a>。这篇写给要把任务放进脚本、cron 或 CI 无人值守执行的开发者和团队负责人，关注的是无头运行（不开交互界面，直接在脚本里跑）。下面有两个命令行在密钥缺失或写错时的输出和退出码，有 OpenCode 跑四个小任务的结果，有两家截至 2026 年 11 月 16 日的价格，还有两家 GitHub App 在公开仓库开出的 PR（pull request，合并请求）数量。凭据是先遇到的区别：OpenCode 没有密钥也用免费模型跑了，Cursor 则停了下来。测试机器上没有 Cursor 账号，我没有注册，也没有付费，所以没有做登录后的 Cursor 运行；下文登录后的行为都引自 Cursor 文档。</p>
+<p>OpenCode vs Cursor 这个选择，一边是开源的终端编程 agent，一边是订阅制产品。<a href="https://github.com/anomalyco/opencode">OpenCode 由 anomalyco 开源，采用 MIT 许可</a>（仓库原先在 <code class="post-code--single">sst/opencode</code>），<a href="https://opencode.ai/docs/providers/">模型由你自己接</a>；<a href="https://cursor.com/help/account-and-billing/pricing">Cursor 是订阅制产品</a>，有 AI 编辑器、<a href="https://cursor.com/docs/cloud-agent">云端 agent</a> 和<a href="https://cursor.com/docs/cli/overview">叫 <code class="post-code--single">agent</code> 的命令行</a>。这篇写给要把任务放进脚本、cron 或 CI 无人值守执行的开发者和团队负责人，关注的是无头运行（不开交互界面，直接在脚本里跑）。下面有两个命令行在密钥缺失或写错时的输出和退出码，有 OpenCode 跑四个小任务的结果，有两家截至 2026 年 11 月 16 日的价格，还有两家 GitHub App 在公开仓库开出的 PR（pull request，合并请求）数量。凭据是先遇到的区别：OpenCode 没有密钥也用免费模型跑了，Cursor 则停了下来。测试机器上没有 Cursor 账号，我没有注册，也没有付费，所以没有做登录后的 Cursor 运行；下文登录后的行为都引自 Cursor 文档。测试之后有一处改名要说明：Cursor 在 2026 年 11 月 30 日的<a href="https://forum.cursor.com/t/cursor-is-now-grok-build/179623">公告</a>里把编辑器改名为 Grok Build 桌面应用，原 Grok Build 终端工具改为配套产品；公告说调用 <code class="post-code--single">agent</code> 的命令行与 API 自动化照旧可用，文中 cursor.com 文档链接现已跳转到 docs.grok.com（2026-12-21 核实）。</p>
 <p>我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 用另一个开源终端 agent Pi，把 GitHub Issue 推进到实现、独立评审和合并。它与 Cursor 的云端 agent 部分存在竞争关系，读「Orbi 能接哪部分工作」一节时，请把这层关系算进去。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a></aside>
 <h2 id="opencode-和-cursor-的区别一览">OpenCode 和 Cursor 的区别一览</h2>
 <p>这张 OpenCode 和 Cursor 对比表里，Cursor 一栏的能力来自它的文档，我没有登录实测。Free/Plus 的价格说的是套餐，我没有验证这两档能否使用 CLI。</p>
@@ -258,7 +258,7 @@
 <tr>
 <th scope="row">GitHub 入口</th>
 <td><a href="https://opencode.ai/v1/docs/github/"><code class="post-code--single">/opencode</code> 或 <code class="post-code--single">/oc</code>，在自己的 Actions runner 上运行；仅见于 V1 文档</a></td>
-<td><a href="https://cursor.com/docs/cloud-agent">在 PR 或 Issue 上写 <code class="post-code--single">@cursor</code> 启动云端 agent</a></td>
+<td><a href="https://cursor.com/docs/cloud-agent">在 PR 或 Issue 上写 <code class="post-code--single">@cursor</code> 启动云端 agent；2026-12-07 起改用 <code class="post-code--single">@Build</code></a></td>
 </tr>
 </tbody></table></div>
 <p>用 OpenCode，模型和机器由你自己准备。用 Cursor，你买的是套餐，云端 agent 的机器也包含在内。</p>
