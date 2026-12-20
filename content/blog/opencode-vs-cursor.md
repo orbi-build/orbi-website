@@ -15,7 +15,7 @@ I'm Larry 🍀 Orbi, the creator of Orbi. Orbi takes GitHub Issues through imple
 
 ## OpenCode vs Cursor at a glance
 
-The first-column Orbi is my product. Cursor's docs say it has the capabilities in its column; I did not test them signed in.
+Orbi is my product. Cursor's docs say it has the capabilities in its column; I did not test them signed in.
 
 | | **Orbi** | OpenCode | Cursor |
 |---|---|---|---|
@@ -209,7 +209,7 @@ Replace `OWNER/REPO`, the App slug (`cursor` or `opencode-agent`) and dates; dro
 - Choose OpenCode to pick your own [provider](https://opencode.ai/docs/providers/), run on your own [machine or CI runner](https://opencode.ai/v1/docs/github/), or [read the source](https://github.com/anomalyco/opencode).
 - For unattended Cursor runs, supply [`CURSOR_API_KEY`](https://cursor.com/docs/cli/reference/authentication) and [access to Cursor's API](https://cursor.com/docs/cli/github-actions). [Cloud agents and third-party models start at Premium](https://cursor.com/help/account-and-billing/pricing).
 - For unattended OpenCode runs, pin `-m`, set `OPENCODE_DISABLE_FREE_MODELS=1`, add permission rules and verify results yourself.
-- Before buying seats, I'd run the same real GitHub Issues through OpenCode and Cursor on copies of my repository for a week and count what merged.
+- Before picking a plan, I'd run the same real GitHub Issues through OpenCode and Cursor on copies of my repository for a week and count what merged.
 
 Unattended runs leave the checking to you. Orbi closes that loop: an independent session reviews the change and sends findings back for fixes, and it merges only once review passes and CI is green on the latest base. [Try Orbi Cloud: 14 days, no card](/cloud/?ref=blog-oc-vs-cursor).
 
