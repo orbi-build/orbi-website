@@ -20,7 +20,7 @@ OpenCode vs Cursor 这个选择，一边是开源的终端编程 agent，一边�
 | | **Orbi** | OpenCode | Cursor |
 |---|---|---|---|
 | 是什么 | **交付 agent：GitHub Issue 进、经过评审的合并出**（[文档](https://docs.orbi.build)） | [终端编程 agent](https://opencode.ai/docs/cli/) | [编辑器、云端 agent](https://cursor.com/docs/cloud-agent)、[CLI](https://cursor.com/docs/cli/overview) |
-| 许可 / 源码 | **AGPL-3.0 或 Sustainable Use License，[开源](https://github.com/orbi-build/orbi)** | [MIT，开源](https://github.com/anomalyco/opencode) | [订阅制产品](https://cursor.com/help/account-and-billing/pricing) |
+| 许可 / 源码 | **AGPL-3.0 开源，或 Sustainable Use License**（[仓库](https://github.com/orbi-build/orbi)） | [MIT，开源](https://github.com/anomalyco/opencode) | [订阅制产品](https://cursor.com/help/account-and-billing/pricing) |
 | agent 在哪运行 | **自己的机器和 Git worktree；[Orbi Cloud](/cloud/?ref=blog-oc-vs-cursor) 托管运行环境** | [自己的机器](https://opencode.ai/docs/cli/)或 [CI runner](https://opencode.ai/v1/docs/github/) | 编辑器和 CLI 在自己的机器上；[请求经过 Cursor](https://cursor.com/help/models-and-usage/api-keys)，[CLI 需要访问它的 API](https://cursor.com/docs/cli/github-actions)；[云端 agent 在 Cursor 云端运行](https://cursor.com/docs/cloud-agent) |
 | 模型 | **Pi 接入的 provider、任意端点（自备密钥）；Orbi Cloud 包含模型用量** | [自己接入的 provider](https://opencode.ai/docs/providers/)、[免费模型](https://opencode.ai/docs/console/models/)，可选 [Go](https://opencode.ai/docs/console/go/)/[Console](https://opencode.ai/docs/console/) | [套餐包含 Grok、Composer；Premium 起可用第三方模型，按 API 标价计费](https://cursor.com/help/account-and-billing/pricing)；[可在编辑器设置中填自己的密钥](https://cursor.com/help/models-and-usage/api-keys) |
 | 无头运行命令 | **从 GitHub Issue 无人值守运行；引擎是 [Pi](/zh/blog/pi-coding-agent-vs-opencode/)** | [`opencode run "..."`](https://opencode.ai/docs/cli/) | [`agent -p "..."`](https://cursor.com/docs/cli/headless) |
