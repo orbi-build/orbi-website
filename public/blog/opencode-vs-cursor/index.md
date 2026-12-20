@@ -6,7 +6,7 @@ updated: 2026-12-21
 
 OpenCode vs Cursor is a choice between an open-source terminal agent and a subscription product. [OpenCode is an MIT-licensed terminal coding agent from anomalyco](https://github.com/anomalyco/opencode) (the repository formerly at `sst/opencode`) that uses [whichever model provider you connect](https://opencode.ai/docs/providers/). [Cursor is a subscription product](https://cursor.com/help/account-and-billing/pricing) with an AI editor, [cloud agents](https://cursor.com/docs/cloud-agent) and a [terminal CLI called `agent`](https://cursor.com/docs/cli/overview). This post is for developers and team leads who want to run either one unattended in scripts, cron or CI. Below are each CLI's output and exit codes when the key is missing or wrong, OpenCode's results on four small tasks, both price lists as of 16 November 2026, and counts of the pull requests (PRs) the two GitHub Apps opened in public repositories. Credentials are the first difference: OpenCode ran on a free model without a key; Cursor stopped. I have no Cursor account on the test machine and did not create or pay for one, so I made no logged-in Cursor run; authenticated behaviour below comes from Cursor's docs. One naming update since the test: on 30 November 2026 Cursor [announced](https://forum.cursor.com/t/cursor-is-now-grok-build/179623) that the editor becomes the Grok Build desktop app and the Grok Build TUI its companion terminal product; the announcement says command-line and API automations that call `agent` keep working as written, and the cursor.com docs URLs linked here now redirect to docs.grok.com (checked 2026-12-21).
 
-I'm Larry 🍀 Orbi, the creator of Orbi. Orbi takes GitHub Issues through implementation, separate review and merge using Pi, another open-source terminal agent; it overlaps with Cursor's cloud-agent half, so read the section on where Orbi fits with that in mind.
+I'm Larry 🍀 Orbi, the creator of Orbi. Orbi takes GitHub Issues through implementation, separate review and merge using Pi, another open-source terminal agent; it overlaps with Cursor's cloud-agent half, so read the section on where Orbi fits with that in mind. If you want to hand a task over and get a merged pull request back, [try Orbi Cloud on your own repository: 14 days, no card](/cloud/?ref=blog-oc-vs-cursor).
 
 ## OpenCode vs Cursor at a glance
 
@@ -205,11 +205,15 @@ Replace `OWNER/REPO`, the App slug (`cursor` or `opencode-agent`) and dates; dro
 - For unattended OpenCode runs, pin `-m`, set `OPENCODE_DISABLE_FREE_MODELS=1`, add permission rules and verify results yourself.
 - Before buying seats, I'd run the same real tickets through both on copies of my repository for a week and count what merged.
 
+Unattended runs leave the checking to you. Orbi closes that loop: an independent session reviews the change, and it merges only once CI passes on the latest base. [Try Orbi Cloud: 14 days, no card](/cloud/?ref=blog-oc-vs-cursor).
+
 ## Where Orbi fits, and where it doesn't
 
 Orbi does not review or merge PRs opened by OpenCode or Cursor. Its work starts with a GitHub Issue labelled `ai-ready`: it implements, has a separate session review, fixes findings, and merges when review passes and CI is green. It stops for required human approval. A release starts when a person requests it.
 
-Orbi has no editor or terminal chat; its only intake is a GitHub Issue. Its engine is [Pi, an open-source terminal agent like OpenCode](/blog/pi-coding-agent-vs-opencode/). The [Cursor comparison](/compare/cursor/) covers the handoff. Anyone wanting to pair with an agent in an editor or terminal should skip Orbi.
+Orbi has no editor or terminal chat; its only intake is a GitHub Issue. Its engine is [Pi, an open-source terminal agent like OpenCode](/blog/pi-coding-agent-vs-opencode/). The [Cursor comparison](/compare/cursor/) covers the handoff. If you want the pair-with-an-agent workflow in an editor or terminal instead, that is the shape Orbi does not cover.
+
+The steps are the same either way: describe the change in a sentence, or hand Orbi an Issue labelled `ai-ready`; Orbi implements it in its own working copy, a session that did not write the code reviews it and sends findings back, and it merges once CI passes on the latest base. Orbi Cloud runs this line on hosted infrastructure: Solo is US$29/month with 400M model tokens a month, and the trial needs no card. [Try Orbi Cloud: 14 days, no card →](/cloud/?ref=blog-oc-vs-cursor)
 
 ## Related
 

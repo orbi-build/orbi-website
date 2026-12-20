@@ -11,7 +11,7 @@ mirror: opencode-vs-cursor
 
 OpenCode vs Cursor 这个选择，一边是开源的终端编程 agent，一边是订阅制产品。[OpenCode 由 anomalyco 开源，采用 MIT 许可](https://github.com/anomalyco/opencode)（仓库原先在 `sst/opencode`），[模型由你自己接](https://opencode.ai/docs/providers/)；[Cursor 是订阅制产品](https://cursor.com/help/account-and-billing/pricing)，有 AI 编辑器、[云端 agent](https://cursor.com/docs/cloud-agent) 和[叫 `agent` 的命令行](https://cursor.com/docs/cli/overview)。这篇写给要把任务放进脚本、cron 或 CI 无人值守执行的开发者和团队负责人，关注的是无头运行（不开交互界面，直接在脚本里跑）。下面有两个命令行在密钥缺失或写错时的输出和退出码，有 OpenCode 跑四个小任务的结果，有两家截至 2026 年 11 月 16 日的价格，还有两家 GitHub App 在公开仓库开出的 PR（pull request，合并请求）数量。凭据是先遇到的区别：OpenCode 没有密钥也用免费模型跑了，Cursor 则停了下来。测试机器上没有 Cursor 账号，我没有注册，也没有付费，所以没有做登录后的 Cursor 运行；下文登录后的行为都引自 Cursor 文档。测试之后有一处改名要说明：Cursor 在 2026 年 11 月 30 日的[公告](https://forum.cursor.com/t/cursor-is-now-grok-build/179623)里把编辑器改名为 Grok Build 桌面应用，原 Grok Build 终端工具改为配套产品；公告说调用 `agent` 的命令行与 API 自动化照旧可用，文中 cursor.com 文档链接现已跳转到 docs.grok.com（2026-12-21 核实）。
 
-我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 用另一个开源终端 agent Pi，把 GitHub Issue 推进到实现、独立评审和合并。它与 Cursor 的云端 agent 部分存在竞争关系，读「Orbi 能接哪部分工作」一节时，请把这层关系算进去。
+我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 用另一个开源终端 agent Pi，把 GitHub Issue 推进到实现、独立评审和合并。它与 Cursor 的云端 agent 部分存在竞争关系，读「Orbi 能接哪部分工作」一节时，请把这层关系算进去。想把任务交出去、拿回一个已合并的 PR，可以[在自己的仓库上试用 Orbi Cloud：14 天，不用绑卡](/zh/cloud/?ref=blog-oc-vs-cursor)。
 
 ## OpenCode 和 Cursor 的区别一览
 
@@ -210,11 +210,15 @@ gh api -X GET search/issues \
 - 要无人值守地跑 OpenCode，用 `-m` 固定模型，设置 `OPENCODE_DISABLE_FREE_MODELS=1`，加权限规则，再自己验证结果。
 - 买席位前，我会在自己仓库的副本上，让两者用一周处理同样的真实任务票，再统计合并了哪些。
 
+无人值守的运行，核对结果的事留给了你自己。Orbi 把这个闭环接过去：没写过这段代码的会话评审改动，CI 在包含最新基线的提交上通过才合并。[试用 Orbi Cloud：14 天，不用绑卡](/zh/cloud/?ref=blog-oc-vs-cursor)。
+
 ## Orbi 能接哪部分工作
 
 Orbi 不评审也不合并 OpenCode 或 Cursor 开出的 PR。它从打了 `ai-ready` 标签的 GitHub Issue 开始：先实现，再由独立会话评审，修复发现的问题，评审通过且 CI 全绿后合并。需要人工批准时，它会停下来。发版由人发起。
 
-Orbi 没有编辑器，也没有终端聊天，唯一的任务入口是 GitHub Issue。它的引擎是 [Pi，和 OpenCode 一样是开源终端 agent](/zh/blog/pi-coding-agent-vs-opencode/)。[Orbi 对比 Cursor](/zh/compare/cursor/) 写了交接方式。想在编辑器或终端里和 agent 一起写代码，就不用考虑 Orbi。
+Orbi 没有编辑器，也没有终端聊天，唯一的任务入口是 GitHub Issue。它的引擎是 [Pi，和 OpenCode 一样是开源终端 agent](/zh/blog/pi-coding-agent-vs-opencode/)。[Orbi 对比 Cursor](/zh/compare/cursor/) 写了交接方式。Orbi 覆盖的形态是 GitHub Issue 进、合并出；想在编辑器或终端里和 agent 一起写代码的交互形态，不在 Orbi 的支持范围内。
+
+步骤两边一样：你用一句话说清要改什么，或交给 Orbi 一张打了 `ai-ready` 标签的 Issue；Orbi 在自己的工作副本里实现，没写过这段代码的会话评审、把发现的问题打回修复，CI 在包含最新基线的提交上通过才合并。Orbi Cloud 把这条交付线跑在托管环境上：Solo 每月 US$29，含每月 400M 模型 tokens，试用不用绑卡。[试用 Orbi Cloud：14 天，不用绑卡 →](/zh/cloud/?ref=blog-oc-vs-cursor)
 
 ## 相关
 
