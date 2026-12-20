@@ -258,7 +258,7 @@
 <tr>
 <th scope="row">GitHub 入口</th>
 <td><a href="https://opencode.ai/v1/docs/github/"><code class="post-code--single">/opencode</code> 或 <code class="post-code--single">/oc</code>，在自己的 Actions runner 上运行；仅见于 V1 文档</a></td>
-<td><a href="https://cursor.com/docs/cloud-agent">在 PR 或 Issue 上写 <code class="post-code--single">@cursor</code> 启动云端 agent；2026-12-07 起改用 <code class="post-code--single">@Build</code></a></td>
+<td><a href="https://cursor.com/docs/cloud-agent">在 PR 或 Issue 上写 <code class="post-code--single">@cursor</code> 启动云端 agent；Slack 和 Linear 用 <code class="post-code--single">@Build</code>，GitHub 按文档仍用 <code class="post-code--single">@cursor</code></a></td>
 </tr>
 </tbody></table></div>
 <p>用 OpenCode，模型和机器由你自己准备。用 Cursor，你买的是套餐，云端 agent 的机器也包含在内。</p>
@@ -614,6 +614,7 @@ opencode run --standalone -m deepseek/deepseek-flash &quot;your prompt&quot;
 <p>把 <code class="post-code--single">OWNER/REPO</code>、App slug（<code class="post-code--single">cursor</code> 或 <code class="post-code--single">opencode-agent</code>）和日期换掉；去掉 <code class="post-code--single">is:merged</code> 就查总数。<code class="post-code--single">author:app/cursor</code> 是 GitHub 搜索里对作者为 <code class="post-code--single">cursor[bot]</code> 的 PR 的写法。<code class="post-code--spaced">-X GET</code> 不能省：<a href="https://cli.github.com/manual/gh_api">只带 <code class="post-code--single">-f</code> 时，<code class="post-code--spaced">gh api</code> 会改用 POST</a>。需要先登录 GitHub CLI。我的测试在有匹配结果的仓库返回了 17 个已合并 PR；没有匹配结果时打印 0，退出码 0。仓库或 App 不存在时，报 <code class="post-code--spaced">gh: Validation Failed (HTTP 422)</code>，退出码 1。搜索 API 每分钟允许 30 次请求。<a href="/zh/blog/devin-vs-cursor/#%E8%87%AA%E5%B7%B1%E7%BB%9F%E8%AE%A1%E4%B8%80%E9%81%8D">更完整的脚本</a>还会统计其他状态。</p>
 <h2 id="opencode-和-cursor-哪个好用-我按这几条选">OpenCode 和 Cursor 哪个好用，我按这几条选</h2>
 <ul>
+<li><strong>Orbi，如果你要的是一张 Issue 走到经过评审的合并：你用一句话说清要改什么，Orbi 读代码起草 GitHub Issue，在自己的工作副本里实现，没写过这段代码的会话评审、把问题打回修复，CI 在包含最新基线的提交上通过才合并。<a href="/zh/cloud/?ref=blog-oc-vs-cursor">试用 Orbi Cloud：14 天，不用绑卡</a>。</strong></li>
 <li>要带补全功能、按订阅付费的<a href="https://cursor.com/help/account-and-billing/pricing">编辑器</a>，选 Cursor。我没有上手比较过编辑器。</li>
 <li>要自己选 <a href="https://opencode.ai/docs/providers/">provider</a>、在自己的<a href="https://opencode.ai/v1/docs/github/">机器或 CI runner</a> 上跑，或者<a href="https://github.com/anomalyco/opencode">读源码</a>，选 OpenCode。</li>
 <li>要无人值守地跑 Cursor，提供 <a href="https://cursor.com/docs/cli/reference/authentication"><code class="post-code--single">CURSOR_API_KEY</code></a>，并确保<a href="https://cursor.com/docs/cli/github-actions">能访问 Cursor 的 API</a>。<a href="https://cursor.com/help/account-and-billing/pricing">云端 agent 和第三方模型从 Premium 开始提供</a>。</li>
@@ -623,8 +624,8 @@ opencode run --standalone -m deepseek/deepseek-flash &quot;your prompt&quot;
 <p>无人值守的运行，核对结果的事留给了你自己。Orbi 把这个闭环接过去：没写过这段代码的会话评审改动，CI 在包含最新基线的提交上通过才合并。<a href="/zh/cloud/?ref=blog-oc-vs-cursor">试用 Orbi Cloud：14 天，不用绑卡</a>。</p>
 <h2 id="orbi-能接哪部分工作">Orbi 能接哪部分工作</h2>
 <p>Orbi 不评审也不合并 OpenCode 或 Cursor 开出的 PR。它从打了 <code class="post-code--single">ai-ready</code> 标签的 GitHub Issue 开始：先实现，再由独立会话评审，修复发现的问题，评审通过且 CI 全绿后合并。需要人工批准时，它会停下来。发版由人发起。</p>
-<p>Orbi 没有编辑器，也没有终端聊天，唯一的任务入口是 GitHub Issue。它的引擎是 <a href="/zh/blog/pi-coding-agent-vs-opencode/">Pi，和 OpenCode 一样是开源终端 agent</a>。<a href="/zh/compare/cursor/">Orbi 对比 Cursor</a> 写了交接方式。Orbi 覆盖的形态是 GitHub Issue 进、合并出；想在编辑器或终端里和 agent 一起写代码的交互形态，不在 Orbi 的支持范围内。</p>
-<p>步骤两边一样：你用一句话说清要改什么，或交给 Orbi 一张打了 <code class="post-code--single">ai-ready</code> 标签的 Issue；Orbi 在自己的工作副本里实现，没写过这段代码的会话评审、把发现的问题打回修复，CI 在包含最新基线的提交上通过才合并。Orbi Cloud 把这条交付线跑在托管环境上：Solo 每月 US$29，含每月 400M 模型 tokens，试用不用绑卡。<a href="/zh/cloud/?ref=blog-oc-vs-cursor">试用 Orbi Cloud：14 天，不用绑卡 →</a></p>
+<p>Orbi 没有编辑器，也没有终端聊天，唯一的任务入口是 GitHub Issue。它的引擎是 <a href="/zh/blog/pi-coding-agent-vs-opencode/">Pi，和 OpenCode 一样是开源终端 agent</a>。<a href="/zh/compare/cursor/">Orbi 对比 Cursor</a> 写了交接方式。Orbi 覆盖的是交付线：GitHub Issue 进、经过评审的合并出；编辑器或终端里的结对形态由对应的工具承担。</p>
+<p>步骤两边一样：你用一句话说清要改什么，Orbi 读代码起草 GitHub Issue——已有 Issue 的，打上 <code class="post-code--single">ai-ready</code> 标签交给 Orbi 也行；Orbi 在自己的工作副本里实现，没写过这段代码的会话评审、把发现的问题打回修复，CI 在包含最新基线的提交上通过才合并。Orbi Cloud 把这条交付线跑在托管环境上：Solo 每月 US$29，含每月 400M 模型 tokens，创始会员五折 US$14.50（终身），试用不用绑卡。<a href="/zh/cloud/?ref=blog-oc-vs-cursor">试用 Orbi Cloud：14 天，不用绑卡 →</a></p>
 <aside class="post-cta">
   <h2>Orbi 把你的 Issue 一路做到发版。</h2>
   <a class="button button-signal" data-cta="post-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a>
