@@ -2427,7 +2427,7 @@ describe("one unified footer on every content page", () => {
   it("carries the aitoolfinder.com badge in the footer badge row, on en and zh (Issue #1733)", () => {
     const href = "https://www.aitoolfinder.com/";
     const snippet = '<a target="_blank" href="https://www.aitoolfinder.com/"><img src="https://www.aitoolfinder.com//function/badge-generator.php?type=0&amp;theme=light&amp;domain=www.aitoolfinder.com" alt="#1 Product on www.aitoolfinder.com" height="84"></a>';
-    const lastExisting = "https://dodolaunch.com/p/orbi?ref=badge";
+    const lastExisting = "https://websoftreview.com";
     for (const output of ["index.html", "zh/index.html"]) {
       const html = shipped.get(output);
       expect(html).toContain('href="https://www.aitoolfinder.com/"');
