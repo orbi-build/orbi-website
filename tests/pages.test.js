@@ -2419,6 +2419,39 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1733: the official Ai Tool Finder (aitoolfinder.com) badge from
+  // https://www.aitoolfinder.com/submit.php; the snippet ships verbatim (double
+  // slash in the image path included) and dofollow (no rel attribute). The
+  // directory requires the badge before its free listing. The row renders on
+  // the two language homes only.
+  it("carries the aitoolfinder.com badge in the footer badge row, on en and zh (Issue #1733)", () => {
+    const href = "https://www.aitoolfinder.com/";
+    const snippet = '<a target="_blank" href="https://www.aitoolfinder.com/"><img src="https://www.aitoolfinder.com//function/badge-generator.php?type=0&amp;theme=light&amp;domain=www.aitoolfinder.com" alt="#1 Product on www.aitoolfinder.com" height="84"></a>';
+    const lastExisting = "https://websoftreview.com";
+    for (const output of ["index.html", "zh/index.html"]) {
+      const html = shipped.get(output);
+      expect(html).toContain('href="https://www.aitoolfinder.com/"');
+      expect(html).toContain('src="https://www.aitoolfinder.com//function/badge-generator.php?type=0&amp;theme=light&amp;domain=www.aitoolfinder.com"');
+      const footer = footerRegion(html);
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(footer.split(snippet).length - 1, `${output}: the Ai Tool Finder badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, href);
+      expect(tag, `${output}: the Ai Tool Finder backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the Ai Tool Finder badge must keep the official anchor attributes`)
+        .toBe(snippet.slice(0, snippet.indexOf(">") + 1));
+      expect(track, `${output}: the Ai Tool Finder badge belongs in the badge track`).toContain(snippet);
+      expect(footer.indexOf(snippet), `${output}: the Ai Tool Finder badge must follow the previous badge`)
+        .toBeGreaterThan(footer.indexOf(lastExisting));
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no Ai Tool Finder badge-row backlink`)
+        .not.toContain(href);
+    }
+  });
+
   // Issue #1693: AI Tool Hunt (aitoolhunt.best) offers the official dark badge
   // on https://aitoolhunt.best/badge as an optional way to speed up review of
   // Orbi's pending free submission. The snippet carries no rel at all: that is
