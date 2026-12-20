@@ -235,21 +235,23 @@
 <p class="section-lede">Orbi Cloud 记录的 <strong>1511 次合并交付</strong>里，非高峰的中位成本是<strong>每次 $0.081</strong>。每次交付的成本怎么算，见<a href="/zh/cost/">成本页</a>。Cloud 客户按<a href="/zh/cloud/#pricing">月度套餐</a>付费。</p>
 </div>
 </section>
-<section class="compare-section shell" id="faq" aria-labelledby="faq-title">
-<h2 class="orbi-compare-section-h2" id="faq-title">常见问题</h2>
-<div class="source-list">
-<p><strong>什么是自主编程 agent？</strong><br>你交给它一个编程任务。它在自己的环境里无人值守地干活，交回一个结果，比如一个分支或一个 pull request。</p>
-<p><strong>自主编程 agent 是真的吗？</strong><br>真的。你可以跟着 <a href="https://github.com/orbi-build/orbi/issues/2123" rel="noopener">Issue #2123</a>、<a href="https://github.com/orbi-build/orbi/pull/2124" rel="noopener">PR #2124</a> 一路看到 <a href="https://github.com/orbi-build/orbi/releases/tag/v0.7.38" rel="noopener">v0.7.38</a>。代码是 Orbi 写的，评审是它自己做的，合并时 PR 上没有人工评审。</p>
-<p><strong>哪个自主编程 agent 最好？</strong><br>看你希望它停在哪一步。想每个改动都自己评审、自己合并，就选交回分支或 PR 的 agent。希望检查通过后由它合并、由你决定发版时打出带 tag 的 Release，就选 Orbi。</p>
-<p><strong>ChatGPT 是自主编程 agent 吗？</strong><br>日常聊天里，ChatGPT 在对话中回答你。OpenAI 的 <a href="https://developers.openai.com/codex/cloud" rel="noopener">Codex Cloud</a> 在云端跑编程任务，把改动交回给你，由你评审后提交或开成 PR。</p>
-<p><strong>真的无人值守吗？</strong><br>检查通过时，从 Issue 到合并是无人值守的；发版由你发起。PR 评审五轮后仍没拿到批准，或者某项 CI 检查没过，Orbi 都会停下等你。</p>
-<p><strong>它用什么模型？</strong><br>自托管的 Orbi 可以接任何 OpenAI 兼容 API，包括 DeepSeek，也可以用 ChatGPT/Codex 订阅登录。</p>
-<p><strong>花多少钱？</strong><br>自托管 Orbi 免费，模型费用付给你的模型服务商。Orbi Cloud 的月度订阅里含 token，额度用完就暂停新的交付。每次交付的实测成本见<a href="/zh/cost/">成本页</a>。</p>
-<p><strong>和 Devin 比怎么样？</strong><br>用 <a href="/zh/compare/devin/">Devin</a>，你可以在 Devin Review 里合并 PR，或者打开 GitHub 的 auto-merge。Orbi 在 CI 于最新基线上通过后合并评审过的 PR，还能发布带 tag 的 Release。</p>
-<p><strong>流程的终点在哪？</strong><br>编程任务到 PR 合并为止。你发起发版时，Orbi 发布带 tag 的 GitHub Release。从 Issue 到发版共六步，见 <a href="/zh/guides/issue-to-release/">Issue 到发版指南</a>。</p>
-<p><strong>Orbi 是「自主 AI 软件工程师」吗？</strong><br>是的，从 Issue 到合并。发版由你发起，评审结论发在 Issue 楼里。</p>
-</div>
-</section>
+<section class="compare-section compare-section-tint faq" id="faq" aria-labelledby="faq-title">
+    <div class="shell">
+      <h2 class="orbi-compare-section-h2" id="faq-title">常见问题</h2>
+      <div class="faq-list">
+        <details class="faq-item" open><summary><span>01</span>什么是自主编程 agent？</summary><div class="faq-answer"><p class="orbi-faq-answer-p">你交给它一个编程任务。它在自己的环境里无人值守地干活，交回一个结果，比如一个分支或一个 pull request。</p></div></details>
+        <details class="faq-item"><summary><span>02</span>自主编程 agent 是真的吗？</summary><div class="faq-answer"><p class="orbi-faq-answer-p">真的。你可以跟着 <a href="https://github.com/orbi-build/orbi/issues/2123" rel="noopener">Issue #2123</a>、<a href="https://github.com/orbi-build/orbi/pull/2124" rel="noopener">PR #2124</a> 一路看到 <a href="https://github.com/orbi-build/orbi/releases/tag/v0.7.38" rel="noopener">v0.7.38</a>。代码是 Orbi 写的，评审是它自己做的，合并时 PR 上没有人工评审。</p></div></details>
+        <details class="faq-item"><summary><span>03</span>哪个自主编程 agent 最好？</summary><div class="faq-answer"><p class="orbi-faq-answer-p">看你希望它停在哪一步。想每个改动都自己评审、自己合并，就选交回分支或 PR 的 agent。希望检查通过后由它合并、由你决定发版时打出带 tag 的 Release，就选 Orbi。</p></div></details>
+        <details class="faq-item"><summary><span>04</span>ChatGPT 是自主编程 agent 吗？</summary><div class="faq-answer"><p class="orbi-faq-answer-p">日常聊天里，ChatGPT 在对话中回答你。OpenAI 的 <a href="https://developers.openai.com/codex/cloud" rel="noopener">Codex Cloud</a> 在云端跑编程任务，把改动交回给你，由你评审后提交或开成 PR。</p></div></details>
+        <details class="faq-item"><summary><span>05</span>真的无人值守吗？</summary><div class="faq-answer"><p class="orbi-faq-answer-p">检查通过时，从 Issue 到合并是无人值守的；发版由你发起。PR 评审五轮后仍没拿到批准，或者某项 CI 检查没过，Orbi 都会停下等你。</p></div></details>
+        <details class="faq-item"><summary><span>06</span>它用什么模型？</summary><div class="faq-answer"><p class="orbi-faq-answer-p">自托管的 Orbi 可以接任何 OpenAI 兼容 API，包括 DeepSeek，也可以用 ChatGPT/Codex 订阅登录。</p></div></details>
+        <details class="faq-item"><summary><span>07</span>花多少钱？</summary><div class="faq-answer"><p class="orbi-faq-answer-p">自托管 Orbi 免费，模型费用付给你的模型服务商。Orbi Cloud 的月度订阅里含 token，额度用完就暂停新的交付。每次交付的实测成本见<a href="/zh/cost/">成本页</a>。</p></div></details>
+        <details class="faq-item"><summary><span>08</span>和 Devin 比怎么样？</summary><div class="faq-answer"><p class="orbi-faq-answer-p">用 <a href="/zh/compare/devin/">Devin</a>，你可以在 Devin Review 里合并 PR，或者打开 GitHub 的 auto-merge。Orbi 在 CI 于最新基线上通过后合并评审过的 PR，还能发布带 tag 的 Release。</p></div></details>
+        <details class="faq-item"><summary><span>09</span>流程的终点在哪？</summary><div class="faq-answer"><p class="orbi-faq-answer-p">编程任务到 PR 合并为止。你发起发版时，Orbi 发布带 tag 的 GitHub Release。从 Issue 到发版共六步，见 <a href="/zh/guides/issue-to-release/">Issue 到发版指南</a>。</p></div></details>
+        <details class="faq-item"><summary><span>10</span>Orbi 是「自主 AI 软件工程师」吗？</summary><div class="faq-answer"><p class="orbi-faq-answer-p">是的，从 Issue 到合并。发版由你发起，评审结论发在 Issue 楼里。</p></div></details>
+      </div>
+    </div>
+  </section>
 <section class="closing shell" aria-labelledby="start-title">
 <h2 class="orbi-closing-h2" id="start-title">和 Orbi 一起交第一张 GitHub Issue</h2>
 <p>接入一个仓库，用一句话说清一个能复现的 bug：发生了什么、你预期什么、相关的场景应该怎样。Orbi 读代码写出 Issue 并开工。Orbi 写修复，另一个会话评审，CI 通过后合并，评审结论发在 Issue 楼里。想发版时，开一张发版票，写清版本和范围。</p>
