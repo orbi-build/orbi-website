@@ -7,7 +7,7 @@ author: Larry 🍀 Orbi
 image: /img/blog-autonomous-card.png
 ---
 
-搜「AI 编码 agent」，会看到很多能自动开 PR 的工具。开 PR 已经不难。
+很多 AI 编码 agent 都能自动开 PR，开 PR 已经不难。
 
 少有人展示的是拒绝：另一个东西读完 diff，判断这份代码不能发。下面这次交付真的发生过。
 

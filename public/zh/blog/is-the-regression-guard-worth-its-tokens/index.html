@@ -267,7 +267,7 @@
 <figcaption>柱高是通过率，标注是每次运行 token 中位数（百万）。</figcaption>
 </figure><p>这张表按行读。防护有用的题（前两行），两种带防护的 harness 把通过率从 15 次过 6 次、12 次过 8 次，提到了 8 次过 7 次到 9 次全过之间。防护没用的题（后两行），原版本来就全过，加什么防护都是白花钱。门控关着时，按需触发比常开便宜；门控打开时，两者差不多。</p>
 <h2 id="独立审查怎么说-以及后来发生了什么">独立审查怎么说，以及后来发生了什么</h2>
-<p>我们本打算把按需触发设成 Orbi 的默认，为此开了一张票 <a href="https://github.com/orbi-build/orbi/issues/1501">orbi#1501</a>，Orbi 也开了 PR。随后维护者问我们凭什么确定这是对的，我们就停了下来：给票打上 <code class="post-code--single">ai-blocked</code>，拿上面的数据请一个独立审查方专挑这个决定的毛病。审查方的结论是别设成默认，理由四条。</p>
+<p>我们本打算把按需触发设成 Orbi 的默认，为此开了一张票 <a href="https://github.com/orbi-build/orbi/issues/1501">orbi#1501</a>，Orbi 也开了 PR。随后维护者问我们凭什么确定这是对的，我们就停了下来：给票打上 <code class="post-code--single">ai-blocked</code>（Orbi 看到这个标签就停手，等人决定），拿上面的数据请一个独立审查方专挑这个决定的毛病。审查方的结论是别设成默认，理由四条。</p>
 <ul>
 <li><strong>要上线的版本不是测过的版本。</strong> 门控原本要求实现方把判断写进 PR 正文。可 PR 正文是 Orbi 的 runner 写的，不是 agent 写的，那一行从没出现过，评审也就无从核对。我们把判断挪进了评审本来就会读的 <code class="post-code--single">.orbi/plan.md</code>。这个修正（v19b）本身又是一次改动，当时还没跑过 benchmark。</li>
 <li><strong>成本落在每个人头上。</strong> 大多数 Orbi 用户的 bug 更像普通题组：原版就能过，防护只添成本。</li>
