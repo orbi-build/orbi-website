@@ -1,7 +1,7 @@
 <!--orbi:page
 {
   "output": "guides/autonomous-coding-agent/index.html",
-  "lastmod": "2026-12-18",
+  "lastmod": "2026-12-20",
   "lang": "en",
   "mirror": "zh/guides/autonomous-coding-agent/index.html",
   "layout": "pretty",
@@ -32,15 +32,254 @@
   <meta property="og:type" content="article"><meta property="og:site_name" content="Orbi"><meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:url" content="https://orbi.build/guides/autonomous-coding-agent/"><meta property="og:title" content="Autonomous coding agent, open source, to release | Orbi"><meta property="og:description" content="An open-source autonomous coding agent: Orbi turns an ai-ready GitHub Issue into a reviewed PR and a tagged release, stopping for a human if a check fails."><meta property="og:image" content="https://orbi.build/img/og-autonomous-coding-agent.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="An open-source autonomous coding agent, to release"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Autonomous coding agent, open source, to release | Orbi"><meta name="twitter:description" content="An open-source autonomous coding agent: Orbi turns an ai-ready GitHub Issue into a reviewed PR and a tagged release, stopping for a human if a check fails."><meta name="twitter:image" content="https://orbi.build/img/og-autonomous-coding-agent.png">
   <link rel="stylesheet" href="/fonts/fonts.css"><link rel="stylesheet" href="/styles.css">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"An open-source autonomous coding agent, from Issue to release","description":"An open-source autonomous coding agent: Orbi turns an ai-ready GitHub Issue into a reviewed PR and a tagged release, stopping for a human if a check fails.","inLanguage":"en","url":"https://orbi.build/guides/autonomous-coding-agent/","datePublished":"2026-09-29","dateModified":"2026-12-20","author":{"@type":"Person","name":"Larry 🍀 Orbi"}}</script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is it really unattended?","acceptedAnswer":{"@type":"Answer","text":"Between the two tickets, yes: implementation, review, merge and release run on their own, and any failed check stops the delivery to wait for you."}},{"@type":"Question","name":"Which models does it use?","acceptedAnswer":{"@type":"Answer","text":"Any OpenAI-compatible API (DeepSeek, for example), or a ChatGPT/Codex subscription login."}},{"@type":"Question","name":"What does it cost?","acceptedAnswer":{"@type":"Answer","text":"Self-hosting is free under AGPL-3.0; model usage is billed by your provider. Cloud is US$__SOLO_MONTHLY_USD__/month (__SOLO_INCLUDED_TOKENS__ tokens) on Solo, or US$__CLOUD_MONTHLY_USD__/month (__INCLUDED_TOKENS__ tokens) on Pro; running out of quota pauses new deliveries instead of billing overage."}},{"@type":"Question","name":"How does it compare to Devin?","acceptedAnswer":{"@type":"Answer","text":"We keep a measured, dated side-by-side on the Devin comparison page."}},{"@type":"Question","name":"Where does the workflow end?","acceptedAnswer":{"@type":"Answer","text":"At a tagged GitHub Release. The Issue-to-release page walks all six steps from the label to the release."}},{"@type":"Question","name":"Is Orbi an autonomous AI software engineer?","acceptedAnswer":{"@type":"Answer","text":"Between the ai-ready Issue and the release ticket, yes: implementation, review, merge and release run with nobody in the room, and any failed check stops the delivery for a person. It does not pick its own work."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is an autonomous coding agent?","acceptedAnswer":{"@type":"Answer","text":"You give it a programming task. It works in its own environment without supervision and returns a result, such as a branch or a pull request."}},{"@type":"Question","name":"Are autonomous coding agents real?","acceptedAnswer":{"@type":"Answer","text":"Yes. You can follow Issue #2123 through PR #2124 to v0.7.38. Orbi wrote the code, reviewed it, and merged the PR without a human reviewer."}},{"@type":"Question","name":"Which autonomous coding agent is the best?","acceptedAnswer":{"@type":"Answer","text":"Choose by where you want it to stop. If you want to review and merge every change yourself, look for an agent that returns a branch or PR. Choose Orbi if you want the agent to merge after checks pass and publish a tagged release when you decide to ship."}},{"@type":"Question","name":"Is ChatGPT an autonomous coding agent?","acceptedAnswer":{"@type":"Answer","text":"In a regular chat, ChatGPT answers you in the conversation. OpenAI’s Codex Cloud runs coding tasks in the cloud and returns changes for you to review and commit or open as a PR."}},{"@type":"Question","name":"Is it really unattended?","acceptedAnswer":{"@type":"Answer","text":"Yes, when the checks pass. Orbi waits for you if the PR still lacks approval after five review rounds or if a CI check fails."}},{"@type":"Question","name":"Which models does it use?","acceptedAnswer":{"@type":"Answer","text":"Self-hosted Orbi works with any OpenAI-compatible API, including DeepSeek. You can also use a ChatGPT/Codex subscription login."}},{"@type":"Question","name":"What does it cost?","acceptedAnswer":{"@type":"Answer","text":"You can self-host Orbi for free and pay your model provider for usage. Orbi Cloud includes tokens in your monthly subscription and pauses new deliveries when you run out. See measured costs per delivery."}},{"@type":"Question","name":"How does it compare to Devin?","acceptedAnswer":{"@type":"Answer","text":"With Devin, you can merge the PR in Devin Review or turn on GitHub auto-merge. Orbi merges the reviewed PR after CI passes on the latest base and can publish a tagged release."}},{"@type":"Question","name":"Where does the workflow end?","acceptedAnswer":{"@type":"Answer","text":"A coding task ends when the PR merges. When you request a release, Orbi publishes a tagged GitHub Release. Follow the six steps from Issue to release."}},{"@type":"Question","name":"Is Orbi an autonomous AI software engineer?","acceptedAnswer":{"@type":"Answer","text":"Yes. You set the acceptance criteria for the work and choose what to release. You can read Orbi’s review verdict in the GitHub Issue thread."}}]}</script>
 </head><body><a class="skip-link" href="#main-content">Skip to content</a><!--@nav--><main id="main-content">
   <div class="night"><section class="compare-hero shell" aria-labelledby="aca-title"><p class="eyebrow">Autonomous coding agent · open source</p><h1 id="aca-title">An open-source autonomous coding agent, from Issue to release</h1><p class="hero-lede"><strong>The endpoint is a tagged release, not a merge.</strong> Label one GitHub Issue <code>ai-ready</code>; Orbi writes the code, opens the PR, runs an independent review, merges the reviewed code once CI passes on the latest base, then tags and publishes the release — nobody has to be in the room.</p><div class="cta-row"><a class="button button-signal" href="https://github.com/orbi-build/orbi?ref=seo-autonomous-coding-agent">Self-host Orbi ↗</a><a class="button button-ghost" href="/cloud/?ref=seo-autonomous-coding-agent">Run it with Cloud →</a></div></section></div>
-  <section class="compare-section compare-section-tint" aria-labelledby="trust-title"><div class="shell"><p class="section-tag">WHAT UNATTENDED STANDS ON</p><h2 class="orbi-compare-section-h2" id="trust-title">Unattended is a property of the checks, not of the model</h2><p class="section-lede">The mechanics are the ones described in <a href="/blog/claude-code-github-actions-who-merges/">“Claude Code in Actions: who presses merge?”</a> — nothing added.</p><ol class="event-list"><li class="orbi-event-list-li"><span class="event-era">01 · TWO SESSIONS</span><div><strong>The reviewer is not the author</strong><p class="orbi-event-list-p">Writing and reviewing are two separate model sessions. The reviewer starts after the pull request exists and reads the frozen diff. It can repair the branch, push, and re-emit its verdict against the new head. The loop is bounded at five rounds, and exhausting them is a stop, not a merge.</p></div></li><li class="orbi-event-list-li"><span class="event-era">02 · MERGE GATE</span><div><strong>Three conditions re-checked at the moment of merge</strong><p class="orbi-event-list-p">CI is green on the head being merged; that head contains the current base; the only changes since the verdict are base merges the runner made itself and had CI re-check. A conflict, or a head pushed to from outside, goes back to review. If any check fails, the delivery stops for a human — it never merges because it looked fine.</p></div></li><li class="orbi-event-list-li"><span class="event-era">03 · DETERMINISTIC RELEASE</span><div><strong>The release is a state machine, not a model session</strong><p class="orbi-event-list-p">It freezes the base, waits for green CI, bumps the version, tags, and publishes. Any failure stops and waits for a person.</p></div></li></ol></div></section>
-  <section class="compare-section shell" aria-labelledby="count-title"><p class="section-tag">PUBLIC EVIDENCE</p><h2 class="orbi-compare-section-h2" id="count-title">Orbi delivers its own repository</h2><p class="section-lede"><strong>546 pull requests merged, 66 releases tagged</strong> — all of it in the open on <a href="https://github.com/orbi-build/orbi" rel="noopener">github.com/orbi-build/orbi</a>. Every review verdict sits in the public Issue threads; both numbers are yours to count.</p></section>
-  <section class="compare-section compare-section-tint" aria-labelledby="human-title"><div class="shell"><p class="section-tag">WHAT A PERSON STILL DOES</p><h2 class="orbi-compare-section-h2" id="human-title">Write the Issue and the release ticket</h2><p class="section-lede">The Issue is one runtime outcome, with acceptance criteria something else can check. The release ticket is a version number and a scope. Those two documents are the whole job; between them, the agent runs unattended.</p><p class="thesis-punch">Between those two tickets, nobody is in the room.</p></div></section>
-  <section class="compare-section shell" aria-labelledby="aea-title"><p class="section-tag">HOW AUTONOMOUS</p><h2 class="orbi-compare-section-h2" id="aea-title">Is Orbi an autonomous AI software engineer?</h2><p class="section-lede">"Autonomous AI software engineer" caught on with <a href="https://cognition.com" rel="noopener">Cognition</a>'s Devin. With Orbi, the stretch from Issue to release runs without anyone watching; what gets built, and when it ships, stays your call.</p><div class="source-list"><p><strong>What runs by itself.</strong><br>Once an Issue is labelled ai-ready, Orbi writes the code, gets it independently reviewed and merges it when CI passes on the latest base; the release ticket then becomes a tagged release. Nobody needs to be in the room. You only step in when a check fails.</p><p><strong>What still needs a person.</strong><br>You write the Issue and the release ticket. If review, CI or the release state machine fails, the delivery stops and waits for you.</p><p><strong>What it does not do.</strong><br>It does not go looking for problems or decide what to work on next. You decide the work and write it in the Issue, so you can check each delivery against it.</p><p><strong>How to check it yourself.</strong><br>Orbi delivers its own repository in the open: every review verdict sits in a public Issue thread, and the merged-PR and release counts are yours to count on <a href="https://github.com/orbi-build/orbi" rel="noopener">github.com/orbi-build/orbi</a>. A dated side-by-side with the managed alternative is on <a href="/compare/devin/">the Devin comparison page</a>; measured delivery costs are on <a href="/cost/">the cost page</a>.</p><p><strong>Using Orbi with Claude Code or Cursor.</strong><br>If you already work in Claude Code, the <a href="https://github.com/orbi-build/orbi/blob/main/integrations/claude-plugin/README.md" rel="noopener">Orbi Claude Code plugin</a> (the <code>/orbi:</code> commands load in Claude Code and Cursor) writes the task up as an ai-ready Issue; Orbi turns it into a reviewed PR, a merge once CI passes, and a tagged release. Cloud runs it for you, with a 14-day trial and no card: <a href="/cloud/?ref=seo-autonomous-coding-agent">start with Cloud →</a></p></div></section>
-  <section class="compare-section shell" aria-labelledby="run-title"><p class="section-tag">RUN IT YOUR WAY</p><h2 class="orbi-compare-section-h2" id="run-title">Self-host it, or let Cloud run it</h2><div class="source-list"><p><strong>Open source.</strong><br>The repository is <a href="https://github.com/orbi-build/orbi?ref=seo-autonomous-coding-agent" rel="noopener">github.com/orbi-build/orbi</a>, under AGPL-3.0.</p><p><strong>Self-hosted.</strong><br>A Python runner that works with any OpenAI-compatible API (DeepSeek, for example), or a ChatGPT/Codex subscription login. See the <a href="https://docs.orbi.build/providers" rel="noopener">provider docs</a>.</p><p><strong>Orbi Cloud.</strong><br>Sign in with GitHub. Solo is US$__SOLO_MONTHLY_USD__/month with __SOLO_INCLUDED_TOKENS__ included tokens; Pro is US$__CLOUD_MONTHLY_USD__/month with __INCLUDED_TOKENS__. When the quota runs out, new deliveries pause — no overage billing. Each connected repository runs under its own Unix user. <a href="/cloud/?ref=seo-autonomous-coding-agent">Start with Cloud →</a></p></div></section>
-  <section class="compare-section compare-section-tint" aria-labelledby="cost-title"><div class="shell"><p class="section-tag">MEASURED, NOT MARKETED</p><h2 class="orbi-compare-section-h2" id="cost-title">What a delivery costs</h2><p class="section-lede">Across <strong>1511 merged deliveries</strong> recorded by Orbi Cloud, the median cost was <strong>$0.081 per delivery</strong> off-peak. The method and the per-delivery numbers are on <a href="/cost/">the cost page</a>.</p></div></section>
-  <section class="compare-section shell" id="faq" aria-labelledby="faq-title"><p class="section-tag">FAQ</p><h2 class="orbi-compare-section-h2" id="faq-title">Questions before you hand over the keys</h2><div class="source-list"><p><strong>Is it really unattended?</strong><br>Between the two tickets, yes: implementation, review, merge and release run on their own, and any failed check stops the delivery to wait for you.</p><p><strong>Which models does it use?</strong><br>Any OpenAI-compatible API (DeepSeek, for example), or a ChatGPT/Codex subscription login.</p><p><strong>What does it cost?</strong><br>Self-hosting is free under AGPL-3.0; model usage is billed by your provider. Cloud is US$__SOLO_MONTHLY_USD__/month (__SOLO_INCLUDED_TOKENS__ tokens) on Solo, or US$__CLOUD_MONTHLY_USD__/month (__INCLUDED_TOKENS__ tokens) on Pro; running out pauses new deliveries instead of billing overage. Measured medians: <a href="/cost/">the cost page</a>.</p><p><strong>How does it compare to Devin?</strong><br>We keep a measured, dated side-by-side on <a href="/compare/devin/">the Devin comparison page</a>.</p><p><strong>Where does the workflow end?</strong><br>At a tagged GitHub Release. <a href="/guides/issue-to-release/">The Issue-to-release page</a> walks all six steps from the label to the release.</p><p><strong>Is Orbi an autonomous AI software engineer?</strong><br>Between the ai-ready Issue and the release ticket, yes: implementation, review, merge and release run with nobody in the room, and any failed check stops the delivery for a person. It does not pick its own work. <a href="#aea-title">The section above</a> lists exactly what runs by itself; a dated side-by-side with Devin is on <a href="/compare/devin/">the comparison page</a>.</p></div></section>
-  <section class="closing shell"><p class="section-tag">UNATTENDED TO RELEASE</p><h2 class="orbi-closing-h2">Hand over an Issue, come back to a release</h2><p>The commits, the review rounds, the merge and the tag are the agent’s work.</p><div class="cta-row"><a class="button button-dark" href="https://github.com/orbi-build/orbi?ref=seo-autonomous-coding-agent">Self-host Orbi ↗</a><a class="text-link" href="/cloud/?ref=seo-autonomous-coding-agent">Let Cloud run it →</a></div></section>
+
+  <div class="compare-section shell">
+    <p class="section-lede">An <strong>autonomous coding agent</strong> is an AI that takes a programming task from you and works on it in its own environment. You can leave it unattended and come back to a result, such as a pull request.</p>
+    <p class="section-lede">Orbi is an open-source autonomous AI coding agent. In a connected GitHub repository, label an Issue <code>ai-ready</code>. Orbi writes the code, opens a pull request (PR), and reviews it in a separate session. Once the checks pass, Orbi merges the PR. You decide when to ship. Orbi tags and publishes a release only when you request one. <a href="/cloud/?ref=seo-autonomous-coding-agent">Try Orbi Cloud for 14 days, no card</a>.</p>
+  </div>
+
+  <section class="compare-section compare-section-tint" aria-labelledby="levels-title">
+    <div class="shell">
+      <h2 class="orbi-compare-section-h2" id="levels-title">How far can an autonomous coding agent go?</h2>
+      <ol class="section-lede">
+        <li><strong>Suggestions in your editor.</strong> An assistant suggests code as you type. You choose what to accept, put the change together, and submit it for review.</li>
+        <li><strong>A branch or pull request.</strong> You can leave while the agent works. It hands back the changes for you to review and merge into your project.</li>
+        <li><strong>Automatic merge.</strong> The agent merges the reviewed changes on its own once your automated tests and other continuous integration (CI) checks pass.</li>
+        <li><strong>A tagged release.</strong> You choose what goes into the release and when to publish it. The agent runs the release checks, tags the code with the version you chose, and publishes the release.</li>
+      </ol>
+      <p class="section-lede">A PR can be ready to merge and still need your approval. A cell marked “not in the docs” means the linked documentation leaves that step unspecified.</p>
+      <div class="compare-table-wrap" role="region" aria-labelledby="levels-title" tabindex="0">
+        <table class="compare-table compare-table-no-orbi">
+          <thead>
+            <tr><th scope="col">Agent</th><th scope="col">What you hand it</th><th scope="col">What comes back</th><th scope="col">Who merges</th><th scope="col">Release</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><strong>Orbi</strong></th>
+              <td><strong>An <code>ai-ready</code> GitHub Issue</strong></td>
+              <td><strong>A merged PR that a separate model session reviewed</strong></td>
+              <td><strong>Orbi, once CI passes on the reviewed code with the latest base branch included</strong></td>
+              <td><strong>Orbi tags and publishes a GitHub Release from your release ticket</strong></td>
+            </tr>
+            <tr>
+              <th scope="row">Devin</th>
+              <td>A task you describe</td>
+              <td>A PR for you to review</td>
+              <td>You click Merge in Devin Review or enable GitHub auto-merge</td>
+              <td>not in the docs</td>
+            </tr>
+            <tr>
+              <th scope="row">GitHub Copilot cloud agent</th>
+              <td>For Agent Merge, an existing PR</td>
+              <td>A PR. Agent Merge keeps it ready to merge by fixing failing checks, resolving conflicts, and addressing review comments.</td>
+              <td>You merge, or GitHub auto-merge does after required reviews and checks pass. Agent Merge does not replace human review. GitHub auto-merge is a separate setting.</td>
+              <td>not in the docs</td>
+            </tr>
+            <tr>
+              <th scope="row">Cursor Cloud Agents</th>
+              <td>A task you describe</td>
+              <td>A merge-ready PR with demo artifacts showing the changes</td>
+              <td>not in the docs</td>
+              <td>not in the docs</td>
+            </tr>
+            <tr>
+              <th scope="row">OpenAI Codex Cloud</th>
+              <td>A coding task</td>
+              <td>Changes you can review and commit or open as a PR</td>
+              <td>You</td>
+              <td>not in the docs</td>
+            </tr>
+            <tr>
+              <th scope="row">Google Jules</th>
+              <td>A task you describe</td>
+              <td>A branch or PR</td>
+              <td>You</td>
+              <td>not in the docs</td>
+            </tr>
+            <tr>
+              <th scope="row">OpenHands</th>
+              <td>A GitHub Issue labeled <code>openhands</code></td>
+              <td>A PR if OpenHands determines it resolved the Issue</td>
+              <td>not in the docs</td>
+              <td>not in the docs</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="src-note">Sources · <a class="orbi-src-note-a" href="https://github.com/orbi-build/orbi/blob/main/docs/workflow.mdx" rel="noopener">Orbi</a>, <a class="orbi-src-note-a" href="https://docs.devin.ai/essential-guidelines/sdlc-integration" rel="noopener">Devin</a>, <a class="orbi-src-note-a" href="https://docs.devin.ai/work-with-devin/devin-review" rel="noopener">Devin Review</a>, <a class="orbi-src-note-a" href="https://docs.github.com/en/copilot/how-tos/copilot-on-github/use-copilot-agents/watch-and-fix-pull-requests" rel="noopener">GitHub Agent Merge</a>, <a class="orbi-src-note-a" href="https://cursor.com/docs/cloud-agent" rel="noopener">Cursor</a>, <a class="orbi-src-note-a" href="https://developers.openai.com/codex/cloud" rel="noopener">Codex Cloud</a>, <a class="orbi-src-note-a" href="https://jules.google/docs/code/" rel="noopener">Jules</a>, <a class="orbi-src-note-a" href="https://docs.openhands.dev/openhands/usage/cloud/github-installation" rel="noopener">OpenHands</a> · checked 2026-12-20</p>
+    </div>
+  </section>
+
+  <section class="compare-section shell" aria-labelledby="delivery-title">
+    <h2 class="orbi-compare-section-h2" id="delivery-title">One unattended delivery, step by step</h2>
+    <p class="section-lede">A maintainer opened an Issue in Orbi’s own repository and later decided to release the fix. Orbi handled the code, review, merge, and publication. It took about an hour from Issue to merge. About 3 hours and 8 minutes elapsed from Issue to release, including the interval between the merge and the release request.</p>
+    <ol class="event-list">
+      <li class="orbi-event-list-li">
+        <time datetime="00:03:43">00:03:43 UTC</time>
+        <div><strong><a href="https://github.com/orbi-build/orbi/issues/2123" rel="noopener">Issue #2123</a></strong>
+          <p class="orbi-event-list-p">xqliu asked Orbi to stop writing a GitHub Actions variable called <code>ORBI_ACTIVE_MILESTONE</code> into the repositories it worked on.</p>
+        </div>
+      </li>
+      <li class="orbi-event-list-li">
+        <time datetime="00:06:38">00:06:38 UTC</time>
+        <div><strong>Orbi started work</strong>
+          <p class="orbi-event-list-p">Orbi reported that its plan was ready at 00:49:53 UTC.</p>
+        </div>
+      </li>
+      <li class="orbi-event-list-li">
+        <time datetime="00:50:00">00:50:00 UTC</time>
+        <div><strong>Orbi opened <a href="https://github.com/orbi-build/orbi/pull/2124" rel="noopener">PR #2124</a></strong>
+          <p class="orbi-event-list-p">The PR contained two commits across 19 files (+230/−308 lines). Orbi reviewed the changes in a separate session.</p>
+        </div>
+      </li>
+      <li class="orbi-event-list-li">
+        <time datetime="01:05:15">01:05:15 UTC</time>
+        <div><strong>Orbi merged the PR</strong>
+          <p class="orbi-event-list-p">Orbi recorded one review round and no outside commits. There was no human review on the PR.</p>
+        </div>
+      </li>
+      <li class="orbi-event-list-li">
+        <time datetime="02:56:25">02:56:25 UTC</time>
+        <div><strong>Orbi opened the release ticket</strong>
+          <p class="orbi-event-list-p">Once the maintainer chose to ship v0.7.38, Orbi’s GitHub App opened the release ticket. At 03:04 UTC, Orbi confirmed that all Issues grouped under that version’s milestone were closed and that the release included the intended changes.</p>
+        </div>
+      </li>
+      <li class="orbi-event-list-li">
+        <time datetime="03:11:23">03:11:23 UTC</time>
+        <div><strong>The release tests passed</strong>
+          <p class="orbi-event-list-p">Orbi tagged the version and published <a href="https://github.com/orbi-build/orbi/releases/tag/v0.7.38" rel="noopener">v0.7.38</a> at 03:11:32 UTC.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="compare-section compare-section-tint" aria-labelledby="count-title">
+    <div class="shell">
+      <h2 class="orbi-compare-section-h2" id="count-title">Are autonomous coding agents reliable?</h2>
+      <p class="section-lede"><a href="/data/">Orbi’s delivery data</a> covers <strong>2,287 merged deliveries across 49 repositories</strong>. Orbi’s own repositories account for 85% of that total. The data includes only merged deliveries, so it says nothing about runs that stopped. Of the 2,165 deliveries with a review count, 92% merged after one review round. Of the 2,062 with commit data, the data page reports 100% with no human commit before merge. Median agent working time was about 33 minutes.</p>
+      <p class="section-lede">A single review round can include fixes from the reviewer. Agent working time excludes the wait before Orbi picks up an Issue. The hour from Issue to merge in the example includes that wait.</p>
+    </div>
+  </section>
+
+  <section class="compare-section shell" aria-labelledby="bugs-title">
+    <h2 class="orbi-compare-section-h2" id="bugs-title">Where autonomous coding agents go wrong</h2>
+    <p class="section-lede">A fix can work for the one example in your bug report and still miss the underlying problem. The maintainers who fixed the bugs in <a href="/benchmark/">Orbi’s benchmark</a> wrote tests that failed on the original code and passed with their fixes. The benchmark kept those tests hidden from the agent.</p>
+    <p class="section-lede">Across all 183 benchmark runs, every run that failed a hidden test had passed Orbi’s own review. Strengthening the reviewer alone didn’t solve the problem. With only that change, Orbi solved one of the three bugs used to tune the reviewer.</p>
+    <p class="section-lede">One experiment focused on eight real bugs Orbi had never seen before. Each Issue gave a single narrow example. Some bugs came up in more than one run, and the benchmark counted each attempt separately. The original workflow passed the hidden tests in <strong>8 of 12 runs</strong>. With Orbi’s optional regression guard enabled, it passed <strong>9 of 10 runs</strong>.</p>
+    <p class="section-lede">On nine ordinary bugs, all 27 runs passed across the configurations tested. Median token use on those bugs roughly doubled with the regression guard, from 2.8 million tokens to 5.8 million. That’s why the guard is off by default and you can turn it on per repository.</p>
+    <p class="section-lede">An agent’s own review isn’t enough. Put the rule behind your example in a test that runs in CI. Write that test before the Issue goes to an agent, so a fix that only covers your example fails in CI.</p>
+  </section>
+
+  <section class="compare-section compare-section-tint" aria-labelledby="trust-title">
+    <div class="shell">
+      <h2 class="orbi-compare-section-h2" id="trust-title">What Orbi checks before merging and releasing</h2>
+      <p class="section-lede">Whether a delivery can run unattended depends on what your checks cover. Suppose someone merges another change while Orbi is reviewing your PR. The earlier CI run never tested the two changes together. That’s why Orbi requires CI to pass on the latest base and stops to wait for you if a check fails.</p>
+      <ol class="event-list">
+        <li class="orbi-event-list-li">
+          <span class="event-era">01 · REVIEW</span>
+          <div><strong>A separate session reviews the code</strong>
+            <p class="orbi-event-list-p">Once the PR exists, a new model session reads a fixed copy of the proposed changes. If the reviewer fixes the code and pushes another commit, it reviews that revision and issues a fresh verdict. If the reviewer can’t approve the work within five rounds, Orbi stops and waits for you.</p>
+          </div>
+        </li>
+        <li class="orbi-event-list-li">
+          <span class="event-era">02 · MERGE</span>
+          <div><strong>CI must pass on the commit Orbi merges</strong>
+            <p class="orbi-event-list-p">The base branch is the branch your PR will merge into. If it changes after review, Orbi brings those changes into the PR and waits for CI to run again. That update is the only change Orbi allows after approval without another review. A conflict or a commit pushed by someone else sends the PR back to review. See <a href="/guides/ci-gates/">how Orbi handles CI checks</a>.</p>
+          </div>
+        </li>
+        <li class="orbi-event-list-li">
+          <span class="event-era">03 · RELEASE</span>
+          <div><strong>The release follows a fixed sequence</strong>
+            <p class="orbi-event-list-p">Orbi uses a state machine to run the steps in order. It locks in the base commit, waits for CI to pass, updates the version, creates the tag, and publishes the release. A failure at any step pauses the release for you.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="compare-section shell" aria-labelledby="choose-title">
+    <h2 class="orbi-compare-section-h2" id="choose-title">How to choose an autonomous coding agent</h2>
+    <ul class="event-list">
+      <li class="orbi-event-list-li">
+        <span class="event-era">SCOPE</span>
+        <div><strong>Does it stop at a PR, a merge, or a release?</strong>
+          <p class="orbi-event-list-p">Orbi merges the reviewed PR after checks pass and publishes a tagged release when you request one.</p>
+        </div>
+      </li>
+      <li class="orbi-event-list-li">
+        <span class="event-era">REVIEW</span>
+        <div><strong>Who reviews the code, and is it a separate session?</strong>
+          <p class="orbi-event-list-p">Orbi starts a separate model session to review the PR after the author finishes writing the code.</p>
+        </div>
+      </li>
+      <li class="orbi-event-list-li">
+        <span class="event-era">FAILURES</span>
+        <div><strong>What happens when a check fails?</strong>
+          <p class="orbi-event-list-p">Orbi stops the delivery and waits for you to intervene.</p>
+        </div>
+      </li>
+      <li class="orbi-event-list-li">
+        <span class="event-era">HOSTING</span>
+        <div><strong>Where does it run, and whose model does it use?</strong>
+          <p class="orbi-event-list-p">Run Orbi yourself with an OpenAI-compatible provider or a ChatGPT/Codex login, or use Orbi Cloud with model usage included.</p>
+        </div>
+      </li>
+      <li class="orbi-event-list-li">
+        <span class="event-era">BILLING</span>
+        <div><strong>How is it billed?</strong>
+          <p class="orbi-event-list-p">You pay your model provider when you self-host, and Orbi Cloud bills monthly with a token allowance.</p>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <section class="compare-section compare-section-tint" aria-labelledby="aea-title">
+    <div class="shell">
+      <h2 class="orbi-compare-section-h2" id="aea-title">Is Orbi an autonomous AI software engineer?</h2>
+      <p class="section-lede">Yes, for the work you assign it. You choose the problem and describe the outcome in a GitHub Issue. Orbi handles implementation through merge. You can read the reviewer’s verdict in the Issue thread and compare the result with the acceptance criteria you wrote.</p>
+      <p class="section-lede">You also decide which changes belong in a release. Open a release ticket with the version and scope, or, with release confirmation turned on, reply <code>/orbi milestone &lt;version&gt;</code> to Orbi’s notice and it opens the ticket for you.</p>
+      <p class="section-lede">Already working in Claude Code or Cursor? Use the <a href="https://github.com/orbi-build/orbi/blob/main/integrations/claude-plugin/README.md" rel="noopener">Orbi Claude Code plugin</a> to turn the task you’ve been discussing into an <code>ai-ready</code> Issue.</p>
+    </div>
+  </section>
+
+  <section class="compare-section shell" aria-labelledby="run-title">
+    <h2 class="orbi-compare-section-h2" id="run-title">Self-host Orbi or use Orbi Cloud</h2>
+    <p class="section-lede">To run Orbi on your own machine, get the Python runner from <a href="https://github.com/orbi-build/orbi?ref=seo-autonomous-coding-agent" rel="noopener">GitHub</a>. The code is open source under AGPL-3.0. You can connect any OpenAI-compatible API, such as DeepSeek, or sign in with a ChatGPT/Codex subscription. The <a href="https://docs.orbi.build/providers" rel="noopener">provider docs</a> cover both options.</p>
+    <p class="section-lede">With Orbi Cloud, sign in with GitHub and connect your repository. Cloud runs each connected repository under its own Unix user. Both the Solo and Pro plans include a monthly token allowance. When you run out, Cloud pauses new deliveries without charging for overages. <a href="/cloud/?ref=seo-autonomous-coding-agent">Try Orbi Cloud for 14 days, no card</a>.</p>
+  </section>
+
+  <section class="compare-section compare-section-tint" aria-labelledby="cost-title">
+    <div class="shell">
+      <h2 class="orbi-compare-section-h2" id="cost-title">What a delivery costs</h2>
+      <p class="section-lede">Across <strong>1511 merged deliveries</strong> recorded by Orbi Cloud, the median cost was <strong>$0.081 per delivery</strong> off-peak. See <a href="/cost/">how Orbi calculates the cost of each delivery</a>. Cloud customers pay for a <a href="/cloud/#pricing">monthly plan</a>.</p>
+    </div>
+  </section>
+
+  <section class="compare-section shell" id="faq" aria-labelledby="faq-title">
+    <h2 class="orbi-compare-section-h2" id="faq-title">Frequently asked questions</h2>
+    <div class="source-list">
+      <p><strong>What is an autonomous coding agent?</strong><br>You give it a programming task. It works in its own environment without supervision and returns a result, such as a branch or a pull request.</p>
+      <p><strong>Are autonomous coding agents real?</strong><br>Yes. You can follow <a href="https://github.com/orbi-build/orbi/issues/2123" rel="noopener">Issue #2123</a> through <a href="https://github.com/orbi-build/orbi/pull/2124" rel="noopener">PR #2124</a> to <a href="https://github.com/orbi-build/orbi/releases/tag/v0.7.38" rel="noopener">v0.7.38</a>. Orbi wrote the code, reviewed it, and merged the PR without a human reviewer.</p>
+      <p><strong>Which autonomous coding agent is the best?</strong><br>Choose by where you want it to stop. If you want to review and merge every change yourself, look for an agent that returns a branch or PR. Choose Orbi if you want the agent to merge after checks pass and publish a tagged release when you decide to ship.</p>
+      <p><strong>Is ChatGPT an autonomous coding agent?</strong><br>In a regular chat, ChatGPT answers you in the conversation. OpenAI’s <a href="https://developers.openai.com/codex/cloud" rel="noopener">Codex Cloud</a> runs coding tasks in the cloud and returns changes for you to review and commit or open as a PR.</p>
+      <p><strong>Is it really unattended?</strong><br>Yes, when the checks pass. Orbi waits for you if the PR still lacks approval after five review rounds or if a CI check fails.</p>
+      <p><strong>Which models does it use?</strong><br>Self-hosted Orbi works with any OpenAI-compatible API, including DeepSeek. You can also use a ChatGPT/Codex subscription login.</p>
+      <p><strong>What does it cost?</strong><br>You can self-host Orbi for free and pay your model provider for usage. Orbi Cloud includes tokens in your monthly subscription and pauses new deliveries when you run out. See <a href="/cost/">measured costs per delivery</a>.</p>
+      <p><strong>How does it compare to Devin?</strong><br>With <a href="/compare/devin/">Devin</a>, you can merge the PR in Devin Review or turn on GitHub auto-merge. Orbi merges the reviewed PR after CI passes on the latest base and can publish a tagged release.</p>
+      <p><strong>Where does the workflow end?</strong><br>A coding task ends when the PR merges. When you request a release, Orbi publishes a tagged GitHub Release. Follow the <a href="/guides/issue-to-release/">six steps from Issue to release</a>.</p>
+      <p><strong>Is Orbi an autonomous AI software engineer?</strong><br>Yes. You set the acceptance criteria for the work and choose what to release. You can read Orbi’s review verdict in the GitHub Issue thread.</p>
+    </div>
+  </section>
+
+  <section class="closing shell" aria-labelledby="start-title">
+    <h2 class="orbi-closing-h2" id="start-title">Your first GitHub Issue with Orbi</h2>
+    <p>In a repository you’ve connected to Orbi, pick a bug you can reproduce. Write down what happened, what you expected, and how the code should behave in related cases. When you’re ready for Orbi to merge a fix that passes review and CI, add the <code>ai-ready</code> label. You can follow the review in the Issue thread.</p>
+    <div class="cta-row">
+      <a class="button button-dark" href="https://github.com/orbi-build/orbi?ref=seo-autonomous-coding-agent">Self-host Orbi ↗</a>
+      <a class="text-link" href="/cloud/?ref=seo-autonomous-coding-agent">Try Orbi Cloud for 14 days, no card →</a>
+    </div>
+  </section>
 <!--@related-links--></main><!--@footer--><script src="/demo.js" defer></script></body></html>
