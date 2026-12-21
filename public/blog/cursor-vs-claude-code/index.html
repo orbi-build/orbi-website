@@ -17,7 +17,7 @@
   <meta property="og:image" content="https://orbi.build/img/blog-cursor-vs-claude-code-card.png">
   <meta property="og:image:alt" content="Cursor vs Claude Code: CLI, workflow, plans and usage">
   <meta property="article:published_time" content="2026-10-18">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Cursor vs Claude Code: CLI, workflow, plans and usage","datePublished":"2026-10-18","dateModified":"2026-12-04","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/blog/cursor-vs-claude-code/","image":"https://orbi.build/img/blog-cursor-vs-claude-code-card.png","inLanguage":"en","description":"Cursor vs Claude Code by workflow, plans and billing, plus a measured headless CLI test: what each agent may do unattended and if exit codes show a block.","url":"https://orbi.build/blog/cursor-vs-claude-code/"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Cursor vs Claude Code: CLI, workflow, plans and usage","datePublished":"2026-10-18","dateModified":"2026-12-22","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/blog/cursor-vs-claude-code/","image":"https://orbi.build/img/blog-cursor-vs-claude-code-card.png","inLanguage":"en","description":"Cursor vs Claude Code by workflow, plans and billing, plus a measured headless CLI test: what each agent may do unattended and if exit codes show a block.","url":"https://orbi.build/blog/cursor-vs-claude-code/"}</script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#06151b">
 
@@ -158,7 +158,7 @@
         <section class="post-hero" aria-labelledby="post-title">
           <p class="eyebrow">Blog</p>
           <h1 id="post-title">Cursor vs Claude Code: CLI, workflow, plans and usage</h1>
-          <p class="post-byline"><a href="/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-10-18">2026-10-18</time> · <time class="post-updated" datetime="2026-12-04">Updated 4 Dec 2026</time></p>
+          <p class="post-byline"><a href="/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-10-18">2026-10-18</time> · <time class="post-updated" datetime="2026-12-22">Updated 22 Dec 2026</time></p>
 
           <p class="hero-lede">Cursor vs Claude Code by workflow, plans and billing, plus a measured headless CLI test: what each agent may do unattended and if exit codes show a block.</p>
         </section>
@@ -169,7 +169,7 @@
         <nav class="post-toc" aria-label="On this page">
           <h2>On this page</h2>
           <ol>
-          <li><a class="post-toc-link" href="#cursor-vs-claude-code-by-working-situation">Cursor vs Claude Code by working situation</a>
+          <li><a class="post-toc-link" href="#grok-build-vs-claude-code-by-working-situation">Grok Build vs Claude Code by working situation</a>
             <ol>
               <li><a class="post-toc-link" href="#editor-and-terminal-are-available-on-both-sides">Editor and terminal are available on both sides</a></li>
             </ol></li>
@@ -190,7 +190,7 @@
         <details class="post-toc-inline">
           <summary>On this page · 8 sections</summary>
           <ol>
-          <li><a class="post-toc-link" href="#cursor-vs-claude-code-by-working-situation">Cursor vs Claude Code by working situation</a>
+          <li><a class="post-toc-link" href="#grok-build-vs-claude-code-by-working-situation">Grok Build vs Claude Code by working situation</a>
             <ol>
               <li><a class="post-toc-link" href="#editor-and-terminal-are-available-on-both-sides">Editor and terminal are available on both sides</a></li>
             </ol></li>
@@ -207,10 +207,10 @@
           <li><a class="post-toc-link" href="#related">Related</a></li>
           </ol>
         </details>
-<p>For Cursor vs Claude Code, choose by where you want to inspect and steer the work. Cursor is an AI code editor, renamed Grok Build on 30 November 2026; Claude Code is Anthropic&#39;s coding agent for the terminal, with IDE and web versions too. Below I compare them by workflow and billing, then report what happened when I ran both command-line agents headless, the way a script or CI job would call them.</p>
+<p>For Cursor vs Claude Code, choose by where you want to inspect and steer the work. Cursor is an AI code editor, renamed Grok Build on 30 November 2026, so the same matchup also appears as Grok Build vs Claude Code; Claude Code is Anthropic&#39;s coding agent for the terminal, with IDE and web versions too. Below I compare them by workflow and billing, then report what happened when I ran both command-line agents headless, the way a script or CI job would call them.</p>
 <p>Cursor is worth trying when you want the coding agent inside your main editor. Claude Code is worth trying when you want a terminal workflow tied to your existing Claude account. Both also have IDE and cloud options, so “editor versus terminal” is only a starting preference.</p><aside class="post-cta-inline"><span>Orbi takes your Issues all the way to a release.</span><a class="button button-signal" data-cta="post-inline-start" href="/cloud/login">Try Orbi Cloud free →</a></aside>
 <p>I re-checked the plans and official documentation on 4 December 2026, and the CLI section comes from runs I made that day. Outside that section I don&#39;t rank their speed or code quality; the rest is about how to choose and evaluate them.</p>
-<h2 id="cursor-vs-claude-code-by-working-situation">Cursor vs Claude Code by working situation</h2>
+<h2 id="grok-build-vs-claude-code-by-working-situation">Grok Build vs Claude Code by working situation</h2>
 <p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
 <thead>
 <tr>

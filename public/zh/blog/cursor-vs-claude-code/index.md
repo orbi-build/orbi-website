@@ -1,16 +1,16 @@
 ---
 title: "Cursor 与 Claude Code 对比：CLI、工作流、套餐和用量"
 date: 2026-10-18
-updated: 2026-12-04
+updated: 2026-12-22
 ---
 
-Cursor 是 AI 代码编辑器，2026 年 11 月 30 日改名为 Grok Build；Claude Code 是 Anthropic 的终端编程 agent，也有 IDE 和网页版本。这篇写给正在两者之间选的开发者：下面按工作流和计费路径给出选型办法，并实测两款命令行 agent 无头运行（也就是被脚本或 CI 调用）时的表现。
+Cursor 是 AI 代码编辑器，2026 年 11 月 30 日改名为 Grok Build，所以这组对比也写作 Grok Build vs Claude Code；Claude Code 是 Anthropic 的终端编程 agent，也有 IDE 和网页版本。这篇写给正在两者之间选的开发者：下面按工作流和计费路径给出选型办法，并实测两款命令行 agent 无头运行（也就是被脚本或 CI 调用）时的表现。
 
 希望 agent 融在主编辑器里，可以先试 Cursor；已有 Claude 订阅、习惯终端操作，可以先试 Claude Code。两者都有 IDE 和云端选项，编辑器与终端的偏好只是起点。
 
 套餐和官方文档我在 2026 年 12 月 4 日复核过一遍，命令行一节是当天的实测。除了这一节，下文讲的是选型与评估方法，不给两款工具的速度或代码质量排名。
 
-## Cursor 与 Claude Code 的工作场景对比
+## Grok Build vs Claude Code 的工作场景对比
 
 | 你的工作情况 | 先评估什么 | 哪些细节会影响选择 |
 |---|---|---|
