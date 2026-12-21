@@ -1731,6 +1731,41 @@ describe("aiready.sh install entry (Issue #174)", () => {
   });
 });
 
+// Issue #1647: non-production hosts must let crawlers fetch the page so the
+// X-Robots-Tag: noindex is seen; a robots.txt Disallow hides the noindex and
+// lets Google index the URL as "Indexed, though blocked by robots.txt".
+describe("non-production hosts stay out of search via noindex, not robots.txt (Issue #1647)", () => {
+  const assets = {
+    fetch: async () => new Response("<html><head><title>beta</title></head><body>hi</body></html>", {
+      headers: { "Content-Type": "text/html; charset=utf-8" },
+    }),
+  };
+
+  it("allows crawling in beta.orbi.build/robots.txt and carries noindex", async () => {
+    const response = await worker.fetch(
+      new Request("https://beta.orbi.build/robots.txt"),
+      { ASSETS: assets },
+      { waitUntil() {} },
+    );
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Content-Type")).toMatch(/^text\/plain/);
+    const body = await response.text();
+    expect(body).toMatch(/^User-agent: \*/m);
+    expect(body).not.toMatch(/^\s*Disallow:\s*\/\s*$/m);
+    expect(response.headers.get("X-Robots-Tag")).toBe("noindex, nofollow, noarchive");
+  });
+
+  it("stamps X-Robots-Tag: noindex on beta pages", async () => {
+    const response = await worker.fetch(
+      new Request("https://beta.orbi.build/"),
+      { ASSETS: assets },
+      { waitUntil() {} },
+    );
+    expect(response.status).toBe(200);
+    expect(response.headers.get("X-Robots-Tag")).toBe("noindex, nofollow, noarchive");
+  });
+});
+
 describe("engagement beacon", () => {
   it("accepts new-format CTA details and forwards each event to Cloud", async () => {
     const forwarded = [];
