@@ -196,7 +196,7 @@ Choose the tool whose workflow and allowance fit the tasks you actually do. One 
 
 ## Where Orbi fits
 
-Orbi uses the Pi coding agent, not Claude Code or Cursor. Its runner takes an Issue through implementation and a fresh review session, then checks CI and PR state before merging; releases use their own workflow. [The Issue-to-release guide](/guides/issue-to-release/) describes those steps. Orbi's plugin also loads `/orbi:` commands in Claude Code and in the Cursor editor, verified before the 30 November 2026 rename to Grok Build; they turn the task you're working on into an Issue for Orbi.
+Orbi uses the Pi coding agent, not Claude Code or Cursor. Its runner takes an Issue through implementation and a fresh review session, then checks CI and PR state before merging; releases use their own workflow. [The Issue-to-release guide](/guides/issue-to-release/) describes those steps. Orbi's plugin also loads `/orbi:` commands in Claude Code and in the Cursor editor (the Cursor side was verified before the 30 November 2026 rename to Grok Build and has not been retested since); they turn the task you're working on into an Issue for Orbi.
 
 If you want to try it on your own repository, [start with Orbi Cloud: 14 days, no card](/cloud/?ref=blog-cursor-cc).
 
