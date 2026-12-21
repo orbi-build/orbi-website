@@ -557,7 +557,7 @@ python3 -m unittest
 <p>在目标环境独立跑测试，读改动影响的调用路径。UI 任务还要打开实际页面，走一遍键盘操作。如果一次尝试失败，把失败也保留下来，别只比较各自最好的一次输出。</p>
 <p>最后选工作流和额度更贴合你日常任务的那一款。一个任务可以暴露配置问题，也能看出评审操作是否顺手。样本太小，不能据此说哪款工具的代码质量普遍更好。第一次结果清楚以后，再换一种任务类型验证，才适合决定团队的工作方式。</p>
 <h2 id="orbi-接的是哪一段工作">Orbi 接的是哪一段工作</h2>
-<p>Orbi 用编程 agent Pi，不使用 Claude Code 或 Cursor。runner 会把 Issue 交给实现会话，再启动独立评审会话，检查 CI 和 PR 状态后才合并；发版走单独流程。<a href="/zh/guides/issue-to-release/">Issue 到发版指南</a>说明了这些步骤。Orbi 的插件也会在 Claude Code 和 Cursor 编辑器里加载 <code class="post-code--single">/orbi:</code> 命令，把你手上正在做的任务转成一张交给 Orbi 的 Issue。</p>
+<p>Orbi 用编程 agent Pi，不使用 Claude Code 或 Cursor。runner 会把 Issue 交给实现会话，再启动独立评审会话，检查 CI 和 PR 状态后才合并；发版走单独流程。<a href="/zh/guides/issue-to-release/">Issue 到发版指南</a>说明了这些步骤。Orbi 的插件也会在 Claude Code 和 Cursor 编辑器里加载 <code class="post-code--single">/orbi:</code> 命令（Cursor 一侧在 2026 年 11 月 30 日改名 Grok Build 前验证过，改名后没有重测），把你手上正在做的任务转成一张交给 Orbi 的 Issue。</p>
 <p>想把任务交给 Orbi，可以从这里开始：<a href="/zh/cloud/?ref=blog-cursor-cc">试用 Orbi Cloud，14 天，不用绑卡</a>。</p>
 <aside class="post-cta">
   <h2>Orbi 把你的 Issue 一路做到发版。</h2>

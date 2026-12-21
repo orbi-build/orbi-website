@@ -190,7 +190,7 @@ Orbi Cloud 托管自己的无人值守交付运行器：改动由独立会话评
 
 ## Orbi 接的是哪一段工作
 
-Orbi 用编程 agent Pi，不使用 Claude Code 或 Cursor。runner 会把 Issue 交给实现会话，再启动独立评审会话，检查 CI 和 PR 状态后才合并；发版走单独流程。[Issue 到发版指南](/zh/guides/issue-to-release/)说明了这些步骤。Orbi 的插件也会在 Claude Code 和 Cursor 编辑器里加载 `/orbi:` 命令，把你手上正在做的任务转成一张交给 Orbi 的 Issue。
+Orbi 用编程 agent Pi，不使用 Claude Code 或 Cursor。runner 会把 Issue 交给实现会话，再启动独立评审会话，检查 CI 和 PR 状态后才合并；发版走单独流程。[Issue 到发版指南](/zh/guides/issue-to-release/)说明了这些步骤。Orbi 的插件也会在 Claude Code 和 Cursor 编辑器里加载 `/orbi:` 命令（Cursor 一侧在 2026 年 11 月 30 日改名 Grok Build 前验证过，改名后没有重测），把你手上正在做的任务转成一张交给 Orbi 的 Issue。
 
 想把任务交给 Orbi，可以从这里开始：[试用 Orbi Cloud，14 天，不用绑卡](/zh/cloud/?ref=blog-cursor-cc)。
 
