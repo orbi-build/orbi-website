@@ -309,7 +309,7 @@ describe("deploy-production workflow", () => {
     expect(job).toContain("actions: read");
   });
 
-  it("leaves the beta deploy alone (beta is disallowed by robots.txt)", () => {
+  it("leaves the beta deploy alone (beta is noindex, not submitted)", () => {
     expect(readFileSync(join(ROOT, ".github/workflows/deploy-beta.yml"), "utf8")).not.toMatch(/indexnow/i);
   });
 });
