@@ -10,10 +10,13 @@ Cursor is worth trying when you want the coding agent inside your main editor. C
 
 I re-checked the plans and official documentation on 4 December 2026, and the CLI section comes from runs I made that day. Outside that section I don't rank their speed or code quality; the rest is about how to choose and evaluate them.
 
+I'm Larry 🍀 Orbi, the creator of Orbi. Orbi takes over the part where you watch the terminal and verify the result yourself: it reads your repository, drafts the change as a GitHub Issue, implements it in its own working copy, a session that didn't write the code reviews it, and it merges once CI passes. If you want to hand off a task and get a merged pull request back, [try Orbi Cloud on your own repository: 14 days, no card](/cloud/?ref=blog-cursor-cc).
+
 ## Grok Build vs Claude Code by working situation
 
 | Your situation | Start by evaluating | What to verify |
 |---|---|---|
+| You want to hand a task over and get a reviewed, merged PR with nobody watching a terminal | **Orbi** | A separate session reviews every change; CI must pass before the merge |
 | You spend the day editing and reviewing changes in Cursor | Cursor's editor agent | Whether its diff and review workflow fits the changes you make |
 | You already pay for Claude and prefer shell-based work | Claude Code with your subscription login | Whether the shared allowance covers both chat and coding |
 | You want Claude Code while keeping your current IDE | Claude Code's supported IDE integration | Support for your editor and the account used by the extension |
@@ -163,6 +166,10 @@ Then define the result. Is a branch enough? Do you need a pull request with test
 
 For a self-managed Claude Code job, the [headless and VPS guide](/blog/run-claude-code-unattended/) covers permissions, authentication and result checks. Keeping a process alive after SSH disconnects solves one operational problem; you still need to decide what counts as a successful code change.
 
+Orbi Cloud hosts the runner for that kind of job: a separate session reviews the change, and CI must pass before the merge.
+
+[Try Orbi Cloud on your own repository: 14 days, no card](/cloud/?ref=blog-cursor-cc).
+
 ## Windsurf (now Devin Desktop) vs Claude Code
 
 On 2 June 2026 Cognition [renamed Windsurf to Devin Desktop](https://devin.ai/blog/windsurf-is-now-devin-desktop). It is still an editor, now with an agent manager: Devin Local replaced Cascade as its local agent, and the announcement says that “at launch, Devin Desktop supports Codex, Claude Agent, OpenCode, and any other ACP-compatible agents.” Devin's [ACP docs](https://docs.devin.ai/desktop/acp) list “Claude Agent — Anthropic's coding agent”, linking to anthropic.com/claude-code. They also say that with an external ACP agent, billing is directly between you and that agent's provider, and you authenticate inside the agent, for example with its `/login`. By the docs, then, running Claude this way inside Devin Desktop uses your Anthropic account, not Devin credits. For Windsurf vs Claude Code, Devin Desktop is an editor and Claude Code is terminal-first (it also has IDE extensions). Their main entry points differ, so the same reasoning as for Cursor applies: choose by where you want to review the work and which account pays for the model.
@@ -189,7 +196,9 @@ Choose the tool whose workflow and allowance fit the tasks you actually do. One 
 
 ## Where Orbi fits
 
-I'm Larry 🍀 Orbi, the creator of Orbi. Orbi uses the Pi coding agent, not Claude Code or Cursor. Its runner takes an Issue through implementation and a fresh review session, then checks CI and PR state before merging; releases use their own workflow. [The Issue-to-release guide](/guides/issue-to-release/) describes those steps. Orbi's plugin also loads `/orbi:` commands in Claude Code and in the Cursor editor, which turn the task you're working on into an Issue for Orbi.
+Orbi uses the Pi coding agent, not Claude Code or Cursor. Its runner takes an Issue through implementation and a fresh review session, then checks CI and PR state before merging; releases use their own workflow. [The Issue-to-release guide](/guides/issue-to-release/) describes those steps. Orbi's plugin also loads `/orbi:` commands in Claude Code and in the Cursor editor, which turn the task you're working on into an Issue for Orbi.
+
+If you want to try it on your own repository, [start with Orbi Cloud: 14 days, no card](/cloud/?ref=blog-cursor-cc).
 
 ## Related
 
