@@ -162,7 +162,7 @@ Cursor 的 [Cloud Agents 文档](https://docs.grok.com/build/agents-window/cloud
 
 自己管理 Claude Code 作业时，[headless 与 VPS 指南](/zh/blog/run-claude-code-unattended/)提供权限、认证和结果检查。SSH 断开后进程还活着，只说明它还在跑；代码交付算不算成功，还得有验收标准。
 
-Orbi Cloud 可以托管这类作业的运行器：改动由独立会话评审，CI 通过才合并。[在自己的仓库上试用 Orbi Cloud：14 天，不用绑卡](/zh/cloud/?ref=blog-cursor-cc)。
+Orbi Cloud 托管自己的无人值守交付运行器：改动由独立会话评审，CI 通过才合并。[在自己的仓库上试用 Orbi Cloud：14 天，不用绑卡](/zh/cloud/?ref=blog-cursor-cc)。
 
 ## Windsurf（现 Devin Desktop）与 Claude Code
 

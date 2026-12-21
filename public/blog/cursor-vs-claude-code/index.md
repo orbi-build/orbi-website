@@ -166,7 +166,7 @@ Then define the result. Is a branch enough? Do you need a pull request with test
 
 For a self-managed Claude Code job, the [headless and VPS guide](/blog/run-claude-code-unattended/) covers permissions, authentication and result checks. Keeping a process alive after SSH disconnects solves one operational problem; you still need to decide what counts as a successful code change.
 
-Orbi Cloud hosts the runner for that kind of job: a separate session reviews the change, and CI must pass before the merge.
+Orbi Cloud hosts its own runner for unattended delivery: a separate session reviews the change, and CI must pass before the merge.
 
 [Try Orbi Cloud on your own repository: 14 days, no card](/cloud/?ref=blog-cursor-cc).
 
