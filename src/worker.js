@@ -53,10 +53,12 @@ const HOST_ALIASES = {
 };
 
 // Test environments (beta.orbi.build, *.workers.dev) must stay out of search
-// engines and AI crawlers: robots.txt is served as a blanket Disallow and every
-// response carries X-Robots-Tag. Prod hosts keep the public robots.txt.
+// engines and AI crawlers via X-Robots-Tag: noindex on every response. Their
+// robots.txt lets crawlers fetch, because a Disallow would hide the noindex and
+// Google would index the URL as "Indexed, though blocked by robots.txt"
+// (Issue #1647). Prod hosts keep the public robots.txt.
 const PROD_HOSTS = new Set(["orbi.build", "www.orbi.build", "aiready.sh"]);
-const TEST_ROBOTS_TXT = "User-agent: *\nDisallow: /\n";
+const TEST_ROBOTS_TXT = "User-agent: *\nAllow: /\n";
 const TEST_NOINDEX = "noindex, nofollow, noarchive";
 
 const SECURITY_HEADERS = {
