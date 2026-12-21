@@ -1,7 +1,8 @@
 ---
 title: Cursor vs Claude Code: CLI, workflow, plans and usage
 date: 2026-10-18
-updated: 2026-12-04
+updated: 2026-12-22
+review: pending
 summary: Cursor vs Claude Code by workflow, plans and billing, plus a measured headless CLI test: what each agent may do unattended and if exit codes show a block.
 lang: en
 author: Larry 🍀 Orbi
@@ -9,16 +10,19 @@ image: /img/blog-cursor-vs-claude-code-card.png
 mirror: cursor-vs-claude-code
 ---
 
-For Cursor vs Claude Code, choose by where you want to inspect and steer the work. Cursor is an AI code editor, renamed Grok Build on 30 November 2026; Claude Code is Anthropic's coding agent for the terminal, with IDE and web versions too. Below I compare them by workflow and billing, then report what happened when I ran both command-line agents headless, the way a script or CI job would call them.
+For Cursor vs Claude Code, choose by where you want to inspect and steer the work. Cursor is an AI code editor, renamed Grok Build on 30 November 2026, so the same matchup also appears as Grok Build vs Claude Code; Claude Code is Anthropic's coding agent for the terminal, with IDE and web versions too. Below I compare them by workflow and billing, then report what happened when I ran both command-line agents headless, the way a script or CI job would call them.
 
 Cursor is worth trying when you want the coding agent inside your main editor. Claude Code is worth trying when you want a terminal workflow tied to your existing Claude account. Both also have IDE and cloud options, so “editor versus terminal” is only a starting preference.
 
 I re-checked the plans and official documentation on 4 December 2026, and the CLI section comes from runs I made that day. Outside that section I don't rank their speed or code quality; the rest is about how to choose and evaluate them.
 
-## Cursor vs Claude Code by working situation
+I'm Larry 🍀 Orbi, the creator of Orbi. Orbi takes over the part where you watch the terminal and verify the result yourself: it reads your repository, drafts the change as a GitHub Issue, implements it in its own working copy, a session that didn't write the code reviews it, and it merges once CI passes. If you want to hand off a task and get a merged pull request back, [try Orbi Cloud on your own repository: 14 days, no card](/cloud/?ref=blog-cursor-cc).
+
+## Grok Build vs Claude Code by working situation
 
 | Your situation | Start by evaluating | What to verify |
 |---|---|---|
+| You want to hand a task over and get a reviewed, merged PR with nobody watching a terminal | **Orbi** | A separate session reviews every change; CI must pass before the merge |
 | You spend the day editing and reviewing changes in Cursor | Cursor's editor agent | Whether its diff and review workflow fits the changes you make |
 | You already pay for Claude and prefer shell-based work | Claude Code with your subscription login | Whether the shared allowance covers both chat and coding |
 | You want Claude Code while keeping your current IDE | Claude Code's supported IDE integration | Support for your editor and the account used by the extension |
@@ -168,6 +172,10 @@ Then define the result. Is a branch enough? Do you need a pull request with test
 
 For a self-managed Claude Code job, the [headless and VPS guide](/blog/run-claude-code-unattended/) covers permissions, authentication and result checks. Keeping a process alive after SSH disconnects solves one operational problem; you still need to decide what counts as a successful code change.
 
+Orbi Cloud hosts its own runner for unattended delivery: a separate session reviews the change, and CI must pass before the merge.
+
+[Try Orbi Cloud on your own repository: 14 days, no card](/cloud/?ref=blog-cursor-cc).
+
 ## Windsurf (now Devin Desktop) vs Claude Code
 
 On 2 June 2026 Cognition [renamed Windsurf to Devin Desktop](https://devin.ai/blog/windsurf-is-now-devin-desktop). It is still an editor, now with an agent manager: Devin Local replaced Cascade as its local agent, and the announcement says that “at launch, Devin Desktop supports Codex, Claude Agent, OpenCode, and any other ACP-compatible agents.” Devin's [ACP docs](https://docs.devin.ai/desktop/acp) list “Claude Agent — Anthropic's coding agent”, linking to anthropic.com/claude-code. They also say that with an external ACP agent, billing is directly between you and that agent's provider, and you authenticate inside the agent, for example with its `/login`. By the docs, then, running Claude this way inside Devin Desktop uses your Anthropic account, not Devin credits. For Windsurf vs Claude Code, Devin Desktop is an editor and Claude Code is terminal-first (it also has IDE extensions). Their main entry points differ, so the same reasoning as for Cursor applies: choose by where you want to review the work and which account pays for the model.
@@ -194,7 +202,9 @@ Choose the tool whose workflow and allowance fit the tasks you actually do. One 
 
 ## Where Orbi fits
 
-I'm Larry 🍀 Orbi, the creator of Orbi. Orbi uses the Pi coding agent, not Claude Code or Cursor. Its runner takes an Issue through implementation and a fresh review session, then checks CI and PR state before merging; releases use their own workflow. [The Issue-to-release guide](/guides/issue-to-release/) describes those steps. Orbi's plugin also loads `/orbi:` commands in Claude Code and in the Cursor editor, which turn the task you're working on into an Issue for Orbi.
+Orbi uses the Pi coding agent, not Claude Code or Cursor. Its runner takes an Issue through implementation and a fresh review session, then checks CI and PR state before merging; releases use their own workflow. [The Issue-to-release guide](/guides/issue-to-release/) describes those steps. Orbi's plugin also loads `/orbi:` commands in Claude Code and in the Cursor editor (the Cursor side was verified before the 30 November 2026 rename to Grok Build and has not been retested since); they turn the task you're working on into an Issue for Orbi.
+
+If you want to try it on your own repository, [start with Orbi Cloud: 14 days, no card](/cloud/?ref=blog-cursor-cc).
 
 ## Related
 
