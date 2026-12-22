@@ -98,7 +98,7 @@ pyinfra 那个修复对准的是[一位用户 2025 年 8 月报的 issue](https:
 
 用一句话说清需求：Orbi 读你的仓库，把改动起草成 Issue，在自己的工作副本里实现、跑测试，由没写过这段代码的另一个会话评审、不达标打回去修，CI 在包含最新基线的提交上通过才合并。想在合并路径里留一个人，分支保护可以要求人工批准。
 
-想在 On 自己的仓库上试，[从 Orbi Cloud 开始：14 天，不用绑卡](/zh/cloud/?ref=blog-code-review-miss)。
+想在自己的仓库上试，[从 Orbi Cloud 开始：14 天，不用绑卡](/zh/cloud/?ref=blog-code-review-miss)。
 
 ## 相关
 
