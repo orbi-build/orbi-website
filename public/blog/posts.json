@@ -1,5 +1,13 @@
 [
   {
+    "slug": "ai-code-review-missed-bug",
+    "title": "Orbi postmortem: AI code review passed broken fixes",
+    "summary": "Three open-source fixes Orbi delivered passed tests and AI code review. A manual check caught two regressions, one in a secret redactor.",
+    "zhSlug": "ai-code-review-missed-bug",
+    "zhTitle": "Orbi 事故复盘：AI 代码评审放行了坏修复",
+    "related": []
+  },
+  {
     "slug": "orbi-weekly-11",
     "title": "Orbi weekly #11: we published all our delivery data",
     "summary": "2,281 merged deliveries, a median of $0.17 each, 92% merged after one review. The numbers, the method and the limits, on one page.",
