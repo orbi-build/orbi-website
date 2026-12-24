@@ -17,7 +17,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 
-const YOUTUBE = "https://www.youtube.com/@orbibuild";
+const YOUTUBE = "https://www.youtube.com/channel/UC6D-aucswPSkknJ8t7ih-XA";
 const REDDIT = "https://www.reddit.com/r/OrbiBuild/";
 
 const PAGES = [
