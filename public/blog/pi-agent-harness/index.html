@@ -510,14 +510,14 @@ export default {
 <h3 id="running-pi-in-docker-or-a-sandbox">Running Pi in Docker or a sandbox</h3>
 <p>The three put the sandbox boundary in different places. With the AI SDK, only the files and the shell are inside it, and Pi and its API key stay on the host: the adapter runs the sandbox&#39;s shell commands without passing on the host&#39;s environment. In a Worker there is no shell; each tool can do only what its code does. With the CLI, nothing is isolated until you put the whole <code class="post-code--single">pi</code> process in a container or sandbox yourself. Pi&#39;s <a href="https://pi.dev/docs/latest/containerization">containerization guide</a> covers plain Docker, Docker Sandboxes and OpenShell, which run the whole Pi process isolated, extensions included, and the Gondolin extension, which moves only the built-in tools into a micro-VM while Pi stays on the host.</p>
 <h2 id="what-all-three-leave-to-you">What all three leave to you</h2>
-<p>None of the three decides which task runs next, makes sure only one worker takes it, reviews the result, decides whether it may merge, or ships a release. I went through those questions for Claude Code in <a href="/blog/run-claude-code-unattended/">Run Claude Code unattended</a>, and they don&#39;t depend on the harness. Orbi is the layer I built for them on top of <code class="post-code--spaced">pi --print</code>: it claims issues by label, reviews each pull request in a separate Pi session, merges only through a gate, and cuts a release when you open a release issue. <a href="/cloud/">Orbi Cloud</a> runs it on your repositories.</p>
+<p>None of the three decides which task runs next, makes sure only one worker takes it, reviews the result, decides whether it may merge, or ships a release. I went through those questions for Claude Code in <a href="/blog/run-claude-code-unattended/">Run Claude Code unattended</a>, and they don&#39;t depend on the harness. Orbi is the layer I built for them on top of <code class="post-code--spaced">pi --print</code>: it claims issues by label, reviews each pull request in a separate Pi session, merges only through a gate, and cuts a release when you open a release issue. <a href="/cloud/?ref=blog-pi-harness">Orbi Cloud</a> runs it on your repositories.</p>
 <aside class="post-cta">
   <h2>Orbi takes your Issues all the way to a release.</h2>
   <a class="button button-signal" data-cta="post-start" href="/cloud/login">Try Orbi Cloud free →</a>
   <p class="post-cta-note">No credit card required · Orbi only sees the repos you pick</p>
   <a class="post-cta-link" data-cta="post-selfhost" href="https://github.com/orbi-build/orbi">Prefer to self-host? It's open source (AGPL) →</a>
 </aside><h2 id="related">Related</h2>
-<p>Read the <a href="/compare/claude-code/">Claude Code comparison</a> and <a href="/cloud/">Cloud</a>.</p>
+<p>Read the <a href="/compare/claude-code/">Claude Code comparison</a> and <a href="/cloud/?ref=blog-pi-harness">Orbi Cloud</a>.</p>
 
 <!--orbi:related-posts-->
       </article>

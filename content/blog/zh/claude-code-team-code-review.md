@@ -10,7 +10,7 @@ mirror: claude-code-team-code-review
 
 Claude Code 团队写了一篇文章，讲在 Claude 写了大约 90% 代码之后，他们怎么做代码审查（[How the Claude Code team does code review](https://x.com/addyosmani/status/2114604912520921136)，2026 年 10 月 26 日由 Addy Osmani 发在 X 上，以团队口吻写成）。这篇写给在 agent 的 PR 上跑 AI 审查、又想让审查循环能停下来的工程师，把原文的经验和 Orbi（我在做的开源交付引擎）的做法并排放在一起。文末的审查提示词规则可以直接抄走。文中的数字来自 1,963 个由 Orbi 的 agent 写、Orbi 的审查方放行的已合并 PR。
 
-我是 Larry 🍀 Orbi，[Orbi](https://github.com/orbi-build/orbi) 的创始人。Orbi 是一个开源引擎：拿到打了标签的 GitHub Issue，让 Pi（一个开源编程 agent）写代码（不是 Claude Code；Orbi Cloud 默认用 DeepSeek，也可以填你自己的模型密钥），把 PR 交给一个单独的审查会话，检查通过后合并。我和这个对照有利益关系。讲 Orbi 怎么运转的地方，都指向开源仓库里的具体文件，多数带行号；生产数字来自 Orbi Cloud 的交付回执，只有我能查，其中两个公开仓的部分，你可以用 GitHub 搜索核对 PR 数，也能在每张票下面读到每一轮的审查评论。
+我是 Larry 🍀 Orbi，[Orbi](https://github.com/orbi-build/orbi) 的创始人。Orbi 是一个开源引擎：拿到打了标签的 GitHub Issue，让 Pi（一个开源编程 agent）写代码（不是 Claude Code；Orbi Cloud 默认用 DeepSeek，也可以填你自己的模型密钥），把 PR 交给一个单独的审查会话，检查通过后合并。我和这个对照有利益关系。讲 Orbi 怎么运转的地方，都指向开源仓库里的具体文件，多数带行号；生产数字来自 Orbi Cloud 的交付回执，只有我能查，其中两个公开仓的部分，你可以用 GitHub 搜索核对 PR 数，也能在每张票下面读到每一轮的审查评论。同一套循环也能跑在你自己的仓库上：[Orbi Cloud，14 天，不用绑卡](/zh/cloud/?ref=blog-review)。
 
 ## Claude Code 团队改了什么
 
@@ -130,7 +130,7 @@ End with one machine-readable verdict line that names the head SHA you reviewed.
 
 它的大意是：只审固定的两个提交之间的改动；只报这次改动带进来的问题，每条要有位置、触发条件、实际与预期、最小改法；本次改动引入或暴露的 Blocker 和 Major 自己当场修，跑测试、推上去、再核一遍；为让检查变绿去动无关测试算 Blocker，基础分支上本来就有的失败只报不修（除非票面验收项要求）；先读前几轮，同一个失败连续两轮就停下来问人；最后输出一行带审查 SHA 的结论。
 
-有三项设置和措辞一样要紧。每一轮的结论和失败原因都发成评论，并交给下一轮的审查会话，不然「先读前几轮」无从读起。轮次上限写在代码里，不要写在提示词里（Orbi 的上限是常量 `MAX_REVIEW_ROUNDS = 5`）。只合并你最后检查过的那个提交（Orbi 把它交给 `gh pr merge --match-head-commit`），这样 head 一旦变动，合并就会失败。
+有三项设置和措辞一样要紧。每一轮的结论和失败原因都发成评论，并交给下一轮的审查会话，不然「先读前几轮」无从读起。轮次上限写在代码里，不要写在提示词里（Orbi 的上限是常量 `MAX_REVIEW_ROUNDS = 5`）。只合并你最后检查过的那个提交（Orbi 把它交给 `gh pr merge --match-head-commit`），这样 head 一旦变动，合并就会失败。这整套循环在 [Orbi Cloud](/zh/cloud/?ref=blog-review) 上无人值守地跑。
 
 ## 相关
 

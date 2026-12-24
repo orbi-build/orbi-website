@@ -196,14 +196,14 @@
           </ol>
         </details>
 <p><a href="/zh/blog/searching-for-orbis-harness/">上篇</a>结束时，我们手上有一个 harness：调参时碰到的失败它全修好了，可在其他 bug 上成本中位数多了差不多一倍，还测不出任何收益。这样的防护像一份保险。要问的有两件事：它保的风险，在没见过的 bug 上会不会真的出现；这份保险能不能便宜点。</p>
-<p>下篇用另外八个 bug 和三种新的 harness 设计来回答。跑法和上篇一样：私有快照，真实的 Orbi runner 跑完整流程，隐藏评分器事先校准，修复前判失败、已知正确的修复判通过。实现和评审全程用 <code class="post-code--single">deepseek-flash</code>。脚本、任务和结果都在 <a href="https://github.com/orbi-build/orbi-bench">orbi-build/orbi-bench</a>。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a></aside>
+<p>下篇用另外八个 bug 和三种新的 harness 设计来回答。跑法和上篇一样：私有快照，真实的 Orbi runner 跑完整流程，隐藏评分器事先校准，修复前判失败、已知正确的修复判通过。实现和评审全程用 <code class="post-code--single">deepseek-flash</code>。脚本、任务和结果都在 <a href="https://github.com/orbi-build/orbi-bench">orbi-build/orbi-bench</a>。这个 runner 就是 <a href="/zh/cloud/?ref=blog-guard">Orbi Cloud</a>，Orbi 的托管交付队列：认领打了标签的 GitHub Issue，写代码、用独立会话评审、通过门禁才合并。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a></aside>
 <h2 id="六条结论">六条结论</h2>
 <ol>
 <li><strong>没见过的 bug 上也会翻车。</strong> 八个 issue 只给窄例子的 bug 上，原版 harness 12 次挂了 4 次。<code class="post-code--single">dateparser</code> 和 <code class="post-code--single">picomatch</code> 各是 3 次挂 2 次，挂的正是 issue 没展示的情况。</li>
 <li><strong>常开防护能修好。</strong> 同样八个 bug，10 次过 9 次。唯一没过的那次在 <code class="post-code--single">dateparser</code> 上，挂了维护者 2 个测试，原版在这题上没过的几次挂 4 到 5 个。不过这 2 个里有一个是新问题：那次修复改动了 Python 的全局 <code class="post-code--single">calendar</code> 模块。</li>
 <li><strong>按需触发保住了大部分收益，但不是全部。</strong> 只在改动涉及文本处理时开防护，三个原始失败全过，八个窄例子 bug 过了 7 个（常开版是 10 次过 9 次）。漏掉的是 <code class="post-code--single">picomatch</code>：两个门控版本（v19 和 v19b）都挂了，常开版两次都过。</li>
 <li><strong>按需触发也几乎没省钱。</strong> 九个普通 bug 里有八个触发了门控，按需触发每次用 5.2 百万 token，常开版 5.8 百万，只少约 10%；原版是 2.8 百万。为了省 10% 加一个分类器，还多出一种出错的可能，不划算。</li>
-<li><strong>另两种省钱的设计不管用，评审也从没说过「不」。</strong> 只加强评审，三个原始失败只过 1 个：评审 prompt 里写全了回归排查，两个回归它照样放过。先把工单写细，过 2 个。全部 183 次运行里，被隐藏评分器判失败的 38 次，次次都通过了 Orbi 的评审。</li>
+<li><strong>另两种省钱的设计不管用，评审也从没说过「不」。</strong> 只加强评审，三个原始失败只过 1 个：评审 prompt 里写全了回归排查，两个回归它照样放过。先把工单写细，过 2 个。全部 183 次运行里，被隐藏评分器判失败的 38 次，次次都通过了 Orbi 的评审。Orbi 的评审是没写代码的独立会话；<a href="/zh/cloud/?ref=blog-guard">Orbi Cloud</a> 把这道门禁跑在你的仓库上。</li>
 <li><strong>所以我们放弃门控。</strong> 最后选了更简单的做法：常开防护加一个按仓库的开关，默认关，bug 多属这几类的仓库（解析器、格式化器、脱敏、各种转义）自己打开。没有分类器，也就不存在分类判错。另外，我们叫停 71 秒后 Orbi 还是把门控版合了进去，已在发版前 revert。</li>
 </ol>
 <h2 id="八个和-orbi-翻车同类的新-bug">八个和 Orbi 翻车同类的新 bug</h2>
@@ -295,7 +295,7 @@
   <p class="post-cta-note">不用绑定信用卡 · 只授权你选的仓库</p>
   <a class="post-cta-link" data-cta="post-selfhost" href="https://github.com/orbi-build/orbi">想自己部署？开源免费（AGPL）→</a>
 </aside><h2 id="相关">相关</h2>
-<p>继续阅读：<a href="/zh/compare/claude-code/">Claude Code 对比</a> 与 <a href="/zh/cloud/">Cloud</a>。</p>
+<p>继续阅读：<a href="/zh/compare/claude-code/">Claude Code 对比</a> 与 <a href="/zh/cloud/?ref=blog-guard">Orbi Cloud</a>。</p>
 
 <!--orbi:related-posts-->
       </article>

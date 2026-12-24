@@ -11,7 +11,7 @@ series: pi
 
 [Part 1](/blog/searching-for-orbis-harness/) ended with a harness that fixed every failure it was tuned on but cost a median of about twice as much on other bugs, with no gain we could measure there. A guard like that is insurance. Two questions follow: does the risk it covers show up on bugs it has never seen, and can the premium come down?
 
-This part answers both with eight more bugs and three more harness designs. The setup is the same as in part 1: a private snapshot, the real Orbi runner doing the full loop, and a hidden grader calibrated to fail the code before the fix and pass a known-good fix. The implementation and review model is `deepseek-flash` throughout. All scripts, tasks and results are in [orbi-build/orbi-bench](https://github.com/orbi-build/orbi-bench).
+This part answers both with eight more bugs and three more harness designs. The setup is the same as in part 1: a private snapshot, the real Orbi runner doing the full loop, and a hidden grader calibrated to fail the code before the fix and pass a known-good fix. The implementation and review model is `deepseek-flash` throughout. All scripts, tasks and results are in [orbi-build/orbi-bench](https://github.com/orbi-build/orbi-bench). The runner is [Orbi Cloud](/cloud/?ref=blog-guard), Orbi's hosted delivery queue: it claims labeled GitHub Issues, writes the change, reviews it in a separate session, and merges through a gate.
 
 ## Six takeaways
 
@@ -19,7 +19,7 @@ This part answers both with eight more bugs and three more harness designs. The 
 2. **The always-on guard fixes it.** It passed 9 of 10 on the same eight bugs. Its one miss, on `dateparser`, failed 2 of the maintainer's tests; the original harness's misses there failed 4 or 5. One of those 2 failures was new, though: that fix modified Python's global `calendar` module.
 3. **Gating kept most of the gain, but not all of it.** Running the guard only when a change touches text handling passed all three original failures and 7 of 8 narrow-example bugs (always-on: 9 of 10). The gap is `picomatch`: both gated versions (v19 and v19b) failed it, and always-on passed it both times.
 4. **Gating also saved almost nothing.** The gate opened on eight of the nine ordinary bugs, so the gated guard used 5.2 million tokens a run against 5.8 million always-on, about 10% less; the original harness used 2.8 million. A classifier that saves 10% and brings its own way to fail isn't worth the complexity.
-5. **Two cheaper designs didn't work, and the reviewer never said no.** Strengthening only the reviewer passed 1 of 3 original failures: even with the full regression hunt in its prompt, it approved both regressions. Enriching the ticket first passed 2 of 3. Across all 183 runs, every one of the 38 that failed the hidden grader had passed Orbi's review.
+5. **Two cheaper designs didn't work, and the reviewer never said no.** Strengthening only the reviewer passed 1 of 3 original failures: even with the full regression hunt in its prompt, it approved both regressions. Enriching the ticket first passed 2 of 3. Across all 183 runs, every one of the 38 that failed the hidden grader had passed Orbi's review. Orbi's review is a separate session that didn't write the code; [Orbi Cloud](/cloud/?ref=blog-guard) runs that gate on your repositories.
 6. **So we're dropping the gate.** We're going with the simpler design: the always-on guard behind a per-repository switch, off by default. Repositories whose bugs look like these (parsers, formatters, redactors, anything with escaping) turn it on. With no classifier, there's nothing to misclassify. Separately, Orbi merged our gated version 71 seconds after we paused it; we reverted it before any release.
 
 ## Eight unseen bugs like the ones Orbi got wrong
@@ -106,4 +106,4 @@ Eight narrow-example bugs is a small set. Most cells have one to three runs, so 
 
 ## Related
 
-Read the [Claude Code comparison](/compare/claude-code/) and [Cloud](/cloud/).
+Read the [Claude Code comparison](/compare/claude-code/) and [Orbi Cloud](/cloud/?ref=blog-guard).

@@ -345,8 +345,8 @@ The three put the sandbox boundary in different places. With the AI SDK, only th
 
 ## What all three leave to you
 
-None of the three decides which task runs next, makes sure only one worker takes it, reviews the result, decides whether it may merge, or ships a release. I went through those questions for Claude Code in [Run Claude Code unattended](/blog/run-claude-code-unattended/), and they don't depend on the harness. Orbi is the layer I built for them on top of `pi --print`: it claims issues by label, reviews each pull request in a separate Pi session, merges only through a gate, and cuts a release when you open a release issue. [Orbi Cloud](/cloud/) runs it on your repositories.
+None of the three decides which task runs next, makes sure only one worker takes it, reviews the result, decides whether it may merge, or ships a release. I went through those questions for Claude Code in [Run Claude Code unattended](/blog/run-claude-code-unattended/), and they don't depend on the harness. Orbi is the layer I built for them on top of `pi --print`: it claims issues by label, reviews each pull request in a separate Pi session, merges only through a gate, and cuts a release when you open a release issue. [Orbi Cloud](/cloud/?ref=blog-pi-harness) runs it on your repositories.
 
 ## Related
 
-Read the [Claude Code comparison](/compare/claude-code/) and [Cloud](/cloud/).
+Read the [Claude Code comparison](/compare/claude-code/) and [Orbi Cloud](/cloud/?ref=blog-pi-harness).
