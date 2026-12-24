@@ -5,7 +5,7 @@ date: 2026-12-03
 
 The Claude Code team published how it reviews code now that Claude writes about 90% of it ([How the Claude Code team does code review](https://x.com/addyosmani/status/2114604912520921136), posted by Addy Osmani on X on 26 October 2026 and written in the team's voice). This post is for engineers who run an AI reviewer on agent pull requests and want the review loop to end. I set the team's lessons next to how Orbi, the open-source delivery engine I build, handles the same loop, using 1,963 merged pull requests that Orbi's agent wrote and Orbi's reviewer passed. The prompt rules at the end can be copied as they are.
 
-I'm Larry 🍀 Orbi, the creator of [Orbi](https://github.com/orbi-build/orbi). Orbi is an open-source engine: you label a GitHub Issue, the Pi coding agent (an open-source coding agent) writes the change, a separate review session checks the pull request, and Orbi merges it when the checks pass. The agent is Pi, not Claude Code, and Orbi Cloud runs DeepSeek by default or your own model key. I have a stake in this comparison. Claims about how Orbi works point to lines in its open-source repository. The production numbers come from Orbi Cloud's delivery receipts, which only I can query; for the two public repositories you can check the PR counts with GitHub search and read every round comment on the PRs' Issues.
+I'm Larry 🍀 Orbi, the creator of [Orbi](https://github.com/orbi-build/orbi). Orbi is an open-source engine: you label a GitHub Issue, the Pi coding agent (an open-source coding agent) writes the change, a separate review session checks the pull request, and Orbi merges it when the checks pass. The agent is Pi, not Claude Code, and Orbi Cloud runs DeepSeek by default or your own model key. I have a stake in this comparison. Claims about how Orbi works point to lines in its open-source repository. The production numbers come from Orbi Cloud's delivery receipts, which only I can query; for the two public repositories you can check the PR counts with GitHub search and read every round comment on the PRs' Issues. The same loop runs on your own repositories: [Orbi Cloud, 14 days, no card](/cloud/?ref=blog-review).
 
 ## What the Claude Code team changed in its code review
 
@@ -117,7 +117,7 @@ consecutive rounds, stop and ask a human one question instead of trying again.
 End with one machine-readable verdict line that names the head SHA you reviewed.
 ```
 
-Three settings matter as much as the wording. Post each round's verdict and failure reason as a comment, and give the next reviewer session those comments, or "read the previous rounds" has nothing to read. Cap the loop in code, not in the prompt (Orbi's cap is the constant `MAX_REVIEW_ROUNDS = 5`). And merge only the exact commit you last checked (Orbi passes it to `gh pr merge --match-head-commit`), so the merge fails if the head moved after your check.
+Three settings matter as much as the wording. Post each round's verdict and failure reason as a comment, and give the next reviewer session those comments, or "read the previous rounds" has nothing to read. Cap the loop in code, not in the prompt (Orbi's cap is the constant `MAX_REVIEW_ROUNDS = 5`). And merge only the exact commit you last checked (Orbi passes it to `gh pr merge --match-head-commit`), so the merge fails if the head moved after your check. That whole loop runs unattended on [Orbi Cloud](/cloud/?ref=blog-review).
 
 ## Related
 

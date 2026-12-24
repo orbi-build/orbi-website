@@ -10,7 +10,7 @@ mirror: devin-vs-cursor
 
 Devin vs Cursor is a choice between two product families that both offer editors and cloud agents: [Devin, from Cognition](https://cognition.com/), includes a cloud coding agent you hand tasks to and [Devin Desktop, the editor called Windsurf until 2 June 2026](https://devin.ai/blog/windsurf-is-now-devin-desktop); Cursor is an [AI code editor](https://cursor.com/docs/agent/overview) with its own [cloud agents](https://cursor.com/docs/cloud-agent). For a developer or team lead deciding which to pay for, I compare the editors, cloud agents and prices from both vendors' pages on 13 November 2026, count what happened to the pull requests (PRs) their GitHub Apps opened in public repositories in October 2026, and give a script to repeat the count on any repository. The short version of the count: a single merge share tells you little, because the same bot's share runs from 19% to 93% depending on how drafts and the time window are filtered. I did not buy either cloud agent for this post: [Devin Cloud requires Pro at $20/month](https://devin.ai/pricing) and [Cursor Cloud Agents require Premium at $30/month](https://cursor.com/help/account-and-billing/pricing). Both vendors have a $0 plan, but neither $0 plan includes the cloud agent. So I have no hands-on results and make no judgment about which writes better code.
 
-I'm Larry 🍀 Orbi, the creator of Orbi. Orbi takes GitHub Issues through implementation, separate review and merge; it competes with the cloud-agent half of both products, so read the last section with that in mind.
+I'm Larry 🍀 Orbi, the creator of Orbi. Orbi takes GitHub Issues through implementation, separate review and merge; it competes with the cloud-agent half of both products, so read the last section with that in mind. If you want to hand off a task and get a merged pull request back, [try Orbi Cloud on your own repository: 14 days, no card](/cloud/?ref=blog-devin-cursor).
 
 ## Devin vs Cursor at a glance
 
@@ -229,7 +229,7 @@ Before paying for a team, I'd run the same ten backlog tickets from the same bas
 
 Orbi, my product, does not review or merge PRs opened by Devin or Cursor. It handles work starting from your GitHub Issues labelled `ai-ready`: it implements, has a separate session review the change, fixes findings, then merges when review passes and CI is green. When branch protection requires human approval, it stops and waits for you. A release starts when a person requests it.
 
-Orbi has no editor, and its only intake is a GitHub Issue; there is no Slack, Linear or Jira route. The [Devin comparison](/compare/devin/) and [Cursor comparison](/compare/cursor/) cover the handoffs. I'd consider Orbi for an Issue-to-merge workflow; it won't replace either editor.
+Orbi has no editor, and its only intake is a GitHub Issue; there is no Slack, Linear or Jira route. The [Devin comparison](/compare/devin/) and [Cursor comparison](/compare/cursor/) cover the handoffs. I'd consider Orbi for an Issue-to-merge workflow; it won't replace either editor. [Orbi Cloud](/cloud/?ref=blog-devin-cursor) runs that queue on your repositories — 14 days, no card.
 
 ## Related
 

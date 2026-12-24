@@ -21,7 +21,7 @@ defect in our own release code. A change had moved the docs sync before the tag
 push, which opened three windows where a tagged release could exist without its
 docs page.
 
-The Issue got the `ai-ready` label. Nothing else was set up.
+The Issue got the `ai-ready` label. Nothing else was set up. The hosted version of that queue is [Orbi Cloud](/cloud/?ref=blog-autonomous): 14 days, no card.
 
 Orbi claimed it, worked in an isolated worktree, and opened
 [PR #1023](https://github.com/orbi-build/orbi/pull/1023) against a recorded base
@@ -130,9 +130,9 @@ Every one of those is a link you can open, including the reviews that blocked
 something and the commits that came after.
 
 Orbi is open source under AGPL-3.0, and self-hostable:
-[github.com/orbi-build/orbi](https://github.com/orbi-build/orbi).
+[github.com/orbi-build/orbi](https://github.com/orbi-build/orbi). The hosted runner is [Orbi Cloud](/cloud/?ref=blog-autonomous).
 
 
 ## Related
 
-Read the [Orca comparison](/compare/orca/) and [Cloud](/cloud/).
+Read the [Orca comparison](/compare/orca/) and [Orbi Cloud](/cloud/?ref=blog-autonomous).

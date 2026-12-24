@@ -511,14 +511,14 @@ export default {
 <h3 id="在-docker-或沙箱里运行-pi-agent-harness">在 Docker 或沙箱里运行 Pi agent harness</h3>
 <p>三种跑法的沙箱边界不同。AI SDK 只把文件和 shell 放在沙箱里，Pi 和 API key 留在宿主机；适配器执行沙箱命令时不会传入宿主机环境变量。Worker 没有 shell，每个工具能做什么由它的代码决定。CLI 要等你把整个 <code class="post-code--single">pi</code> 进程放进容器或沙箱才有隔离。Pi 的<a href="https://pi.dev/docs/latest/containerization">容器化指南</a>介绍了普通 Docker、Docker Sandboxes 和 OpenShell，它们会隔离整个 Pi 进程，包括扩展；Gondolin 扩展则只把内置工具放入微虚拟机，Pi 留在宿主机。</p>
 <h2 id="任务调度-pr-评审和发版-还得自己接">任务调度、PR 评审和发版，还得自己接</h2>
-<p>下一个跑什么任务、怎样确保只有一个 worker 认领、谁评审结果、能否合并、怎样发版，这三种跑法都没有替你决定。我在 <a href="/zh/blog/run-claude-code-unattended/">Claude Code 无人值守运行</a>里逐一讨论过，这些问题不依赖具体的 harness。Orbi 是我为此在 <code class="post-code--spaced">pi --print</code> 之上搭的那一层：按标签认领 issue，每个 PR 用独立 Pi 会话评审，通过合并门禁才合并，收到发版 issue 后发版。<a href="/zh/cloud/">Orbi Cloud</a> 可以把它跑在你的仓库上。</p>
+<p>下一个跑什么任务、怎样确保只有一个 worker 认领、谁评审结果、能否合并、怎样发版，这三种跑法都没有替你决定。我在 <a href="/zh/blog/run-claude-code-unattended/">Claude Code 无人值守运行</a>里逐一讨论过，这些问题不依赖具体的 harness。Orbi 是我为此在 <code class="post-code--spaced">pi --print</code> 之上搭的那一层：按标签认领 issue，每个 PR 用独立 Pi 会话评审，通过合并门禁才合并，收到发版 issue 后发版。<a href="/zh/cloud/?ref=blog-pi-harness">Orbi Cloud</a> 可以把它跑在你的仓库上。</p>
 <aside class="post-cta">
   <h2>Orbi 把你的 Issue 一路做到发版。</h2>
   <a class="button button-signal" data-cta="post-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a>
   <p class="post-cta-note">不用绑定信用卡 · 只授权你选的仓库</p>
   <a class="post-cta-link" data-cta="post-selfhost" href="https://github.com/orbi-build/orbi">想自己部署？开源免费（AGPL）→</a>
 </aside><h2 id="相关">相关</h2>
-<p>延伸阅读：<a href="/zh/compare/claude-code/">Orbi 与 Claude Code 的对比</a>、<a href="/zh/cloud/">Orbi Cloud</a>。</p>
+<p>延伸阅读：<a href="/zh/compare/claude-code/">Orbi 与 Claude Code 的对比</a>、<a href="/zh/cloud/?ref=blog-pi-harness">Orbi Cloud</a>。</p>
 
 <!--orbi:related-posts-->
       </article>

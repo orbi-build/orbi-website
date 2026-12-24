@@ -347,8 +347,8 @@ Wrangler 配置用的是 Cloudflare 示例去掉 `ai` 绑定后的版本。把 k
 
 ## 任务调度、PR 评审和发版，还得自己接
 
-下一个跑什么任务、怎样确保只有一个 worker 认领、谁评审结果、能否合并、怎样发版，这三种跑法都没有替你决定。我在 [Claude Code 无人值守运行](/zh/blog/run-claude-code-unattended/)里逐一讨论过，这些问题不依赖具体的 harness。Orbi 是我为此在 `pi --print` 之上搭的那一层：按标签认领 issue，每个 PR 用独立 Pi 会话评审，通过合并门禁才合并，收到发版 issue 后发版。[Orbi Cloud](/zh/cloud/) 可以把它跑在你的仓库上。
+下一个跑什么任务、怎样确保只有一个 worker 认领、谁评审结果、能否合并、怎样发版，这三种跑法都没有替你决定。我在 [Claude Code 无人值守运行](/zh/blog/run-claude-code-unattended/)里逐一讨论过，这些问题不依赖具体的 harness。Orbi 是我为此在 `pi --print` 之上搭的那一层：按标签认领 issue，每个 PR 用独立 Pi 会话评审，通过合并门禁才合并，收到发版 issue 后发版。[Orbi Cloud](/zh/cloud/?ref=blog-pi-harness) 可以把它跑在你的仓库上。
 
 ## 相关
 
-延伸阅读：[Orbi 与 Claude Code 的对比](/zh/compare/claude-code/)、[Orbi Cloud](/zh/cloud/)。
+延伸阅读：[Orbi 与 Claude Code 的对比](/zh/compare/claude-code/)、[Orbi Cloud](/zh/cloud/?ref=blog-pi-harness)。
