@@ -1232,7 +1232,7 @@ async function handleFetch(request, env, ctx) {
     }
 
     if (route === "/x") {
-      return Response.redirect(`https://${url.hostname}/?ref=x-bio`, 302);
+      return Response.redirect(`https://${url.hostname}/zh/?ref=x-bio`, 302);
     }
 
     if (route === APPLY_ROUTE) {

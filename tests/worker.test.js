@@ -1545,17 +1545,17 @@ describe("/x short link (Issue #772)", () => {
   };
 
   it.each([
-    ["https://orbi.build/x", "https://orbi.build/?ref=x-bio"],
-    ["https://orbi.build/x/", "https://orbi.build/?ref=x-bio"],
-    ["https://beta.orbi.build/x", "https://beta.orbi.build/?ref=x-bio"],
-  ])("302s %s to the homepage on the request host", async (from, to) => {
+    ["https://orbi.build/x", "https://orbi.build/zh/?ref=x-bio"],
+    ["https://orbi.build/x/", "https://orbi.build/zh/?ref=x-bio"],
+    ["https://beta.orbi.build/x", "https://beta.orbi.build/zh/?ref=x-bio"],
+  ])("302s %s to the Chinese homepage on the request host", async (from, to) => {
     const response = await handleFetch(new Request(from), env);
     expect(response.status).toBe(302);
     expect(response.headers.get("location")).toBe(to);
   });
 
   it("seeds x-bio attribution on the redirected HTML landing request", async () => {
-    const response = await worker.fetch(new Request("https://orbi.build/?ref=x-bio", {
+    const response = await worker.fetch(new Request("https://orbi.build/zh/?ref=x-bio", {
       headers: { Accept: "text/html" },
     }), {
       ASSETS: { fetch: async () => new Response("<html>home</html>", {
