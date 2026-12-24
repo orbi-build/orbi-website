@@ -1561,8 +1561,8 @@ describe("one unified footer on every content page", () => {
         .map(([, href, label]) => [href, label]);
       const siteBase = page.nav.siteBase ?? "";
       expect(companyLinks, `${page.output}: Company links`).toEqual(page.lang === "zh"
-        ? [[`${siteBase}/zh/about/`, "关于"], [`${siteBase}/zh/support/`, "支持"], ["https://github.com/orbi-build/orbi/milestones", "路线图"], [`${siteBase}/zh/privacy/`, "隐私政策"], [`${siteBase}/zh/terms/`, "服务条款"], ["https://github.com/orbi-build/orbi", "GitHub"], ["https://x.com/xqliu", "X"], ["https://www.youtube.com/@orbibuild", "YouTube"], ["https://www.reddit.com/r/OrbiBuild/", "Reddit"]]
-        : [[`${siteBase}/about/`, "About"], [`${siteBase}/support/`, "Support"], ["https://github.com/orbi-build/orbi/milestones", "Roadmap"], [`${siteBase}/privacy/`, "Privacy"], [`${siteBase}/terms/`, "Terms"], ["https://github.com/orbi-build/orbi", "GitHub"], ["https://x.com/xqliu", "X"], ["https://www.youtube.com/@orbibuild", "YouTube"], ["https://www.reddit.com/r/OrbiBuild/", "Reddit"]]);
+        ? [[`${siteBase}/zh/about/`, "关于"], [`${siteBase}/zh/support/`, "支持"], ["https://github.com/orbi-build/orbi/milestones", "路线图"], [`${siteBase}/zh/privacy/`, "隐私政策"], [`${siteBase}/zh/terms/`, "服务条款"], ["https://github.com/orbi-build/orbi", "GitHub"], ["https://x.com/xqliu", "X"], ["https://www.youtube.com/channel/UC6D-aucswPSkknJ8t7ih-XA", "YouTube"], ["https://www.reddit.com/r/OrbiBuild/", "Reddit"]]
+        : [[`${siteBase}/about/`, "About"], [`${siteBase}/support/`, "Support"], ["https://github.com/orbi-build/orbi/milestones", "Roadmap"], [`${siteBase}/privacy/`, "Privacy"], [`${siteBase}/terms/`, "Terms"], ["https://github.com/orbi-build/orbi", "GitHub"], ["https://x.com/xqliu", "X"], ["https://www.youtube.com/channel/UC6D-aucswPSkknJ8t7ih-XA", "YouTube"], ["https://www.reddit.com/r/OrbiBuild/", "Reddit"]]);
       const items = [...nav.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]);
       expect(items, `${page.output}: footer nav drifted`).toHaveLength(home ? 50 : 49);
     }
@@ -1618,7 +1618,7 @@ describe("one unified footer on every content page", () => {
     for (const output of ["index.html", "zh/index.html"]) {
       const footer = footerRegion(shipped.get(output));
       expect(footer, `${output}: YouTube footer anchor drifted`).toContain(
-        '<a href="https://www.youtube.com/@orbibuild" rel="me">YouTube</a>',
+        '<a href="https://www.youtube.com/channel/UC6D-aucswPSkknJ8t7ih-XA" rel="me">YouTube</a>',
       );
     }
   });
@@ -1632,7 +1632,7 @@ describe("one unified footer on every content page", () => {
         '<li><a href="https://www.reddit.com/r/OrbiBuild/">Reddit</a></li>',
       );
       expect(footer, `${output}: the Reddit link must follow the YouTube link`).toContain(
-        '<a href="https://www.youtube.com/@orbibuild" rel="me">YouTube</a></li><li><a href="https://www.reddit.com/r/OrbiBuild/">Reddit</a></li>',
+        '<a href="https://www.youtube.com/channel/UC6D-aucswPSkknJ8t7ih-XA" rel="me">YouTube</a></li><li><a href="https://www.reddit.com/r/OrbiBuild/">Reddit</a></li>',
       );
     }
   });
