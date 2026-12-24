@@ -2,7 +2,6 @@
 title: Cursor 与 Claude Code 对比：CLI、工作流、套餐和用量
 date: 2026-10-18
 updated: 2026-12-22
-review: pending
 summary: 按工作流、套餐和计费路径比较 Cursor 与 Claude Code，并附两款命令行 agent 的无头模式实测：无人值守时各自能做什么，被拦下时退出码为什么仍是 0。
 lang: zh
 author: Larry 🍀 Orbi

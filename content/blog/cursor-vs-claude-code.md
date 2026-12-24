@@ -2,7 +2,6 @@
 title: Cursor vs Claude Code: CLI, workflow, plans and usage
 date: 2026-10-18
 updated: 2026-12-22
-review: pending
 summary: Cursor vs Claude Code by workflow, plans and billing, plus a measured headless CLI test: what each agent may do unattended and if exit codes show a block.
 lang: en
 author: Larry 🍀 Orbi
