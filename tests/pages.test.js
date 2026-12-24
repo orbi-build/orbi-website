@@ -2584,6 +2584,39 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1754: the official AI Dreamhub (aidreamhub.com) badge from
+  // https://aidreamhub.com/badge (checked 2026-12-24), verbatim and dofollow
+  // (rel="noopener" only, no nofollow/ugc/sponsored). Free inclusion requires
+  // the badge on the site first. The row renders on the two language homes only.
+  it("carries the AI Dreamhub badge in the footer badge row, on en and zh (Issue #1754)", () => {
+    const href = "https://aidreamhub.com";
+    const snippet = '<a href="https://aidreamhub.com" target="_blank" rel="noopener"> <img src="https://aidreamhub.com/api/badge" alt="Featured on AI Dreamhub" width="200" height="54" /> </a>';
+    const lastExisting = "https://bricklaun.ch/badge/brick-launch-badge-a-light.svg";
+    for (const output of ["index.html", "zh/index.html"]) {
+      const html = shipped.get(output);
+      expect(html).toContain('href="https://aidreamhub.com"');
+      expect(html).toContain('src="https://aidreamhub.com/api/badge"');
+      expect(html).toContain('alt="Featured on AI Dreamhub"');
+      const footer = footerRegion(html);
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(footer.split(snippet).length - 1, `${output}: the AI Dreamhub badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, href);
+      expect(tag, `${output}: the AI Dreamhub backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the AI Dreamhub badge must keep the official anchor attributes`)
+        .toBe(snippet.slice(0, snippet.indexOf(">") + 1));
+      expect(track, `${output}: the AI Dreamhub badge belongs in the badge track`).toContain(snippet);
+      expect(footer.indexOf(snippet), `${output}: the AI Dreamhub badge must follow the previous badge`)
+        .toBeGreaterThan(footer.indexOf(lastExisting));
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no AI Dreamhub badge-row backlink`)
+        .not.toContain(href);
+    }
+  });
+
   // Issue #1693: AI Tool Hunt (aitoolhunt.best) offers the official dark badge
   // on https://aitoolhunt.best/badge as an optional way to speed up review of
   // Orbi's pending free submission. The snippet carries no rel at all: that is
