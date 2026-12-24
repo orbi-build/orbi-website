@@ -2551,6 +2551,39 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1753: the official Brick Launch (bricklaun.ch) badge from
+  // https://bricklaun.ch/badge (checked 2026-12-24), verbatim and dofollow
+  // (rel="noopener" only, no nofollow/ugc/sponsored). Free inclusion requires
+  // the badge on the site first, then submission. The row renders on the two
+  // language homes only.
+  it("carries the Brick Launch badge in the footer badge row, on en and zh (Issue #1753)", () => {
+    const href = "https://bricklaun.ch";
+    const snippet = '<a href="https://bricklaun.ch" target="_blank" rel="noopener"> <img src="https://bricklaun.ch/badge/brick-launch-badge-a-light.svg" alt="Featured on Brick Launch" width="140" height="54" /> </a>';
+    const lastExisting = "https://startupog.com";
+    for (const output of ["index.html", "zh/index.html"]) {
+      const html = shipped.get(output);
+      expect(html).toContain('href="https://bricklaun.ch"');
+      expect(html).toContain('src="https://bricklaun.ch/badge/brick-launch-badge-a-light.svg"');
+      const footer = footerRegion(html);
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(footer.split(snippet).length - 1, `${output}: the Brick Launch badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, href);
+      expect(tag, `${output}: the Brick Launch backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the Brick Launch badge must keep the official anchor attributes`)
+        .toBe(snippet.slice(0, snippet.indexOf(">") + 1));
+      expect(track, `${output}: the Brick Launch badge belongs in the badge track`).toContain(snippet);
+      expect(footer.indexOf(snippet), `${output}: the Brick Launch badge must follow the previous badge`)
+        .toBeGreaterThan(footer.indexOf(lastExisting));
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no Brick Launch badge-row backlink`)
+        .not.toContain(href);
+    }
+  });
+
   // Issue #1693: AI Tool Hunt (aitoolhunt.best) offers the official dark badge
   // on https://aitoolhunt.best/badge as an optional way to speed up review of
   // Orbi's pending free submission. The snippet carries no rel at all: that is
