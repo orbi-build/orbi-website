@@ -36,7 +36,7 @@ const WORKER_ROUTES = new Set([
   "/apply", // 301 to /cloud/
   "/docs", // 302 to the Cloud manual (Issue #1514)
   "/zh/docs", // 302 to the Chinese Cloud manual (Issue #1514)
-  "/x", // 302 to /?ref=x-bio
+  "/x", // 302 to /zh/?ref=x-bio
   "/stats", // statsResponse JSON
   // PATH_REDIRECTS: retired slugs that still answer 301 to their new page.
   "/issue-to-release",
