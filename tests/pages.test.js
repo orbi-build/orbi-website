@@ -2518,6 +2518,39 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1752: the official OpenAIToolsHub badge from
+  // https://www.openaitoolshub.org/submit, verbatim and dofollow (no rel
+  // attribute, no nofollow/ugc/sponsored). Free inclusion requires the badge on
+  // the site first. The row renders on the two language homes only.
+  it("carries the OpenAIToolsHub badge in the footer badge row, on en and zh (Issue #1752)", () => {
+    const href = "https://www.openaitoolshub.org/directory";
+    const snippet = '<a href="https://www.openaitoolshub.org/directory" target="_blank"><img src="https://www.openaitoolshub.org/badges/oath-badge.svg" alt="Listed on OpenAIToolsHub" width="180" height="48"></a>';
+    const lastExisting = "https://startupog.com";
+    for (const output of ["index.html", "zh/index.html"]) {
+      const html = shipped.get(output);
+      expect(html).toContain('href="https://www.openaitoolshub.org/directory"');
+      expect(html).toContain('src="https://www.openaitoolshub.org/badges/oath-badge.svg"');
+      expect(html).toContain('alt="Listed on OpenAIToolsHub"');
+      const footer = footerRegion(html);
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(footer.split(snippet).length - 1, `${output}: the OpenAIToolsHub badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, href);
+      expect(tag, `${output}: the OpenAIToolsHub backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the OpenAIToolsHub badge must keep the official anchor attributes`)
+        .toBe(snippet.slice(0, snippet.indexOf(">") + 1));
+      expect(track, `${output}: the OpenAIToolsHub badge belongs in the badge track`).toContain(snippet);
+      expect(footer.indexOf(snippet), `${output}: the OpenAIToolsHub badge must follow the previous badge`)
+        .toBeGreaterThan(footer.indexOf(lastExisting));
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no OpenAIToolsHub badge-row backlink`)
+        .not.toContain(href);
+    }
+  });
+
   // Issue #1753: the official Brick Launch (bricklaun.ch) badge from
   // https://bricklaun.ch/badge (checked 2026-12-24), verbatim and dofollow
   // (rel="noopener" only, no nofollow/ugc/sponsored). Free inclusion requires
