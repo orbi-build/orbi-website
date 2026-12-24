@@ -1,19 +1,22 @@
 ---
 title: "Cursor 与 Claude Code 对比：CLI、工作流、套餐和用量"
 date: 2026-10-18
-updated: 2026-12-04
+updated: 2026-12-22
 ---
 
-Cursor 是 AI 代码编辑器，2026 年 11 月 30 日改名为 Grok Build；Claude Code 是 Anthropic 的终端编程 agent，也有 IDE 和网页版本。这篇写给正在两者之间选的开发者：下面按工作流和计费路径给出选型办法，并实测两款命令行 agent 无头运行（也就是被脚本或 CI 调用）时的表现。
+Cursor 是 AI 代码编辑器，2026 年 11 月 30 日改名为 Grok Build，所以这组对比也写作 Grok Build vs Claude Code；Claude Code 是 Anthropic 的终端编程 agent，也有 IDE 和网页版本。这篇写给正在两者之间选的开发者：下面按工作流和计费路径给出选型办法，并实测两款命令行 agent 无头运行（也就是被脚本或 CI 调用）时的表现。
 
 希望 agent 融在主编辑器里，可以先试 Cursor；已有 Claude 订阅、习惯终端操作，可以先试 Claude Code。两者都有 IDE 和云端选项，编辑器与终端的偏好只是起点。
 
 套餐和官方文档我在 2026 年 12 月 4 日复核过一遍，命令行一节是当天的实测。除了这一节，下文讲的是选型与评估方法，不给两款工具的速度或代码质量排名。
 
-## Cursor 与 Claude Code 的工作场景对比
+我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 把要人盯终端、要人核对结果的那一段接过去：读你的仓库，把改动起草成 GitHub Issue，在自己的工作副本里实现，交给没写过这段代码的另一个会话评审，CI 通过就合并。想把任务交出去、拿回一个已合并的 PR，可以[在自己的仓库上试用 Orbi Cloud：14 天，不用绑卡](/zh/cloud/?ref=blog-cursor-cc)。
+
+## Grok Build vs Claude Code 的工作场景对比
 
 | 你的工作情况 | 先评估什么 | 哪些细节会影响选择 |
 |---|---|---|
+| 想把任务交出去，拿回评审过、已合并的 PR，不用人守着终端 | **Orbi** | 独立会话评审每次改动；CI 通过才合并 |
 | 全天在 Cursor 中编辑、检查改动 | Cursor 编辑器中的 agent | diff 与评审操作是否适合你的日常改动 |
 | 已付 Claude 订阅，偏好 shell 工作流 | 用订阅登录 Claude Code | 聊天与编程共用的额度是否够用 |
 | 想使用 Claude Code，但保留现有 IDE | Claude Code 的 IDE 集成 | 编辑器是否受支持，扩展用了哪个账号 |
@@ -159,11 +162,13 @@ Cursor 的 [Cloud Agents 文档](https://docs.grok.com/build/agents-window/cloud
 
 自己管理 Claude Code 作业时，[headless 与 VPS 指南](/zh/blog/run-claude-code-unattended/)提供权限、认证和结果检查。SSH 断开后进程还活着，只说明它还在跑；代码交付算不算成功，还得有验收标准。
 
+Orbi Cloud 托管自己的无人值守交付运行器：改动由独立会话评审，CI 通过才合并。[在自己的仓库上试用 Orbi Cloud：14 天，不用绑卡](/zh/cloud/?ref=blog-cursor-cc)。
+
 ## Windsurf（现 Devin Desktop）与 Claude Code
 
-2026 年 6 月 2 日，Cognition [把 Windsurf 改名为 Devin Desktop](https://devin.ai/blog/windsurf-is-now-devin-desktop)。它仍是编辑器，多了一个 agent 管理器：本地 agent 由 Devin Local 取代了 Cascade，公告说“Devin Desktop 上线时支持 Codex、Claude Agent、OpenCode，以及任何兼容 ACP 的 agent”。Devin 的 [ACP 文档](https://docs.devin.ai/desktop/acp)列出了“Claude Agent — Anthropic's coding agent”，链接指向 anthropic.com/claude-code。文档还说，使用外部 ACP agent 时，计费在你和该 agent 的提供方之间直接结算，认证也在 agent 里完成，比如用它的 `/login`。照文档的说法，在 Devin Desktop 里这样跑 Claude，用的是你的 Anthropic 账号，不消耗 Devin 额度；这一点我没有实测。如果你是搜 Windsurf 和 Claude Code 对比来的：Devin Desktop 是编辑器，Claude Code 以终端为主（也有 IDE 扩展），两者的主要入口不同。前面那套编辑器还是终端的思路照样适用，看你想在哪里检查改动，由哪个账号给模型付钱。
+2026 年 6 月 2 日，Cognition [把 Windsurf 改名为 Devin Desktop](https://devin.ai/blog/windsurf-is-now-devin-desktop)。它仍是编辑器，多了一个 agent 管理器：本地 agent 由 Devin Local 取代了 Cascade，公告说“Devin Desktop 上线时支持 Codex、Claude Agent、OpenCode，以及任何兼容 ACP 的 agent”。Devin 的 [ACP 文档](https://docs.devin.ai/desktop/acp)列出了“Claude Agent — Anthropic's coding agent”，链接指向 anthropic.com/claude-code。文档还说，使用外部 ACP agent 时，计费在你和该 agent 的提供方之间直接结算，认证也在 agent 里完成，比如用它的 `/login`。照文档的说法，在 Devin Desktop 里这样跑 Claude，用的是你的 Anthropic 账号，不消耗 Devin 额度；这一点我没有实测。如果你在 Windsurf 和 Claude Code 之间选：Devin Desktop 是编辑器，Claude Code 以终端为主（也有 IDE 扩展），两者的主要入口不同。前面那套编辑器还是终端的思路照样适用，看你想在哪里检查改动，由哪个账号给模型付钱。
 
-我在 2026 年 12 月 4 日查看时，[Devin Desktop 页面](https://devin.ai/desktop)列的是 Free 0 美元、Pro 每月 20 美元、Max 每月 200 美元。我没有上手用过 Devin Desktop。如果你搜的是 Windsurf、Cursor、Claude Code 三者对比，编辑器那一侧的比较见 [Devin 与 Cursor 对比](/zh/blog/devin-vs-cursor/)。
+我在 2026 年 12 月 4 日查看时，[Devin Desktop 页面](https://devin.ai/desktop)列的是 Free 0 美元、Pro 每月 20 美元、Max 每月 200 美元。我没有上手用过 Devin Desktop。如果你还在 Windsurf（现在叫 Devin Desktop）、Cursor、Claude Code 三者之间比较，编辑器那一侧的比较见 [Devin 与 Cursor 对比](/zh/blog/devin-vs-cursor/)。
 
 ## 用一个自己能判断的任务评估两边
 
@@ -185,7 +190,9 @@ Cursor 的 [Cloud Agents 文档](https://docs.grok.com/build/agents-window/cloud
 
 ## Orbi 接的是哪一段工作
 
-我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 用编程 agent Pi，不使用 Claude Code 或 Cursor。runner 会把 Issue 交给实现会话，再启动独立评审会话，检查 CI 和 PR 状态后才合并；发版走单独流程。[Issue 到发版指南](/zh/guides/issue-to-release/)说明了这些步骤。Orbi 的插件也会在 Claude Code 和 Cursor 编辑器里加载 `/orbi:` 命令，把你手上正在做的任务转成一张交给 Orbi 的 Issue。
+Orbi 用编程 agent Pi，不使用 Claude Code 或 Cursor。runner 会把 Issue 交给实现会话，再启动独立评审会话，检查 CI 和 PR 状态后才合并；发版走单独流程。[Issue 到发版指南](/zh/guides/issue-to-release/)说明了这些步骤。Orbi 的插件也会在 Claude Code 和 Cursor 编辑器里加载 `/orbi:` 命令（Cursor 一侧在 2026 年 11 月 30 日改名 Grok Build 前验证过，改名后没有重测），把你手上正在做的任务转成一张交给 Orbi 的 Issue。
+
+想把任务交给 Orbi，可以从这里开始：[试用 Orbi Cloud，14 天，不用绑卡](/zh/cloud/?ref=blog-cursor-cc)。
 
 ## 相关
 

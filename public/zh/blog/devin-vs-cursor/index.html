@@ -255,11 +255,11 @@
 </tbody></table></div>
 <p>Devin 的文档既提到人决定是否合并，也提到 Devin 可以执行合并。SDLC 指南写的是人来评审，再决定是否合并；GitHub 指南建议设置分支保护，“to ensure all required checks pass before Devin can merge changes”，提到了由 Devin 执行合并的可能。Cursor 在 <a href="https://cursor.com/docs/release-notes/cloud-agents">2026 年 9 月 7 日当周的 Cloud Agents 更新记录</a>里，描述了 agent 在 Origin 仓库请求批准合并 PR 的流程；GitHub 仓库我没找到同样的说明。下文有一组<a href="#%E5%90%84%E4%B8%AA-bot-%E5%BC%80%E5%87%BA%E7%9A%84-pr-%E5%90%8E%E6%9D%A5%E6%80%8E%E4%B9%88%E6%A0%B7%E4%BA%86">抽样</a>读取了 GitHub 的 <code class="post-code--single">merged_by</code> 字段，看实际执行合并的是哪个账号。</p>
 <h2 id="编辑器-cursor-和原来叫-windsurf-的-devin-desktop">编辑器：Cursor 和原来叫 Windsurf 的 Devin Desktop</h2>
-<p>Windsurf 在 <a href="https://devin.ai/blog/windsurf-is-now-devin-desktop">2026 年 6 月 2 日改名</a>为 Devin Desktop。<a href="https://docs.devin.ai/desktop/devin-desktop-faq">FAQ</a> 的原话是 “the same IDE, same editor”。所以现在搜 “Devin vs Windsurf”，找到的是同一品牌下的产品。</p>
+<p>Windsurf 在 <a href="https://devin.ai/blog/windsurf-is-now-devin-desktop">2026 年 6 月 2 日改名</a>为 Devin Desktop。<a href="https://docs.devin.ai/desktop/devin-desktop-faq">FAQ</a> 的原话是 “the same IDE, same editor”。所以 Devin 和 Windsurf 现在是同一品牌下的产品。</p>
 <p><a href="https://devin.ai/blog/windsurf-is-now-devin-desktop">Devin Desktop</a> 是带 agent 管理器的完整 IDE。它内置的本机 agent 叫 Devin Local，接替了原来的 Cascade。Desktop 还能运行 Codex、Claude Agent、OpenCode，以及其他支持 ACP 的 agent；ACP 是它用来接入外部 agent 的协议。它<a href="https://docs.devin.ai/desktop/devin-desktop-faq">可以只用本机 agent</a>，不接 Devin Cloud。<a href="https://devin.ai/pricing">Free</a> 提供少量 agent 额度、有限的模型选择，以及不限次数的行内编辑和 Tab 补全。</p>
 <p><a href="https://cursor.com/docs/agent/overview">Cursor 编辑器里的 Agent</a> 能改代码、运行终端命令。<a href="https://cursor.com/help/models-and-usage/available-models">模型页</a>把 Grok 4.7 和 Composer 2.5 纳入套餐用量；Free 和 Plus 只能运行 Cursor 自家的模型。<a href="https://cursor.com/help/account-and-billing/pricing">Free 用量有限</a>。<a href="https://cursor.com/help/account-and-billing/pricing">Premium 及以上套餐开放 Claude、GPT 和其他第三方模型</a>，费用按 API 标价从预付额度里另扣。只比较编辑器的话，我会对照 Desktop 对外部 agent 的支持，以及 Cursor 的模型权限和额外账单。我没有上手比较过这两款编辑器。</p>
 <h2 id="云端-agent-devin-cloud-和-cursor-cloud-agents-怎么接任务">云端 agent：Devin Cloud 和 Cursor Cloud Agents 怎么接任务</h2>
-<p>搜 Cursor agent vs Devin 的人，要比的是 Devin Cloud 和 Cursor Cloud Agents；后者<a href="https://cursor.com/docs/cloud-agent">以前叫 Background Agents</a>。</p>
+<p>比较 Cursor 的 agent 和 Devin，实际要比的是 Devin Cloud 和 Cursor Cloud Agents；后者<a href="https://cursor.com/docs/cloud-agent">以前叫 Background Agents</a>。</p>
 <p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
 <thead>
 <tr>

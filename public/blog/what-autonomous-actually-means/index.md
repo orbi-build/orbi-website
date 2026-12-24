@@ -3,8 +3,8 @@ title: "What an autonomous coding agent does when it says no"
 date: 2026-09-20
 ---
 
-Search for an autonomous coding agent and you will find plenty of tools
-that open pull requests. The missing part is what happens when another system
+Plenty of autonomous coding agents
+open pull requests. The missing part is what happens when another system
 reads the diff and refuses to ship it.
 
 Here is one delivery where that happened. Writing the code is easy to demo;

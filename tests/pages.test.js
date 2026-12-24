@@ -2387,6 +2387,236 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1732: the official WebSoftReview badge; free inclusion requires the
+  // badge on the homepage first, then verification. The snippet ships verbatim
+  // and dofollow (rel="noopener" only, no nofollow/ugc/sponsored). The row
+  // renders on the two language homes only.
+  it("carries the WebSoftReview badge in the footer badge row, on en and zh (Issue #1732)", () => {
+    const href = "https://websoftreview.com";
+    const snippet = '<a href="https://websoftreview.com" target="_blank" rel="noopener"><img src="https://websoftreview.com/badge.svg" alt="Listed on WebSoftReview" width="200" height="54" /></a>';
+    const lastExisting = "https://dodolaunch.com/p/orbi?ref=badge";
+    for (const output of ["index.html", "zh/index.html"]) {
+      const html = shipped.get(output);
+      expect(html).toContain('href="https://websoftreview.com"');
+      expect(html).toContain('src="https://websoftreview.com/badge.svg"');
+      const footer = footerRegion(html);
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(footer.split(snippet).length - 1, `${output}: the WebSoftReview badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, href);
+      expect(tag, `${output}: the WebSoftReview backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the WebSoftReview badge must keep the official anchor attributes`)
+        .toBe(snippet.slice(0, snippet.indexOf(">") + 1));
+      expect(track, `${output}: the WebSoftReview badge belongs in the badge track`).toContain(snippet);
+      expect(footer.indexOf(snippet), `${output}: the WebSoftReview badge must follow the previous badge`)
+        .toBeGreaterThan(footer.indexOf(lastExisting));
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no WebSoftReview badge-row backlink`)
+        .not.toContain(href);
+    }
+  });
+
+  // Issue #1733: the official Ai Tool Finder (aitoolfinder.com) badge from
+  // https://www.aitoolfinder.com/submit.php; the snippet ships verbatim (double
+  // slash in the image path included) and dofollow (no rel attribute). The
+  // directory requires the badge before its free listing. The row renders on
+  // the two language homes only.
+  it("carries the aitoolfinder.com badge in the footer badge row, on en and zh (Issue #1733)", () => {
+    const href = "https://www.aitoolfinder.com/";
+    const snippet = '<a target="_blank" href="https://www.aitoolfinder.com/"><img src="https://www.aitoolfinder.com//function/badge-generator.php?type=0&amp;theme=light&amp;domain=www.aitoolfinder.com" alt="#1 Product on www.aitoolfinder.com" height="84"></a>';
+    const lastExisting = "https://websoftreview.com";
+    for (const output of ["index.html", "zh/index.html"]) {
+      const html = shipped.get(output);
+      expect(html).toContain('href="https://www.aitoolfinder.com/"');
+      expect(html).toContain('src="https://www.aitoolfinder.com//function/badge-generator.php?type=0&amp;theme=light&amp;domain=www.aitoolfinder.com"');
+      const footer = footerRegion(html);
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(footer.split(snippet).length - 1, `${output}: the Ai Tool Finder badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, href);
+      expect(tag, `${output}: the Ai Tool Finder backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the Ai Tool Finder badge must keep the official anchor attributes`)
+        .toBe(snippet.slice(0, snippet.indexOf(">") + 1));
+      expect(track, `${output}: the Ai Tool Finder badge belongs in the badge track`).toContain(snippet);
+      expect(footer.indexOf(snippet), `${output}: the Ai Tool Finder badge must follow the previous badge`)
+        .toBeGreaterThan(footer.indexOf(lastExisting));
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no Ai Tool Finder badge-row backlink`)
+        .not.toContain(href);
+    }
+  });
+
+  // Issue #1734: the official SaaSRove light-theme badge from
+  // https://saasrove.com/badge; the snippet ships verbatim and dofollow
+  // (rel="noopener" only, no nofollow/ugc/sponsored). The free listing is not
+  // submitted yet and requires this visible badge. The row renders on the two
+  // language homes only.
+  it("carries the SaaSRove badge in the footer badge row, on en and zh (Issue #1734)", () => {
+    const href = "https://saasrove.com";
+    const snippet = '<a href="https://saasrove.com" target="_blank" rel="noopener"><img src="https://saasrove.com/light.svg" alt="Featured on SaaSRove" width="160" height="48" /></a>';
+    const lastExisting = "https://www.aitoolfinder.com/";
+    for (const output of ["index.html", "zh/index.html"]) {
+      const html = shipped.get(output);
+      expect(html).toContain('href="https://saasrove.com"');
+      expect(html).toContain('src="https://saasrove.com/light.svg"');
+      const footer = footerRegion(html);
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(footer.split(snippet).length - 1, `${output}: the SaaSRove badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, href);
+      expect(tag, `${output}: the SaaSRove backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the SaaSRove badge must keep the official anchor attributes`)
+        .toBe(snippet.slice(0, snippet.indexOf(">") + 1));
+      expect(track, `${output}: the SaaSRove badge belongs in the badge track`).toContain(snippet);
+      expect(footer.indexOf(snippet), `${output}: the SaaSRove badge must follow the previous badge`)
+        .toBeGreaterThan(footer.indexOf(lastExisting));
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no SaaSRove badge-row backlink`)
+        .not.toContain(href);
+    }
+  });
+
+  // Issue #1750: the official Startup OG badge from its submit flow
+  // (https://startupog.com/submit-your-product), verbatim and dofollow
+  // (rel="noopener" only, no nofollow/ugc/sponsored). Free inclusion requires
+  // the badge on the homepage first, then verification. The row renders on the
+  // two language homes only.
+  it("carries the Startup OG badge in the footer badge row, on en and zh (Issue #1750)", () => {
+    const href = "https://startupog.com";
+    const snippet = '<a href="https://startupog.com" target="_blank" rel="noopener"><img src="https://startupog.com/startupog-badge-wide-light.webp" alt="Featured on StartupOG" width="250" height="54" /></a>';
+    const lastExisting = "https://saasrove.com";
+    for (const output of ["index.html", "zh/index.html"]) {
+      const html = shipped.get(output);
+      expect(html).toContain('href="https://startupog.com"');
+      expect(html).toContain('src="https://startupog.com/startupog-badge-wide-light.webp"');
+      const footer = footerRegion(html);
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(footer.split(snippet).length - 1, `${output}: the Startup OG badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, href);
+      expect(tag, `${output}: the Startup OG backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the Startup OG badge must keep the official anchor attributes`)
+        .toBe(snippet.slice(0, snippet.indexOf(">") + 1));
+      expect(track, `${output}: the Startup OG badge belongs in the badge track`).toContain(snippet);
+      expect(footer.indexOf(snippet), `${output}: the Startup OG badge must follow the previous badge`)
+        .toBeGreaterThan(footer.indexOf(lastExisting));
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no Startup OG badge-row backlink`)
+        .not.toContain(href);
+    }
+  });
+
+  // Issue #1752: the official OpenAIToolsHub badge from
+  // https://www.openaitoolshub.org/submit, verbatim and dofollow (no rel
+  // attribute, no nofollow/ugc/sponsored). Free inclusion requires the badge on
+  // the site first. The row renders on the two language homes only.
+  it("carries the OpenAIToolsHub badge in the footer badge row, on en and zh (Issue #1752)", () => {
+    const href = "https://www.openaitoolshub.org/directory";
+    const snippet = '<a href="https://www.openaitoolshub.org/directory" target="_blank"><img src="https://www.openaitoolshub.org/badges/oath-badge.svg" alt="Listed on OpenAIToolsHub" width="180" height="48"></a>';
+    const lastExisting = "https://startupog.com";
+    for (const output of ["index.html", "zh/index.html"]) {
+      const html = shipped.get(output);
+      expect(html).toContain('href="https://www.openaitoolshub.org/directory"');
+      expect(html).toContain('src="https://www.openaitoolshub.org/badges/oath-badge.svg"');
+      expect(html).toContain('alt="Listed on OpenAIToolsHub"');
+      const footer = footerRegion(html);
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(footer.split(snippet).length - 1, `${output}: the OpenAIToolsHub badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, href);
+      expect(tag, `${output}: the OpenAIToolsHub backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the OpenAIToolsHub badge must keep the official anchor attributes`)
+        .toBe(snippet.slice(0, snippet.indexOf(">") + 1));
+      expect(track, `${output}: the OpenAIToolsHub badge belongs in the badge track`).toContain(snippet);
+      expect(footer.indexOf(snippet), `${output}: the OpenAIToolsHub badge must follow the previous badge`)
+        .toBeGreaterThan(footer.indexOf(lastExisting));
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no OpenAIToolsHub badge-row backlink`)
+        .not.toContain(href);
+    }
+  });
+
+  // Issue #1753: the official Brick Launch (bricklaun.ch) badge from
+  // https://bricklaun.ch/badge (checked 2026-12-24), verbatim and dofollow
+  // (rel="noopener" only, no nofollow/ugc/sponsored). Free inclusion requires
+  // the badge on the site first, then submission. The row renders on the two
+  // language homes only.
+  it("carries the Brick Launch badge in the footer badge row, on en and zh (Issue #1753)", () => {
+    const href = "https://bricklaun.ch";
+    const snippet = '<a href="https://bricklaun.ch" target="_blank" rel="noopener"> <img src="https://bricklaun.ch/badge/brick-launch-badge-a-light.svg" alt="Featured on Brick Launch" width="140" height="54" /> </a>';
+    const lastExisting = "https://startupog.com";
+    for (const output of ["index.html", "zh/index.html"]) {
+      const html = shipped.get(output);
+      expect(html).toContain('href="https://bricklaun.ch"');
+      expect(html).toContain('src="https://bricklaun.ch/badge/brick-launch-badge-a-light.svg"');
+      const footer = footerRegion(html);
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(footer.split(snippet).length - 1, `${output}: the Brick Launch badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, href);
+      expect(tag, `${output}: the Brick Launch backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the Brick Launch badge must keep the official anchor attributes`)
+        .toBe(snippet.slice(0, snippet.indexOf(">") + 1));
+      expect(track, `${output}: the Brick Launch badge belongs in the badge track`).toContain(snippet);
+      expect(footer.indexOf(snippet), `${output}: the Brick Launch badge must follow the previous badge`)
+        .toBeGreaterThan(footer.indexOf(lastExisting));
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no Brick Launch badge-row backlink`)
+        .not.toContain(href);
+    }
+  });
+
+  // Issue #1754: the official AI Dreamhub (aidreamhub.com) badge from
+  // https://aidreamhub.com/badge (checked 2026-12-24), verbatim and dofollow
+  // (rel="noopener" only, no nofollow/ugc/sponsored). Free inclusion requires
+  // the badge on the site first. The row renders on the two language homes only.
+  it("carries the AI Dreamhub badge in the footer badge row, on en and zh (Issue #1754)", () => {
+    const href = "https://aidreamhub.com";
+    const snippet = '<a href="https://aidreamhub.com" target="_blank" rel="noopener"> <img src="https://aidreamhub.com/api/badge" alt="Featured on AI Dreamhub" width="200" height="54" /> </a>';
+    const lastExisting = "https://bricklaun.ch/badge/brick-launch-badge-a-light.svg";
+    for (const output of ["index.html", "zh/index.html"]) {
+      const html = shipped.get(output);
+      expect(html).toContain('href="https://aidreamhub.com"');
+      expect(html).toContain('src="https://aidreamhub.com/api/badge"');
+      expect(html).toContain('alt="Featured on AI Dreamhub"');
+      const footer = footerRegion(html);
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(footer.split(snippet).length - 1, `${output}: the AI Dreamhub badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, href);
+      expect(tag, `${output}: the AI Dreamhub backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the AI Dreamhub badge must keep the official anchor attributes`)
+        .toBe(snippet.slice(0, snippet.indexOf(">") + 1));
+      expect(track, `${output}: the AI Dreamhub badge belongs in the badge track`).toContain(snippet);
+      expect(footer.indexOf(snippet), `${output}: the AI Dreamhub badge must follow the previous badge`)
+        .toBeGreaterThan(footer.indexOf(lastExisting));
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no AI Dreamhub badge-row backlink`)
+        .not.toContain(href);
+    }
+  });
+
   // Issue #1693: AI Tool Hunt (aitoolhunt.best) offers the official dark badge
   // on https://aitoolhunt.best/badge as an optional way to speed up review of
   // Orbi's pending free submission. The snippet carries no rel at all: that is
@@ -4299,8 +4529,8 @@ describe("Article publish and update dates (Issue #889)", () => {
     "zh/compare/claude-code/index.html": ["2026-09-17", "2026-10-23"],
     "compare/codex/index.html": ["2026-09-07", "2026-10-18"],
     "zh/compare/codex/index.html": ["2026-09-07", "2026-10-18"],
-    "compare/cursor/index.html": ["2026-09-17", "2026-10-04"],
-    "zh/compare/cursor/index.html": ["2026-09-17", "2026-10-04"],
+    "compare/cursor/index.html": ["2026-09-17", "2026-12-21"],
+    "zh/compare/cursor/index.html": ["2026-09-17", "2026-12-21"],
     "compare/devin/index.html": ["2026-09-07", "2026-12-18"],
     "zh/compare/devin/index.html": ["2026-09-07", "2026-09-24"],
     "compare/github-copilot-coding-agent/index.html": ["2026-09-07", "2026-10-08"],

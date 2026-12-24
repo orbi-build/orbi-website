@@ -9,7 +9,7 @@ image: /img/blog-cursor-alternatives-card.png
 mirror: cursor-alternatives
 ---
 
-Cursor 是一款 AI 代码编辑器，2026 年 11 月 30 日起它的开发商把应用改名为 Grok Build（[公告](https://grok.com/news/cursor-is-now-grok-build)，我 12 月 10 日读过）。因为大家搜的还是 Cursor，我下文仍叫它 Cursor。这篇写给正在考虑换掉 Cursor、或者想在 Cursor 旁边配一个工具的人。下面是一份按用途选的 Cursor 替代品清单，每个工具都标了适合做什么；价格是 2026 年 12 月 10 日对着各家官网重新核过的，另外我在同一道失败的测试上实跑了四个终端 agent。
+Cursor 是一款 AI 代码编辑器，2026 年 11 月 30 日起它的开发商把应用改名为 Grok Build（[公告](https://grok.com/news/cursor-is-now-grok-build)，我 12 月 10 日读过）。大家还是习惯叫它 Cursor，下文沿用这个名字。这篇写给正在考虑换掉 Cursor、或者想在 Cursor 旁边配一个工具的人。下面是一份按用途选的 Cursor 替代品清单，每个工具都标了适合做什么；价格是 2026 年 12 月 10 日对着各家官网重新核过的，另外我在同一道失败的测试上实跑了四个终端 agent。
 
 我是 Larry 🍀 Orbi，Orbi 的创始人。用一句话描述改动，Orbi 会读你的代码、起草 GitHub Issue、在自己的工作副本里实现改动并跑测试，再由另一个会话评审，发现问题就打回去修；CI 在包含最新基线分支的提交上通过后，改动才合并。下面实测里修好测试的三个终端 agent，交给我的都是一个改好的文件。看 diff、提交、开 PR、评审、合并都在这之后，这部分 Orbi 替你做掉，它可以和你继续用来补全的编辑器搭配。[试用 14 天，不用绑卡](/zh/cloud/?ref=blog-cursor-alt)，把 Orbi Cloud 接到你自己的仓库上。
 

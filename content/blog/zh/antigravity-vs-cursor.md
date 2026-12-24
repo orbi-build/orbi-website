@@ -125,7 +125,7 @@ python3 -m unittest
 
 ## Cursor（Grok Build）一侧：文档怎么说
 
-这一节今天没有运行，全部来自 12 月 11 日抓取的 Grok Build 文档，以及 12 月 4 日的实测。
+这一节没有为本文重跑，内容来自 12 月 11 日抓取的 Grok Build 文档，以及 12 月 4 日的实测。
 
 [运行模式文档](https://docs.grok.com/build/agents-window/agent/security/run-modes)列了三档：
 
@@ -145,7 +145,7 @@ python3 -m unittest
 
 [12 月 4 日那篇](/zh/blog/cursor-vs-claude-code/)跑的是同一个 CLI，碰到的毛病和今天 `agy` 是一类：不加权限参数、跑完的那几次里，`cursor-agent -p --trust` 改了文件、shell 调用全被拒，退出码仍是 0；`--force` 和 `.cursor/cli.json` 白名单都能改完并跑测试。Cursor 在 `--force` 和白名单那两次的 JSON 里没有被拒调用的列表，`agy` 至少有 `denied_actions`。
 
-反过来，如果你搜 cursor vs antigravity 是因为平时就在用 Cursor 编辑器：就无人值守这件事，换到 Antigravity 我今天看不出明显收益。Antigravity 文档里的中间档 auto 在我的账号上用不了，`accept-edits` 改文件但不跑命令；Cursor 文档在「全问」和「全放」之间有白名单和分类器两档。两边的 CLI 都出现过拒跑测试却退出 0。
+反过来，如果你平时就在用 Cursor 编辑器：就无人值守这件事，换到 Antigravity 我今天看不出明显收益。Antigravity 文档里的中间档 auto 在我的账号上用不了，`accept-edits` 改文件但不跑命令；Cursor 文档在「全问」和「全放」之间有白名单和分类器两档。两边的 CLI 都出现过拒跑测试却退出 0。
 
 ## 套餐与配额
 

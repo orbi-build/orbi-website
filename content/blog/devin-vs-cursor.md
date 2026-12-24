@@ -30,7 +30,7 @@ Devin's docs point both ways. The SDLC guide has people reviewing and choosing w
 
 ## Cursor vs Devin Desktop, the editor that was Windsurf
 
-Windsurf is now Devin Desktop, following the [2 June 2026 rename](https://devin.ai/blog/windsurf-is-now-devin-desktop). The [FAQ](https://docs.devin.ai/desktop/devin-desktop-faq) calls it “the same IDE, same editor”, so a search for “Devin vs Windsurf” now leads to products under one brand.
+Windsurf is now Devin Desktop, following the [2 June 2026 rename](https://devin.ai/blog/windsurf-is-now-devin-desktop). The [FAQ](https://docs.devin.ai/desktop/devin-desktop-faq) calls it “the same IDE, same editor”, so Devin and Windsurf are now products under one brand.
 
 [Devin Desktop](https://devin.ai/blog/windsurf-is-now-devin-desktop) is a full IDE with an agent manager. Its built-in local agent is Devin Local, which replaced the older Cascade agent. Desktop also runs Codex, Claude Agent, OpenCode and any other agent that supports ACP, the protocol it uses to plug in outside agents. You can [use it with local agents only](https://docs.devin.ai/desktop/devin-desktop-faq), without Devin Cloud. [Free](https://devin.ai/pricing) includes a light agent quota, limited models, unlimited inline edits and unlimited Tab completions.
 
