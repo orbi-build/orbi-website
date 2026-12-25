@@ -1,5 +1,5 @@
 ---
-title: "Orbi weekly #12: see where your request stands in"
+title: "Orbi weekly #12: see where your request stands"
 date: 2026-12-25
 ---
 
