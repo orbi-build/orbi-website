@@ -82,6 +82,7 @@ Orbi 创始人
 ## 相关
 
 - 上一期：[Orbi 周报 #10：每周复盘一次，看交付合并后为什么返工](/zh/blog/orbi-weekly-10/)
+- 下一期：[Orbi 周报 #12：交给 Orbi 的活做到哪了，点一下就知道](/zh/blog/orbi-weekly-12/)
 - [Orbi 周报合集](/zh/guides/newsletter/)
 - [Orbi 和其他编程 agent 的对比](/zh/compare/)
 - [Orbi Cloud](/zh/cloud/?ref=blog-nl11)
