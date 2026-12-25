@@ -10,6 +10,7 @@ The email goes to Orbi Cloud users; signing in with GitHub on [Orbi Cloud](/clou
 
 ## All issues
 
+- [Orbi weekly #12: see where your request stands in](https://orbi.build/blog/orbi-weekly-12/) (2026-12-25)
 - [Orbi weekly #11: we published all our delivery data](https://orbi.build/blog/orbi-weekly-11/) (2026-12-20)
 - [Orbi weekly #10: see why merged work gets reworked](https://orbi.build/blog/orbi-weekly-10/) (2026-12-11)
 - [Orbi weekly #9: not sure what to change? Orbi](https://orbi.build/blog/orbi-weekly-9/) (2026-12-04)

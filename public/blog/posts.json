@@ -1,5 +1,13 @@
 [
   {
+    "slug": "orbi-weekly-12",
+    "title": "Orbi weekly #12: see where your request stands in",
+    "summary": "One click shows where your request stands, and one link shows what Orbi has merged in your public repositories.",
+    "zhSlug": "orbi-weekly-12",
+    "zhTitle": "Orbi 周报 #12：交给 Orbi 的活做到哪了，点一下就知道",
+    "related": []
+  },
+  {
     "slug": "ai-code-review-missed-bug",
     "title": "Orbi postmortem: AI code review passed broken fixes",
     "summary": "Three open-source fixes Orbi delivered passed tests and AI code review. A manual check caught two regressions, one in a secret redactor.",
