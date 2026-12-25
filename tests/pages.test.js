@@ -2617,6 +2617,103 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1771: the official RightAI (right-ai.com) backlink from
+  // https://right-ai.com/submit (checked 2026-12-25), verbatim including the
+  // site's spelling "Diresctory" and dofollow (no rel attribute, no
+  // nofollow/ugc/sponsored). Free inclusion requires the backlink on the site.
+  // The row renders on the two language homes only.
+  it("carries the RightAI backlink in the footer badge row, on en and zh (Issue #1771)", () => {
+    const href = "https://right-ai.com/";
+    const snippet = '<a href="https://right-ai.com/" title="RightAI Tools Directory">RightAI Tools Diresctory</a>';
+    const lastExisting = "https://aidreamhub.com/api/badge";
+    for (const output of ["index.html", "zh/index.html"]) {
+      const html = shipped.get(output);
+      expect(html).toContain('href="https://right-ai.com/"');
+      expect(html).toContain(">RightAI Tools Diresctory</a>");
+      const footer = footerRegion(html);
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(footer.split(snippet).length - 1, `${output}: the RightAI backlink must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, href);
+      expect(tag, `${output}: the RightAI backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the RightAI backlink must keep the official anchor attributes`)
+        .toBe(snippet.slice(0, snippet.indexOf(">") + 1));
+      expect(track, `${output}: the RightAI backlink belongs in the badge track`).toContain(snippet);
+      expect(footer.indexOf(snippet), `${output}: the RightAI backlink must follow the previous badge`)
+        .toBeGreaterThan(footer.indexOf(lastExisting));
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no RightAI badge-row backlink`)
+        .not.toContain(href);
+    }
+  });
+
+  // Issue #1772: the official AiTop10 Tools backlink snippet from
+  // https://aitop10.tools/submit (checked 2026-12-25), verbatim and dofollow
+  // (no rel attribute, no nofollow/ugc/sponsored). Free inclusion requires the
+  // backlink on the site. The row renders on the two language homes only.
+  it("carries the AiTop10 Tools backlink in the footer badge row, on en and zh (Issue #1772)", () => {
+    const href = "https://aitop10.tools/";
+    const snippet = '<a href="https://aitop10.tools/" target="_blank">AiTop10 Tools</a>';
+    const lastExisting = "https://right-ai.com/";
+    for (const output of ["index.html", "zh/index.html"]) {
+      const html = shipped.get(output);
+      expect(html).toContain('href="https://aitop10.tools/"');
+      expect(html).toContain("AiTop10 Tools");
+      const footer = footerRegion(html);
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(footer.split(snippet).length - 1, `${output}: the AiTop10 Tools backlink must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, href);
+      expect(tag, `${output}: the AiTop10 Tools backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the AiTop10 Tools backlink must keep the official anchor attributes`)
+        .toBe(snippet.slice(0, snippet.indexOf(">") + 1));
+      expect(track, `${output}: the AiTop10 Tools backlink belongs in the badge track`).toContain(snippet);
+      expect(footer.indexOf(snippet), `${output}: the AiTop10 Tools backlink must follow the previous badge`)
+        .toBeGreaterThan(footer.indexOf(lastExisting));
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no AiTop10 Tools badge-row backlink`)
+        .not.toContain(href);
+    }
+  });
+
+  // Issue #1773: the official Lovable App badge from https://lovableapp.org/submit
+  // (checked 2026-12-25), verbatim and dofollow (rel="noopener noreferrer" only,
+  // no nofollow/ugc/sponsored). Free inclusion requires the badge on the homepage.
+  // The row renders on the two language homes only (Issue #1466).
+  it("carries the Lovable App badge in the footer badge row, on en and zh (Issue #1773)", () => {
+    const href = "https://lovableapp.org";
+    const snippet = '<a href="https://lovableapp.org" target="_blank" rel="noopener noreferrer"><img src="https://lovableapp.org/lovable-app-badge.svg" width="160" alt="Lovable App Badge" /></a>';
+    const lastExisting = "https://aitop10.tools/";
+    for (const output of ["index.html", "zh/index.html"]) {
+      const html = shipped.get(output);
+      expect(html).toContain('href="https://lovableapp.org"');
+      expect(html).toContain("Lovable App Badge");
+      const footer = footerRegion(html);
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(footer.split(snippet).length - 1, `${output}: the Lovable App badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, href);
+      expect(tag, `${output}: the Lovable App badge must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the Lovable App badge must keep the official anchor attributes`)
+        .toBe(snippet.slice(0, snippet.indexOf(">") + 1));
+      expect(track, `${output}: the Lovable App badge belongs in the badge track`).toContain(snippet);
+      expect(footer.indexOf(snippet), `${output}: the Lovable App badge must follow the previous badge`)
+        .toBeGreaterThan(footer.indexOf(lastExisting));
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no Lovable App badge-row backlink`)
+        .not.toContain(href);
+    }
+  });
+
   // Issue #1693: AI Tool Hunt (aitoolhunt.best) offers the official dark badge
   // on https://aitoolhunt.best/badge as an optional way to speed up review of
   // Orbi's pending free submission. The snippet carries no rel at all: that is

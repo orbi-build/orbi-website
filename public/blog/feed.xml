@@ -6,6 +6,13 @@
     <description>Notes from shipping Orbi in the open: delivery runs, failures, fixes, and measurements.</description>
     <language>en</language>
     <item>
+      <title>Orbi weekly #12: see where your request stands</title>
+      <link>https://orbi.build/blog/orbi-weekly-12/</link>
+      <guid isPermaLink="true">https://orbi.build/blog/orbi-weekly-12/</guid>
+      <pubDate>Fri, 25 Dec 2026 00:00:00 GMT</pubDate>
+      <description>One click shows where your request stands, and one link shows what Orbi has merged in your public repositories.</description>
+    </item>
+    <item>
       <title>Orbi postmortem: AI code review passed broken fixes</title>
       <link>https://orbi.build/blog/ai-code-review-missed-bug/</link>
       <guid isPermaLink="true">https://orbi.build/blog/ai-code-review-missed-bug/</guid>
