@@ -7,7 +7,6 @@ author: Larry 🍀 Orbi
 image: /img/blog-review-miss-postmortem.png
 mirror: ai-code-review-missed-bug
 series: pi
-review: pending
 ---
 
 2026 年 9 月 28 日，Orbi 向三个开源项目交付了三个 bug 修复：pyinfra 的表格对齐修复、chainloop 的脱敏器修复、fedify 的 mock API 修复。三个都通过了各自项目的完整测试套件和 Orbi 自己的 AI 代码评审——三个交付 issue 上挂着的评审结论一字不差，都是 `review: pass, no findings`（通过，无发现）——并且都在当天下午合并了。送上游之前我们人工核对了一遍，三个里有两个引入了回归：脱敏器那个修复会把以字面 `\n` 结尾的密码尾巴明文留在日志里；表格对齐那个修复让 emoji 肤色修饰符和分解式 CJK 字比改之前更糟。两个坏修复都没有进入上游发布：pyinfra 那个是手工重做之后才送出去的，chainloop 那个被压了下来，chainloop 和 fedify 的维护者都在几天内自己合并了修复。
