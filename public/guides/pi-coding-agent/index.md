@@ -12,6 +12,7 @@ As of 10 November 2026 (UTC+8), the Orbi Cloud sandbox host we checked has Pi 1.
 
 If you are new here, start with [Pi + DeepSeek Flash, 169 merged PRs](/blog/orbi-on-pi-coding-agent/) from 5 October.
 
+- [Orbi postmortem: AI code review passed broken fixes](https://orbi.build/blog/ai-code-review-missed-bug/) (2026-12-23)
 - [Pi vs omp (Oh My Pi): same model, run unattended](https://orbi.build/blog/pi-vs-oh-my-pi/) (2026-11-23)
 - [Best Pi extensions for unattended runs: 20 tested](https://orbi.build/blog/best-pi-extensions/) (2026-11-05)
 - [Pi vs OpenCode: the Pi coding agent tested headless](https://orbi.build/blog/pi-coding-agent-vs-opencode/) (2026-11-03)

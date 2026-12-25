@@ -276,6 +276,10 @@ Shipping notes from the root domain: what each delivery run hit, what fixed
 it, and the numbers behind both, traced to the issues they came from. RSS
 feed of the English posts: https://orbi.build/blog/feed.xml
 
+- Orbi postmortem: AI code review passed broken fixes (English):
+  https://orbi.build/blog/ai-code-review-missed-bug/
+- Orbi 事故复盘：AI 代码评审放行了坏修复 (Chinese):
+  https://orbi.build/zh/blog/ai-code-review-missed-bug/
 - Orbi weekly #11: we published all our delivery data (English):
   https://orbi.build/blog/orbi-weekly-11/
 - Orbi 周报 #11：我们把全部交付数据公开了 (Chinese):

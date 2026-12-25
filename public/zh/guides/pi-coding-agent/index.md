@@ -12,6 +12,7 @@ Pi coding agent 是一个在命令行里运行的开源编程助手。如果你�
 
 第一次读，从 10 月 5 日的[《Pi + DeepSeek Flash 写的 169 个已合并 PR》](/zh/blog/orbi-on-pi-coding-agent/)读起。
 
+- [Orbi 事故复盘：AI 代码评审放行了坏修复](https://orbi.build/zh/blog/ai-code-review-missed-bug/) (2026-12-23)
 - [Pi vs omp（Oh My Pi）：同一模型，无人值守实测](https://orbi.build/zh/blog/pi-vs-oh-my-pi/) (2026-11-23)
 - [Pi 扩展推荐：20 个扩展的无人值守实测](https://orbi.build/zh/blog/best-pi-extensions/) (2026-11-05)
 - [Pi vs OpenCode：同一模型下实测 Pi coding agent](https://orbi.build/zh/blog/pi-coding-agent-vs-opencode/) (2026-11-03)
