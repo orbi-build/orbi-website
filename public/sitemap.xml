@@ -59,7 +59,7 @@
   </url>
   <url>
     <loc>https://orbi.build/compare/claude-code/</loc>
-    <lastmod>2026-11-15</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/compare/claude-code/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/compare/claude-code/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/compare/claude-code/"/>
@@ -297,7 +297,7 @@
   </url>
   <url>
     <loc>https://orbi.build/zh/compare/claude-code/</loc>
-    <lastmod>2026-11-15</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/compare/claude-code/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/compare/claude-code/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/compare/claude-code/"/>
@@ -490,6 +490,20 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/trust/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/trust/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/trust/"/>
+  </url>
+  <url>
+    <loc>https://orbi.build/blog/ai-code-review-missed-bug/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/ai-code-review-missed-bug/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/ai-code-review-missed-bug/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/ai-code-review-missed-bug/"/>
+  </url>
+  <url>
+    <loc>https://orbi.build/zh/blog/ai-code-review-missed-bug/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/ai-code-review-missed-bug/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/ai-code-review-missed-bug/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/ai-code-review-missed-bug/"/>
   </url>
   <url>
     <loc>https://orbi.build/blog/orbi-weekly-11/</loc>

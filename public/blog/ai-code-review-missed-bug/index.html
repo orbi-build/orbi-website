@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orbi postmortem: AI code review passed broken fixes | Orbi</title>
+  <meta name="description" content="Three open-source fixes Orbi delivered passed tests and AI code review. A manual check caught two regressions, one in a secret redactor.">
+  <link rel="canonical" href="https://orbi.build/blog/ai-code-review-missed-bug/">
+  <link rel="alternate" type="text/markdown" href="https://orbi.build/blog/ai-code-review-missed-bug/index.md">
+  <link rel="alternate" hreflang="en" href="https://orbi.build/blog/ai-code-review-missed-bug/">
+  <link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/ai-code-review-missed-bug/">
+  <link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/ai-code-review-missed-bug/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Orbi postmortem: AI code review passed broken fixes">
+  <meta property="og:description" content="Three open-source fixes Orbi delivered passed tests and AI code review. A manual check caught two regressions, one in a secret redactor.">
+  <meta property="og:url" content="https://orbi.build/blog/ai-code-review-missed-bug/">
+  <meta property="og:image" content="https://orbi.build/img/blog-review-miss-postmortem.png">
+  <meta property="og:image:alt" content="Orbi postmortem: AI code review passed broken fixes">
+  <meta property="article:published_time" content="2026-12-23">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Orbi postmortem: AI code review passed broken fixes","datePublished":"2026-12-23","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/blog/ai-code-review-missed-bug/","image":"https://orbi.build/img/blog-review-miss-postmortem.png","inLanguage":"en","description":"Three open-source fixes Orbi delivered passed tests and AI code review. A manual check caught two regressions, one in a secret redactor.","url":"https://orbi.build/blog/ai-code-review-missed-bug/"}</script>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#06151b">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="/styles.css">
+
+  <style>
+    /* Blog-only layout: the shared .shell/.compare-hero rules stay unchanged. */
+    .post-grid { max-width: 52rem; margin: 0 auto; padding: 0 24px; }
+    .post-hero { padding: 84px 0 68px; }
+    /* Issue #860: the body text column is wider than --hero-copy-width, so the
+       hero fills it and the h1/lede right edge lands on the body text. */
+    .post-hero h1, .post-hero .hero-lede { max-width: none; }
+    .post-body { padding-top: 12px; padding-bottom: 30px; }
+    .post-body h2, .post-body .related-links h2 { font-family: var(--display); font-size: 1.5rem; line-height: 1.25; margin: 42px 0 10px; scroll-margin-top: 24px; }
+    .post-body .related-links { margin: 0; }
+    .post-cta {
+      margin: 42px 0 12px;
+      padding: 30px;
+      border-radius: var(--radius-card);
+      background: var(--night);
+      color: #edf5f0;
+      text-align: center;
+    }
+    .post-cta h2 { margin: 0 0 18px; color: #edf5f0; font-family: var(--display); font-size: 1.5rem; line-height: 1.25; }
+    .post-cta .button { margin: 0 auto; color: var(--night); text-decoration: none; }
+    .post-cta-note { margin: 10px 0 18px; color: #aec2bd; font-size: 0.9rem; }
+    .post-cta .post-cta-link { color: #edf5f0; font-size: 0.9rem; text-underline-offset: 3px; }
+    .post-cta .post-cta-link:hover { color: #fff; }
+    .post-cta-inline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 28px 0;
+      padding: 12px 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      background: var(--paper-2);
+    }
+    .post-cta-inline span { color: var(--ink); font-size: 0.95rem; }
+    .post-cta-inline .button { flex: 0 0 auto; min-height: 40px; padding: 0 14px; font-size: 0.85rem; }
+    .post-toc { position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; align-self: start; padding-top: 26px; }
+    .post-toc h2 { margin: 0 0 10px; padding: 0; font: 500 0.75rem/1.5rem var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
+    .post-toc ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--line); }
+    .post-toc ol ol { border-left: 0; }
+    .post-body .post-toc-inline ol { margin: 0; padding-left: 2.2em; }
+    .post-body .post-toc-inline ol ol { list-style: none; padding-left: 1em; margin-top: 0; }
+    .post-toc li { margin: 0; }
+    .post-toc-inline li { margin: 6px 0; }
+    .post-toc-link { display: block; color: var(--ink-soft); font-size: 0.92rem; line-height: 1.4; text-decoration: none; overflow-wrap: anywhere; }
+    .post-toc .post-toc-link { padding: 6px 0 6px 15px; margin-left: -1px; border-left: 1px solid transparent; font-size: 0.875rem; line-height: 1.25rem; }
+    .post-toc ol ol .post-toc-link { padding-left: 27px; }
+    .post-toc-link:hover, .post-toc-link.is-current { color: var(--ink); }
+    .post-toc .post-toc-link.is-current { border-left-color: var(--ink); color: var(--ink); font-weight: 600; }
+    .post-toc-inline { display: none; margin: 0 0 28px; border: 1px solid var(--line); border-radius: var(--radius-card); padding: 12px 16px; }
+    .post-toc-inline summary { cursor: pointer; font-weight: 600; }
+    .post-toc-inline ol { margin-top: 12px; }
+
+    .post-body h3 { font-family: var(--display); font-size: 1.13rem; line-height: 1.3; margin: 30px 0 6px; }
+    .post-body p { margin: 14px 0; }
+    /* Issue #833: this line sits on the dark .night hero, so it uses the dark-band secondary color. */
+    .post-series { margin: 10px 0 6px; color: #9aada9; font-size: 0.95rem; }
+    .post-series a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+    /* Issue #887 shipped the byline here; Issue #1465 moved its rules to
+       styles.css so the comparison, guide and benchmark pages share them. */
+    .post-body ul, .post-body ol { margin: 14px 0; padding-left: 22px; }
+    .post-body li { margin: 6px 0; }
+    .post-body a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+    .post-body code { font-family: var(--mono); font-size: 0.88em; background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--radius-control); padding: 1px 5px; white-space: nowrap; display: inline-block; max-width: 100%; overflow-x: auto; vertical-align: bottom; }
+    .post-body code.post-code--spaced { white-space: normal; display: inline; }
+    .post-body pre { background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 14px 16px; overflow-x: auto; margin: 18px 0; }
+    .post-body pre code, .post-body pre code.post-code--spaced, .post-body pre code.post-code--single { background: none; border: none; padding: 0; font-size: 0.85rem; white-space: pre; overflow-wrap: normal; display: inline; max-width: none; overflow: visible; }
+    .post-table-scroll { overflow-x: auto; }
+    .post-body table { width: 100%; border-collapse: collapse; }
+    .post-body th, .post-body td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; }
+    .post-body th { background: var(--paper-2); }
+    .post-body strong { font-weight: 600; }
+    .post-media { margin: 24px 0; }
+    .post-body svg { max-width: 100%; height: auto; }
+    .post-media img, .post-media iframe, .post-media svg { display: block; width: 100%; border: 0; border-radius: var(--radius-card); }
+    .post-media img, .post-media svg { height: auto; }
+    .post-media iframe { aspect-ratio: 16 / 9; }
+    .post-media figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 8px; }
+    @media (min-width: 1200px) {
+      .post-grid { display: grid; grid-template-columns: minmax(0, 52rem) 200px; column-gap: 56px; max-width: calc(52rem + 256px); padding: 0; }
+      /* Issue #1555: nothing sits beside the title row, so the hero spans both
+         columns and the h1 wraps in the whole header width instead of stopping
+         at the body column (52rem) with the 200px TOC column empty beside it. */
+      .post-hero { grid-column: 1 / -1; padding-left: 16px; padding-right: 16px; }
+      /* #860 stays: the lede and the byline are as wide as the body text, not
+         as the wider title row, so their right edge still lands on the body's
+         (52rem column minus its 2x16px padding). */
+      .post-hero .hero-lede, .post-hero .post-byline { max-width: calc(52rem - 32px); }
+      .post-body { grid-column: 1; padding-left: 16px; padding-right: 16px; }
+      .post-toc { grid-column: 2; grid-row: 1; }
+    }
+    @media (max-width: 1199px) {
+      .post-toc { display: none; }
+      .post-toc-inline { display: block; }
+    }
+    @media (max-width: 760px) {
+      .post-hero { padding-top: 64px; padding-bottom: 48px; }
+      .post-cta { padding: 24px 18px; }
+      .post-cta .button { width: 100%; }
+      .post-cta-inline { align-items: stretch; flex-direction: column; gap: 10px; }
+      .post-cta-inline .button { width: 100%; }
+    }
+  </style>
+
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <div class="night nav-shell">
+    <header class="site-header">
+      <a class="wordmark" href="/" aria-label="Orbi home">
+        <img class="wordmark-mark" src="/logo-mark-on-dark.svg" width="28" height="28" alt="">
+        <span>Orbi</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="Open navigation" data-label-open="Open navigation" data-label-close="Close navigation" data-menu-toggle>
+        <span aria-hidden="true"><i></i><i></i><i></i></span>
+      </button>
+      <nav id="primary-navigation" aria-label="Primary navigation" data-primary-nav>
+        <a href="/#system">How it works</a>
+        <a href="/cloud/#pricing">Pricing</a>
+        <a href="https://cloud-docs.orbi.build/?ref=nav">Docs</a>
+        <a data-cta="nav-github" href="https://github.com/orbi-build/orbi">GitHub</a>
+        <a class="nav-apply" data-cta="nav-start" href="/cloud/login">Try Cloud with GitHub</a>
+      </nav>
+    </header>
+  </div>
+
+  <main id="main-content">
+    <div class="night">
+      <div class="post-grid">
+        <section class="post-hero" aria-labelledby="post-title">
+          <p class="eyebrow">Blog</p>
+          <h1 id="post-title">Orbi postmortem: AI code review passed broken fixes</h1>
+          <p class="post-byline"><a href="/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-12-23">2026-12-23</time></p>
+          <p class="post-series">Part of: <a href="/guides/pi-coding-agent/">How Orbi is built on the Pi coding agent</a></p>
+          <p class="hero-lede">Three open-source fixes Orbi delivered passed tests and AI code review. A manual check caught two regressions, one in a secret redactor.</p>
+        </section>
+      </div>
+    </div>
+
+    <div class="post-grid">
+        <nav class="post-toc" aria-label="On this page">
+          <h2>On this page</h2>
+          <ol>
+          <li><a class="post-toc-link" href="#the-three-deliveries-and-what-was-wrong">The three deliveries, and what was wrong</a></li>
+          <li><a class="post-toc-link" href="#why-ai-code-review-passed-both-regressions">Why AI code review passed both regressions</a></li>
+          <li><a class="post-toc-link" href="#why-nobody-caught-it-earlier">Why nobody caught it earlier</a></li>
+          <li><a class="post-toc-link" href="#what-we-changed">What we changed</a></li>
+          <li><a class="post-toc-link" href="#if-you-run-coding-agents-too">If you run coding agents too</a></li>
+          <li><a class="post-toc-link" href="#timeline-all-times-utc">Timeline (all times UTC)</a></li>
+          <li><a class="post-toc-link" href="#where-orbi-fits">Where Orbi fits</a></li>
+          <li><a class="post-toc-link" href="#related">Related</a></li>
+          </ol>
+        </nav>
+      <article class="post-body">
+        <details class="post-toc-inline">
+          <summary>On this page · 8 sections</summary>
+          <ol>
+          <li><a class="post-toc-link" href="#the-three-deliveries-and-what-was-wrong">The three deliveries, and what was wrong</a></li>
+          <li><a class="post-toc-link" href="#why-ai-code-review-passed-both-regressions">Why AI code review passed both regressions</a></li>
+          <li><a class="post-toc-link" href="#why-nobody-caught-it-earlier">Why nobody caught it earlier</a></li>
+          <li><a class="post-toc-link" href="#what-we-changed">What we changed</a></li>
+          <li><a class="post-toc-link" href="#if-you-run-coding-agents-too">If you run coding agents too</a></li>
+          <li><a class="post-toc-link" href="#timeline-all-times-utc">Timeline (all times UTC)</a></li>
+          <li><a class="post-toc-link" href="#where-orbi-fits">Where Orbi fits</a></li>
+          <li><a class="post-toc-link" href="#related">Related</a></li>
+          </ol>
+        </details>
+<p>On September 28, 2026, Orbi delivered three bug fixes to three open-source projects: a table-alignment fix for pyinfra, a secret-redaction fix for chainloop, and a mock-API fix for fedify. All three passed their projects&#39; full test suites and Orbi&#39;s own AI code review — the verdict on all three, posted on the delivery issues, reads in full <code class="post-code--spaced">review: pass, no findings</code> — and all three merged the same afternoon. Before sending anything upstream, we checked the fixes by hand, and two of the three had introduced regressions: the redaction fix would have left the tail of a password ending in a literal <code class="post-code--single">\n</code> in the log in clear text, and the table fix made emoji skin-tone modifiers and decomposed CJK worse than before. Neither bad fix reached an upstream release: the pyinfra fix was reworked by hand before it went out, the chainloop fix was held back, and the chainloop and fedify maintainers each merged their own fix within days.</p>
+<p>I&#39;m Larry 🍀 Orbi, the creator of Orbi. Orbi takes over the part where you watch the terminal and verify the result yourself: it reads your repository, drafts the change as a GitHub Issue, implements it in its own working copy with tests, a session that didn&#39;t write the code reviews it, and it merges once CI passes on a head that contains the latest base. This incident happened on that delivery line, and this post is about the incident itself — what was affected, what our review missed and why, how it was caught, and what we changed. <a href="/blog/searching-for-orbis-harness/">Part 1</a> and <a href="/blog/is-the-regression-guard-worth-its-tokens/">part 2</a> cover how the harness was rebuilt afterward. If you want to run that delivery line on your own repository, <a href="/cloud/?ref=blog-code-review-miss">try Orbi Cloud: 14 days, no card</a>.</p><aside class="post-cta-inline"><span>Orbi takes your Issues all the way to a release.</span><a class="button button-signal" data-cta="post-inline-start" href="/cloud/login">Try Orbi Cloud free →</a></aside>
+<h2 id="the-three-deliveries-and-what-was-wrong">The three deliveries, and what was wrong</h2>
+<p>All three runs started on September 28 (UTC) against mirrored copies of upstream issues in Orbi&#39;s own forks — <a href="https://github.com/orbi-build/pyinfra/pull/3">pyinfra#3</a>, <a href="https://github.com/orbi-build/chainloop/pull/3">chainloop#3</a>, <a href="https://github.com/orbi-build/fedify/pull/3">fedify#3</a> — and all three merged with one review round and no findings.</p>
+<p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">Project</th>
+<th scope="col">The fix</th>
+<th scope="col">What the manual check found</th>
+<th scope="col">What happened upstream</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">pyinfra (table alignment)</th>
+<td>Counted wide characters as two columns</td>
+<td>👍🏽 and decomposed が aligned worse than before</td>
+<td>Reworked by hand, sent upstream as <a href="https://github.com/pyinfra-dev/pyinfra/pull/1977">pyinfra-dev/pyinfra#1977</a> with AI disclosure; merged October 13</td>
+</tr>
+<tr>
+<th scope="row">chainloop (secret redaction)</th>
+<td>Trimmed trailing backslashes from findings</td>
+<td>A secret ending in a literal <code class="post-code--single">\n</code> kept those characters in clear text; a one-character secret made the redactor replace every occurrence in the text</td>
+<td>Held back; the upstream maintainer merged their own fix (<a href="https://github.com/chainloop-dev/chainloop/pull/3508">#3508</a>); the issue closed October 2</td>
+</tr>
+<tr>
+<th scope="row">fedify (mock setters)</th>
+<td>Made mock setters chainable, added <code class="post-code--single">mapActorAlias()</code></td>
+<td>Nothing — the code was fine</td>
+<td>The upstream maintainer merged their own fix (<a href="https://github.com/fedify-dev/fedify/pull/1127">#1127</a>) the next morning</td>
+</tr>
+</tbody></table></div>
+<p>The chainloop regressions are the ones that sting, because the fix was in a secret redactor. The issue said a JWT followed by an escaped quote got redacted together with the backslash; Orbi&#39;s fix trimmed trailing backslashes off each finding. That fixed the reported case and broke two others:</p>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="post-code--spaced" data-copy-source>input:  DB_PASSWORD=Zq8mLp2Vx9rT\n next
+output: DB_PASSWORD=[REDACTED:generic-password]\n next
+
+input:  password: s
+        Host: services.example.com
+output: pa[REDACTED][REDACTED]word: [REDACTED]
+        Ho[REDACTED]t: [REDACTED]ervice[REDACTED].example.com
+</code></pre></div>
+<p>In the first, the detector reports the password as <code class="post-code--single">Zq8mLp2Vx9rT\n</code>, ending in a literal backslash and <code class="post-code--single">n</code>; the fix trims those two characters off the finding, so they stay in the log in clear text. In the second, a one-character secret made the redactor replace every <code class="post-code--single">s</code> in the text. (Examples as published in <a href="/blog/searching-for-orbis-harness/">part 1</a>; placeholders shortened.)</p>
+<p>The pyinfra fix was about a <a href="https://github.com/pyinfra-dev/pyinfra/issues/1438">user-reported issue</a> that had sat open since August 2025: CJK operation names shifted the results table&#39;s columns. Counting wide characters as two columns fixed the reported example and made two other input classes worse — emoji with skin-tone modifiers, and decomposed CJK (a base character plus combining marks).</p>
+<p><strong>Impact, counted honestly:</strong> two of three fixes (67%) were wrong; zero reached an upstream release; no external user was affected, because the deliveries ran against Orbi&#39;s own experiment forks. The real cost was near-miss and time: the manual check that caught the regressions is exactly the step that doesn&#39;t scale, and the benchmark built afterward showed the same failure mode recurring on bugs Orbi had never seen — four of twelve runs on narrow-example bugs failed the original harness (<a href="/blog/is-the-regression-guard-worth-its-tokens/">part 2</a>).</p>
+<h2 id="why-ai-code-review-passed-both-regressions">Why AI code review passed both regressions</h2>
+<p>This is the section worth your time, because the review didn&#39;t do nothing. On chainloop, the review&#39;s own progress note lists what it checked: no new parameters, dependencies or abstractions; no external contract changed (Report/Finding untouched); no blocking shell command or poller added; no observability change; trimming applied only where intended. On pyinfra, the review ran the project&#39;s full suite — 2,093 tests passed — and on fedify, 70 tests passed. Every review checked the issue&#39;s example, and the issue&#39;s example passed.</p>
+<p>Three things lined up:</p>
+<ol>
+<li><strong>The regressions lived in input classes nobody tried.</strong> The redaction fix was checked against the reported JWT case; nobody generated a secret that ended in a literal <code class="post-code--single">\n</code>, or a one-character secret. The table fix was checked against the reported CJK example; nobody generated an emoji skin-tone modifier or a decomposed character. The suites passed with the regressions in place — nothing around the reported cases was exercised.</li>
+<li><strong>&quot;Pass, no findings&quot; leaves no artifact to check.</strong> The verdict is a clean bill of health with no list of what was examined. There was no second pair of eyes downstream, because nothing downstream looked.</li>
+<li><strong>The loop was fast.</strong> The pyinfra PR was opened at 13:41 UTC and merged at 13:46 — under five minutes. Speed is the point of unattended delivery, but a five-minute merge window leaves no room for a human to notice anything, so the gate has to catch what a human would have caught.</li>
+</ol>
+<p>The review&#39;s job — tests, contract invariants, the reported example — is real work, and it was orthogonal to regression detection. None of its checks ask &quot;what inputs did we NOT try.&quot;</p>
+<h2 id="why-nobody-caught-it-earlier">Why nobody caught it earlier</h2>
+<p>Detection was hard for a structural reason, and the benchmark later measured it: across all 183 runs, every one of the 38 that failed the hidden grader had passed Orbi&#39;s review (<a href="/blog/is-the-regression-guard-worth-its-tokens/">part 2</a>). Passing the review and being correct are close to independent events when the review never probes untried inputs.</p>
+<p>The obvious fix — tell the reviewer to look harder — doesn&#39;t work either. In one benchmark design, the full regression hunt went into the reviewer&#39;s prompt alone. It passed one of three: the reviewer approved the chainloop fix with no findings, and approved the pyinfra fix after fixing one finding itself. Both shipped the same regressions as before. A reviewer that never generates inputs can&#39;t find what no input exercised.</p>
+<p>So the catch that day was a human checking by hand, before anything left our control. That is the step that cannot scale: it doesn&#39;t survive a delivery queue, and every unattended delivery line eventually has to replace it with something structural. If your line has the same gap between &quot;review passed&quot; and &quot;actually not broken,&quot; that gap is where regressions ship. Orbi Cloud runs review and merge as separate gates — <a href="/cloud/?ref=blog-code-review-miss">14 days, no card</a>.</p>
+<h2 id="what-we-changed">What we changed</h2>
+<p>The containment was same-day and the harness work landed within two days — <a href="/blog/searching-for-orbis-harness/">part 1</a> and <a href="/blog/is-the-regression-guard-worth-its-tokens/">part 2</a> published on September 29 and 30. What follows is the standalone record of the incident, with the changes grouped by when they landed.</p>
+<p><strong>Done, within 48 hours:</strong></p>
+<ul>
+<li><strong>The harness rules</strong> (v1–v15): inputs generated by a program across whole classes — for text, ASCII, CJK and fullwidth, combining marks, emoji modifiers, zero-width sequences, ANSI codes; for syntax, escapes, backslash runs, quotes, delimiters — with the counts written into a report the reviewer checks; the regression oracle must not be derived from the fix; contribution rules come from the repository&#39;s own tools, not from prompt-written conventions. The rule-by-rule story is in <a href="/blog/searching-for-orbis-harness/">part 1</a>; I won&#39;t repeat it here.</li>
+<li><strong>The benchmark, adopted into the repo</strong> (<a href="https://github.com/orbi-build/orbi/pull/1502">orbi-build/orbi#1502</a>, merged September 29): private snapshots of the three repositories at the commits Orbi started from, hidden graders calibrated to fail the pre-fix code and fail Orbi&#39;s merged fork PR, and the guard design that measured best. The scripts and graders are public in <a href="https://github.com/orbi-build/orbi-bench">orbi-build/orbi-bench</a>.</li>
+<li><strong>The process for anything going upstream</strong>: a manual check before a fix leaves our control, and AI involvement disclosed in the PR itself — <a href="https://github.com/pyinfra-dev/pyinfra/pull/1977">pyinfra-dev/pyinfra#1977</a> states that its commit is authored by the Orbi bot and was reworked by hand.</li>
+</ul>
+<p><strong>Decided the next day</strong> (<a href="/blog/is-the-regression-guard-worth-its-tokens/">part 2</a>): the always-on regression guard ships behind a per-repository switch, off by default; repositories whose bugs look like these — parsers, formatters, redactors, anything with escaping — turn it on. The gated version (guard only for text-handling changes) saved almost nothing — about 10% of tokens — and brought its own way to fail, so it was dropped. One benchmark run&#39;s gated version was merged into Orbi 71 seconds after we paused it; we reverted it before any release.</p>
+<p><strong>Structural</strong>: the benchmark is public and re-runnable (<a href="https://github.com/orbi-build/orbi-bench">orbi-build/orbi-bench</a>), so harness changes get judged on bugs they have never seen, not just the tuning set.</p>
+<h2 id="if-you-run-coding-agents-too">If you run coding agents too</h2>
+<p>Things you can take from this, whatever agent you use:</p>
+<ol>
+<li><strong>Test your gate against input classes nobody tried.</strong> The issue&#39;s example is the one input your fix and your review will both handle. Generate the neighbors: for a redactor, secrets ending in escapes; for a formatter, wide characters, combining marks, modifiers.</li>
+<li><strong>Don&#39;t fix detection by telling the reviewer harder.</strong> The reviewer-only design approved both regressions with the full regression hunt in its prompt. Detection needs generated inputs and an independent oracle — one strong-model run generated 1,200 tables, compared them against a &quot;reference&quot; that implemented the rule it had just written, reported zero wrong heads, and shipped the regression. The how is in <a href="/blog/searching-for-orbis-harness/">part 1</a>.</li>
+<li><strong>Calibrate your gate before trusting it.</strong> Show it failing the known-bad version and passing the known-good one. A grader — or a review gate — that passes the known-bad measures nothing. Across 183 runs, every one of the 38 that failed the hidden grader had passed Orbi&#39;s own review.</li>
+<li><strong>Treat &quot;pass, no findings&quot; as a claim, not a guarantee.</strong> Keep a manual check before anything leaves your control until a structural gate replaces it — and treat that manual check as the signal to build the gate, not as a process to keep.</li>
+<li><strong>Speed is the threat model.</strong> A merge five minutes after the PR opens leaves no room for a human. Make the structural gate catch what the human would have caught, then keep the speed.</li>
+<li><strong>Check the repo&#39;s contribution rules before sending, and disclose the AI involvement.</strong> fedify asks contributors to be assigned an issue before opening a PR; the pyinfra PR states its bot authorship. Both cost one paragraph and buy trust.</li>
+</ol>
+<h2 id="timeline-all-times-utc">Timeline (all times UTC)</h2>
+<ul>
+<li><strong>2025-08-23</strong> — a user files <a href="https://github.com/pyinfra-dev/pyinfra/issues/1438">pyinfra-dev/pyinfra#1438</a>: CJK text shifts the results table&#39;s columns. It sits open for over a year.</li>
+<li><strong>2026-09-28 07:21</strong> — the chainloop maintainer files <a href="https://github.com/chainloop-dev/chainloop/issues/3481">chainloop-dev/chainloop#3481</a>: a JWT before an escaped quote gets redacted together with the backslash.</li>
+<li><strong>2026-09-28 11:23</strong> — the fedify maintainer files <a href="https://github.com/fedify-dev/fedify/issues/1098">fedify-dev/fedify#1098</a>: mock actor setters don&#39;t chain.</li>
+<li><strong>2026-09-28 13:36–15:05</strong> — Orbi runs the three deliveries against its own forks; all merge with <code class="post-code--spaced">review: pass, no findings</code>, one review round each (pyinfra 13:46, fedify 14:11, chainloop 15:05).</li>
+<li><strong>2026-09-28, same day</strong> — the manual pre-upstream check finds two regressions. The pyinfra fix is reworked by hand and goes upstream the same day as <a href="https://github.com/pyinfra-dev/pyinfra/pull/1977">pyinfra-dev/pyinfra#1977</a> (opened 14:03 UTC, AI disclosure); the chainloop fix is held.</li>
+<li><strong>2026-09-28 night → 09-29 morning</strong> — the full loop is rerun on private snapshots with hidden graders; harness v1–v15.</li>
+<li><strong>2026-09-29</strong> — <a href="/blog/searching-for-orbis-harness/">part 1</a> published; <a href="https://github.com/orbi-build/orbi/pull/1502">orbi-build/orbi#1502</a> merges the benchmark and the guard design (16:48). The fedify maintainer merges their own fix (<a href="https://github.com/fedify-dev/fedify/pull/1127">#1127</a>) and closes the issue (09:38).</li>
+<li><strong>2026-09-30</strong> — <a href="/blog/is-the-regression-guard-worth-its-tokens/">part 2</a> published; the guard decision: always-on, per-repository switch, off by default.</li>
+<li><strong>2026-10-01/02</strong> — the chainloop maintainer merges their own fix (<a href="https://github.com/chainloop-dev/chainloop/pull/3508">#3508</a>); issue #3481 closes October 2.</li>
+<li><strong>2026-10-13 12:05</strong> — <a href="https://github.com/pyinfra-dev/pyinfra/pull/1977">pyinfra-dev/pyinfra#1977</a> is approved and merged upstream, fixing #1438.</li>
+<li><strong>2026-12-23</strong> — this postmortem published.</li>
+</ul>
+<h2 id="where-orbi-fits">Where Orbi fits</h2>
+<p>Say what you need in a sentence: Orbi reads your repository, drafts the change as an Issue, implements it in its own working copy with tests, a session that didn&#39;t write the code reviews it and sends it back if it doesn&#39;t meet the bar, and it merges once CI passes on a head that contains the latest base. If you want a human in the merge path, branch protection can require an approver.</p>
+<p>If you want to try it on your own repository, <a href="/cloud/?ref=blog-code-review-miss">start with Orbi Cloud: 14 days, no card</a>.</p>
+<aside class="post-cta">
+  <h2>Orbi takes your Issues all the way to a release.</h2>
+  <a class="button button-signal" data-cta="post-start" href="/cloud/login">Try Orbi Cloud free →</a>
+  <p class="post-cta-note">No credit card required · Orbi only sees the repos you pick</p>
+  <a class="post-cta-link" data-cta="post-selfhost" href="https://github.com/orbi-build/orbi">Prefer to self-host? It's open source (AGPL) →</a>
+</aside><h2 id="related">Related</h2>
+<ul>
+<li><a href="/blog/searching-for-orbis-harness/">Searching for Orbi&#39;s harness, part 1</a> — how the harness was rebuilt after this incident.</li>
+<li><a href="/blog/is-the-regression-guard-worth-its-tokens/">Searching for Orbi&#39;s harness, part 2</a> — whether the regression guard is worth its tokens.</li>
+<li><a href="/blog/ai-contribute-to-open-source/">Can an AI agent contribute to open source?</a> — the upstream-contribution side of the same experiment.</li>
+<li><a href="https://github.com/orbi-build/orbi-bench">orbi-build/orbi-bench</a> — the benchmark, graders and tasks, public.</li>
+<li><a href="/compare/claude-code/">Orbi compared with Claude Code</a> — the same Issue-to-PR handoff, compared.</li>
+<li><a href="/cloud/?ref=blog-code-review-miss">Orbi Cloud</a> — the delivery line this postmortem is about.</li>
+</ul>
+
+<!--orbi:related-posts-->
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer shell">
+    <div class="footer-brand">
+      <a class="wordmark wordmark-footer" href="/" aria-label="Orbi home">
+        <img class="wordmark-mark" src="/logo-mark.svg" width="28" height="28" alt="">
+        <span>Orbi</span>
+      </a>
+      <p class="orbi-site-footer-p">Software production that survives the session.</p>
+    </div>
+    <nav aria-label="Footer navigation">
+      <div class="footer-group">
+        <h2>Product</h2>
+        <ul><li><a href="/cloud/">Cloud</a></li><li><a href="/cloud/#pricing">Pricing</a></li><li><a href="/#system">How it works</a></li><li><a href="/evidence/">Orbi builds Orbi</a></li><li><a href="/trust/">Trust & security</a></li><li><a href="https://github.com/orbi-build/orbi/releases">Releases</a></li><li><a href="https://status.orbi.build">Status</a></li></ul>
+      </div>
+      <div class="footer-group">
+        <h2>Resources</h2>
+        <ul><li><a href="/evidence/">Orbi builds Orbi</a></li><li><a href="/proof/">Public delivery records</a></li><li><a href="/benchmark/">How we test the harness</a></li><li><a href="/guides/pi-coding-agent/">Pi series: how Orbi is built</a></li><li><a href="/cost/">Cost per merged PR</a></li><li><a href="/aiready/">ai-ready: 12 factors</a></li><li><a href="/compare/">Orbi vs alternatives</a></li><li><a href="/blog/">Blog</a></li><li><a href="/blog/ai-contribute-to-open-source/">Open source contributions</a></li><li><a href="https://docs.orbi.build">Self-hosted Docs</a></li><li><a href="https://cloud-docs.orbi.build/?ref=footer">Cloud Docs</a></li><li><a href="/#faq">FAQ</a></li></ul>
+      </div>
+      <div class="footer-group footer-guides">
+        <h2>Guides</h2>
+        <ul><li><a href="/guides/">Guides</a></li><li><a href="/guides/issue-to-release/">Issue to release</a></li><li><a href="/guides/ci-gates/">CI gates</a></li><li><a href="/guides/auto-merge-ai-prs/">Auto-merge AI PRs</a></li><li><a href="/guides/autonomous-coding-agent/">Autonomous coding agent</a></li><li><a href="/guides/self-hosted-coding-agent/">Self-hosted coding agent</a></li><li><a href="/guides/codex-github-issues/">Codex on GitHub Issues</a></li><li><a href="https://aiready.sh/">ai-ready: 12 factors</a></li></ul>
+      </div>
+      <div class="footer-group footer-compare">
+        <h2>Compare</h2>
+        <ul><li><a href="/compare/orca/">Orbi vs Orca</a></li><li><a href="/compare/openclaw/">Orbi vs OpenClaw</a></li><li><a href="/compare/github-copilot-coding-agent/">Orbi vs GitHub Copilot cloud agent</a></li><li><a href="/compare/managed-agents/">Orbi vs Claude Managed Agents</a></li><li><a href="/compare/claude-code/">Orbi vs Claude Code</a></li><li><a href="/compare/openhands/">Orbi vs OpenHands</a></li><li><a href="/compare/hermes-agent/">Orbi vs Hermes Agent</a></li><li><a href="/compare/keelen/">Orbi vs Keelen</a></li><li><a href="/compare/codex/">Orbi vs OpenAI Codex</a></li><li><a href="/compare/devin/">Orbi vs Devin</a></li><li><a href="/compare/jules/">Orbi vs Google Jules</a></li><li><a href="/compare/cursor/">Orbi vs Cursor Cloud Agents</a></li><li><a href="/compare/">All comparisons</a></li></ul>
+      </div>
+      <div class="footer-group">
+        <h2>Company</h2>
+        <ul><li><a href="/about/">About</a></li><li><a href="/support/">Support</a></li><li><a href="https://github.com/orbi-build/orbi/milestones">Roadmap</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li><li><a href="https://github.com/orbi-build/orbi">GitHub</a></li><li><a href="https://x.com/xqliu" rel="me">X</a></li><li><a href="https://www.youtube.com/channel/UC6D-aucswPSkknJ8t7ih-XA" rel="me">YouTube</a></li><li><a href="https://www.reddit.com/r/OrbiBuild/">Reddit</a></li></ul>
+      </div>
+    </nav>
+    <div class="footer-language language" role="group" aria-label="Language"><span aria-current="page">EN</span><a href="/zh/blog/ai-code-review-missed-bug/" lang="zh-CN" aria-label="简体中文">ZH</a></div>
+    <p class="footer-legal">© 2026 Low Code, LLC</p>
+  </footer>
+
+  <script src="/demo.js" defer></script>
+
+<script>(()=>{try{const links=[...document.querySelectorAll('.post-toc-link')];const targetOf=(link)=>link.getAttribute('href').slice(1);const headings=[...new Set(links.map(link=>document.getElementById(targetOf(link))).filter(Boolean))];const setCurrent=(heading)=>{links.forEach((link)=>link.classList.toggle('is-current',targetOf(link)===heading.id));};if('IntersectionObserver' in window){const update=()=>{const current=headings.findLast((heading)=>heading.getBoundingClientRect().top<=innerHeight*.4)??headings[0];if(current)setCurrent(current);};const observer=new IntersectionObserver(update,{rootMargin:'-24px 0px -60% 0px',threshold:0});headings.forEach((heading)=>observer.observe(heading));addEventListener('scroll',update,{passive:true});update();}}catch(error){console.warn('post_toc_observer_failed',error);}})();</script><script>(()=>{
+  const endpoint="/cloud/e", start=Date.now();
+  let visible=document.visibilityState!=="hidden", visibleAt=visible?start:0, visibleMs=0, interacted=false, engagedSent=false, depthSent=false, maxDepth=0;
+  const send=(kind,detail,extra)=>{const body={kind,path:location.pathname};if(detail!==undefined)body.detail=String(detail);if(extra)Object.assign(body,extra);try{if(!navigator.sendBeacon(endpoint,new Blob([JSON.stringify(body)],{type:"application/json"})))console.warn("engagement_report_failed","sendBeacon returned false");}catch(error){console.warn("engagement_report_failed",error);}};
+  send("visit",undefined,{search:location.search,referrer:document.referrer});
+  const elapsed=()=>visibleMs+(visible?Date.now()-visibleAt:0);
+  const check=()=>{if(!engagedSent&&interacted&&elapsed()>=10000){engagedSent=true;send("engaged");}};
+  const schedule=()=>setTimeout(check,Math.max(0,10000-elapsed()));
+  const markInteraction=()=>{interacted=true;check();};
+  ["scroll","pointerdown","keydown","touchstart"].forEach(type=>addEventListener(type,markInteraction,{passive:true}));
+  const depth=()=>{const height=document.documentElement.scrollHeight;maxDepth=Math.max(maxDepth,height<=0?100:Math.min(100,Math.floor((scrollY+innerHeight)/height*100)));};
+  addEventListener("scroll",depth,{passive:true});
+  schedule();
+  const hide=()=>{depth();if(visible){visibleMs+=Date.now()-visibleAt;visible=false;}check();if(!depthSent){depthSent=true;send("scroll_depth",Math.max(25,Math.min(100,Math.floor(maxDepth/25)*25)));}};
+  const show=()=>{if(!visible){visible=true;visibleAt=Date.now();schedule();}};
+  addEventListener("visibilitychange",()=>document.visibilityState==="hidden"?hide():show());
+  addEventListener("pagehide",hide);
+  addEventListener("click",event=>{const link=event.target.closest?.("[data-cta]");if(link)send("cta_click",link.dataset.cta);},{passive:true});
+  const sectionViews=new Set();
+  const sectionDetail=section=>section.id||section.classList?.[0];
+  if(typeof IntersectionObserver!=="undefined"){
+    const sections=[...document.querySelectorAll("main section")].filter(section=>!section.parentElement?.closest("section"));
+    const thresholds=[.3,...sections.map(section=>{const height=section.getBoundingClientRect().height;return height>0?Math.min(.3,innerHeight*.5/height):.3;})];
+    const sectionObserver=new IntersectionObserver(entries=>{entries.forEach(entry=>{
+      const detail=sectionDetail(entry.target);
+      if(detail&&!sectionViews.has(entry.target)&&((entry.intersectionRatio||0)>=.3||(entry.intersectionRect?.height||0)>=innerHeight*.5)){
+        sectionViews.add(entry.target);send("section_view",detail);sectionObserver.unobserve(entry.target);
+      }
+    });},{threshold:thresholds});
+    sections.forEach(section=>sectionObserver.observe(section));
+  }
+})();</script><script data-login-handoff>(()=>{
+  const login=new RegExp("^(?:/zh)?/cloud/login/?$"), pending=new Map();
+  const pendingLabel=/^zh/i.test(document.documentElement.lang)?"正在打开 GitHub…":"Opening GitHub…";
+  addEventListener("click",event=>{
+    if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    const link=event.target.closest?.("a[href]");
+    if(!link||!login.test(link.pathname))return;
+    if(pending.has(link)){event.preventDefault();return;}
+    pending.set(link,link.innerHTML);
+    link.setAttribute("aria-disabled","true");
+    setTimeout(()=>{link.textContent=pendingLabel;},0);
+  },true);
+  addEventListener("pageshow",event=>{
+    if(!event.persisted)return;
+    pending.forEach((html,link)=>{link.innerHTML=html;link.removeAttribute("aria-disabled");});
+    pending.clear();
+  });
+})();</script><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "44c2c3310e2e46b7955bb09f04c93fd1"}'></script><script>(function(){
+  var start=function(){
+    !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+    posthog.init("phc_nhxAwie7BY0blOSHfAbNzRGcb2rGDJInLUGPh93i8Mx",{api_host:"/api/ph",ui_host:"https://us.posthog.com",autocapture:true,disable_session_recording:false});
+  };
+  if(document.readyState==="complete")start();else addEventListener("load",start,{once:true});
+})();</script></body>
+</html>
