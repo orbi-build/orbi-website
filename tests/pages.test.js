@@ -4525,8 +4525,8 @@ describe("Google Jules comparison contract (Issue #200)", () => {
 // the page outside its JSON-LD, so a guessed date cannot ship.
 describe("Article publish and update dates (Issue #889)", () => {
   const DATED_PAGES = {
-    "compare/claude-code/index.html": ["2026-09-17", "2026-10-23"],
-    "zh/compare/claude-code/index.html": ["2026-09-17", "2026-10-23"],
+    "compare/claude-code/index.html": ["2026-09-17", "2026-12-24"],
+    "zh/compare/claude-code/index.html": ["2026-09-17", "2026-12-24"],
     "compare/codex/index.html": ["2026-09-07", "2026-10-18"],
     "zh/compare/codex/index.html": ["2026-09-07", "2026-10-18"],
     "compare/cursor/index.html": ["2026-09-17", "2026-12-21"],
