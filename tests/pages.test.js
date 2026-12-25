@@ -2649,6 +2649,7 @@ describe("one unified footer on every content page", () => {
         .not.toContain(href);
     }
   });
+
   // Issue #1772: the official AiTop10 Tools backlink snippet from
   // https://aitop10.tools/submit (checked 2026-12-25), verbatim and dofollow
   // (no rel attribute, no nofollow/ugc/sponsored). Free inclusion requires the
