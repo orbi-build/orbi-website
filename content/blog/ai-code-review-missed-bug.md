@@ -7,7 +7,6 @@ author: Larry 🍀 Orbi
 image: /img/blog-review-miss-postmortem.png
 mirror: ai-code-review-missed-bug
 series: pi
-review: pending
 ---
 
 On September 28, 2026, Orbi delivered three bug fixes to three open-source projects: a table-alignment fix for pyinfra, a secret-redaction fix for chainloop, and a mock-API fix for fedify. All three passed their projects' full test suites and Orbi's own AI code review — the verdict on all three, posted on the delivery issues, reads in full `review: pass, no findings` — and all three merged the same afternoon. Before sending anything upstream, we checked the fixes by hand, and two of the three had introduced regressions: the redaction fix would have left the tail of a password ending in a literal `\n` in the log in clear text, and the table fix made emoji skin-tone modifiers and decomposed CJK worse than before. Neither bad fix reached an upstream release: the pyinfra fix was reworked by hand before it went out, the chainloop fix was held back, and the chainloop and fedify maintainers each merged their own fix within days.
