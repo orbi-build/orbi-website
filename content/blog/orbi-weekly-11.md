@@ -82,7 +82,7 @@ Founder, Orbi
 ## Related
 
 - Previous issue: [Orbi weekly #10: see why merged work gets reworked](/blog/orbi-weekly-10/)
-- Next issue: [Orbi weekly #12: see where your request stands in](/blog/orbi-weekly-12/)
+- Next issue: [Orbi weekly #12: see where your request stands](/blog/orbi-weekly-12/)
 - [Orbi weekly, every issue](/guides/newsletter/)
 - [How Orbi compares with other coding agents](/compare/)
 - [Orbi Cloud](/cloud/?ref=blog-nl11)
