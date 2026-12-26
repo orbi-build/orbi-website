@@ -29,8 +29,8 @@ const CTAS = [
 
 const STATES = {
   newVisitor: {
-    en: { label: "Start with Orbi Cloud →", navLabel: "Try Cloud with GitHub", suffix: "" },
-    zh: { label: "开始使用 Orbi Cloud →", navLabel: "用 GitHub 试用 Cloud", suffix: "" },
+    en: { label: "Start with Orbi Cloud →", navLabel: "Start Cloud with GitHub", suffix: "" },
+    zh: { label: "开始使用 Orbi Cloud →", navLabel: "用 GitHub 登录 Cloud", suffix: "" },
   },
   signedIn: {
     en: { label: "Open dashboard →", navLabel: "Open dashboard", suffix: "-signed-in" },
@@ -168,7 +168,7 @@ describe("homepage first screen for returning visitors (Issues #1372, #1377)", (
     expect(cta(body, "cloud-hero")?.label).toBe("Start with Orbi Cloud →");
     // The shared nav and the Cloud page's own note keep the new-visitor state:
     // Issue #1377 changes the homepage only.
-    expect(cta(body, "nav-start")?.label, "/cloud/ nav-start").toBe("Try Cloud with GitHub");
+    expect(cta(body, "nav-start")?.label, "/cloud/ nav-start").toBe("Start Cloud with GitHub");
     expect(body, "/cloud/ must not carry a state-only data-cta").not.toMatch(/nav-start-(signed-in|returning)/);
     expect(body, "/cloud/ hero note keeps its first segment").toContain("hero-cta-note-first");
   });

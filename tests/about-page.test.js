@@ -76,7 +76,7 @@ const PAGES = [
     ],
     sourceNote: "Counted on 2026-11-25 from the public orbi-build/orbi repository and status.orbi.build. Each number opens the page it was counted from.",
     links: [
-      ["/cloud/login", "Try Cloud with GitHub"],
+      ["/cloud/login", "Start Cloud with GitHub"],
       ["https://github.com/orbi-build/orbi", "Read the engine on GitHub ↗"],
       ["/about/larry-orbi/", "All posts by Larry →"],
       ["/cloud/", "See how a release runs, end to end →"],
@@ -131,7 +131,7 @@ const PAGES = [
     ],
     sourceNote: "2026-11-25 从公开仓库 orbi-build/orbi 和 status.orbi.build 统计。点数字打开对应来源。",
     links: [
-      ["/zh/cloud/login", "用 GitHub 试用 Cloud"],
+      ["/zh/cloud/login", "用 GitHub 登录 Cloud"],
       ["https://github.com/orbi-build/orbi", "在 GitHub 上看引擎源码 ↗"],
       ["/zh/about/larry-orbi/", "Larry 的全部文章 →"],
       ["/zh/cloud/", "看一次发布从头到尾怎么跑 →"],
