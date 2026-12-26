@@ -25,9 +25,9 @@ const FOUNDING_PROMO_CODE = pricing.foundingPromoCode;
 const INCLUDED_TOKENS = String(pricing.includedTokensLabel);
 const FOUNDING_TOKENS = String(pricing.foundingTokensLabel);
 const FREE_TRIAL_DAYS = String(pricing.freeTrialDays);
-// Issue #1216: the free trial has one wording site-wide. Pages carry the
-// sentence token, never their own phrasing, and the nested day-count token is
-// filled by the freeTrialDaysToken rule below.
+// Issue #1216, #1792: the first-subscription refund has one wording site-wide.
+// Pages carry the sentence token, never their own phrasing, and the nested
+// day-count token is filled by the freeTrialDaysToken rule below.
 const FREE_TRIAL_COPY = {
   en: pricing.freeTrialCopy,
   zh: pricing.freeTrialCopyZh,
@@ -823,7 +823,7 @@ function fillHomepageCtas(body, zh, state) {
 }
 
 // Issue #1377: the note under the hero button opens with what a first visit
-// costs ("GitHub sign-in and App install required. No credit card required").
+// costs ("GitHub sign-in and App install required").
 // A returning visitor does not need it, so the segment goes together with its
 // separator — the line is the self-host link alone, never a lone "·" or an
 // empty first slot. Only the homepage carries this element in the block below.
@@ -889,7 +889,7 @@ async function assetResponse(asset, cloudLoginConfigured, founding = { logins: [
   const contentType = headers.get("Content-Type") || "";
   // Issue #1657: a page's Markdown original (text/markdown) is the same
   // carrier as its HTML page and takes the same build-time values — the Cloud
-  // prices, the token quotas, the free-trial sentence. Left out here, the
+  // prices, the token quotas, the refund sentence. Left out here, the
   // Markdown answered with the placeholders ("US$`__SOLO_MONTHLY_USD__` a
   // month") while the page beside it showed the price.
   const isTemplatedText = asset.status === 200

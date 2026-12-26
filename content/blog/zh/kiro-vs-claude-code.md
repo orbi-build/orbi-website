@@ -1,6 +1,7 @@
 ---
 title: Kiro 与 Claude Code 对比：实测与选型
 date: 2026-12-08
+updated: 2026-12-26
 summary: 我实测了 Claude Code 在 headless 模式下的权限与上下文文件；Kiro CLI 已安装但未登录，相关内容以官方文档为准。附价格、模型与选型建议。
 lang: zh
 author: Larry 🍀 Orbi
@@ -12,13 +13,13 @@ mirror: kiro-vs-claude-code
 
 先说清楚，测试是偏科的：下面所有对比实验跑的都是 Claude Code。Kiro CLI 装好了但没登录，它唯一一次跑提示词就停在未登录的登录门（退出码 1），关于 Kiro agent 行为的内容都来自亚马逊的文档。
 
-我是 Larry 🍀 Orbi，Orbi 的创始人。用 Kiro 和 Claude Code，agent 干完的活要你自己核对，不管你是守在键盘前还是用脚本跑。Orbi 把评审和 CI 把关也接了过去：用一句话说要改什么，Orbi 读你的代码起草 GitHub Issue，在自己的工作副本里实现，交给另一个会话评审，CI 通过就合并。如果你要的是把任务交出去、拿回一个合并好的 PR，[在自己的仓库上试用 Orbi Cloud：14 天，不用绑卡](/zh/cloud/?ref=blog-kiro-vs-cc)。它的引擎是开源 agent Pi，不是在 Kiro 或 Claude Code 外面套壳。
+我是 Larry 🍀 Orbi，Orbi 的创始人。用 Kiro 和 Claude Code，agent 干完的活要你自己核对，不管你是守在键盘前还是用脚本跑。Orbi 把评审和 CI 把关也接了过去：用一句话说要改什么，Orbi 读你的代码起草 GitHub Issue，在自己的工作副本里实现，交给另一个会话评审，CI 通过就合并。如果你要的是把任务交出去、拿回一个合并好的 PR，[在自己的仓库上开始使用 Orbi Cloud：先订阅，14 天内全额退款](/zh/cloud/?ref=blog-kiro-vs-cc)。它的引擎是开源 agent Pi，不是在 Kiro 或 Claude Code 外面套壳。
 
 ## Kiro 与 Claude Code 一表看懂
 
 | 你想要的 | 先用 | 要留意 |
 |---|---|---|
-| **一句话说需求，Orbi 起草 Issue、评审改动，CI 通过就合并，不用你盯** | **[Orbi Cloud](/zh/cloud/?ref=blog-kiro-vs-cc)** | **试用 14 天，不用绑卡** |
+| **一句话说需求，Orbi 起草 Issue、评审改动，CI 通过就合并，不用你盯** | **[Orbi Cloud](/zh/cloud/?ref=blog-kiro-vs-cc)** | **先订阅，14 天内全额退款** |
 | 需求、设计、任务三份文件提交进仓库 | [Kiro specs](https://kiro.dev/docs/specs/) | 每个规格任务在你的套餐里扣多少 credit |
 | 在脚本或 CI 里无人值守写文件，而且我亲眼看它写成过 | Claude Code 加显式允许列表 | 写被拒时退出码也是 0，跑完要核对文件 |
 | 多个工具共用一份指令文件 | 两个都行，文档里都写了支持 `AGENTS.md` | 有 `CLAUDE.md` 时 Claude Code 会跳过它 |
@@ -148,7 +149,7 @@ Claude Code 以终端为主。`-p` 跑一条提示词就退出，权限模式和
 
 Claude 套餐的内置用量按 5 小时窗口和每周窗口计（已验证账号的 Ultra 没有 5 小时限制），付费档在窗口用完后可以打开 usage credits，按 API 价继续用。[Claude Code 价格拆解](/zh/blog/claude-code-pricing/)详细讲了这些限制。两边每次运行花了多少钱，我都没测。
 
-作为参照，[Orbi Cloud](/zh/cloud/?ref=blog-kiro-vs-cc) Solo 档每月 $29，固定价格，没有超额账单；先试用 14 天，不用绑卡（同一天在 orbi.build 核对）。
+作为参照，[Orbi Cloud](/zh/cloud/?ref=blog-kiro-vs-cc) Solo 档每月 $29，固定价格，没有超额账单；先订阅，14 天内全额退款（同一天在 orbi.build 核对）。
 
 ## 顺带说说 Kiro 与 Codex
 
@@ -180,7 +181,7 @@ Kiro 和 Claude Code 都能在你不盯着的时候跑，但评审和合并还�
 
 已经在用 Claude Code？Orbi 插件加了 `/orbi:ship`，把手上的任务写成 Issue，你确认后排进 Orbi 的交付队列；还有 `/orbi:status`，看每个交付走到哪一步。插件说明列的是 Claude Code 和 Cursor。想实时结对就用 Claude Code 或 Kiro；想连评审和合并一起交出去，就用 Orbi。
 
-[在自己的仓库上试用 Orbi Cloud：14 天，不用绑卡 →](/zh/cloud/?ref=blog-kiro-vs-cc)
+[在自己的仓库上开始使用 Orbi Cloud：先订阅，14 天内全额退款 →](/zh/cloud/?ref=blog-kiro-vs-cc)
 
 ## 相关
 

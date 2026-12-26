@@ -3,7 +3,7 @@
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://orbi.build/about/</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/about/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/about/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/about/"/>
@@ -17,14 +17,14 @@
   </url>
   <url>
     <loc>https://orbi.build/aiready/check/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/aiready/check/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/aiready/zh/check/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/aiready/check/"/>
   </url>
   <url>
     <loc>https://orbi.build/aiready/zh/check/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/aiready/check/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/aiready/zh/check/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/aiready/check/"/>
@@ -52,21 +52,21 @@
   </url>
   <url>
     <loc>https://orbi.build/cloud/</loc>
-    <lastmod>2026-11-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/cloud/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/cloud/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/cloud/"/>
   </url>
   <url>
     <loc>https://orbi.build/compare/claude-code/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/compare/claude-code/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/compare/claude-code/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/compare/claude-code/"/>
   </url>
   <url>
     <loc>https://orbi.build/compare/codex/</loc>
-    <lastmod>2026-11-03</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/compare/codex/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/compare/codex/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/compare/codex/"/>
@@ -94,7 +94,7 @@
   </url>
   <url>
     <loc>https://orbi.build/compare/hermes-agent/</loc>
-    <lastmod>2026-11-15</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/compare/hermes-agent/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/compare/hermes-agent/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/compare/hermes-agent/"/>
@@ -108,7 +108,7 @@
   </url>
   <url>
     <loc>https://orbi.build/compare/jules/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/compare/jules/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/compare/jules/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/compare/jules/"/>
@@ -171,7 +171,7 @@
   </url>
   <url>
     <loc>https://orbi.build/guides/autonomous-coding-agent/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/guides/autonomous-coding-agent/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/guides/autonomous-coding-agent/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/guides/autonomous-coding-agent/"/>
@@ -206,14 +206,14 @@
   </url>
   <url>
     <loc>https://orbi.build/guides/self-hosted-coding-agent/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/guides/self-hosted-coding-agent/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/guides/self-hosted-coding-agent/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/guides/self-hosted-coding-agent/"/>
   </url>
   <url>
     <loc>https://orbi.build/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/"/>
@@ -248,14 +248,14 @@
   </url>
   <url>
     <loc>https://orbi.build/trust/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/trust/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/trust/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/trust/"/>
   </url>
   <url>
     <loc>https://orbi.build/zh/about/</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/about/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/about/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/about/"/>
@@ -290,21 +290,21 @@
   </url>
   <url>
     <loc>https://orbi.build/zh/cloud/</loc>
-    <lastmod>2026-11-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/cloud/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/cloud/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/cloud/"/>
   </url>
   <url>
     <loc>https://orbi.build/zh/compare/claude-code/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/compare/claude-code/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/compare/claude-code/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/compare/claude-code/"/>
   </url>
   <url>
     <loc>https://orbi.build/zh/compare/codex/</loc>
-    <lastmod>2026-11-07</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/compare/codex/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/compare/codex/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/compare/codex/"/>
@@ -332,7 +332,7 @@
   </url>
   <url>
     <loc>https://orbi.build/zh/compare/hermes-agent/</loc>
-    <lastmod>2026-11-15</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/compare/hermes-agent/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/compare/hermes-agent/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/compare/hermes-agent/"/>
@@ -346,7 +346,7 @@
   </url>
   <url>
     <loc>https://orbi.build/zh/compare/jules/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/compare/jules/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/compare/jules/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/compare/jules/"/>
@@ -409,7 +409,7 @@
   </url>
   <url>
     <loc>https://orbi.build/zh/guides/autonomous-coding-agent/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/guides/autonomous-coding-agent/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/guides/autonomous-coding-agent/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/guides/autonomous-coding-agent/"/>
@@ -444,14 +444,14 @@
   </url>
   <url>
     <loc>https://orbi.build/zh/guides/self-hosted-coding-agent/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/guides/self-hosted-coding-agent/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/guides/self-hosted-coding-agent/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/guides/self-hosted-coding-agent/"/>
   </url>
   <url>
     <loc>https://orbi.build/zh/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/"/>
@@ -486,7 +486,7 @@
   </url>
   <url>
     <loc>https://orbi.build/zh/trust/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/trust/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/trust/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/trust/"/>
@@ -507,14 +507,14 @@
   </url>
   <url>
     <loc>https://orbi.build/blog/ai-code-review-missed-bug/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/ai-code-review-missed-bug/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/ai-code-review-missed-bug/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/ai-code-review-missed-bug/"/>
   </url>
   <url>
     <loc>https://orbi.build/zh/blog/ai-code-review-missed-bug/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/ai-code-review-missed-bug/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/ai-code-review-missed-bug/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/ai-code-review-missed-bug/"/>
@@ -535,28 +535,28 @@
   </url>
   <url>
     <loc>https://orbi.build/blog/copilot-cli-vs-claude-code/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/copilot-cli-vs-claude-code/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/copilot-cli-vs-claude-code/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/copilot-cli-vs-claude-code/"/>
   </url>
   <url>
     <loc>https://orbi.build/zh/blog/copilot-cli-vs-claude-code/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/copilot-cli-vs-claude-code/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/copilot-cli-vs-claude-code/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/copilot-cli-vs-claude-code/"/>
   </url>
   <url>
     <loc>https://orbi.build/blog/warp-open-factory-spec/</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/warp-open-factory-spec/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/warp-open-factory-spec/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/warp-open-factory-spec/"/>
   </url>
   <url>
     <loc>https://orbi.build/zh/blog/warp-open-factory-spec/</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/warp-open-factory-spec/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/warp-open-factory-spec/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/warp-open-factory-spec/"/>
@@ -577,7 +577,7 @@
   </url>
   <url>
     <loc>https://orbi.build/blog/antigravity-vs-cursor/</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/antigravity-vs-cursor/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/antigravity-vs-cursor/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/antigravity-vs-cursor/"/>
@@ -591,7 +591,7 @@
   </url>
   <url>
     <loc>https://orbi.build/zh/blog/antigravity-vs-cursor/</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/antigravity-vs-cursor/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/antigravity-vs-cursor/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/antigravity-vs-cursor/"/>
@@ -605,14 +605,14 @@
   </url>
   <url>
     <loc>https://orbi.build/blog/kiro-vs-claude-code/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/kiro-vs-claude-code/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/kiro-vs-claude-code/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/kiro-vs-claude-code/"/>
   </url>
   <url>
     <loc>https://orbi.build/zh/blog/kiro-vs-claude-code/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/kiro-vs-claude-code/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/kiro-vs-claude-code/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/kiro-vs-claude-code/"/>
@@ -633,14 +633,14 @@
   </url>
   <url>
     <loc>https://orbi.build/blog/claude-code-team-code-review/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/claude-code-team-code-review/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/claude-code-team-code-review/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/claude-code-team-code-review/"/>
   </url>
   <url>
     <loc>https://orbi.build/zh/blog/claude-code-team-code-review/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/claude-code-team-code-review/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/claude-code-team-code-review/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/claude-code-team-code-review/"/>
@@ -829,49 +829,49 @@
   </url>
   <url>
     <loc>https://orbi.build/blog/cline-vs-claude-code/</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/cline-vs-claude-code/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/cline-vs-claude-code/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/cline-vs-claude-code/"/>
   </url>
   <url>
     <loc>https://orbi.build/zh/blog/cline-vs-claude-code/</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/cline-vs-claude-code/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/cline-vs-claude-code/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/cline-vs-claude-code/"/>
   </url>
   <url>
     <loc>https://orbi.build/blog/opencode-vs-cursor/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/opencode-vs-cursor/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/opencode-vs-cursor/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/opencode-vs-cursor/"/>
   </url>
   <url>
     <loc>https://orbi.build/zh/blog/opencode-vs-cursor/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/opencode-vs-cursor/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/opencode-vs-cursor/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/opencode-vs-cursor/"/>
   </url>
   <url>
     <loc>https://orbi.build/blog/devin-vs-cursor/</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/devin-vs-cursor/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/devin-vs-cursor/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/devin-vs-cursor/"/>
   </url>
   <url>
     <loc>https://orbi.build/zh/blog/devin-vs-cursor/</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/devin-vs-cursor/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/devin-vs-cursor/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/devin-vs-cursor/"/>
   </url>
   <url>
     <loc>https://orbi.build/blog/best-ai-agent-for-coding/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/best-ai-agent-for-coding/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/best-ai-agent-for-coding/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/best-ai-agent-for-coding/"/>
@@ -885,7 +885,7 @@
   </url>
   <url>
     <loc>https://orbi.build/zh/blog/best-ai-agent-for-coding/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/best-ai-agent-for-coding/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/best-ai-agent-for-coding/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/best-ai-agent-for-coding/"/>
@@ -927,21 +927,21 @@
   </url>
   <url>
     <loc>https://orbi.build/blog/cursor-alternatives/</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/cursor-alternatives/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/cursor-alternatives/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/cursor-alternatives/"/>
   </url>
   <url>
     <loc>https://orbi.build/zh/blog/cursor-alternatives/</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/cursor-alternatives/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/cursor-alternatives/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/cursor-alternatives/"/>
   </url>
   <url>
     <loc>https://orbi.build/blog/best-pi-extensions/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/best-pi-extensions/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/best-pi-extensions/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/best-pi-extensions/"/>
@@ -955,7 +955,7 @@
   </url>
   <url>
     <loc>https://orbi.build/zh/blog/best-pi-extensions/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/best-pi-extensions/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/best-pi-extensions/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/best-pi-extensions/"/>
@@ -997,14 +997,14 @@
   </url>
   <url>
     <loc>https://orbi.build/blog/opencode-vs-claude-code/</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/opencode-vs-claude-code/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/opencode-vs-claude-code/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/opencode-vs-claude-code/"/>
   </url>
   <url>
     <loc>https://orbi.build/zh/blog/opencode-vs-claude-code/</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/opencode-vs-claude-code/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/opencode-vs-claude-code/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/opencode-vs-claude-code/"/>
@@ -1109,28 +1109,28 @@
   </url>
   <url>
     <loc>https://orbi.build/blog/claude-code-pricing/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/claude-code-pricing/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/claude-code-pricing/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/claude-code-pricing/"/>
   </url>
   <url>
     <loc>https://orbi.build/blog/cursor-vs-claude-code/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/cursor-vs-claude-code/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/cursor-vs-claude-code/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/cursor-vs-claude-code/"/>
   </url>
   <url>
     <loc>https://orbi.build/zh/blog/claude-code-pricing/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/claude-code-pricing/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/claude-code-pricing/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/claude-code-pricing/"/>
   </url>
   <url>
     <loc>https://orbi.build/zh/blog/cursor-vs-claude-code/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/cursor-vs-claude-code/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/cursor-vs-claude-code/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/cursor-vs-claude-code/"/>
@@ -1151,7 +1151,7 @@
   </url>
   <url>
     <loc>https://orbi.build/blog/codex-usage-limits/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/codex-usage-limits/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/codex-usage-limits/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/codex-usage-limits/"/>
@@ -1172,21 +1172,21 @@
   </url>
   <url>
     <loc>https://orbi.build/zh/blog/codex-usage-limits/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/codex-usage-limits/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/codex-usage-limits/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/codex-usage-limits/"/>
   </url>
   <url>
     <loc>https://orbi.build/blog/codex-yolo-mode/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/codex-yolo-mode/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/codex-yolo-mode/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/codex-yolo-mode/"/>
   </url>
   <url>
     <loc>https://orbi.build/zh/blog/codex-yolo-mode/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/codex-yolo-mode/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/codex-yolo-mode/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/codex-yolo-mode/"/>
@@ -1207,14 +1207,14 @@
   </url>
   <url>
     <loc>https://orbi.build/blog/claude-code-yolo-mode/</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/claude-code-yolo-mode/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/claude-code-yolo-mode/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/claude-code-yolo-mode/"/>
   </url>
   <url>
     <loc>https://orbi.build/zh/blog/claude-code-yolo-mode/</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/claude-code-yolo-mode/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/claude-code-yolo-mode/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/claude-code-yolo-mode/"/>
@@ -1263,14 +1263,14 @@
   </url>
   <url>
     <loc>https://orbi.build/blog/write-a-request/</loc>
-    <lastmod>2026-11-20</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/write-a-request/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/write-a-request/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/write-a-request/"/>
   </url>
   <url>
     <loc>https://orbi.build/zh/blog/write-a-request/</loc>
-    <lastmod>2026-11-20</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/write-a-request/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/write-a-request/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/write-a-request/"/>
@@ -1445,28 +1445,28 @@
   </url>
   <url>
     <loc>https://orbi.build/blog/watch-the-six-steps/</loc>
-    <lastmod>2026-09-21</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/watch-the-six-steps/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/watch-the-six-steps/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/watch-the-six-steps/"/>
   </url>
   <url>
     <loc>https://orbi.build/zh/blog/watch-the-six-steps/</loc>
-    <lastmod>2026-09-21</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/watch-the-six-steps/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/watch-the-six-steps/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/watch-the-six-steps/"/>
   </url>
   <url>
     <loc>https://orbi.build/blog/what-autonomous-actually-means/</loc>
-    <lastmod>2026-09-20</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/what-autonomous-actually-means/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/what-autonomous-actually-means/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/what-autonomous-actually-means/"/>
   </url>
   <url>
     <loc>https://orbi.build/zh/blog/what-autonomous-actually-means/</loc>
-    <lastmod>2026-09-20</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/what-autonomous-actually-means/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/what-autonomous-actually-means/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/what-autonomous-actually-means/"/>

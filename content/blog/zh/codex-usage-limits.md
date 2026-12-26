@@ -1,7 +1,7 @@
 ---
 title: Codex 额度怎么查、何时重置、用完了怎么办
 date: 2026-10-17
-updated: 2026-12-14
+updated: 2026-12-26
 summary: Codex 用量限制按套餐分 5 小时窗口和每周窗口。在 Usage 页面和 /status 查剩余额度，弄清额度何时重置，长时间无人值守跑 Codex 时也不被额度卡住。
 lang: zh
 author: Larry 🍀 Orbi
@@ -13,7 +13,7 @@ Codex 用量限制，指 ChatGPT 套餐里包含的 Codex 额度。大多数套�
 
 下文每条 OpenAI 的说法都附了官方页面链接。大部分抓取于 2026 年 10 月 17 日；2026 年 12 月的额度调整、credits 和套餐到期两节，是 2026 年 11 月 23 日核对的。OpenAI 经常调整这些规则，和你自己的 Usage 页面对不上时，以 Usage 页面为准。
 
-我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 把一句话需求做成合并的代码：它读你的代码起草 Issue，在自己的工作副本里实现、跑测试，再由没写这段代码的会话评审，不达标就打回去修，CI 在包含最新基线的提交上通过才合并。它和本文的关系在额度上：Orbi Cloud 的模型用量包含在月费里（Solo 每月 US$29），不花你的 Codex 额度；用完了只是新交付暂停，不会有超额账单。[试用 14 天，不用绑卡](/zh/cloud/?ref=blog-codex-usage)。
+我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 把一句话需求做成合并的代码：它读你的代码起草 Issue，在自己的工作副本里实现、跑测试，再由没写这段代码的会话评审，不达标就打回去修，CI 在包含最新基线的提交上通过才合并。它和本文的关系在额度上：Orbi Cloud 的模型用量包含在月费里（Solo 每月 US$29），不花你的 Codex 额度；用完了只是新交付暂停，不会有超额账单。[先订阅，14 天内全额退款](/zh/cloud/?ref=blog-codex-usage)。
 
 ## Codex 用量限制怎么算
 
@@ -109,7 +109,7 @@ Usage 页面上那个 credits 数字，和套餐自带的 5 小时、每周额�
 
 开头说过，一轮任务进行中撞上限额，agent 可以继续这一轮的工作，但下一轮又需要额度。排在后面的任务会怎样，取决于调用 Codex 的脚本或 runner。ChatGPT 额度用完时 `codex exec` 返回什么，我没有实测过，所以让脚本遇到任何非零退出码就停下、去看 Usage 页面。也别只看退出码：开始下一个任务前，先检查上一个任务有没有产出该有的东西，比如一次提交或一个输出文件。[撞上限额后会怎样](https://learn.chatgpt.com/docs/pricing#what-happens-when-you-hit-usage-limits)
 
-逐个核对产出这件事，Orbi 替你做掉了：每次交付的产出是一个 PR，由独立的会话评审、修复，CI 在最新基线上通过才合并，没通过的就停在 PR 上等你看。Orbi Cloud [试用 14 天，不用绑卡](/zh/cloud/?ref=blog-codex-usage)。
+逐个核对产出这件事，Orbi 替你做掉了：每次交付的产出是一个 PR，由独立的会话评审、修复，CI 在最新基线上通过才合并，没通过的就停在 PR 上等你看。Orbi Cloud [先订阅，14 天内全额退款](/zh/cloud/?ref=blog-codex-usage)。
 
 ### 每个任务少花点额度
 
@@ -244,7 +244,7 @@ Orbi Cloud 在我们运营的机器上跑同一条产线，模型用量包含在
 4. 没写这段代码的会话评审，不达标就修，再跑测试。
 5. CI 在包含最新基线的提交上通过，审过的代码才合并。想自己批准，就在分支保护里要求审批，Orbi 会停下来等你。
 
-[试用 Orbi Cloud 14 天，不用绑卡](/zh/cloud/?ref=blog-codex-usage)
+[开始使用 Orbi Cloud：先订阅，14 天内全额退款](/zh/cloud/?ref=blog-codex-usage)
 
 ## 相关
 

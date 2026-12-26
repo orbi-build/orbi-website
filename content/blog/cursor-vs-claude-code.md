@@ -1,7 +1,7 @@
 ---
 title: Cursor vs Claude Code: CLI, workflow, plans and usage
 date: 2026-10-18
-updated: 2026-12-22
+updated: 2026-12-26
 summary: Cursor vs Claude Code by workflow, plans and billing, plus a measured headless CLI test: what each agent may do unattended and if exit codes show a block.
 lang: en
 author: Larry 🍀 Orbi
@@ -15,7 +15,7 @@ Cursor is worth trying when you want the coding agent inside your main editor. C
 
 I re-checked the plans and official documentation on 4 December 2026, and the CLI section comes from runs I made that day. Outside that section I don't rank their speed or code quality; the rest is about how to choose and evaluate them.
 
-I'm Larry 🍀 Orbi, the creator of Orbi. Orbi takes over the part where you watch the terminal and verify the result yourself: it reads your repository, drafts the change as a GitHub Issue, implements it in its own working copy, a session that didn't write the code reviews it, and it merges once CI passes. If you want to hand off a task and get a merged pull request back, [try Orbi Cloud on your own repository: 14 days, no card](/cloud/?ref=blog-cursor-cc).
+I'm Larry 🍀 Orbi, the creator of Orbi. Orbi takes over the part where you watch the terminal and verify the result yourself: it reads your repository, drafts the change as a GitHub Issue, implements it in its own working copy, a session that didn't write the code reviews it, and it merges once CI passes. If you want to hand off a task and get a merged pull request back, [start with Orbi Cloud: subscribe first, 14-day full refund](/cloud/?ref=blog-cursor-cc).
 
 ## Grok Build vs Claude Code by working situation
 
@@ -173,7 +173,7 @@ For a self-managed Claude Code job, the [headless and VPS guide](/blog/run-claud
 
 Orbi Cloud hosts its own runner for unattended delivery: a separate session reviews the change, and CI must pass before the merge.
 
-[Try Orbi Cloud on your own repository: 14 days, no card](/cloud/?ref=blog-cursor-cc).
+[Start with Orbi Cloud: subscribe first, 14-day full refund](/cloud/?ref=blog-cursor-cc).
 
 ## Windsurf (now Devin Desktop) vs Claude Code
 
@@ -203,7 +203,7 @@ Choose the tool whose workflow and allowance fit the tasks you actually do. One 
 
 Orbi uses the Pi coding agent, not Claude Code or Cursor. Its runner takes an Issue through implementation and a fresh review session, then checks CI and PR state before merging; releases use their own workflow. [The Issue-to-release guide](/guides/issue-to-release/) describes those steps. Orbi's plugin also loads `/orbi:` commands in Claude Code and in the Cursor editor (the Cursor side was verified before the 30 November 2026 rename to Grok Build and has not been retested since); they turn the task you're working on into an Issue for Orbi.
 
-If you want to try it on your own repository, [start with Orbi Cloud: 14 days, no card](/cloud/?ref=blog-cursor-cc).
+If you want to try it on your own repository, [start with Orbi Cloud: subscribe first, 14-day full refund](/cloud/?ref=blog-cursor-cc).
 
 ## Related
 

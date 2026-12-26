@@ -1,7 +1,7 @@
 ---
 title: How to check and reset Codex usage limits
 date: 2026-10-17
-updated: 2026-12-14
+updated: 2026-12-26
 summary: Codex usage limits use five-hour and weekly windows set by plan. Check them on the Usage page or with /status, see when they reset, and keep runs going.
 lang: en
 author: Larry 🍀 Orbi
@@ -13,7 +13,7 @@ Codex usage limits are the allowance included with your ChatGPT plan. On most pl
 
 Every OpenAI fact below links to the official page it comes from. Most were retrieved on 17 October 2026; the December 2026 change, the credits section and the plan-end section were checked on 23 November 2026. OpenAI changes these terms often, so your own Usage page wins whenever it disagrees with this post.
 
-I'm Larry 🍀 Orbi, the creator of Orbi. Orbi turns a one-sentence request into merged code: it reads your code and drafts the Issue, implements it and runs the tests in its own working copy, gets it reviewed by a session that did not write the code, fixes what the review finds, and merges only once CI passes on a commit that contains the latest base. Where it meets this post is the allowance: model usage on Orbi Cloud is included in the monthly price (Solo is US$29 a month), so it does not spend your Codex limits, and when it runs out new deliveries pause instead of billing overage. [Try it for 14 days, no card](/cloud/?ref=blog-codex-usage).
+I'm Larry 🍀 Orbi, the creator of Orbi. Orbi turns a one-sentence request into merged code: it reads your code and drafts the Issue, implements it and runs the tests in its own working copy, gets it reviewed by a session that did not write the code, fixes what the review finds, and merges only once CI passes on a commit that contains the latest base. Where it meets this post is the allowance: model usage on Orbi Cloud is included in the monthly price (Solo is US$29 a month), so it does not spend your Codex limits, and when it runs out new deliveries pause instead of billing overage. [Start with Orbi Cloud: subscribe first, 14-day full refund](/cloud/?ref=blog-codex-usage).
 
 ## How Codex usage limits work
 
@@ -109,7 +109,7 @@ Three balances behave differently, so check each one in Settings → Usage befor
 
 If you reach a limit during an active turn, OpenAI says the agent "will be able to continue working on that turn, subject to fair use limits." The next turn needs allowance again. What happens to work queued behind it depends on the script or runner calling Codex. I have not tested what `codex exec` returns when a ChatGPT allowance runs out, so have the script stop on any non-zero exit and check the Usage page. Do not rely on the exit code alone: before starting the next task, check that the last one produced what it should, such as a commit or an output file. [What happens when you hit usage limits](https://learn.chatgpt.com/docs/pricing#what-happens-when-you-hit-usage-limits)
 
-Orbi does that checking for you: every delivery ends in a pull request, an independent session reviews and repairs it, and it merges only when CI passes on the latest base. One that does not pass waits on the PR for you. [Try Orbi Cloud for 14 days, no card](/cloud/?ref=blog-codex-usage).
+Orbi does that checking for you: every delivery ends in a pull request, an independent session reviews and repairs it, and it merges only when CI passes on the latest base. One that does not pass waits on the PR for you. [Start with Orbi Cloud: subscribe first, 14-day full refund](/cloud/?ref=blog-codex-usage).
 
 ### Spend less of the allowance per task
 
@@ -244,7 +244,7 @@ Orbi Cloud runs the same delivery line on machines we operate. Model usage is in
 4. A session that did not write the code reviews it, fixes what falls short and reruns the tests.
 5. The reviewed code merges once CI passes on a commit that contains the latest base. To approve merges yourself, require an approving review in branch protection and Orbi waits for it.
 
-[Try Orbi Cloud for 14 days, no card](/cloud/?ref=blog-codex-usage)
+[Start with Orbi Cloud: subscribe first, 14-day full refund](/cloud/?ref=blog-codex-usage)
 
 ## Related
 

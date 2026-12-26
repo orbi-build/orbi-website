@@ -17,7 +17,7 @@
   <meta property="og:image" content="https://orbi.build/img/blog-autonomous-card.png">
   <meta property="og:image:alt" content="What an autonomous coding agent does when it says no">
   <meta property="article:published_time" content="2026-09-20">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"What an autonomous coding agent does when it says no","datePublished":"2026-09-20","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/blog/what-autonomous-actually-means/","image":"https://orbi.build/img/blog-autonomous-card.png","inLanguage":"en","description":"Most autonomous coding agents stop at a pull request. Here, a second model rejected the diff twice, while the commits and release remain inspectable.","url":"https://orbi.build/blog/what-autonomous-actually-means/"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"What an autonomous coding agent does when it says no","datePublished":"2026-09-20","dateModified":"2026-12-26","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/blog/what-autonomous-actually-means/","image":"https://orbi.build/img/blog-autonomous-card.png","inLanguage":"en","description":"Most autonomous coding agents stop at a pull request. Here, a second model rejected the diff twice, while the commits and release remain inspectable.","url":"https://orbi.build/blog/what-autonomous-actually-means/"}</script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#06151b">
 
@@ -158,7 +158,7 @@
         <section class="post-hero" aria-labelledby="post-title">
           <p class="eyebrow">Blog</p>
           <h1 id="post-title">What an autonomous coding agent does when it says no</h1>
-          <p class="post-byline"><a href="/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-09-20">2026-09-20</time></p>
+          <p class="post-byline"><a href="/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-09-20">2026-09-20</time> · <time class="post-updated" datetime="2026-12-26">Updated 26 Dec 2026</time></p>
 
           <p class="hero-lede">Most autonomous coding agents stop at a pull request. Here, a second model rejected the diff twice, while the commits and release remain inspectable.</p>
         </section>
@@ -195,13 +195,13 @@
 open pull requests. The missing part is what happens when another system
 reads the diff and refuses to ship it.</p>
 <p>Here is one delivery where that happened. Writing the code is easy to demo;
-watching a reviewer refuse it is harder.</p><aside class="post-cta-inline"><span>Orbi takes your Issues all the way to a release.</span><a class="button button-signal" data-cta="post-inline-start" href="/cloud/login">Try Orbi Cloud free →</a></aside>
+watching a reviewer refuse it is harder.</p><aside class="post-cta-inline"><span>Orbi takes your Issues all the way to a release.</span><a class="button button-signal" data-cta="post-inline-start" href="/cloud/login">Start with Orbi Cloud →</a></aside>
 <h2 id="the-delivery">The delivery</h2>
 <p><a href="https://github.com/orbi-build/orbi/issues/1018">Issue #1018</a> described a real
 defect in our own release code. A change had moved the docs sync before the tag
 push, which opened three windows where a tagged release could exist without its
 docs page.</p>
-<p>The Issue got the <code class="post-code--single">ai-ready</code> label. Nothing else was set up. The hosted version of that queue is <a href="/cloud/?ref=blog-autonomous">Orbi Cloud</a>: 14 days, no card.</p>
+<p>The Issue got the <code class="post-code--single">ai-ready</code> label. Nothing else was set up. The hosted version of that queue is <a href="/cloud/?ref=blog-autonomous">Orbi Cloud</a>: subscribe first, 14-day full refund.</p>
 <p>Orbi claimed it, worked in an isolated worktree, and opened
 <a href="https://github.com/orbi-build/orbi/pull/1023">PR #1023</a> against a recorded base
 commit. So far this is what every agent does.</p>
@@ -286,8 +286,8 @@ something and the commits that came after.</p>
 <a href="https://github.com/orbi-build/orbi">github.com/orbi-build/orbi</a>. The hosted runner is <a href="/cloud/?ref=blog-autonomous">Orbi Cloud</a>.</p>
 <aside class="post-cta">
   <h2>Orbi takes your Issues all the way to a release.</h2>
-  <a class="button button-signal" data-cta="post-start" href="/cloud/login">Try Orbi Cloud free →</a>
-  <p class="post-cta-note">No credit card required · Orbi only sees the repos you pick</p>
+  <a class="button button-signal" data-cta="post-start" href="/cloud/login">Start with Orbi Cloud →</a>
+  <p class="post-cta-note">Subscribe first, 14-day full refund · Orbi only sees the repos you pick</p>
   <a class="post-cta-link" data-cta="post-selfhost" href="https://github.com/orbi-build/orbi">Prefer to self-host? It's open source (AGPL) →</a>
 </aside><h2 id="related">Related</h2>
 <p>Read the <a href="/compare/orca/">Orca comparison</a> and <a href="/cloud/?ref=blog-autonomous">Orbi Cloud</a>.</p>

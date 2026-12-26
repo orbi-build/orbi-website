@@ -1,6 +1,7 @@
 ---
 title: "AI 编码 agent 说不之后，交付会怎样？"
 date: 2026-09-20
+updated: 2026-12-26
 ---
 
 很多 AI 编码 agent 都能自动开 PR，开 PR 已经不难。
@@ -12,7 +13,7 @@ date: 2026-09-20
 [Issue #1018](https://github.com/orbi-build/orbi/issues/1018) 是我们自己发版代码里的一个真实缺陷：
 有个改动把文档同步挪到了打 tag 之前，于是开出三个窗口，让「已发布的 tag」可能没有对应的文档页。
 
-这张票打上 `ai-ready`。没有别的配置。这套队列的托管版是 [Orbi Cloud](/zh/cloud/?ref=blog-autonomous)：14 天，不用绑卡。
+这张票打上 `ai-ready`。没有别的配置。这套队列的托管版是 [Orbi Cloud](/zh/cloud/?ref=blog-autonomous)：先订阅，14 天内全额退款。
 
 Orbi 认领它，在隔离的 worktree 里干活，基于一个记录下来的 base commit 开出
 [PR #1023](https://github.com/orbi-build/orbi/pull/1023)。到这里为止，每个 agent 都能做。

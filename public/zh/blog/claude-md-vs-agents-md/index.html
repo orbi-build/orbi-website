@@ -198,7 +198,7 @@
           </ol>
         </details>
 <p><code class="post-code--single">AGENTS.md</code> 是不绑定具体工具的开放指令文件（<a href="https://agents.md/">agents.md</a> 称已有超过 6 万个开源项目在用），<code class="post-code--single">CLAUDE.md</code> 是 Claude Code 自己的指令文件。从 2.1.277 起，Claude Code 只在没有 <code class="post-code--single">CLAUDE.md</code> 时才读 <code class="post-code--single">AGENTS.md</code>（少数例外会话见下文）。Codex 默认读 <code class="post-code--single">AGENTS.md</code>，不配置就会忽略 <code class="post-code--single">CLAUDE.md</code>；开源编程 agent 命令行工具 Pi 则只在当前目录没有 <code class="post-code--single">AGENTS.md</code> 时才读 <code class="post-code--single">CLAUDE.md</code>。同一个仓库混用 Claude Code、Codex、Pi、Cursor、Copilot 或 OpenCode 时，这些差异很容易让不同 agent 读到不同的规则。这篇是写给这类仓库的维护者的：有九种文件布局的实测加载表、一套三家 CLI 通用的写法，还有 <code class="post-code--single">CLAUDE.local.md</code> 陷阱和 Codex 的 32 KiB 截断。</p>
-<p>我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 用 Pi 把 GitHub Issue 做成合并进仓库的改动，交付和评审会话都会读目标仓库的 <code class="post-code--single">AGENTS.md</code>，各家在读取规则上的分叉我一直很关心。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a></aside>
+<p>我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 用 Pi 把 GitHub Issue 做成合并进仓库的改动，交付和评审会话都会读目标仓库的 <code class="post-code--single">AGENTS.md</code>，各家在读取规则上的分叉我一直很关心。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">开始使用 Orbi Cloud →</a></aside>
 <h2 id="两个文件都在时-三家各读哪个">两个文件都在时，三家各读哪个</h2>
 <p>2026 年 11 月 25 日，我在自己的 Linux 机器上实测了 Claude Code 2.1.331、Pi 1.6.0（<code class="post-code--single">@earendil-works/pi-coding-agent</code>）和 Codex CLI 0.167.0（<code class="post-code--single">@openai/codex</code>），覆盖九种文件布局，另附两条用 <code class="post-code--single">-c</code> 参数测 Codex 回退配置的结果（参数见下文“容易踩的坑”一节）。表格每一格记录的是实际进入提示词的文件：测了令牌数的按令牌数判断（Pi 直接核对系统提示原文），再对照模型自己的回答；两条回退行只有模型回答。具体测法见下一节。</p>
 <p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
@@ -390,8 +390,8 @@ End every reply with the word MARK-CLAUDE on its own line.
 </tbody></table></div>
 <aside class="post-cta">
   <h2>Orbi 把你的 Issue 一路做到发版。</h2>
-  <a class="button button-signal" data-cta="post-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a>
-  <p class="post-cta-note">不用绑定信用卡 · 只授权你选的仓库</p>
+  <a class="button button-signal" data-cta="post-start" href="/zh/cloud/login">开始使用 Orbi Cloud →</a>
+  <p class="post-cta-note">先订阅，14 天内不满意全额退款 · 只授权你选的仓库</p>
   <a class="post-cta-link" data-cta="post-selfhost" href="https://github.com/orbi-build/orbi">想自己部署？开源免费（AGPL）→</a>
 </aside><h2 id="相关">相关</h2>
 <p>想看这些指令文件怎么接入完整的交付流程，可以读<a href="/zh/guides/issue-to-release/?ref=blog-agents-md">从 GitHub Issue 到 Release</a>。2026 年 11 月 2 日 OpenCode 加载 <code class="post-code--single">AGENTS.md</code> 的实测见<a href="/zh/blog/opencode-vs-claude-code/">OpenCode vs Claude Code</a>，Codex CLI 的行为见<a href="/zh/blog/opencode-vs-codex/">OpenCode vs Codex CLI</a>，Pi 与 Claude Code 的对比见<a href="/zh/blog/pi-coding-agent-vs-claude-code/">Pi coding agent 和 Claude Code 对比</a>。想了解 Orbi 怎么用 Pi 读你仓库里的 <code class="post-code--single">AGENTS.md</code>、把 GitHub Issue 做成评审通过并合并的 PR，可以看<a href="/zh/compare/claude-code/?ref=blog-agents-md">Orbi vs Claude Code</a> 和 <a href="/zh/cloud/?ref=blog-agents-md">Orbi Cloud</a>。</p>

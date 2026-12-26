@@ -1,7 +1,7 @@
 ---
 title: "Cursor 与 Claude Code 对比：CLI、工作流、套餐和用量"
 date: 2026-10-18
-updated: 2026-12-22
+updated: 2026-12-26
 ---
 
 Cursor 是 AI 代码编辑器，2026 年 11 月 30 日改名为 Grok Build，所以这组对比也写作 Grok Build vs Claude Code；Claude Code 是 Anthropic 的终端编程 agent，也有 IDE 和网页版本。这篇写给正在两者之间选的开发者：下面按工作流和计费路径给出选型办法，并实测两款命令行 agent 无头运行（也就是被脚本或 CI 调用）时的表现。
@@ -10,7 +10,7 @@ Cursor 是 AI 代码编辑器，2026 年 11 月 30 日改名为 Grok Build，所
 
 套餐和官方文档我在 2026 年 12 月 4 日复核过一遍，命令行一节是当天的实测。除了这一节，下文讲的是选型与评估方法，不给两款工具的速度或代码质量排名。
 
-我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 把要人盯终端、要人核对结果的那一段接过去：读你的仓库，把改动起草成 GitHub Issue，在自己的工作副本里实现，交给没写过这段代码的另一个会话评审，CI 通过就合并。想把任务交出去、拿回一个已合并的 PR，可以[在自己的仓库上试用 Orbi Cloud：14 天，不用绑卡](/zh/cloud/?ref=blog-cursor-cc)。
+我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 把要人盯终端、要人核对结果的那一段接过去：读你的仓库，把改动起草成 GitHub Issue，在自己的工作副本里实现，交给没写过这段代码的另一个会话评审，CI 通过就合并。想把任务交出去、拿回一个已合并的 PR，可以[在自己的仓库上开始使用 Orbi Cloud：先订阅，14 天内全额退款](/zh/cloud/?ref=blog-cursor-cc)。
 
 ## Grok Build vs Claude Code 的工作场景对比
 
@@ -162,7 +162,7 @@ Cursor 的 [Cloud Agents 文档](https://docs.grok.com/build/agents-window/cloud
 
 自己管理 Claude Code 作业时，[headless 与 VPS 指南](/zh/blog/run-claude-code-unattended/)提供权限、认证和结果检查。SSH 断开后进程还活着，只说明它还在跑；代码交付算不算成功，还得有验收标准。
 
-Orbi Cloud 托管自己的无人值守交付运行器：改动由独立会话评审，CI 通过才合并。[在自己的仓库上试用 Orbi Cloud：14 天，不用绑卡](/zh/cloud/?ref=blog-cursor-cc)。
+Orbi Cloud 托管自己的无人值守交付运行器：改动由独立会话评审，CI 通过才合并。[在自己的仓库上开始使用 Orbi Cloud：先订阅，14 天内全额退款](/zh/cloud/?ref=blog-cursor-cc)。
 
 ## Windsurf（现 Devin Desktop）与 Claude Code
 
@@ -192,7 +192,7 @@ Orbi Cloud 托管自己的无人值守交付运行器：改动由独立会话评
 
 Orbi 用编程 agent Pi，不使用 Claude Code 或 Cursor。runner 会把 Issue 交给实现会话，再启动独立评审会话，检查 CI 和 PR 状态后才合并；发版走单独流程。[Issue 到发版指南](/zh/guides/issue-to-release/)说明了这些步骤。Orbi 的插件也会在 Claude Code 和 Cursor 编辑器里加载 `/orbi:` 命令（Cursor 一侧在 2026 年 11 月 30 日改名 Grok Build 前验证过，改名后没有重测），把你手上正在做的任务转成一张交给 Orbi 的 Issue。
 
-想把任务交给 Orbi，可以从这里开始：[试用 Orbi Cloud，14 天，不用绑卡](/zh/cloud/?ref=blog-cursor-cc)。
+想把任务交给 Orbi，可以从这里开始：[开始使用 Orbi Cloud：先订阅，14 天内全额退款](/zh/cloud/?ref=blog-cursor-cc)。
 
 ## 相关
 

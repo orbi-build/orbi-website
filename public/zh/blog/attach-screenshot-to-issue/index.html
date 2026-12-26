@@ -192,7 +192,7 @@
           </ol>
         </details>
 <p>让 AI 改页面，最费劲的常常是用文字讲清「哪里不对」，截张图一眼就懂。Orbi 是一个开源系统，把 GitHub Issue 一路做成合并好的 PR；从 v0.7.59 起，<code class="post-code--spaced">orbi draft --attach</code> 可以把截图直接附进 Issue。这篇用一次真实运行，从敲命令讲到两个 PR 合并，再讲文件去了哪里、读不到时会怎样，以及有哪些限制。</p>
-<p>我是 Larry 🍀 Orbi，Orbi 的创始人。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a></aside>
+<p>我是 Larry 🍀 Orbi，Orbi 的创始人。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">开始使用 Orbi Cloud →</a></aside>
 <p>我敲进去的需求只有一句：「收据页 docs/receipt.html 照截图里圈出的两处改，样式按 spec.html」。不看图，这句话什么也没说清。看了图，谁都能一眼看出两处毛病：下载按钮是灰的，像点不了；金额那一列没右对齐，小数点上下错开。在交互式工具里，你会把这张图贴进会话：Claude Code 的<a href="https://code.claude.com/docs/en/common-workflows.md">官方文档</a>写了三种办法，拖进窗口、<code class="post-code--single">Ctrl+V</code> 粘贴、或者给一个图片路径。用 Orbi 时，你在终端里确认草稿，之后就没人守在会话里了，交付和评审自己跑。所以截图得跟着 Issue 走，每个碰到这张 Issue 的会话都得看到它。</p>
 <h2 id="起草-issue-时把截图附上">起草 Issue 时把截图附上</h2>
 <p><code class="post-code--spaced">orbi draft</code> 把一句话变成 Orbi 能直接交付的 Issue：先读仓库，需要时问你几个问题，写好预期结果和验收条件，你按回车就建票。<code class="post-code--single">--attach</code> 往这次起草里加一个文件，可以写多次：</p>
@@ -272,8 +272,8 @@
 <p>把截图放进 Issue 不是新鲜事。GitHub Copilot 的云端 agent <a href="https://docs.github.com/en/copilot/how-tos/use-copilot-agents/coding-agent/provide-visual-inputs">会看 Issue 正文里拖进去的截图</a>，<code class="post-code--single">gh</code> 2.99 也<a href="https://github.blog/changelog/2026-09-01-github-cli-media-in-issues-pull-requests-and-comments/">给所有人加了 <code class="post-code--single">--attach</code></a>，Orbi 用的就是这个上传。区别在上传前后：起草会话先读附件再写 Issue，预期结果和验收条件按截图和约定里的内容写；评审每一轮都重新看；附进来的文件读不出来，就停下说清是哪个文件，不带着半份需求往下做。</p>
 <aside class="post-cta">
   <h2>Orbi 把你的 Issue 一路做到发版。</h2>
-  <a class="button button-signal" data-cta="post-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a>
-  <p class="post-cta-note">不用绑定信用卡 · 只授权你选的仓库</p>
+  <a class="button button-signal" data-cta="post-start" href="/zh/cloud/login">开始使用 Orbi Cloud →</a>
+  <p class="post-cta-note">先订阅，14 天内不满意全额退款 · 只授权你选的仓库</p>
   <a class="post-cta-link" data-cta="post-selfhost" href="https://github.com/orbi-build/orbi">想自己部署？开源免费（AGPL）→</a>
 </aside><h2 id="相关">相关</h2>
 <ul>

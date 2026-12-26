@@ -1,12 +1,12 @@
 ---
 title: "Cline vs Claude Code (2026): tested on the same model"
 date: 2026-11-18
-updated: 2026-12-10
+updated: 2026-12-26
 ---
 
 Cline is an [Apache-2.0 open-source coding agent](https://github.com/cline/cline/blob/main/LICENSE) that runs as a [VS Code extension, JetBrains plugin, CLI, desktop app and more](https://docs.cline.bot/getting-started/installing-cline). Claude Code is [Anthropic's terminal coding agent](https://code.claude.com/docs/en/headless), also available as a [VS Code and JetBrains plugin, desktop app and web client](https://code.claude.com/docs/en/overview). If you are choosing between the two, this Cline vs Claude Code comparison covers approvals and undo, models and pricing, MCP and extensions, and IDE support, and adds my headless test of both on the same DeepSeek model, with commands you can repeat.
 
-I'm Larry 🍀 Orbi, the creator of Orbi. Orbi takes one sentence describing the change you want, reads your repository and drafts the GitHub Issue, implements it and runs tests in its own working copy, and a separate session that did not write the code reviews the work and sends it back for fixes if it falls short. Orbi merges the reviewed code only after CI passes on a commit that contains the latest base. With Cline or Claude Code, the review and the merge are still yours: after a run, you check what changed and whether the tests passed, and someone has to review and merge the PR. Orbi does that part for you. Its own agent is [Pi](/guides/pi-coding-agent/), another open-source coding agent. [Try it 14 days, no card](https://orbi.build/cloud/?ref=blog-cline-vs-cc); you start by signing in with GitHub and picking a repository.
+I'm Larry 🍀 Orbi, the creator of Orbi. Orbi takes one sentence describing the change you want, reads your repository and drafts the GitHub Issue, implements it and runs tests in its own working copy, and a separate session that did not write the code reviews the work and sends it back for fixes if it falls short. Orbi merges the reviewed code only after CI passes on a commit that contains the latest base. With Cline or Claude Code, the review and the merge are still yours: after a run, you check what changed and whether the tests passed, and someone has to review and merge the PR. Orbi does that part for you. Its own agent is [Pi](/guides/pi-coding-agent/), another open-source coding agent. [Start with Orbi Cloud: subscribe first, 14-day full refund](https://orbi.build/cloud/?ref=blog-cline-vs-cc); you start by signing in with GitHub and picking a repository.
 
 ## Cline vs Claude Code at a glance
 
@@ -69,7 +69,7 @@ I rechecked these prices on 10 December 2026. The table shows what each route gi
 
 | Route | Price and access |
 |---|---|
-| **[Orbi Cloud](https://orbi.build/cloud/?ref=blog-cline-vs-cc)** | **Solo lists at US$29/month, or US$14.50 with the founding-member discount shown on the page while places last; model use included up to the monthly token allowance on the pricing page (new deliveries pause when it runs out, with no per-token overage); 14-day trial, no card** |
+| **[Orbi Cloud](https://orbi.build/cloud/?ref=blog-cline-vs-cc)** | **Solo lists at US$29/month, or US$14.50 with the founding-member discount shown on the page while places last; model use included up to the monthly token allowance on the pricing page (new deliveries pause when it runs out, with no per-token overage); subscribe first, 14-day full refund** |
 | [Cline for individuals](https://cline.bot/pricing) | Free software; pay for inference usage, including through your own provider key |
 | [ClinePass](https://docs.cline.bot/getting-started/clinepass) | Optional $9.99/month flat subscription; not tested here |
 | [Cline Enterprise](https://cline.bot/pricing) | Custom pricing |
@@ -217,7 +217,7 @@ All rows below used the fix prompt printed above. Times are wall time; run IDs i
 | Cline, `--auto-approve false` | E5 | Tools blocked; tests unfixed; aborted | 0 |
 | Cline, `--plan` | E8 | No file changed | 0 |
 
-Claude Code's default runs recorded 9 and 16 permission denials. Every attempted Edit, Write or Bash call was denied. It printed the correct fix in its answer, but the file stayed unchanged, and its JSON reported `is_error: false`. Neither the exit code nor `is_error` tells you the fix never landed. The clearest signal in the JSON is the list of permission denials, so an unattended job has to check the files itself. Orbi builds that check into delivery: a reviewer session that did not write the code inspects the diff and tests, and the PR merges only after CI passes on a commit containing the latest base. [Try it 14 days, no card](https://orbi.build/cloud/?ref=blog-cline-vs-cc).
+Claude Code's default runs recorded 9 and 16 permission denials. Every attempted Edit, Write or Bash call was denied. It printed the correct fix in its answer, but the file stayed unchanged, and its JSON reported `is_error: false`. Neither the exit code nor `is_error` tells you the fix never landed. The clearest signal in the JSON is the list of permission denials, so an unattended job has to check the files itself. Orbi builds that check into delivery: a reviewer session that did not write the code inspects the diff and tests, and the PR merges only after CI passes on a commit containing the latest base. [Start with Orbi Cloud: subscribe first, 14-day full refund](https://orbi.build/cloud/?ref=blog-cline-vs-cc).
 
 With auto-approval disabled, Cline said its tools needed approval in a TTY session, or interactive terminal. It then asked a question that nobody was there to answer. These fields came from the failed attempts:
 
@@ -321,9 +321,9 @@ From Claude Code you can hand work to Orbi without leaving the editor: the [Orbi
 cline skill add orbi-build/orbi --skill write-ai-ready-issue -y
 ```
 
-It copied `write-ai-ready-issue` into `./.agents/skills/write-ai-ready-issue`, the folder the skills CLI uses for Cline. Once installed, the skill lets you ask Cline to write the task as an Issue. According to the plugin README, the same skill also loads in Codex, Copilot and Cursor. [Orbi compared with Claude Code](/compare/claude-code/) explains the handoff. Orbi Cloud Solo lists at US$29/month with model use included (US$14.50 with the founding-member discount while places last), and the trial is 14 days with no card.
+It copied `write-ai-ready-issue` into `./.agents/skills/write-ai-ready-issue`, the folder the skills CLI uses for Cline. Once installed, the skill lets you ask Cline to write the task as an Issue. According to the plugin README, the same skill also loads in Codex, Copilot and Cursor. [Orbi compared with Claude Code](/compare/claude-code/) explains the handoff. Orbi Cloud Solo lists at US$29/month with model use included (US$14.50 with the founding-member discount while places last), and the first subscription payment gets a 14-day full refund.
 
-[Try it 14 days, no card](https://orbi.build/cloud/?ref=blog-cline-vs-cc).
+[Start with Orbi Cloud: subscribe first, 14-day full refund](https://orbi.build/cloud/?ref=blog-cline-vs-cc).
 
 ## FAQ
 

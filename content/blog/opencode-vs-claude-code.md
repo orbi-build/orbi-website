@@ -1,7 +1,7 @@
 ---
 title: OpenCode vs Claude Code (2026): price, models, tests
 date: 2026-11-02
-updated: 2026-12-10
+updated: 2026-12-26
 summary: OpenCode vs Claude Code: prices, model access, rules files, MCP and desktop support checked against vendor docs, plus my token tests across 27 coding runs.
 lang: en
 author: Larry 🍀 Orbi
@@ -13,13 +13,13 @@ mirror: opencode-vs-claude-code
 
 I measured the two on my Linux machine on 2 November 2026, using OpenCode 2.2.5 and Claude Code 2.1.281 with the same DeepSeek V4.1 Flash model (`deepseek-flash`). With OpenCode's default permissions and Claude Code's `--dangerously-skip-permissions`, all 27 controlled coding runs passed the supplied tests. Default Claude Code used 1.9-3.0× OpenCode's input tokens per run; Claude Code `--bare` used 0.21-0.36× as many. On 10 December 2026 the latest releases were OpenCode 2.5.1 and Claude Code 2.1.337. That day I re-checked rules-file handling on Claude Code 2.1.331 and ran `mcp add` in both tools; my OpenCode commands stayed on 2.2.5, because 2.5.1 would not run on my machine: npm install scripts are disabled there and the package needs its postinstall step.
 
-I'm Larry 🍀 Orbi, the creator of Orbi. With either CLI, checking the agent's work is on you, whether you watched the run or scripted it. Orbi takes that part on too: describe a change in a sentence, Orbi drafts the GitHub Issue from your code, implements it in its own working copy and runs your tests, a separate session reviews the change and sends it back for repair if it falls short, and Orbi merges once that review and your CI both pass. If what you want is to hand off a task and get a reviewed, merged pull request back, [try Orbi Cloud on your own repository: 14 days, no card](/cloud/?ref=blog-oc-vs-cc). Its engine is Pi, an open-source coding agent CLI.
+I'm Larry 🍀 Orbi, the creator of Orbi. With either CLI, checking the agent's work is on you, whether you watched the run or scripted it. Orbi takes that part on too: describe a change in a sentence, Orbi drafts the GitHub Issue from your code, implements it in its own working copy and runs your tests, a separate session reviews the change and sends it back for repair if it falls short, and Orbi merges once that review and your CI both pass. If what you want is to hand off a task and get a reviewed, merged pull request back, [start with Orbi Cloud: subscribe first, 14-day full refund](/cloud/?ref=blog-oc-vs-cc). Its engine is Pi, an open-source coding agent CLI.
 
 ## OpenCode vs Claude Code at a glance
 
 | | **Orbi Cloud** | OpenCode | Claude Code |
 |---|---|---|---|
-| Price | **[Solo US$29/month; try it 14 days, no card](/cloud/?ref=blog-oc-vs-cc)** | Free (MIT); Go $10-40/month; Console pay-as-you-go | No free tier; Pro $20, Max $100, Ultra $200; or API billing |
+| Price | **[Solo US$29/month; subscribe first, 14-day full refund](/cloud/?ref=blog-oc-vs-cc)** | Free (MIT); Go $10-40/month; Console pay-as-you-go | No free tier; Pro $20, Max $100, Ultra $200; or API billing |
 | Model access | **Monthly model usage included in the plan** | 200+ providers, local models, ChatGPT/Copilot sign-in | Claude models; Bedrock, Google Cloud, Foundry |
 | License | **Engine open source under AGPL-3.0** | MIT | Proprietary |
 | Where it runs | **Hosted; works through GitHub Issues and pull requests** | Terminal CLI, desktop apps, web; phone apps to steer sessions | Terminal, VS Code, JetBrains, desktop, web; phone app to steer sessions |
@@ -46,7 +46,7 @@ Claude Code has no free tier of its own. It is [included in all paid Claude plan
 
 In my runs, default Claude Code sent 1.9-3.0× OpenCode's input tokens on the same model, which matters when you pay per token. That is an input-token comparison, not a billing ratio.
 
-For reference, [Orbi Cloud](/cloud/?ref=blog-oc-vs-cc) Solo is $29 a month, a fixed price with no overage bills (when a month's allowance runs out, new deliveries pause), and you can try it for 14 days with no card (checked on orbi.build the same day). I did not test any of these prices with paid accounts; the plans and numbers above come from vendor pages checked 10 December 2026.
+For reference, [Orbi Cloud](/cloud/?ref=blog-oc-vs-cc) Solo is $29 a month, a fixed price with no overage bills (when a month's allowance runs out, new deliveries pause), and the first subscription payment gets a 14-day full refund (checked on orbi.build the same day). I did not test any of these prices with paid accounts; the plans and numbers above come from vendor pages checked 10 December 2026.
 
 ## Model access: any provider vs Claude models
 
@@ -271,7 +271,7 @@ I'd use OpenCode for model choice and local models. For scripts, I'd redirect st
 
 By situation:
 
-- **Choose [Orbi Cloud](/cloud/?ref=blog-oc-vs-cc) if you want to hand off the task and get a reviewed, merged pull request back. Pi implements the Issue, a second Pi session reviews it, and merge gates that include the tests decide whether it lands. Try it on your repository: 14 days, no card.**
+- **Choose [Orbi Cloud](/cloud/?ref=blog-oc-vs-cc) if you want to hand off the task and get a reviewed, merged pull request back. Pi implements the Issue, a second Pi session reviews it, and merge gates that include the tests decide whether it lands. Start with Orbi Cloud on your repository: subscribe first, 14-day full refund.**
 - Choose OpenCode if:
   - you want model choice across 200+ providers, including local models;
   - you want an MIT-licensed tool that starts free, with built-in models and no account;
@@ -291,7 +291,7 @@ Both CLIs exited 0 on blocked work in my runs, so the checking stays with you. O
 4. A separate session reviews the change and sends it back for repair if it falls short.
 5. Orbi merges once CI passes on a head with the latest base. Require a review in branch protection and it waits for you.
 
-[Try Orbi Cloud on your own repository: 14 days, no card →](/cloud/?ref=blog-oc-vs-cc)
+[Start with Orbi Cloud: subscribe first, 14-day full refund →](/cloud/?ref=blog-oc-vs-cc)
 
 ## FAQ
 

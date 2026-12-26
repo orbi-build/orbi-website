@@ -216,16 +216,15 @@ describe("Cloud monthly price constant (Issue #102)", () => {
 
 });
 
-// Issue #1216: the free trial stopped being a per-page promise. One
-// sentence, defined once in pricing.json, appears only in the two pricing notes
-// and on the terms pages; no other product page states its own trial terms.
-// Blog articles under content/blog/ are dated writing, not product pages: the
-// ticket's audit covered the 44 non-blog pages, and two articles explain the
-// trial on purpose, so the scans below read the built non-blog pages and the
-// two articles Issue #1351 rewrites, never the dated archive.
-describe("free trial copy (Issue #1216)", () => {
-  const EN = `${FREE_TRIAL_DAYS}-day free trial`;
-  const ZH = `免费试用 ${FREE_TRIAL_DAYS} 天`;
+// Issue #1216 / #1792: the first-subscription refund stopped being a per-page
+// promise. One sentence, defined once in pricing.json, appears only in the two
+// pricing notes and on the terms pages; no other product page states its own
+// trial or no-card terms. Blog articles under content/blog/ are dated writing,
+// not product pages: the scans below read the built non-blog pages and the
+// product articles that carry the pricing sentence, never the dated archive.
+describe("first-subscription refund copy (Issues #1216, #1792)", () => {
+  const EN = `${FREE_TRIAL_DAYS}-day full refund`;
+  const ZH = `${FREE_TRIAL_DAYS} 天内全额退款`;
   const ALLOWED = {
     "index.html": { note: "pricing-summary-trial", copy: EN },
     "zh/index.html": { note: "pricing-summary-trial", copy: ZH },
@@ -246,7 +245,7 @@ describe("free trial copy (Issue #1216)", () => {
   ];
   const isBlog = (path) => path.includes("/blog/");
 
-  it("defines the sentence once, with the trial days filled from pricing.json", () => {
+  it("defines the sentence once, with the refund days filled from pricing.json", () => {
     expect(pricing.freeTrialDays).toBe(14);
     expect(pricing.freeTrialCopy.replace(FREE_TRIAL_DAYS_TOKEN, FREE_TRIAL_DAYS)).toBe(EN);
     expect(pricing.freeTrialCopyZh.replace(FREE_TRIAL_DAYS_TOKEN, FREE_TRIAL_DAYS)).toBe(ZH);
@@ -264,7 +263,9 @@ describe("free trial copy (Issue #1216)", () => {
         if (allowed.has(path) || isBlog(path)) continue;
         const html = await readFile(path, "utf8");
         expect(html, `${path}: sentence token`).not.toContain(pricing.freeTrialCopyToken);
-        for (const copy of [EN, ZH]) expect(html, `${path}: ${copy}`).not.toContain(copy);
+        for (const old of [`${FREE_TRIAL_DAYS}-day free trial`, `免费试用 ${FREE_TRIAL_DAYS} 天`]) {
+          expect(html, `${path}: ${old}`).not.toContain(old);
+        }
       }
     }
   });
@@ -329,23 +330,29 @@ describe("free trial copy (Issue #1216)", () => {
     }
   });
 
-  // Issue #1351 items 2 and 3: the two articles that explained how the free
-  // count was spent now state the trial, and the "write a request" article in
-  // each language links the Cloud docs' limits page for the rest.
-  it("states the trial, not a delivery count, in the two articles that explained it", async () => {
+  // Issue #1792: the two product articles that explained the trial now state
+  // the subscription-first rule and link the refund terms.
+  it("states the first-subscription refund, not a free trial, in the two articles that explained it", async () => {
     for (const [relativePath, expected] of Object.entries({
-      "blog/write-a-request": { copy: EN, link: "https://cloud-docs.orbi.build/limits-and-quotas" },
-      "zh/blog/write-a-request": { copy: ZH, link: "https://cloud-docs.orbi.build/zh/limits-and-quotas" },
-      "blog/watch-the-six-steps": { copy: EN },
-      "zh/blog/watch-the-six-steps": { copy: ZH },
+      "blog/write-a-request": {
+        copy: `full refund within ${FREE_TRIAL_DAYS} days`,
+        links: ["https://cloud-docs.orbi.build/limits-and-quotas", "/terms/#refund"],
+      },
+      "zh/blog/write-a-request": {
+        copy: `${FREE_TRIAL_DAYS} 天内可全额退款`,
+        links: ["https://cloud-docs.orbi.build/zh/limits-and-quotas", "/zh/terms/#refund"],
+      },
+      "blog/watch-the-six-steps": { copy: `full refund within ${FREE_TRIAL_DAYS} days`, links: ["/terms/#refund"] },
+      "zh/blog/watch-the-six-steps": { copy: `${FREE_TRIAL_DAYS} 天内可全额退款`, links: ["/zh/terms/#refund"] },
     })) {
       const body = await (await serve(await rawPage(`${relativePath}/index.html`), `/${relativePath}/`)).text();
       expect(body, `${relativePath}: sentence token`).not.toContain(FREE_TRIAL_TOKEN);
       expect(body, `${relativePath}: day token`).not.toContain(FREE_TRIAL_DAYS_TOKEN);
       expect(body, `${relativePath}: the served sentence`).toContain(expected.copy);
+      expect(body, `${relativePath}: no free trial promise`).not.toMatch(/free trial|免费试用/);
       for (const phrase of RETIRED) expect(body, `${relativePath}: ${phrase}`).not.toContain(phrase);
-      if (expected.link) {
-        expect(body, `${relativePath}: limits page link`).toContain(`href="${expected.link}"`);
+      for (const link of expected.links) {
+        expect(body, `${relativePath}: ${link} link`).toContain(`href="${link}"`);
       }
     }
   });
@@ -1318,6 +1325,97 @@ describe("USDT (TRC20) annual payment (Issue #583)", () => {
       expect(item, relativePath + ": founding answer").toBeTruthy();
       expect(item.answer, relativePath + ": USDT pays the founding price directly")
         .toMatch(relativePath.startsWith("zh/") ? /USDT 付款/ : /USDT payment/);
+    }
+  });
+});
+
+// Issue #1792: the site describes the product's start as subscribe first with
+// a 14-day full refund on the first subscription, and points self-hosters at the
+// repository and install guide from the pricing section. These read the built
+// bytes through the real Worker path.
+describe("subscription-first copy and self-host links (Issue #1792)", () => {
+  const OLD_ORBI_PHRASES = [
+    "14-day free trial",
+    "免费试用 14 天",
+    "14 days, no card",
+    "14 天，不用绑卡",
+    "No credit card required",
+    "No credit card, no subscription",
+    "no credit card, no subscription",
+    "不用绑卡",
+    "不用绑定信用卡",
+    "Try Orbi Cloud free",
+    "免费试用 Orbi Cloud",
+    "free trial on your own private repository",
+    "免费试用的是 Orbi Cloud",
+    "14-day trial, no card",
+    "the trial needs no card",
+    "pricing-trial-note\">__FREE_TRIAL__ ·",
+    "pricing-summary-trial\">__FREE_TRIAL__ ·",
+  ];
+  const isWeeklyArchive = (path) => /\/blog\/(zh\/)?orbi-weekly-\d+\//.test(path);
+
+  it("no built page or llms file promises a free trial or no credit card for Orbi", async () => {
+    const files = [
+      ...(await listTextFiles(PUBLIC_DIR)).filter((path) => /\.(?:html|txt)$/.test(path)),
+      `${PUBLIC_DIR}llms.txt`,
+      `${PUBLIC_DIR}llms-full.txt`,
+    ];
+    let checked = 0;
+    for (const path of new Set(files)) {
+      if (isWeeklyArchive(path)) continue;
+      const text = await readFile(path, "utf8");
+      checked += 1;
+      for (const phrase of OLD_ORBI_PHRASES) {
+        expect(text, `${path}: ${phrase}`).not.toContain(phrase);
+      }
+      if (!path.includes("/blog/") && !path.endsWith("llms.txt") && !path.endsWith("llms-full.txt") && !text.includes("orbi-weekly-")) {
+        // Product pages carry no other-product trial wording, so the broad
+        // phrase is clean there too.
+        expect(text, `${path}: free trial`).not.toMatch(/free trial|免费试用/i);
+      }
+    }
+    expect(checked).toBeGreaterThan(50);
+  });
+
+  it("leaves other products' trial wording and the weekly archive intact", async () => {
+    const best = await readFile(`${PUBLIC_DIR}blog/best-ai-agent-for-coding/index.html`, "utf8");
+    expect(best).toContain("GitHub&#39;s 30-day Enterprise trial");
+    expect(best).not.toContain("14-day free trial");
+    const claude = await readFile(`${PUBLIC_DIR}compare/claude-code/index.html`, "utf8");
+    expect(claude).toContain("a free first month of Pro");
+    const weekly = await readFile(`${PUBLIC_DIR}zh/blog/orbi-weekly-7/index.html`, "utf8");
+    expect(weekly).toContain("免费试用改成 14 天");
+  });
+
+  it("puts the refund sentence, terms link, GitHub repository and install guide in every pricing section", async () => {
+    const pages = [
+      { path: "index.html", zh: false, section: /<section class="pricing-summary"[\s\S]*?<\/section>/ },
+      { path: "zh/index.html", zh: true, section: /<section class="pricing-summary"[\s\S]*?<\/section>/ },
+      {
+        path: "cloud/index.html",
+        zh: false,
+        section: /<section id="pricing"[\s\S]*?<\/section>\n\s*<section class="compare-section shell" aria-labelledby="cost-title">/,
+      },
+      {
+        path: "zh/cloud/index.html",
+        zh: true,
+        section: /<section id="pricing"[\s\S]*?<\/section>\n\s*<section class="compare-section shell" aria-labelledby="cost-title">/,
+      },
+    ];
+    for (const { path, zh, section } of pages) {
+      const body = await (await serve(await rawPage(path), `/${path.replace(/index\.html$/, "")}`)).text();
+      const block = body.match(section)?.[0] ?? "";
+      expect(block, `${path}: pricing section`).toBeTruthy();
+      expect(block, `${path}: refund sentence`).toMatch(zh ? /全额退款/ : /full refund/i);
+      const refundWindow = zh
+        ? new RegExp(`${pricing.freeTrialDays}\\s*天`)
+        : new RegExp(`${pricing.freeTrialDays}[- ]day`);
+      expect(block, `${path}: refund window`).toMatch(refundWindow);
+      expect(block, `${path}: terms link`).toContain(`href="${zh ? "/zh" : ""}/terms/#refund"`);
+      expect(block, `${path}: GitHub repository`).toContain('href="https://github.com/orbi-build/orbi"');
+      expect(block, `${path}: install guide`).toContain(`href="https://docs.orbi.build${zh ? "/zh" : ""}/getting-started"`);
+      expect(block, `${path}: no old promise`).not.toMatch(/free trial|免费试用|no credit card|不用绑卡/i);
     }
   });
 });

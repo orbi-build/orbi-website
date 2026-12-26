@@ -1,7 +1,7 @@
 ---
 title: Cursor 替代品（2026）：7 个工具各适合做什么
 date: 2026-11-07
-updated: 2026-12-10
+updated: 2026-12-26
 summary: 按用途挑选的 Cursor 替代品清单，价格是 2026 年 12 月 10 日重新核对的，另附在同一道失败测试上实跑四个终端 agent 的结果。
 lang: zh
 author: Larry 🍀 Orbi
@@ -11,7 +11,7 @@ mirror: cursor-alternatives
 
 Cursor 是一款 AI 代码编辑器，2026 年 11 月 30 日起它的开发商把应用改名为 Grok Build（[公告](https://grok.com/news/cursor-is-now-grok-build)，我 12 月 10 日读过）。大家还是习惯叫它 Cursor，下文沿用这个名字。这篇写给正在考虑换掉 Cursor、或者想在 Cursor 旁边配一个工具的人。下面是一份按用途选的 Cursor 替代品清单，每个工具都标了适合做什么；价格是 2026 年 12 月 10 日对着各家官网重新核过的，另外我在同一道失败的测试上实跑了四个终端 agent。
 
-我是 Larry 🍀 Orbi，Orbi 的创始人。用一句话描述改动，Orbi 会读你的代码、起草 GitHub Issue、在自己的工作副本里实现改动并跑测试，再由另一个会话评审，发现问题就打回去修；CI 在包含最新基线分支的提交上通过后，改动才合并。下面实测里修好测试的三个终端 agent，交给我的都是一个改好的文件。看 diff、提交、开 PR、评审、合并都在这之后，这部分 Orbi 替你做掉，它可以和你继续用来补全的编辑器搭配。[试用 14 天，不用绑卡](/zh/cloud/?ref=blog-cursor-alt)，把 Orbi Cloud 接到你自己的仓库上。
+我是 Larry 🍀 Orbi，Orbi 的创始人。用一句话描述改动，Orbi 会读你的代码、起草 GitHub Issue、在自己的工作副本里实现改动并跑测试，再由另一个会话评审，发现问题就打回去修；CI 在包含最新基线分支的提交上通过后，改动才合并。下面实测里修好测试的三个终端 agent，交给我的都是一个改好的文件。看 diff、提交、开 PR、评审、合并都在这之后，这部分 Orbi 替你做掉，它可以和你继续用来补全的编辑器搭配。[先订阅，14 天内全额退款](/zh/cloud/?ref=blog-cursor-alt)，把 Orbi Cloud 接到你自己的仓库上。
 
 我在这台机器上用 Codex CLI、Claude Code、Cline CLI 和 Cursor CLI 跑了同一道失败的测试，结果放在下面单独一节。GitHub Copilot 的云端 agent、Devin Desktop、Codex cloud 和 Cursor 的云端 agent 我没有跑：它们要么要付费套餐，要么要新账号或接入仓库，而我没为这篇文章注册账号、付费或开试用。Zed 这台机器上装了（1.29.3 版），但它的 agent 面板是图形界面，这次没有操作。这些条目依据的是各家的官方页面。Cursor 的付费套餐我也没买。
 
@@ -19,7 +19,7 @@ Cursor 是一款 AI 代码编辑器，2026 年 11 月 30 日起它的开发商�
 
 | 工具 | 适合做什么 | 在哪里跑 | 起步费用 |
 |---|---|---|---|
-| **Orbi** | **交出一个改动，拿回评审过并合并好的结果** | **在后台运行，接手 GitHub Issue** | **在 [Orbi Cloud](/zh/cloud/?ref=blog-cursor-alt) 试用 14 天，不用绑卡，之后 Solo 每月 `__SOLO_MONTHLY_USD__` 美元；或在 AGPL-3.0 下自部署，免费** |
+| **Orbi** | **交出一个改动，拿回评审过并合并好的结果** | **在后台运行，接手 GitHub Issue** | **在 [Orbi Cloud](/zh/cloud/?ref=blog-cursor-alt) 先订阅，14 天内全额退款，之后 Solo 每月 `__SOLO_MONTHLY_USD__` 美元；或在 AGPL-3.0 下自部署，免费** |
 | Codex | 已经在为 ChatGPT 付费、想要终端 agent 加云端任务跑在同一个套餐里的人 | CLI、IDE 扩展、桌面应用、云端 | ChatGPT Plus（每月 20 美元）含 CLI，或用 API key 按量付费 |
 | Claude Code | 终端 agent，同时有 VS Code、JetBrains 和 Cursor 的扩展 | 终端和 IDE 扩展 | Claude Pro 每月 20 美元（按年付每月 17 美元） |
 | GitHub Copilot | 编辑器里的行内补全，加在 GitHub 里把任务分派给 agent | 编辑器和 GitHub | Free 每月 2,000 次补全；Pro 每月 10 美元 |
@@ -122,7 +122,7 @@ cursor-agent -p --trust --force "<prompt>"
 
 Cline CLI 通过 OpenAI 兼容端点指到本地模型后，不用 Cline 账号就能跑；而一个 key 都没有时，它退出码 1，报 "Unauthorized"（未授权）。它的帮助文本写着提示词 "Runs in yolo mode by default"，即默认以 yolo 模式运行，想逐个批准动作就加 `--auto-approve false`。Cursor 自己的 CLI 用一个没有付费套餐、额度已用完的账号登录，退出码 1，报 "You've hit your usage limit"（已达用量上限），什么也没改；写进脚本的话要检查退出码。
 
-三次成功的运行都按提示词的要求，把改好的文件留在工作树里；提交、开 PR、评审、合并还是我的事。这部分 Orbi 替你做：[试用 14 天，不用绑卡](/zh/cloud/?ref=blog-cursor-alt)。
+三次成功的运行都按提示词的要求，把改好的文件留在工作树里；提交、开 PR、评审、合并还是我的事。这部分 Orbi 替你做：[先订阅，14 天内全额退款](/zh/cloud/?ref=blog-cursor-alt)。
 
 ## 后台干活的 Cursor 替代品
 
@@ -136,7 +136,7 @@ Cline CLI 通过 OpenAI 兼容端点指到本地模型后，不用 Cline 账号�
 
 ### Orbi
 
-用一句话描述改动，Orbi 会根据你的代码起草 GitHub Issue；已经有写好的 Issue，给它打上 `ai-ready` 标签，Orbi 就会接手。Orbi 接着运行开源编码 agent [Pi](/zh/guides/pi-coding-agent/)来实现。另一个没写过这段代码的 Pi 会话做评审。你的 CI 通过后，Orbi runner（自部署时跑在你的机器上，用 Orbi Cloud 时是托管的 runner）合并评审过的那版提交。默认没有人在合并前签字；如果分支保护要求人工批准，Orbi 会停在 `ai-awaiting-merge`，并在 Issue 评论里写明要做什么。发版从不自动发生：在 Orbi Cloud 上，由人开一张发版 Issue 并打上 `ai-release` 标签（这个标签只有人能打），Orbi 随后锁定提交、打 tag、发布 GitHub Release。下面计时的那次交付跑在 Orbi 自己的仓库上，发版是在 Orbi 请人确认下一个里程碑的那张 Issue 上回复 `/orbi milestone <version>` 发起的，发版 Issue 由 Orbi 自己开。自部署的 [Orbi](https://github.com/orbi-build/orbi) 在 AGPL-3.0 下开源，软件免费，模型 key 自备。[Orbi Cloud](/zh/cloud/?ref=blog-cursor-alt) 是托管版：试用 14 天，不用绑卡，之后 Solo 每月 `__SOLO_MONTHLY_USD__` 美元，接 1 个仓库；Pro 和年付套餐写在那个页面上。适合想把 Issue 一路带到评审和合并、发版时机仍由人定的团队。
+用一句话描述改动，Orbi 会根据你的代码起草 GitHub Issue；已经有写好的 Issue，给它打上 `ai-ready` 标签，Orbi 就会接手。Orbi 接着运行开源编码 agent [Pi](/zh/guides/pi-coding-agent/)来实现。另一个没写过这段代码的 Pi 会话做评审。你的 CI 通过后，Orbi runner（自部署时跑在你的机器上，用 Orbi Cloud 时是托管的 runner）合并评审过的那版提交。默认没有人在合并前签字；如果分支保护要求人工批准，Orbi 会停在 `ai-awaiting-merge`，并在 Issue 评论里写明要做什么。发版从不自动发生：在 Orbi Cloud 上，由人开一张发版 Issue 并打上 `ai-release` 标签（这个标签只有人能打），Orbi 随后锁定提交、打 tag、发布 GitHub Release。下面计时的那次交付跑在 Orbi 自己的仓库上，发版是在 Orbi 请人确认下一个里程碑的那张 Issue 上回复 `/orbi milestone <version>` 发起的，发版 Issue 由 Orbi 自己开。自部署的 [Orbi](https://github.com/orbi-build/orbi) 在 AGPL-3.0 下开源，软件免费，模型 key 自备。[Orbi Cloud](/zh/cloud/?ref=blog-cursor-alt) 是托管版：先订阅，14 天内全额退款，之后 Solo 每月 `__SOLO_MONTHLY_USD__` 美元，接 1 个仓库；Pro 和年付套餐写在那个页面上。适合想把 Issue 一路带到评审和合并、发版时机仍由人定的团队。
 
 ### Codex cloud
 
@@ -234,7 +234,7 @@ gh release view v0.7.38 -R $R --json tagName,publishedAt,author \
 4. Orbi 实现改动，另开会话评审。
 5. 你的 CI 通过就合并；分支保护要求人工批准的话，它等你批准。
 
-[试用 14 天，不用绑卡](/zh/cloud/?ref=blog-cursor-alt)
+[先订阅，14 天内全额退款](/zh/cloud/?ref=blog-cursor-alt)
 
 ## 常见问题
 

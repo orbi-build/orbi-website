@@ -150,19 +150,18 @@ describe("llms.txt Connect a repository to Cloud (Issue #154 acceptance 1)", () 
     expect(section).toContain("/api/connect"); // step 3: connect repo + base branch
     expect(section).toContain("/api/model-config"); // step 4: provider + key
     expect(section).toContain("`ai-ready`"); // step 5: dispatch label
-    expect(section).toContain("/api/checkout"); // step 6: subscribe (optional, after the trial)
-    // The trial comes first: connect the repository and dispatch a delivery
-    // before any checkout link appears (Issue #874).
-    expect(section.indexOf("/api/connect"), "connect before dispatch").toBeLessThan(section.indexOf("`ai-ready`"));
-    expect(section.indexOf("`ai-ready`"), "dispatch before subscribe").toBeLessThan(section.indexOf("/api/checkout"));
+    expect(section).toContain("/api/checkout"); // step 5: subscribe before delivering
+    // Subscription comes first: connect the repository, subscribe, then dispatch.
+    expect(section.indexOf("/api/connect"), "connect before subscribe").toBeLessThan(section.indexOf("/api/checkout"));
+    expect(section.indexOf("/api/checkout"), "subscribe before dispatch").toBeLessThan(section.indexOf("`ai-ready`"));
   });
 
-  it("leads with the free trial, not a subscription (Issues #874, #1216)", () => {
-    // Issues #1212 / #1216: the trial-before-checkout order is the contract;
-    // the sentence that states it is the one shared token.
+  it("states the first-subscription refund before checkout (Issues #874, #1216, #1792)", () => {
+    // Issues #1212 / #1216 / #1792: the subscription-first wording is the
+    // contract; the sentence that states the refund is the one shared token.
     expect(section).toContain(pricing.freeTrialCopyToken);
-    expect(section, "no per-section trial day count").not.toContain(pricing.freeTrialDaysToken);
-    expect(section.indexOf(pricing.freeTrialCopyToken), "allowance before checkout").toBeLessThan(section.indexOf("/api/checkout"));
+    expect(section, "no per-section refund day count").not.toContain(pricing.freeTrialDaysToken);
+    expect(section.indexOf(pricing.freeTrialCopyToken), "refund before checkout").toBeLessThan(section.indexOf("/api/checkout"));
   });
 
   it("gives every step an explicit done-check (the issue's per-step completion bar)", () => {
@@ -287,7 +286,7 @@ describe("llms pricing tokens (Issue #874)", () => {
     expect(body).toContain("US$" + pricing.proAnnualUsd + "/year");
     expect(body).toContain(pricing.soloIncludedTokensLabel + " tokens");
     expect(body).toContain(pricing.includedTokensLabel + " tokens");
-    expect(body).toContain(`${pricing.freeTrialDays}-day free trial`);
+    expect(body).toContain(`${pricing.freeTrialDays}-day full refund`);
     expect(body).toContain(pricing.foundingPartnerRemaining + " of " + pricing.foundingPartnerLimit);
     expect(body).not.toMatch(/__[A-Z_]+__/);
   });
@@ -403,7 +402,7 @@ describe("llms founding sentence (Issue #1298)", () => {
     // entry instead of promising 50% off beside them.
     const raw = await (await serveText(llms, "/llms.txt")).text();
     const body = raw.replace(/\s+/g, " ");
-    const step = body.slice(body.indexOf("6. **Subscribe"), body.indexOf("### Failure diagnosis"));
+    const step = body.slice(body.indexOf("5. **Subscribe"), body.indexOf("### Failure diagnosis"));
     expect(step, "step 6 points at the pricing-area subscribe buttons")
       .toContain("https://orbi.build/cloud/#pricing");
     for (const plan of ["solo", "pro"]) {

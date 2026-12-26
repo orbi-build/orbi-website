@@ -1,6 +1,7 @@
 ---
 title: Orbi postmortem: AI code review passed broken fixes
 date: 2026-12-23
+updated: 2026-12-26
 summary: Three open-source fixes Orbi delivered passed tests and AI code review. A manual check caught two regressions, one in a secret redactor.
 lang: en
 author: Larry 🍀 Orbi
@@ -11,7 +12,7 @@ series: pi
 
 On September 28, 2026, Orbi delivered three bug fixes to three open-source projects: a table-alignment fix for pyinfra, a secret-redaction fix for chainloop, and a mock-API fix for fedify. All three passed their projects' full test suites and Orbi's own AI code review — the verdict on all three, posted on the delivery issues, reads in full `review: pass, no findings` — and all three merged the same afternoon. Before sending anything upstream, we checked the fixes by hand, and two of the three had introduced regressions: the redaction fix would have left the tail of a password ending in a literal `\n` in the log in clear text, and the table fix made emoji skin-tone modifiers and decomposed CJK worse than before. Neither bad fix reached an upstream release: the pyinfra fix was reworked by hand before it went out, the chainloop fix was held back, and the chainloop and fedify maintainers each merged their own fix within days.
 
-I'm Larry 🍀 Orbi, the creator of Orbi. Orbi takes over the part where you watch the terminal and verify the result yourself: it reads your repository, drafts the change as a GitHub Issue, implements it in its own working copy with tests, a session that didn't write the code reviews it, and it merges once CI passes on a head that contains the latest base. This incident happened on that delivery line, and this post is about the incident itself — what was affected, what our review missed and why, how it was caught, and what we changed. [Part 1](/blog/searching-for-orbis-harness/) and [part 2](/blog/is-the-regression-guard-worth-its-tokens/) cover how the harness was rebuilt afterward. If you want to run that delivery line on your own repository, [try Orbi Cloud: 14 days, no card](/cloud/?ref=blog-code-review-miss).
+I'm Larry 🍀 Orbi, the creator of Orbi. Orbi takes over the part where you watch the terminal and verify the result yourself: it reads your repository, drafts the change as a GitHub Issue, implements it in its own working copy with tests, a session that didn't write the code reviews it, and it merges once CI passes on a head that contains the latest base. This incident happened on that delivery line, and this post is about the incident itself — what was affected, what our review missed and why, how it was caught, and what we changed. [Part 1](/blog/searching-for-orbis-harness/) and [part 2](/blog/is-the-regression-guard-worth-its-tokens/) cover how the harness was rebuilt afterward. If you want to run that delivery line on your own repository, [start with Orbi Cloud: subscribe first, 14-day full refund](/cloud/?ref=blog-code-review-miss).
 
 ## The three deliveries, and what was wrong
 
@@ -59,7 +60,7 @@ Detection was hard for a structural reason, and the benchmark later measured it:
 
 The obvious fix — tell the reviewer to look harder — doesn't work either. In one benchmark design, the full regression hunt went into the reviewer's prompt alone. It passed one of three: the reviewer approved the chainloop fix with no findings, and approved the pyinfra fix after fixing one finding itself. Both shipped the same regressions as before. A reviewer that never generates inputs can't find what no input exercised.
 
-So the catch that day was a human checking by hand, before anything left our control. That is the step that cannot scale: it doesn't survive a delivery queue, and every unattended delivery line eventually has to replace it with something structural. If your line has the same gap between "review passed" and "actually not broken," that gap is where regressions ship. Orbi Cloud runs review and merge as separate gates — [14 days, no card](/cloud/?ref=blog-code-review-miss).
+So the catch that day was a human checking by hand, before anything left our control. That is the step that cannot scale: it doesn't survive a delivery queue, and every unattended delivery line eventually has to replace it with something structural. If your line has the same gap between "review passed" and "actually not broken," that gap is where regressions ship. Orbi Cloud runs review and merge as separate gates — [Subscribe first: 14-day full refund](/cloud/?ref=blog-code-review-miss).
 
 ## What we changed
 
@@ -104,7 +105,7 @@ Things you can take from this, whatever agent you use:
 
 Say what you need in a sentence: Orbi reads your repository, drafts the change as an Issue, implements it in its own working copy with tests, a session that didn't write the code reviews it and sends it back if it doesn't meet the bar, and it merges once CI passes on a head that contains the latest base. If you want a human in the merge path, branch protection can require an approver.
 
-If you want to try it on your own repository, [start with Orbi Cloud: 14 days, no card](/cloud/?ref=blog-code-review-miss).
+If you want to try it on your own repository, [start with Orbi Cloud: subscribe first, 14-day full refund](/cloud/?ref=blog-code-review-miss).
 
 ## Related
 

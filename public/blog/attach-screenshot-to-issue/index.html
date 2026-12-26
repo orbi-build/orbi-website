@@ -192,7 +192,7 @@
           </ol>
         </details>
 <p>When you ask an AI coding agent to fix a page, the hard part is often putting &quot;what&#39;s wrong&quot; into words, and a screenshot does it in one look. Orbi, an open-source system that turns a GitHub Issue into a merged pull request, lets you attach that screenshot to the Issue with <code class="post-code--spaced">orbi draft --attach</code> since v0.7.59. This post walks through one real run, from the command to two merged pull requests, then covers where each file goes, what happens when one can&#39;t be read, and the limits.</p>
-<p>I&#39;m Larry 🍀 Orbi, the creator of Orbi.</p><aside class="post-cta-inline"><span>Orbi takes your Issues all the way to a release.</span><a class="button button-signal" data-cta="post-inline-start" href="/cloud/login">Try Orbi Cloud free →</a></aside>
+<p>I&#39;m Larry 🍀 Orbi, the creator of Orbi.</p><aside class="post-cta-inline"><span>Orbi takes your Issues all the way to a release.</span><a class="button button-signal" data-cta="post-inline-start" href="/cloud/login">Start with Orbi Cloud →</a></aside>
 <p>The request I typed was one sentence: &quot;Fix the two things circled in the screenshot on docs/receipt.html, styled per spec.html.&quot; Without the picture it says nothing. With the picture, anyone can see a grey button that looks disabled and an amount column whose decimal points don&#39;t line up. In an interactive tool you would paste that picture into the session: Claude Code <a href="https://code.claude.com/docs/en/common-workflows.md">takes an image</a> by drag and drop, <code class="post-code--single">Ctrl+V</code>, or a file path. With Orbi you confirm the draft in your terminal, and from then on nobody is in the session: the delivery and review run on their own. So the screenshot has to travel inside the Issue, and every session that touches the Issue has to look at it.</p>
 <h2 id="attach-a-screenshot-when-you-draft-the-issue">Attach a screenshot when you draft the Issue</h2>
 <p><code class="post-code--spaced">orbi draft</code> turns one sentence into Issues Orbi can deliver: it reads the repository, asks what it needs to know, writes the outcome and acceptance criteria, and creates the Issues when you press Enter. <code class="post-code--single">--attach</code> adds a file to that draft, and you can repeat it:</p>
@@ -272,8 +272,8 @@
 <p>Putting the screenshot in the Issue isn&#39;t new. GitHub Copilot&#39;s cloud agent <a href="https://docs.github.com/en/copilot/how-tos/use-copilot-agents/coding-agent/provide-visual-inputs">reads screenshots dropped into an Issue body</a>, and <code class="post-code--single">gh</code> 2.99 <a href="https://github.blog/changelog/2026-09-01-github-cli-media-in-issues-pull-requests-and-comments/">added <code class="post-code--single">--attach</code></a> for anyone. Orbi uses that same upload. What it adds is in the steps around it. The drafting session reads the files before it writes the Issue, so the outcome and acceptance criteria come from what&#39;s in the screenshot and the spec. The review session reads them again every round. And when an attached file can&#39;t be read, the run stops and says which file, instead of carrying on with half the request.</p>
 <aside class="post-cta">
   <h2>Orbi takes your Issues all the way to a release.</h2>
-  <a class="button button-signal" data-cta="post-start" href="/cloud/login">Try Orbi Cloud free →</a>
-  <p class="post-cta-note">No credit card required · Orbi only sees the repos you pick</p>
+  <a class="button button-signal" data-cta="post-start" href="/cloud/login">Start with Orbi Cloud →</a>
+  <p class="post-cta-note">Subscribe first, 14-day full refund · Orbi only sees the repos you pick</p>
   <a class="post-cta-link" data-cta="post-selfhost" href="https://github.com/orbi-build/orbi">Prefer to self-host? It's open source (AGPL) →</a>
 </aside><h2 id="related">Related</h2>
 <ul>

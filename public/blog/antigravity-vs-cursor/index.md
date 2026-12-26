@@ -1,13 +1,14 @@
 ---
 title: "Antigravity vs Cursor: modes, sandboxes, CI runs"
 date: 2026-12-11
+updated: 2026-12-26
 ---
 
 [Google Antigravity](https://antigravity.google/docs/cli/headless) is Google's agent-first coding product, with a desktop app and a terminal CLI called `agy`; Cursor is the AI code editor that [became Grok Build](https://forum.cursor.com/t/cursor-is-now-grok-build/179623) on 30 November 2026, and that announcement says command-line automations "keep working as written", so the terminal CLI `cursor-agent` is still there. For Antigravity vs Cursor in a script or CI job, the question is how each one gets stuck when nobody is there to approve. Below are nine headless `agy` runs I measured, a gate script that caught every false success among them, and Cursor's documented run modes.
 
 The two sides are not measured the same way. Every agent run in today's tests is Antigravity: my Cursor account was out of included usage, so on 11 December `cursor-agent` stopped at `ActionRequiredError: You've hit your usage limit` and ran no task. The Cursor sections cite Grok Build's documentation and the runs I published on 4 December in [Cursor vs Claude Code](/blog/cursor-vs-claude-code/); I did not rerun Cursor for this post.
 
-I'm Larry 🍀 Orbi, the creator of Orbi. Orbi takes over the job both tools leave with you, deciding whether the agent's run actually fixed anything. It reads your repository, drafts the change as a GitHub Issue and implements it in its own working copy. A session that did not write the code reviews it, and Orbi merges once your CI passes. If you want to hand off a task and get a merged pull request back, [try Orbi Cloud on your own repository: 14 days, no card](/cloud/?ref=blog-ag-vs-cursor).
+I'm Larry 🍀 Orbi, the creator of Orbi. Orbi takes over the job both tools leave with you, deciding whether the agent's run actually fixed anything. It reads your repository, drafts the change as a GitHub Issue and implements it in its own working copy. A session that did not write the code reviews it, and Orbi merges once your CI passes. If you want to hand off a task and get a merged pull request back, [start with Orbi Cloud: subscribe first, 14-day full refund](/cloud/?ref=blog-ag-vs-cursor).
 
 ## Antigravity vs Cursor at a glance
 
@@ -242,7 +243,7 @@ Antigravity and Cursor both run an agent in a checkout; judging the run, review 
 4. A session that did not write the code reviews the change and sends it back for repair if it falls short.
 5. Orbi merges once your CI passes on a head with the latest base. Require a review in branch protection and it waits for you.
 
-[Try Orbi Cloud on your own repository: 14 days, no card →](/cloud/?ref=blog-ag-vs-cursor)
+[Start with Orbi Cloud: subscribe first, 14-day full refund →](/cloud/?ref=blog-ag-vs-cursor)
 
 ## Related
 

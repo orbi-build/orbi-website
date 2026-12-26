@@ -210,7 +210,7 @@
           </ol>
         </details>
 <p>如果你正在把 Linux 服务或 agent 执行器迁到 macOS，或考虑要不要付费跑 macOS CI，这里有一份清单（除注明的几项外都在托管 macOS 上实测过），以及 2026 年 9 月 15 日至 11 月 8 日（UTC）八周的 CI 数据可供参考。<a href="https://github.com/orbi-build/orbi">Orbi</a> 是一个开源执行器，把 GitHub Issue 送进评审流程，直到改动合并、发版。9 月之前，它只在 Linux 服务管理器 systemd 下运行。本文讲它迁到 launchd 的过程；launchd 是 macOS 用来启动后台任务的服务管理器。</p>
-<p>我是 Larry 🍀 Orbi，Orbi 的创始人。11 月 9 日，我在 GitHub 托管的 macOS 15 运行器上跑了清单里的探测。它的架构是 arm64，系统是 macOS 15.8.2，图形界面域 <code class="post-code--single">gui/501</code> 已登录。这是一台托管虚拟机。Orbi 的完整安装器和交付循环至今还没有在个人 Mac 上跑过，README 里「尚未在真实硬件上验证」的说明仍然成立。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a></aside>
+<p>我是 Larry 🍀 Orbi，Orbi 的创始人。11 月 9 日，我在 GitHub 托管的 macOS 15 运行器上跑了清单里的探测。它的架构是 arm64，系统是 macOS 15.8.2，图形界面域 <code class="post-code--single">gui/501</code> 已登录。这是一台托管虚拟机。Orbi 的完整安装器和交付循环至今还没有在个人 Mac 上跑过，README 里「尚未在真实硬件上验证」的说明仍然成立。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">开始使用 Orbi Cloud →</a></aside>
 <h2 id="通过评审的那次迁移">通过评审的那次迁移</h2>
 <p>2026 年 9 月 14 日（+08），<a href="https://github.com/orbi-build/orbi/issues/849">Issue #849</a> 变成了 <a href="https://github.com/orbi-build/orbi/pull/851">PR #851</a>，PR 创建后 39 分钟就合并了。当时没有人在 Mac 上跑过它。对照 <code class="post-code--single">launchctl(1)</code> 读 diff，查出了六个缺陷：密钥没有导出、安装命令只适用于 GNU 工具、PATH 缺少 Homebrew、读取 <code class="post-code--single">/proc</code> 没有保护、缺了启动前的命令，以及文档仍然只写 systemd。由此开的 <a href="https://github.com/orbi-build/orbi/issues/867">#867</a> 到 <a href="https://github.com/orbi-build/orbi/issues/872">#872</a>，都在 9 月 15 日零点后创建，当天早上关闭。<a href="https://docs.orbi.build/notes/macos-six-defects">已发布的缺陷记录</a>详细记下了这次事件。</p>
 <h2 id="systemd-到-launchd-的迁移清单">systemd 到 launchd 的迁移清单</h2>
@@ -476,8 +476,8 @@ pre: 1
 </tbody></table></div>
 <aside class="post-cta">
   <h2>Orbi 把你的 Issue 一路做到发版。</h2>
-  <a class="button button-signal" data-cta="post-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a>
-  <p class="post-cta-note">不用绑定信用卡 · 只授权你选的仓库</p>
+  <a class="button button-signal" data-cta="post-start" href="/zh/cloud/login">开始使用 Orbi Cloud →</a>
+  <p class="post-cta-note">先订阅，14 天内不满意全额退款 · 只授权你选的仓库</p>
   <a class="post-cta-link" data-cta="post-selfhost" href="https://github.com/orbi-build/orbi">想自己部署？开源免费（AGPL）→</a>
 </aside><h2 id="相关">相关</h2>
 <p><a href="/zh/guides/issue-to-release/">从 GitHub Issue 到发版</a>介绍这个执行器驱动的交付循环。<a href="/zh/blog/run-claude-code-unattended/">让 Claude Code 无人值守运行</a>讨论 agent 的无人值守运行。<a href="https://docs.orbi.build/notes/macos-six-defects">macOS 缺陷记录</a>记下了最初的迁移，<a href="/zh/compare/claude-code/?ref=blog-launchd">Claude Code 对比页</a>解释了 Orbi 适合用在哪里。<a href="/zh/cloud/?ref=blog-launchd">Orbi Cloud</a> 在你的 GitHub 仓库运行从 Issue 到发版的循环。</p>

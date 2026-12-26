@@ -776,8 +776,8 @@ describe("per-repo GitHub stats (Issue #101)", () => {
     }
   });
 
-  it("fills the shared free-trial sentence in the page language", async () => {
-    const html = '<p class="pricing-trial-note">__FREE_TRIAL__ · No credit card required</p>';
+  it("fills the shared first-subscription refund sentence in the page language", async () => {
+    const html = '<p class="pricing-trial-note">Subscribe first — __FREE_TRIAL__</p>';
     const env = {
       ASSETS: {
         fetch: () => Promise.resolve(
@@ -787,8 +787,8 @@ describe("per-repo GitHub stats (Issue #101)", () => {
       CLOUD_LOGIN_URL: "https://beta.orbi.build/api/login",
     };
     for (const [path, expected] of [
-      ["/", "14-day free trial"],
-      ["/zh/", "免费试用 14 天"],
+      ["/", "14-day full refund"],
+      ["/zh/", "14 天内全额退款"],
     ]) {
       const body = await (await handleFetch(new Request(`https://orbi.build${path}`), env)).text();
       expect(body, path).toContain(expected);

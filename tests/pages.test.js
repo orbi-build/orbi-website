@@ -4164,7 +4164,7 @@ describe("How to set up an AI agent to fix bugs FAQ (Issue #1560)", () => {
   const added = {
     "guides/self-hosted-coding-agent/index.html": {
       question: "How do I set up an AI agent to fix bugs in my repository?",
-      answer: "You don’t have to write the Issue yourself. With Orbi Cloud, sign in with GitHub (14-day trial, no card), install the Orbi App on the repository you pick, then click Write a request on the status page and describe the bug in a sentence or two: what happens and what you expect. You can attach screenshots, HTML or text files such as logs. Orbi reads your code, drafts the Issue, and starts on it once the draft is ready; it stops to ask you only when something is unclear. Self-hosted Orbi drafts too: after the four steps in Self-host an open source AI coding agent, run orbi draft --repo OWNER/REPO \"the bug in a sentence\", adding --attach for a screenshot or log. It reads the code, asks only what it can’t settle, shows the draft, and creates the Issue with ai-ready when you press Enter. Either way, Orbi opens a pull request, a separate review session checks it, and Orbi merges it once your CI passes. Want to approve each merge yourself? Require a review in GitHub branch protection and Orbi waits for it.",
+      answer: "You don’t have to write the Issue yourself. With Orbi Cloud, sign in with GitHub, install the Orbi App on the repository you pick, connect the repository, and subscribe (the first payment gets a full refund within 14 days), then click Write a request on the status page and describe the bug in a sentence or two: what happens and what you expect. You can attach screenshots, HTML or text files such as logs. Orbi reads your code, drafts the Issue, and starts on it once the draft is ready; it stops to ask you only when something is unclear. Self-hosted Orbi drafts too: after the four steps in Self-host an open source AI coding agent, run orbi draft --repo OWNER/REPO \"the bug in a sentence\", adding --attach for a screenshot or log. It reads the code, asks only what it can’t settle, shows the draft, and creates the Issue with ai-ready when you press Enter. Either way, Orbi opens a pull request, a separate review session checks it, and Orbi merges it once your CI passes. Want to approve each merge yourself? Require a review in GitHub branch protection and Orbi waits for it.",
       linkText: "Self-host an open source AI coding agent",
       title: "Open source AI coding agent: Issue to release | Orbi",
       description: "Orbi is an open source AI coding agent for GitHub. Use Orbi Cloud without local setup or self-host it. Compare setup, maintenance, costs and usage limits.",
@@ -4172,7 +4172,7 @@ describe("How to set up an AI agent to fix bugs FAQ (Issue #1560)", () => {
     },
     "zh/guides/self-hosted-coding-agent/index.html": {
       question: "怎么让 AI agent 修我仓库里的 bug？",
-      answer: "Issue 不用自己写。用 Orbi Cloud 的话，用 GitHub 登录（试用 14 天，不用绑卡），把 Orbi App 装到你选的仓库上，在状态页点「写需求」，用一两句话说清 bug：现在出了什么问题、期望是什么，也可以附上截图、HTML 或日志之类的文本文件。Orbi 读你的代码起草 Issue，草稿写好就直接开工；只有哪里没说清，才会停下来问你。自托管的 Orbi 也能起草：按自托管开源 AI 编程 agent一节的四步装好后，运行 orbi draft --repo OWNER/REPO \"一句话说清 bug\"，截图或日志用 --attach 带上。它读代码、只问它定不下来的地方，给出草稿，你按回车就建好带 ai-ready 的 Issue。两种方式都一样：Orbi 开一个 PR，由另一个评审会话检查，你的 CI 通过后合并；想自己批准每次合并，在 GitHub 分支保护里要求评审，Orbi 会等你批准。",
+      answer: "Issue 不用自己写。用 Orbi Cloud 的话，用 GitHub 登录，把 Orbi App 装到你选的仓库上，连接仓库并订阅（首笔订阅付款 14 天内全额退款），然后在状态页点「写需求」，用一两句话说清 bug：现在出了什么问题、期望是什么，也可以附上截图、HTML 或日志之类的文本文件。Orbi 读你的代码起草 Issue，草稿写好就直接开工；只有哪里没说清，才会停下来问你。自托管的 Orbi 也能起草：按自托管开源 AI 编程 agent一节的四步装好后，运行 orbi draft --repo OWNER/REPO \"一句话说清 bug\"，截图或日志用 --attach 带上。它读代码、只问它定不下来的地方，给出草稿，你按回车就建好带 ai-ready 的 Issue。两种方式都一样：Orbi 开一个 PR，由另一个评审会话检查，你的 CI 通过后合并；想自己批准每次合并，在 GitHub 分支保护里要求评审，Orbi 会等你批准。",
       linkText: "自托管开源 AI 编程 agent",
       title: "开源 AI 编程 agent：从 Issue 到发版 | Orbi",
       description: "Orbi 是面向 GitHub 的开源 AI 编程 agent。用 Orbi Cloud 省去安装和运维，也可自行部署；了解两种方式的上手、维护、费用与额度。",
@@ -4993,12 +4993,12 @@ describe("blog (Issue #212)", () => {
       const expected = post.lang === "zh"
         ? {
             title: "Orbi 把你的 Issue 一路做到发版。",
-            button: "免费试用 Orbi Cloud →",
+            button: "开始使用 Orbi Cloud →",
             href: "/zh/cloud/login",
           }
         : {
             title: "Orbi takes your Issues all the way to a release.",
-            button: "Try Orbi Cloud free →",
+            button: "Start with Orbi Cloud →",
             href: "/cloud/login",
           };
       expect(inline[0]).toContain(`<span>${expected.title}</span>`);
@@ -5019,15 +5019,15 @@ describe("blog (Issue #212)", () => {
       const expected = post.lang === "zh"
         ? {
             title: "Orbi 把你的 Issue 一路做到发版。",
-            button: "免费试用 Orbi Cloud →",
-            note: "不用绑定信用卡 · 只授权你选的仓库",
+            button: "开始使用 Orbi Cloud →",
+            note: "先订阅，14 天内不满意全额退款 · 只授权你选的仓库",
             href: "/zh/cloud/login",
             selfHost: "想自己部署？开源免费（AGPL）→",
           }
         : {
             title: "Orbi takes your Issues all the way to a release.",
-            button: "Try Orbi Cloud free →",
-            note: "No credit card required · Orbi only sees the repos you pick",
+            button: "Start with Orbi Cloud →",
+            note: "Subscribe first, 14-day full refund · Orbi only sees the repos you pick",
             href: "/cloud/login",
             selfHost: "Prefer to self-host? It's open source (AGPL) →",
           };

@@ -1,7 +1,7 @@
 <!--orbi:page
 {
   "output": "cloud/index.html",
-  "lastmod": "2026-11-24",
+  "lastmod": "2026-12-26",
   "lang": "en",
   "mirror": "zh/cloud/index.html",
   "layout": "pretty",
@@ -95,7 +95,7 @@
             "name": "What are the Cloud plans and how do I cancel?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Cloud has two paid plans, Solo and Pro, and no credit card is required to start. Founding members receive 50% off forever; there are __FOUNDING_PARTNER_LIMIT__ places. After you sign in, the Cloud status page has a subscription management control that opens Stripe's customer portal — cancel, update the payment method, and view invoices there. The status page updates after you cancel."
+              "text": "Cloud has two paid plans, Solo and Pro, and starts with a subscription; the first payment on an account’s first subscription gets a full refund within 14 days. Founding members receive 50% off forever; there are __FOUNDING_PARTNER_LIMIT__ places. After you sign in, the Cloud status page has a subscription management control that opens Stripe's customer portal — cancel, update the payment method, and view invoices there. The status page updates after you cancel."
             }
           },
           {
@@ -170,8 +170,8 @@
       <section class="compare-hero shell" aria-labelledby="cloud-title">
         <h1 id="cloud-title">Orbi Cloud: file an Issue, get a release</h1>
         <p class="hero-lede">Orbi runs your Issues all the way to a release, on infrastructure we operate. No Issue yet? Describe the change in a sentence and Orbi drafts it from your code.</p>
-        <a class="button button-signal hero-cta" data-cta="cloud-hero" href="/cloud/login">Try Orbi Cloud free →</a>
-        <p class="hero-cta-note"><span class="hero-cta-note-first">No credit card required</span> <span class="hero-cta-note-separator" aria-hidden="true">·</span> <span>Orbi only sees the repos you pick</span> <span aria-hidden="true">·</span> <span><a href="/trust/">Why you can trust it →</a></span></p>
+        <a class="button button-signal hero-cta" data-cta="cloud-hero" href="/cloud/login">Start with Orbi Cloud →</a>
+        <p class="hero-cta-note"><span class="hero-cta-note-first">Subscribe after you connect a repository</span> <span class="hero-cta-note-separator" aria-hidden="true">·</span> <span>Orbi only sees the repos you pick</span> <span aria-hidden="true">·</span> <span><a href="/trust/">Why you can trust it →</a></span></p>
       </section>
       <div class="shell">
         <aside class="cloud-gate" aria-labelledby="cloud-gate-title">
@@ -250,7 +250,7 @@
           <button type="button" class="is-selected" data-pricing-interval="month" aria-pressed="true" data-cta="pricing-month">Monthly</button>
           <button type="button" data-pricing-interval="year" aria-pressed="false" data-cta="pricing-year">Yearly <span class="pricing-savings">Save __ANNUAL_SAVINGS_PERCENT__%</span></button>
         </div>
-        <p class="pricing-trial-note">__FREE_TRIAL__ · No credit card required</p>
+        <p class="pricing-trial-note">Subscribe first — the example task is free once, and the first subscription payment gets a __FREE_TRIAL__ if it isn’t for you. <a href="/terms/#refund">Refund terms</a></p>
         <p class="founding-offer">Founding members: 50% off for life. __FOUNDING_PARTNER_REMAINING__ of __FOUNDING_PARTNER_LIMIT__ places left.__FOUNDING_DISCOUNT_NOTE__</p>
         <div class="pricing-cards" __FOUNDING_PRICE_STATE__>
           <article class="pricing-card pricing-card-featured">
@@ -262,7 +262,7 @@
             <p class="pricing-card-measurement"><small><a href="/cost/">How we measured →</a></small></p>
             <ul><li>__SOLO_INCLUDED_TOKENS__ tokens / month</li><li>__SOLO_REPOSITORIES__ repository</li></ul>
             <div class="pricing-card-actions">
-              <a class="button button-signal" data-cta="pricing-solo-trial" href="/cloud/login">Try Orbi Cloud free →</a>
+              <a class="button button-signal" data-cta="pricing-solo-trial" href="/cloud/login">Start with Orbi Cloud →</a>
               <a class="pricing-subscribe" data-pricing-subscribe="solo" data-cta="pricing-solo-month" href="/api/checkout?plan=solo&amp;cta=site-pricing__FOUNDING_PROMO_QUERY__">or subscribe now →</a>
             </div>
           </article>
@@ -275,7 +275,7 @@
             <p class="pricing-card-measurement"><small><a href="/cost/">How we measured →</a></small></p>
             <ul><li>__INCLUDED_TOKENS__ tokens / month</li><li>__PRO_REPOSITORIES__ repositories</li></ul>
             <div class="pricing-card-actions">
-              <a class="button button-ghost" data-cta="pricing-pro-trial" href="/cloud/login">Try Orbi Cloud free →</a>
+              <a class="button button-ghost" data-cta="pricing-pro-trial" href="/cloud/login">Start with Orbi Cloud →</a>
               <a class="pricing-subscribe" data-pricing-subscribe="pro" data-cta="pricing-pro-month" href="/api/checkout?plan=pro&amp;cta=site-pricing__FOUNDING_PROMO_QUERY__">or subscribe now →</a>
             </div>
           </article>
@@ -299,7 +299,7 @@
           <p class="usdt-pay-founding">Founding members: transfer the bold amount — 50% off for life, renewed at the same price — for the first __FOUNDING_PARTNER_LIMIT__ places; once the places are gone, transfer the struck amount.</p>
           <p class="usdt-pay-note">Transfer, then email the transaction hash and your GitHub username to <a href="mailto:support@orbi.build">support@orbi.build</a> (or the <a href="https://t.me/+kJRTTpFGBRU0M2Y9">Telegram group</a>). We open the plan once the transfer confirms. For a large amount, a 1 USDT test transfer first is fine.</p>
         </section>
-        <p class="self-hosted-note">Self-hosted: US$0 under AGPL-3.0 or the Sustainable Use License; bring your own model key.</p>
+        <p class="self-hosted-note">Self-hosted: US$0 under AGPL-3.0 or the Sustainable Use License; bring your own model key. <a href="https://github.com/orbi-build/orbi">GitHub repository ↗</a> · <a href="https://docs.orbi.build/getting-started">Installation guide ↗</a></p>
         <p class="founder-talk-note"><a data-cta="pricing-founder-talk" href="https://calendly.com/xiangqianliu/talk-to-the-orbi-founder-15-min" target="_blank" rel="noopener">Questions before you start? Talk to the founder (15 min) ↗</a></p>
       </div>
     </section>
@@ -328,7 +328,7 @@
         <li class="orbi-proof-ledger-li">
           <span>03</span>
           <strong>Connect a repository</strong>
-          <p class="orbi-proof-ledger-p">Connect the first repository and we set up the hosted worker that runs your deliveries. No credit card, no subscription.</p>
+          <p class="orbi-proof-ledger-p">Connect the first repository and we set up the hosted worker that runs your deliveries. Then choose a plan to start delivering.</p>
         </li>
         <li class="orbi-proof-ledger-li">
           <span>04</span>
@@ -348,7 +348,7 @@
           <details class="faq-item" open>
             <summary><span>01</span>What are the Cloud plans and how do I cancel?</summary>
             <div class="faq-answer">
-              <p class="orbi-faq-answer-p">Cloud has two paid plans, Solo and Pro, and no credit card is required to start. Founding members receive 50% off forever; there are __FOUNDING_PARTNER_LIMIT__ places.</p>
+              <p class="orbi-faq-answer-p">Cloud has two paid plans, Solo and Pro, and starts with a subscription; the first payment on an account’s first subscription gets a full refund within 14 days. Founding members receive 50% off forever; there are __FOUNDING_PARTNER_LIMIT__ places.</p>
               <p class="orbi-faq-answer-p">After you sign in, the Cloud status page has a subscription management control that opens Stripe's customer portal — cancel, update the payment method, and view invoices there. The status page updates after you cancel.</p>
             </div>
           </details>

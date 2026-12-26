@@ -1,6 +1,7 @@
 ---
 title: Warp 的 Open Factory Spec 没管合并门禁和评审轮数
 date: 2026-12-13
+updated: 2026-12-26
 summary: Warp 发布的 Open Factory Spec v0.1 定义了阶段、代理和评分器，但没定义合并门禁和评审轮数上限。我把一条真实的交付流程写成这种格式，用它自带的结构定义校验了一遍。
 lang: zh
 author: Larry 🍀 Orbi
@@ -10,7 +11,7 @@ mirror: warp-open-factory-spec
 
 Open Factory Spec 是 Warp 在 2026 年 12 月 10 日发布的一种文件格式（v0.1，MIT 许可），用 YAML 和 Markdown 把一座「AI 软件工厂」写进代码仓库：团队有哪些编程代理、什么事件触发它们、跑在什么沙箱里、怎么评审。这种格式出自 Warp 自家的托管产品 Warp Factories，不过 Warp Factories 自己的文件目前用的是相近的 `v1alpha1` 版本；[SuperQode](https://github.com/SuperagenticAI/superqode/blob/main/docs/advanced/open-factory-spec.md) 提供可选的执行模式，其他项目目前只做校验或导出。这篇写给正在考虑「用这种格式描述自己的工厂、上 Warp Factories，还是直接用一个现成能跑的工厂」的团队：v0.1 规定了什么、把什么留给了运行方，以及一条真实的交付流程写成这种格式是什么样子。
 
-我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 是开源的[软件黑灯工厂](/zh/?ref=blog-open-factory-spec)，这条流程它已经在 GitHub 上跑着：你用一句话说要改什么，Orbi 读你的代码起草 Issue，在自己的工作副本里实现并跑测试，另一个会话审查这份改动并修复，最多五轮，CI 在包含最新基线的提交上通过之后才合并。v0.1 留空的那一半，比如什么时候该停止重试、什么时候合并才安全，正是 Orbi 用代码管住的部分。[试用 Orbi Cloud，14 天，不用绑卡](/zh/cloud/?ref=blog-open-factory-spec)。
+我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 是开源的[软件黑灯工厂](/zh/?ref=blog-open-factory-spec)，这条流程它已经在 GitHub 上跑着：你用一句话说要改什么，Orbi 读你的代码起草 Issue，在自己的工作副本里实现并跑测试，另一个会话审查这份改动并修复，最多五轮，CI 在包含最新基线的提交上通过之后才合并。v0.1 留空的那一半，比如什么时候该停止重试、什么时候合并才安全，正是 Orbi 用代码管住的部分。[开始使用 Orbi Cloud：先订阅，14 天内全额退款](/zh/cloud/?ref=blog-open-factory-spec)。
 
 我做了这些：读了规范在提交 [`a2e08ab`](https://github.com/warpdotdev/open-factory-spec/tree/a2e08ab586c0c962b19a74cec89781c8bd6f88fa)（2026 年 12 月 10 日）时的全文，用它自带的 JSON Schema 校验文件，读了 Warp Factories 的文档。Warp Factories 本身我没有跑过。
 
@@ -155,7 +156,7 @@ Orbi Cloud Solo 一个仓库每月大约能合并 80 到 210 次交付。Warp Fa
 4. 另一个会话审查这份改动，发现问题就修，最多五轮；卡住了，Orbi 就停下来只问你一个问题。
 5. CI 在包含最新基线的提交上通过后，Orbi 合并。如果分支保护要求有人批准，Orbi 会停下来等。
 
-[开始用 Orbi Cloud：14 天，不用绑卡](/zh/cloud/?ref=blog-open-factory-spec)。
+[开始用 Orbi Cloud：先订阅，14 天内全额退款](/zh/cloud/?ref=blog-open-factory-spec)。
 
 ## 相关
 

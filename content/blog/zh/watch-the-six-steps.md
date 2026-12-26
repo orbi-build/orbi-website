@@ -1,6 +1,7 @@
 ---
 title: Orbi Cloud 七步上手流程，83 秒看完
 date: 2026-09-21
+updated: 2026-12-26
 summary: 83 秒视频记录 Orbi Cloud 从 GitHub 登录到带 tag 的 Release 和订阅。最后一步进入 Cloud 的付费交付流程。
 lang: zh
 author: Larry 🍀 Orbi
@@ -62,11 +63,11 @@ Orbi Cloud 的上手流程拍成了视频：[Orbi Cloud: from zero to a tagged r
 4. **开通运行环境**，大约一分钟。
 5. **第一个 Issue**，打上 `ai-ready`，Orbi 开始写代码，写完提 PR。
 6. **发一个版本**，你填版本号，Orbi 负责 bump、打 tag、发布 GitHub Release。
-7. **订阅**，注册后 \_\_FREE\_TRIAL\_\_，不用绑卡；付费档为 Solo（每月 US$`__SOLO_MONTHLY_USD__`，含 `__SOLO_INCLUDED_TOKENS__` tokens）和 Pro（每月 US$`__CLOUD_MONTHLY_USD__`，含 `__INCLUDED_TOKENS__` tokens）。试用结束后只会暂停新的交付，不会删除数据，随时可以取消。
+7. **订阅**，新账号从订阅开始：Solo 每月 US$`__SOLO_MONTHLY_USD__`，含 `__SOLO_INCLUDED_TOKENS__` tokens；Pro 每月 US$`__CLOUD_MONTHLY_USD__`，含 `__INCLUDED_TOKENS__` tokens。首笔订阅付款 14 天内可全额退款（见[条款](/zh/terms/#refund)）。随时可以取消：取消后只会暂停新的交付，不会删除数据。
 
 ## 第七步是开始付费交付的那一步
 
-第一到第六步是配置和交付：你把 Orbi 推断不出来的东西交给它：身份、安装、仓库、运行环境、Issue 和 Release。\_\_FREE\_TRIAL\_\_ 结束后，第七步就是选择 Managed Cloud 计划。
+第一到第六步是配置和交付：你把 Orbi 推断不出来的东西交给它：身份、安装、仓库、运行环境、Issue 和 Release。第七步是开始交付的 Managed Cloud 订阅。
 
 发版这一步仍然需要你做决定：**版本号由你决定，Orbi 不替你递增**。runner 会改版本文件、打 tag、发布 Release，但它不选那个数字。版本号是一个声明，说这次改了什么、谁该关心。这是产品决策，靠计数器读一个数出来就是在假装它不是。发布范围从同名 Milestone 派生；没有同名 Milestone，发版会停在范围派生这一步，并告诉你为什么。
 

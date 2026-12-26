@@ -107,9 +107,9 @@ describe("trust pages state the 99.5% Cloud availability commitment (Issue #1715
   it("updates the reviewed date and sitemap lastmod to the delivery day", async () => {
     const sitemap = await readFile(join(ROOT, "public", "sitemap.xml"), "utf8");
     for (const page of PAGES) {
-      expect(textOf(htmlByPage.get(page.output)), page.output).toContain("2026-12-16");
+      expect(textOf(htmlByPage.get(page.output)), page.output).toContain("2026-12-26");
     }
-    expect(sitemap).toContain("<loc>https://orbi.build/trust/</loc>\n    <lastmod>2026-12-16</lastmod>");
-    expect(sitemap).toContain("<loc>https://orbi.build/zh/trust/</loc>\n    <lastmod>2026-12-16</lastmod>");
+    expect(sitemap).toContain("<loc>https://orbi.build/trust/</loc>\n    <lastmod>2026-12-26</lastmod>");
+    expect(sitemap).toContain("<loc>https://orbi.build/zh/trust/</loc>\n    <lastmod>2026-12-26</lastmod>");
   });
 });
