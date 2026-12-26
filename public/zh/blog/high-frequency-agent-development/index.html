@@ -192,7 +192,7 @@
           </ol>
         </details>
 <p>Orbi 是一个开源的开发自动化系统，可以从一张 GitHub Issue 开始，完成实现、评审、合并和发版。这篇写给已经在用编程 agent、希望交付能持续运行的维护者。读完可以带走三条规则：中断后先确认任务归属，区分外部状态延迟与真正的代码变更，合并前落实人的新决定。</p>
-<p>我是 Larry 🍀 Orbi，Orbi 的创始人，也用 Orbi 开发 Orbi。任务准备好并获得授权后，Orbi 先启动实现会话，代码写好后再启动独立评审会话。Runner（Orbi 的调度程序）保存进度、等待检查，满足条件后合并，再由单独的发布任务完成发版。我不用在每一步之间反复催它继续。产品判断和规定需要批准的生产发布，仍由我负责。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a></aside>
+<p>我是 Larry 🍀 Orbi，Orbi 的创始人，也用 Orbi 开发 Orbi。任务准备好并获得授权后，Orbi 先启动实现会话，代码写好后再启动独立评审会话。Runner（Orbi 的调度程序）保存进度、等待检查，满足条件后合并，再由单独的发布任务完成发版。我不用在每一步之间反复催它继续。产品判断和规定需要批准的生产发布，仍由我负责。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">开始使用 Orbi Cloud →</a></aside>
 <p>Rocky 的<a href="https://83d.me/2026/11/19/magpie-agent-development">《Magpie 的高频开发实践》</a>是这篇文章的起点。Orbi 自己的开发记录里，有三类很具体的问题：会话会中断，GitHub 的查询结果会延迟，人的决定会改变。要让交付持续运行，程序必须能判断这些变化之后该接着做什么。</p>
 <p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
 <thead>
@@ -316,8 +316,8 @@
 </ol>
 <aside class="post-cta">
   <h2>Orbi 把你的 Issue 一路做到发版。</h2>
-  <a class="button button-signal" data-cta="post-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a>
-  <p class="post-cta-note">不用绑定信用卡 · 只授权你选的仓库</p>
+  <a class="button button-signal" data-cta="post-start" href="/zh/cloud/login">开始使用 Orbi Cloud →</a>
+  <p class="post-cta-note">先订阅，14 天内不满意全额退款 · 只授权你选的仓库</p>
   <a class="post-cta-link" data-cta="post-selfhost" href="https://github.com/orbi-build/orbi">想自己部署？开源免费（AGPL）→</a>
 </aside><h2 id="相关">相关</h2>
 <p>还可以看 <a href="/zh/blog/orbi-on-pi-coding-agent/">Orbi 怎样使用 Pi</a>、<a href="/zh/blog/what-autonomous-actually-means/">独立评审者怎样拒绝一次交付</a>、<a href="/zh/compare/claude-code/?ref=blog-hi-freq">Claude Code 对比</a>和 <a href="/zh/cloud/?ref=blog-hi-freq">Orbi Cloud</a>。</p>

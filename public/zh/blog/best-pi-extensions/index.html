@@ -17,7 +17,7 @@
   <meta property="og:image" content="https://orbi.build/img/blog-best-pi-extensions-card.png">
   <meta property="og:image:alt" content="Pi 扩展推荐：20 个扩展的无人值守实测">
   <meta property="article:published_time" content="2026-11-05">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Pi 扩展推荐：20 个扩展的无人值守实测","datePublished":"2026-11-05","dateModified":"2026-12-09","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/zh/blog/best-pi-extensions/","image":"https://orbi.build/img/blog-best-pi-extensions-card.png","inLanguage":"zh-CN","description":"20 个 Pi 扩展的无人值守实测：MCP、联网搜索、子代理各用哪个，哪些会改配置。","url":"https://orbi.build/zh/blog/best-pi-extensions/"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Pi 扩展推荐：20 个扩展的无人值守实测","datePublished":"2026-11-05","dateModified":"2026-12-26","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/zh/blog/best-pi-extensions/","image":"https://orbi.build/img/blog-best-pi-extensions-card.png","inLanguage":"zh-CN","description":"20 个 Pi 扩展的无人值守实测：MCP、联网搜索、子代理各用哪个，哪些会改配置。","url":"https://orbi.build/zh/blog/best-pi-extensions/"}</script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#06151b">
 
@@ -158,7 +158,7 @@
         <section class="post-hero" aria-labelledby="post-title">
           <p class="eyebrow">博客</p>
           <h1 id="post-title">Pi 扩展推荐：20 个扩展的无人值守实测</h1>
-          <p class="post-byline"><a href="/zh/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-11-05">2026-11-05</time> · <time class="post-updated" datetime="2026-12-09">更新于 2026-12-09</time></p>
+          <p class="post-byline"><a href="/zh/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-11-05">2026-11-05</time> · <time class="post-updated" datetime="2026-12-26">更新于 2026-12-26</time></p>
           <p class="post-series">系列：<a href="/zh/guides/pi-coding-agent/">Orbi 怎么搭在 Pi coding agent 上</a></p>
           <p class="hero-lede">20 个 Pi 扩展的无人值守实测：MCP、联网搜索、子代理各用哪个，哪些会改配置。</p>
         </section>
@@ -240,7 +240,7 @@
 <li>任务清单：<code class="post-code--single">@juicesharp/rpiv-todo</code>。</li>
 <li>命令拦截：<code class="post-code--single">cc-safety-net</code>；<code class="post-code--single">@gotgenes/pi-permission-system</code> 要先写明确的权限配置。</li>
 </ul>
-<p>下文说明这些选择的依据，你也可以用后面的脚本自行测试扩展。Orbi 是我做的交付 agent：你用一句话说要改什么，Orbi 读代码起草 GitHub Issue，在自己的工作副本里用 Pi 实现并跑测试，另一个会话评审，不达标就打回去修，CI 在包含最新基线的提交上通过才合并。它的运行器是 Pi，加载的是你在 <code class="post-code--single">orbi.toml</code> 里钉住版本的扩展，而不是 npm 当时给出的最新版。如果想把整个任务直接交出去，<a href="/cloud/?ref=blog-pi-ext">试用 Orbi Cloud：14 天，不用绑卡</a>。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a></aside>
+<p>下文说明这些选择的依据，你也可以用后面的脚本自行测试扩展。Orbi 是我做的交付 agent：你用一句话说要改什么，Orbi 读代码起草 GitHub Issue，在自己的工作副本里用 Pi 实现并跑测试，另一个会话评审，不达标就打回去修，CI 在包含最新基线的提交上通过才合并。它的运行器是 Pi，加载的是你在 <code class="post-code--single">orbi.toml</code> 里钉住版本的扩展，而不是 npm 当时给出的最新版。如果想把整个任务直接交出去，<a href="/cloud/?ref=blog-pi-ext">开始使用 Orbi Cloud：先订阅，14 天内全额退款</a>。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">开始使用 Orbi Cloud →</a></aside>
 <h2 id="无人值守时-我会留下哪些-pi-扩展">无人值守时，我会留下哪些 Pi 扩展？</h2>
 <h3 id="pi-插件该装哪个">Pi 插件该装哪个？</h3>
 <p>取决于你要它做什么。无人值守场景下我实测过的选择：联网搜索用 <code class="post-code--single">pi-web-access</code>（不用搜索 key 就能用），子代理用 <code class="post-code--single">@tintinweb/pi-subagents</code> 或 <code class="post-code--single">pi-subagents</code>；MCP 可能根本不用装插件。Pi 从 0.99.0 起自带 MCP 支持，用 <code class="post-code--spaced">pi mcp add</code> 配置就行。下面完整的表格按实际表现列出了全部 20 个。</p>
@@ -501,7 +501,7 @@ pi mcp list
 </code></pre></div>
 <p><code class="post-code--single">command</code> 里是测试机上的安装路径，照做时换成你自己装的位置。</p>
 <p>启动时不带 <code class="post-code--single">-ne</code>，Pi 的内置 MCP 就连接了这台服务器：模型拿到了 <code class="post-code--single">codemode</code> 工具，Pi 也写出了 <code class="post-code--single">mcp.log</code>。我把同一份 <code class="post-code--single">mcp.json</code> 复制到适配器用过的 agent 目录，再次启动 Pi，仍然不带 <code class="post-code--single">-ne</code>，也不加载适配器。<code class="post-code--single">codemode</code> 和 <code class="post-code--single">mcp.log</code> 都没有出现，因为该目录的 <code class="post-code--single">settings.json</code> 中仍有 <code class="post-code--single">-builtin:mcp</code>，内置 MCP 依然被禁用。省略 <code class="post-code--single">-ne</code> 不能恢复它。我把这份 <code class="post-code--single">settings.json</code> 里的 <code class="post-code--single">extensions</code> 列表清空后再跑，<code class="post-code--single">codemode</code> 和 <code class="post-code--single">mcp.log</code> 都回来了。这几次连接 MCP 服务器的运行只用于验证配置副作用，表格里的 MCP 调用测试没有连接任何服务器。</p>
-<p>在服务里运行时，可以为每次会话准备独立、可写的 agent 目录，或者每次运行都重写 <code class="post-code--single">settings.json</code>。配置了模型 provider 文件时，Orbi 每次运行都在工作副本里生成独立的 agent 目录和一份本次运行专用的 <code class="post-code--single">settings.json</code>，不会改动用户全局的 <code class="post-code--single">~/.pi/agent/settings.json</code>。在你自己的仓库上试：<a href="/cloud/?ref=blog-pi-ext">Orbi Cloud：14 天，不用绑卡</a>。</p>
+<p>在服务里运行时，可以为每次会话准备独立、可写的 agent 目录，或者每次运行都重写 <code class="post-code--single">settings.json</code>。配置了模型 provider 文件时，Orbi 每次运行都在工作副本里生成独立的 agent 目录和一份本次运行专用的 <code class="post-code--single">settings.json</code>，不会改动用户全局的 <code class="post-code--single">~/.pi/agent/settings.json</code>。在你自己的仓库上试：<a href="/cloud/?ref=blog-pi-ext">Orbi Cloud：先订阅，14 天内全额退款</a>。</p>
 <h3 id="包名拼错-pi-也可能以-0-退出">包名拼错，Pi 也可能以 0 退出</h3>
 <p>Pi 1.5.0 会打印 <code class="post-code--spaced">Warning: Extension package &quot;...&quot;: failed to install (...)</code>，然后继续运行，退出码为 0。我用 Pi 1.2.0（<code class="post-code--single">/usr/bin/pi</code>）跑了同一条命令，退出码是 1。<a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/CHANGELOG.md">Pi 更新日志</a>的 1.5.0 一节记录了这项变化，对应 <a href="https://github.com/earendil-works/pi/pull/11304">PR #11304</a>。</p>
 <p>无人值守时，拼错包名可能让运行缺少预期扩展，却不报失败，所以下方脚本会检查这条警告。如果扩展在加载时抛异常，Pi 1.5.0 仍以 1 退出。</p>
@@ -574,7 +574,7 @@ source = &quot;npm:@juicesharp/rpiv-todo@2.15.0&quot;
 [[pi_extensions]]
 source = &quot;npm:cc-safety-net@2.7.3&quot;
 </code></pre></div>
-<p>Orbi 的 <code class="post-code--single">src/orbi/config.py</code> 校验器（提交 <code class="post-code--single">f5de8082</code>）接受了这些来源。它拒绝了 <code class="post-code--single">npm:pi-web-access</code>、<code class="post-code--single">npm:pi-web-access@latest</code> 和 <code class="post-code--single">npm:@tintinweb/pi-subagents</code>，报错为 &quot;npm source must pin a version&quot;。钉住版本后，每次加载的都是同一个扩展版本，不会因为 registry 之后发布新版而变。<a href="/cloud/?ref=blog-pi-ext">在你自己的仓库上试用 Orbi Cloud：14 天，不用绑卡</a>。</p>
+<p>Orbi 的 <code class="post-code--single">src/orbi/config.py</code> 校验器（提交 <code class="post-code--single">f5de8082</code>）接受了这些来源。它拒绝了 <code class="post-code--single">npm:pi-web-access</code>、<code class="post-code--single">npm:pi-web-access@latest</code> 和 <code class="post-code--single">npm:@tintinweb/pi-subagents</code>，报错为 &quot;npm source must pin a version&quot;。钉住版本后，每次加载的都是同一个扩展版本，不会因为 registry 之后发布新版而变。<a href="/cloud/?ref=blog-pi-ext">在你自己的仓库上开始使用 Orbi Cloud：先订阅，14 天内全额退款</a>。</p>
 <p>Pi 1.5.0 <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/CHANGELOG.md">更新日志</a>的 1.5.0 一节提到，<code class="post-code--spaced">-e npm:</code> 指定的包如果没有固定版本，npm 包仓库里出现更新的匹配版本时会重新安装。<a href="/zh/blog/pi-extensions-in-production/#orbi-%E7%94%A8-no-extensions-%E5%8A%A0%E7%99%BD%E5%90%8D%E5%8D%95%E5%8A%A0%E8%BD%BD-pi-%E6%89%A9%E5%B1%95">生产环境那篇的加载一节</a>解释了 Orbi 怎样把配置中的扩展传给 Pi。</p>
 <p>在你自己的仓库上跑起来：</p>
 <ol>
@@ -583,7 +583,7 @@ source = &quot;npm:cc-safety-net@2.7.3&quot;
 <li>Orbi 在自己的工作副本里用 Pi 实现、跑测试，另一个会话评审，不达标就打回去修。</li>
 <li>CI 在包含最新基线的提交上通过后合并。想自己批准合并，就在分支保护里要求一个通过的评审，Orbi 会停下来等。</li>
 </ol>
-<p><a href="/cloud/?ref=blog-pi-ext">试用 Orbi Cloud：14 天，不用绑卡</a></p>
+<p><a href="/cloud/?ref=blog-pi-ext">开始使用 Orbi Cloud：先订阅，14 天内全额退款</a></p>
 <h2 id="留下一个扩展之前-自己跑一次">留下一个扩展之前，自己跑一次</h2>
 <p>把下面代码原样保存为 <code class="post-code--single">try-pi-extension.sh</code>，再执行 <code class="post-code--spaced">chmod +x try-pi-extension.sh</code>。PATH 中需要有 Pi、Node、npm、jq、setsid 和 timeout，运行前还要导出模型服务商的 key。脚本默认读取 <code class="post-code--single">DEEPSEEK_API_KEY</code>，provider 为 <code class="post-code--single">deepseek</code>，模型为 <code class="post-code--single">deepseek-flash</code>。可以用 <code class="post-code--single">KEYVAR</code> 选择其他 key 变量，通过可选参数传入 provider 和模型。请保存成脚本运行，不要直接粘贴到交互式 shell 里。</p>
 <div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="已复制">复制</button><pre><code class="language-bash" data-copy-source>#!/usr/bin/env bash
@@ -683,8 +683,8 @@ FAILED (exit 124: 124 timeout, 3 extension skipped, 4 model request failed); las
 <p>加载检查通过后，还要实际调用一次工具。提问扩展就能通过这个脚本，模型拿到的却只有对照组那四个工具。</p>
 <aside class="post-cta">
   <h2>Orbi 把你的 Issue 一路做到发版。</h2>
-  <a class="button button-signal" data-cta="post-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a>
-  <p class="post-cta-note">不用绑定信用卡 · 只授权你选的仓库</p>
+  <a class="button button-signal" data-cta="post-start" href="/zh/cloud/login">开始使用 Orbi Cloud →</a>
+  <p class="post-cta-note">先订阅，14 天内不满意全额退款 · 只授权你选的仓库</p>
   <a class="post-cta-link" data-cta="post-selfhost" href="https://github.com/orbi-build/orbi">想自己部署？开源免费（AGPL）→</a>
 </aside><h2 id="相关">相关</h2>
 <p><a href="/zh/guides/pi-coding-agent/">Pi 专题页</a>收录了整个系列。<a href="/zh/blog/pi-extensions-in-production/">Pi 扩展在生产环境里怎么用</a>讲隔离和自写扩展；<a href="/zh/blog/orbi-on-pi-coding-agent/">Orbi 跑 Pi</a>跟着 runner 看运行过程和事故记录。还没选定用哪个，可以先看 <a href="/zh/blog/pi-vs-oh-my-pi/">Pi 和 Oh My Pi 的区别</a>、<a href="/zh/blog/pi-coding-agent-vs-codex/">Pi 对比 Codex</a> 和 <a href="/zh/blog/pi-coding-agent-vs-claude-code/">Pi 对比 Claude Code</a>。也可以浏览 <a href="https://pi.dev/packages">Pi 扩展目录</a>，查看 <a href="/zh/compare/claude-code/?ref=blog-pi-ext">Orbi 与 Claude Code 对比</a>或 <a href="/zh/cloud/?ref=blog-pi-ext">Orbi Cloud</a>。Orbi 源码在 <a href="https://github.com/orbi-build/orbi">orbi-build/orbi</a>。</p>

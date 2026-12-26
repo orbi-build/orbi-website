@@ -1,8 +1,8 @@
 ---
 title: Write a request: Orbi Cloud drafts your GitHub Issue
 date: 2026-10-09
-updated: 2026-11-20
-summary: Write a request in Orbi Cloud: describe a change, review a GitHub Issue draft, answer open questions, and hand it off. See merge controls and trial costs.
+updated: 2026-12-26
+summary: Write a request in Orbi Cloud: describe a change, review a GitHub Issue draft, answer open questions, and hand it off. See merge controls and pricing.
 lang: en
 author: Larry 🍀 Orbi
 image: /img/blog-write-request-card.png
@@ -149,7 +149,7 @@ Update, 20 November 2026: since Orbi Cloud v0.8.61, a stuck task's card shows th
 
 ## What it costs
 
-Your \_\_FREE\_TRIAL\_\_ starts when you sign up, with no credit card required. The Cloud docs' [Limits and quotas](https://cloud-docs.orbi.build/limits-and-quotas) page covers what the trial includes and what happens when it ends.
+A new account starts with a subscription, and the first payment on a first subscription gets a full refund within 14 days ([terms](/terms/#refund)). The Cloud docs' [Limits and quotas](https://cloud-docs.orbi.build/limits-and-quotas) page covers what a plan includes and what happens when its allowance runs out.
 
 Paying monthly, Solo is US$\_\_SOLO\_MONTHLY\_USD\_\_ (\_\_SOLO\_INCLUDED\_TOKENS\_\_ tokens of model usage a month) and Pro is US$\_\_CLOUD\_MONTHLY\_USD\_\_ (\_\_INCLUDED\_TOKENS\_\_ tokens). Drafts count toward that monthly usage, the same as deliveries. Once the month's usage runs out, new drafts and new deliveries pause (running ones finish) until the 1st (months are counted in UTC); there is no overage charge, and accounts that bring their own model API key aren't paused this way. Details are on the [Orbi Cloud page](/cloud/?ref=blog-write-request).
 

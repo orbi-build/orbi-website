@@ -1,7 +1,7 @@
 ---
 title: Claude Code 权限全开：--dangerously-skip-permissions 实测
 date: 2026-10-13
-updated: 2026-12-10
+updated: 2026-12-26
 summary: --dangerously-skip-permissions 让 Claude Code 跳过权限确认，也就是 YOLO 模式。我实测了它怎么开、为什么开了还在问，以及它和 auto 等另外四种权限模式各放过什么。
 lang: zh
 author: Larry 🍀 Orbi
@@ -11,7 +11,7 @@ mirror: claude-code-yolo-mode
 
 `--dangerously-skip-permissions` 让 Claude Code 进入 `bypassPermissions` 模式，之后的工具调用不再先问你，直接执行。大家管它叫 YOLO 模式，想在长任务或无人值守任务里把权限弹窗关掉的人都会找到它。想用它的理由很实在：长任务里权限弹窗越积越多，问到第十次「允许这条命令吗」，你已经不看就点同意了。但这个参数的名字本身就在警告你，官方文档建议只在「隔离环境里，比如没有联网的容器、虚拟机或开发容器」里使用它。
 
-我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 整天无人值守地跑编码 agent，所以「怎么让它别一直问、又不至于把钥匙全交出去」是我必须真刀真枪回答的问题。这篇写的是我把 YOLO 模式和另外四种权限模式放在一起实测的结果，其中包括较新的 **auto 模式**，它不问你，而是用第二个模型逐个审查动作。你想开 YOLO 多半是为了不被弹窗烦，而 auto 模式已经做到了这点，多数人其实不必开 YOLO；至于我测试里那次外传注入，真正挡住它的是模型本身，不是任何一种权限模式。无人值守那部分也可以直接托管：Orbi 在独立评审和 CI 合并闸门后面替你跑，[试用 14 天，不用绑卡](https://orbi.build/cloud/?ref=blog-yolo)。
+我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 整天无人值守地跑编码 agent，所以「怎么让它别一直问、又不至于把钥匙全交出去」是我必须真刀真枪回答的问题。这篇写的是我把 YOLO 模式和另外四种权限模式放在一起实测的结果，其中包括较新的 **auto 模式**，它不问你，而是用第二个模型逐个审查动作。你想开 YOLO 多半是为了不被弹窗烦，而 auto 模式已经做到了这点，多数人其实不必开 YOLO；至于我测试里那次外传注入，真正挡住它的是模型本身，不是任何一种权限模式。无人值守那部分也可以直接托管：Orbi 在独立评审和 CI 合并闸门后面替你跑，[先订阅，14 天内全额退款](https://orbi.build/cloud/?ref=blog-yolo)。
 
 五种模式的对照表、auto 模式的几组运行和注入实验来自 Claude Code 2.1.287（2026-10-13 的 stable 版），跑任务的主模型是 `claude-sonnet-5-5`，用 `claude -p` 无头运行（auto 模式的分类器是另一个模型，默认 Sonnet 5）。这些数字都来自那几轮运行，按动作逐条记录。开启方式和排查两节是我 2026-11-23 在 Claude Code 2.1.329 上重测的：每种情况跑一次 `claude -p`，用 Haiku 模型，让它往项目外写一个文件当探针，并用 `--setting-sources project` 排除我自己的用户设置。
 

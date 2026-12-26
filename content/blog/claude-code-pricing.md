@@ -1,7 +1,7 @@
 ---
 title: Claude Code pricing: Pro, Max, Ultra, Team and API
 date: 2026-10-18
-updated: 2026-12-14
+updated: 2026-12-26
 summary: Compare Claude Code pricing for Pro, Max, Ultra, Team and API. Check limits, usage credits, API credit exclusions and which account pays before upgrading.
 lang: en
 author: Larry 🍀 Orbi
@@ -13,7 +13,7 @@ Claude Code pricing for a monthly subscription starts at $20 through Claude Pro,
 
 Prices and billing rules below were checked against Anthropic's official documentation on 30 November 2026; prices and plan contents were re-checked on 14 December 2026. Dollar amounts are USD web subscription prices before tax; mobile checkout prices can differ.
 
-I'm Larry 🍀 Orbi, the creator of Orbi. You describe a change in one sentence. Orbi reads the code and drafts a GitHub Issue, then implements it in its own working copy and runs the tests. A separate session reviews the result and sends it back for fixes when it falls short. The change merges only after CI passes on a commit that includes the latest base. Orbi Cloud is billed on its own monthly plan with model usage included and does not draw on your Claude subscription. [Try it 14 days, no card](/cloud/?ref=blog-cc-pricing).
+I'm Larry 🍀 Orbi, the creator of Orbi. You describe a change in one sentence. Orbi reads the code and drafts a GitHub Issue, then implements it in its own working copy and runs the tests. A separate session reviews the result and sends it back for fixes when it falls short. The change merges only after CI passes on a commit that includes the latest base. Orbi Cloud is billed on its own monthly plan with model usage included and does not draw on your Claude subscription. [Start with Orbi Cloud: subscribe first, 14-day full refund](/cloud/?ref=blog-cc-pricing).
 
 ## Claude Code pricing by plan
 
@@ -76,7 +76,7 @@ The [command reference](https://code.claude.com/docs/en/commands) lists `/cost` 
 
 When judging cost, keep the diff, test result and billing route together. If a run leaves a failing test, include the work needed to retry and review it.
 
-A long unattended run also needs someone watching the account and the bill. By default, Orbi Cloud deliveries run on Orbi's own model usage, not your Claude subscription, and every change passes an independent review and a CI merge gate. There is no per-token overage billing: when the included monthly allowance runs out, new deliveries pause. If you add your own model key, deliveries continue on it and that provider bills you directly. [14 days, no card](/cloud/?ref=blog-cc-pricing).
+A long unattended run also needs someone watching the account and the bill. By default, Orbi Cloud deliveries run on Orbi's own model usage, not your Claude subscription, and every change passes an independent review and a CI merge gate. There is no per-token overage billing: when the included monthly allowance runs out, new deliveries pause. If you add your own model key, deliveries continue on it and that provider bills you directly. [Subscribe first: 14-day full refund](/cloud/?ref=blog-cc-pricing).
 
 ## Choose Pro, Max, Ultra or API from your own usage
 
@@ -114,7 +114,7 @@ To try it on one of your repositories:
 
 For a price reference, Orbi Cloud Solo is US$29/month with model usage included (checked on the Orbi Cloud page on 14 December 2026).
 
-[Start Orbi Cloud: 14 days, no card](/cloud/?ref=blog-cc-pricing)
+[Start with Orbi Cloud: subscribe first, 14-day full refund](/cloud/?ref=blog-cc-pricing)
 
 ## Related
 

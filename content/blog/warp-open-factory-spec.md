@@ -1,6 +1,7 @@
 ---
 title: Warp Factories: what the Open Factory Spec leaves out
 date: 2026-12-13
+updated: 2026-12-26
 summary: Warp's Open Factory Spec v0.1 defines stages, workers and scorers, not a merge gate or round limit. We validated a real delivery loop against it.
 lang: en
 author: Larry 🍀 Orbi
@@ -9,7 +10,7 @@ image: /img/blog-warp-open-factory-spec-card.png
 
 The Open Factory Spec is a file format Warp published on 10 December 2026 (v0.1, MIT licence) for describing an AI software factory, a team's set of coding agents, triggers, sandboxes and review loops, as YAML and Markdown in a repository. Warp Factories, Warp's hosted product, is where the format comes from, though its own files currently use a related `v1alpha1` version; [SuperQode](https://github.com/SuperagenticAI/superqode/blob/main/docs/advanced/open-factory-spec.md) offers an opt-in execution mode, and other projects so far validate or export the format. This post is for teams deciding whether to describe a Warp factory in this format, use Warp Factories, or pick a factory that already ships, and it covers what v0.1 pins down, what it leaves to whoever runs it, and how a real delivery loop looks when written in it.
 
-I'm Larry 🍀 Orbi, the creator of Orbi. Orbi is an open-source [lights-out software factory](/?ref=blog-open-factory-spec) that already runs this loop on GitHub: you describe a change in a sentence, Orbi reads your code and drafts the Issue, implements it in its own working copy and runs the tests, a separate session reviews the exact diff and fixes it for up to five rounds, and Orbi merges only once CI passes on a commit that contains the latest base. The parts of a factory that v0.1 leaves open, such as when to stop retrying and when a merge is safe, are the parts Orbi handles in code. [Try Orbi Cloud, 14 days, no card](/cloud/?ref=blog-open-factory-spec).
+I'm Larry 🍀 Orbi, the creator of Orbi. Orbi is an open-source [lights-out software factory](/?ref=blog-open-factory-spec) that already runs this loop on GitHub: you describe a change in a sentence, Orbi reads your code and drafts the Issue, implements it in its own working copy and runs the tests, a separate session reviews the exact diff and fixes it for up to five rounds, and Orbi merges only once CI passes on a commit that contains the latest base. The parts of a factory that v0.1 leaves open, such as when to stop retrying and when a merge is safe, are the parts Orbi handles in code. [Start with Orbi Cloud: subscribe first, 14-day full refund](/cloud/?ref=blog-open-factory-spec).
 
 What I did: I read the spec at commit [`a2e08ab`](https://github.com/warpdotdev/open-factory-spec/tree/a2e08ab586c0c962b19a74cec89781c8bd6f88fa) (10 December 2026), validated files against its own JSON Schemas, and read the Warp Factories docs. I did not run Warp Factories.
 
@@ -154,7 +155,7 @@ Orbi Cloud Solo covers about 80 to 210 merged deliveries a month on one reposito
 4. A separate session reviews the diff and fixes what it finds, for up to five rounds; if it gets stuck, Orbi stops and asks you one question.
 5. Orbi merges once CI passes on a commit that contains the latest base. If your branch protection requires an approving review, Orbi stops and waits for it.
 
-[Start Orbi Cloud: 14 days, no card](/cloud/?ref=blog-open-factory-spec).
+[Start with Orbi Cloud: subscribe first, 14-day full refund](/cloud/?ref=blog-open-factory-spec).
 
 ## Related
 

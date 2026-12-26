@@ -17,7 +17,7 @@
   <meta property="og:image" content="https://orbi.build/img/blog-devin-vs-cursor-card.png">
   <meta property="og:image:alt" content="Devin vs Cursor：它们开出的 PR 后来怎么样了">
   <meta property="article:published_time" content="2026-11-13">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Devin vs Cursor：它们开出的 PR 后来怎么样了","datePublished":"2026-11-13","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/zh/blog/devin-vs-cursor/","image":"https://orbi.build/img/blog-devin-vs-cursor-card.png","inLanguage":"zh-CN","description":"按两家官方页面对照编辑器、云端 agent 和价格，再统计它们的 GitHub App 在公开 GitHub 仓库开出的 PR。","url":"https://orbi.build/zh/blog/devin-vs-cursor/"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Devin vs Cursor：它们开出的 PR 后来怎么样了","datePublished":"2026-11-13","dateModified":"2026-12-26","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/zh/blog/devin-vs-cursor/","image":"https://orbi.build/img/blog-devin-vs-cursor-card.png","inLanguage":"zh-CN","description":"按两家官方页面对照编辑器、云端 agent 和价格，再统计它们的 GitHub App 在公开 GitHub 仓库开出的 PR。","url":"https://orbi.build/zh/blog/devin-vs-cursor/"}</script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#06151b">
 
@@ -158,7 +158,7 @@
         <section class="post-hero" aria-labelledby="post-title">
           <p class="eyebrow">博客</p>
           <h1 id="post-title">Devin vs Cursor：它们开出的 PR 后来怎么样了</h1>
-          <p class="post-byline"><a href="/zh/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-11-13">2026-11-13</time></p>
+          <p class="post-byline"><a href="/zh/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-11-13">2026-11-13</time> · <time class="post-updated" datetime="2026-12-26">更新于 2026-12-26</time></p>
 
           <p class="hero-lede">按两家官方页面对照编辑器、云端 agent 和价格，再统计它们的 GitHub App 在公开 GitHub 仓库开出的 PR。</p>
         </section>
@@ -196,7 +196,7 @@
           </ol>
         </details>
 <p>Devin vs Cursor 比的是两条都提供编辑器和云端 agent 的产品线：<a href="https://cognition.com/">Devin 是 Cognition 的产品</a>，包括可以派活的云端编程 agent，以及 <a href="https://devin.ai/blog/windsurf-is-now-devin-desktop">2026 年 6 月 2 日前叫 Windsurf 的编辑器 Devin Desktop</a>；Cursor 是 <a href="https://cursor.com/docs/agent/overview">AI 代码编辑器</a>，也有自己的<a href="https://cursor.com/docs/cloud-agent">云端 agent</a>。这篇写给正在决定为哪款产品付费的开发者和团队负责人。我按 2026 年 11 月 13 日两家的官方页面，对照编辑器、云端 agent 和价格，统计它们的 GitHub App 在 2026 年 10 月于公开仓库开出的 PR（pull request，拉取请求）后来怎么样了，并附上能在任意仓库重复统计的脚本。先说统计的结论：单看一个合并占比说明不了什么，同一个 bot 的占比，随草稿和时间窗口怎么筛，会从 19% 变到 93%。这次写文章，我没有购买任何一家的云端 agent：<a href="https://devin.ai/pricing">Devin Cloud 需要每月 $20 的 Pro</a>，<a href="https://cursor.com/help/account-and-billing/pricing">Cursor Cloud Agents 需要每月 $30 的 Premium</a>。两家都有 $0 套餐，但都不包含云端 agent。所以我没有上手实测结果，也不判断谁写的代码更好。</p>
-<p>我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 接手 GitHub Issue，完成实现、独立评审和合并，与这两款产品的云端 agent 部分存在竞争关系。读最后一节时，请把这层关系算进去。想把任务交出去、拿回一个已合并的 PR，可以<a href="/zh/cloud/?ref=blog-devin-cursor">在自己的仓库上试用 Orbi Cloud：14 天，不用绑卡</a>。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a></aside>
+<p>我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 接手 GitHub Issue，完成实现、独立评审和合并，与这两款产品的云端 agent 部分存在竞争关系。读最后一节时，请把这层关系算进去。想把任务交出去、拿回一个已合并的 PR，可以<a href="/zh/cloud/?ref=blog-devin-cursor">在自己的仓库上开始使用 Orbi Cloud：先订阅，14 天内全额退款</a>。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">开始使用 Orbi Cloud →</a></aside>
 <h2 id="devin-vs-cursor-的区别一览">Devin vs Cursor 的区别一览</h2>
 <p>Devin 和 Cursor 的区别，先看这张表。</p>
 <p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
@@ -590,11 +590,11 @@ exit=0
 <p>替团队付费前，我会从同一个基线复制出独立仓库，让它们用一周时间处理同样的十张积压任务票，再对每个仓库运行脚本。我会先检查 PR 作者；如果不是这两个 bot，就手动记下 PR 列表，再读改动、记录实际账单。</p>
 <h2 id="orbi-能接哪部分工作">Orbi 能接哪部分工作</h2>
 <p>Orbi 是我做的产品，它不评审也不合并 Devin、Cursor 开出的 PR。它从你打了 <code class="post-code--single">ai-ready</code> 标签的 GitHub Issue 开始：先实现，再由独立会话评审改动，修复发现的问题，评审通过且 CI 全绿后合并。分支保护要求人工批准时，它会停下来等你。发版由人发起。</p>
-<p>Orbi 没有编辑器，唯一的任务入口是 GitHub Issue，没有 Slack、Linear 或 Jira 入口。<a href="/zh/compare/devin/">Orbi 对比 Devin</a> 和 <a href="/zh/compare/cursor/">Orbi 对比 Cursor</a> 写了各自的交接方式。要把 Issue 推进到合并，我会考虑 Orbi；它替代不了这两款编辑器。<a href="/zh/cloud/?ref=blog-devin-cursor">Orbi Cloud</a> 在你自己的仓库上跑这条队列——14 天，不用绑卡。</p>
+<p>Orbi 没有编辑器，唯一的任务入口是 GitHub Issue，没有 Slack、Linear 或 Jira 入口。<a href="/zh/compare/devin/">Orbi 对比 Devin</a> 和 <a href="/zh/compare/cursor/">Orbi 对比 Cursor</a> 写了各自的交接方式。要把 Issue 推进到合并，我会考虑 Orbi；它替代不了这两款编辑器。<a href="/zh/cloud/?ref=blog-devin-cursor">Orbi Cloud</a> 在你自己的仓库上跑这条队列——先订阅，14 天内全额退款。</p>
 <aside class="post-cta">
   <h2>Orbi 把你的 Issue 一路做到发版。</h2>
-  <a class="button button-signal" data-cta="post-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a>
-  <p class="post-cta-note">不用绑定信用卡 · 只授权你选的仓库</p>
+  <a class="button button-signal" data-cta="post-start" href="/zh/cloud/login">开始使用 Orbi Cloud →</a>
+  <p class="post-cta-note">先订阅，14 天内不满意全额退款 · 只授权你选的仓库</p>
   <a class="post-cta-link" data-cta="post-selfhost" href="https://github.com/orbi-build/orbi">想自己部署？开源免费（AGPL）→</a>
 </aside><h2 id="相关">相关</h2>
 <ul>

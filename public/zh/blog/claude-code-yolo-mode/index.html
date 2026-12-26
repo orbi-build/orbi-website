@@ -17,7 +17,7 @@
   <meta property="og:image" content="https://orbi.build/img/blog-yolo-card.png">
   <meta property="og:image:alt" content="Claude Code 权限全开：--dangerously-skip-permissions 实测">
   <meta property="article:published_time" content="2026-10-13">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Claude Code 权限全开：--dangerously-skip-permissions 实测","datePublished":"2026-10-13","dateModified":"2026-12-10","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/zh/blog/claude-code-yolo-mode/","image":"https://orbi.build/img/blog-yolo-card.png","inLanguage":"zh-CN","description":"--dangerously-skip-permissions 让 Claude Code 跳过权限确认，也就是 YOLO 模式。我实测了它怎么开、为什么开了还在问，以及它和 auto 等另外四种权限模式各放过什么。","url":"https://orbi.build/zh/blog/claude-code-yolo-mode/"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Claude Code 权限全开：--dangerously-skip-permissions 实测","datePublished":"2026-10-13","dateModified":"2026-12-26","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/zh/blog/claude-code-yolo-mode/","image":"https://orbi.build/img/blog-yolo-card.png","inLanguage":"zh-CN","description":"--dangerously-skip-permissions 让 Claude Code 跳过权限确认，也就是 YOLO 模式。我实测了它怎么开、为什么开了还在问，以及它和 auto 等另外四种权限模式各放过什么。","url":"https://orbi.build/zh/blog/claude-code-yolo-mode/"}</script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#06151b">
 
@@ -158,7 +158,7 @@
         <section class="post-hero" aria-labelledby="post-title">
           <p class="eyebrow">博客</p>
           <h1 id="post-title">Claude Code 权限全开：--dangerously-skip-permissions 实测</h1>
-          <p class="post-byline"><a href="/zh/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-10-13">2026-10-13</time> · <time class="post-updated" datetime="2026-12-10">更新于 2026-12-10</time></p>
+          <p class="post-byline"><a href="/zh/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-10-13">2026-10-13</time> · <time class="post-updated" datetime="2026-12-26">更新于 2026-12-26</time></p>
 
           <p class="hero-lede">--dangerously-skip-permissions 让 Claude Code 跳过权限确认，也就是 YOLO 模式。我实测了它怎么开、为什么开了还在问，以及它和 auto 等另外四种权限模式各放过什么。</p>
         </section>
@@ -198,7 +198,7 @@
           </ol>
         </details>
 <p><code class="post-code--single">--dangerously-skip-permissions</code> 让 Claude Code 进入 <code class="post-code--single">bypassPermissions</code> 模式，之后的工具调用不再先问你，直接执行。大家管它叫 YOLO 模式，想在长任务或无人值守任务里把权限弹窗关掉的人都会找到它。想用它的理由很实在：长任务里权限弹窗越积越多，问到第十次「允许这条命令吗」，你已经不看就点同意了。但这个参数的名字本身就在警告你，官方文档建议只在「隔离环境里，比如没有联网的容器、虚拟机或开发容器」里使用它。</p>
-<p>我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 整天无人值守地跑编码 agent，所以「怎么让它别一直问、又不至于把钥匙全交出去」是我必须真刀真枪回答的问题。这篇写的是我把 YOLO 模式和另外四种权限模式放在一起实测的结果，其中包括较新的 <strong>auto 模式</strong>，它不问你，而是用第二个模型逐个审查动作。你想开 YOLO 多半是为了不被弹窗烦，而 auto 模式已经做到了这点，多数人其实不必开 YOLO；至于我测试里那次外传注入，真正挡住它的是模型本身，不是任何一种权限模式。无人值守那部分也可以直接托管：Orbi 在独立评审和 CI 合并闸门后面替你跑，<a href="https://orbi.build/cloud/?ref=blog-yolo">试用 14 天，不用绑卡</a>。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a></aside>
+<p>我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 整天无人值守地跑编码 agent，所以「怎么让它别一直问、又不至于把钥匙全交出去」是我必须真刀真枪回答的问题。这篇写的是我把 YOLO 模式和另外四种权限模式放在一起实测的结果，其中包括较新的 <strong>auto 模式</strong>，它不问你，而是用第二个模型逐个审查动作。你想开 YOLO 多半是为了不被弹窗烦，而 auto 模式已经做到了这点，多数人其实不必开 YOLO；至于我测试里那次外传注入，真正挡住它的是模型本身，不是任何一种权限模式。无人值守那部分也可以直接托管：Orbi 在独立评审和 CI 合并闸门后面替你跑，<a href="https://orbi.build/cloud/?ref=blog-yolo">先订阅，14 天内全额退款</a>。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">开始使用 Orbi Cloud →</a></aside>
 <p>五种模式的对照表、auto 模式的几组运行和注入实验来自 Claude Code 2.1.287（2026-10-13 的 stable 版），跑任务的主模型是 <code class="post-code--single">claude-sonnet-5-5</code>，用 <code class="post-code--spaced">claude -p</code> 无头运行（auto 模式的分类器是另一个模型，默认 Sonnet 5）。这些数字都来自那几轮运行，按动作逐条记录。开启方式和排查两节是我 2026-11-23 在 Claude Code 2.1.329 上重测的：每种情况跑一次 <code class="post-code--spaced">claude -p</code>，用 Haiku 模型，让它往项目外写一个文件当探针，并用 <code class="post-code--spaced">--setting-sources project</code> 排除我自己的用户设置。</p>
 <h2 id="dangerously-skip-permissions-在-claude-code-里做什么">--dangerously-skip-permissions 在 Claude Code 里做什么</h2>
 <p>它让会话以 <code class="post-code--single">bypassPermissions</code> 模式启动。在这个模式下，Claude Code 写文件、跑 shell 命令、发网络请求都不再问你。deny 规则、显式的 ask 规则和针对关键路径的删除仍然拦得住它，另外还有几项检查，文档列在<a href="https://code.claude.com/docs/en/permission-modes#actions-no-mode-auto-approves">任何模式都不会自动放行的动作</a>里。</p>
@@ -345,8 +345,8 @@ grep -m1 &#39;&quot;subtype&quot;:&quot;init&quot;&#39; run.jsonl \
 <p>如果这个 agent 能合并到你的主分支，关键是合并之前要经过哪些关卡。<a href="/zh/compare/claude-code/">Orbi 和 Claude Code 怎么比</a>把各自停在哪条线讲清楚了。如果你希望 Issue 直接变成经过评审、已合并的发版，而不想自己从头搭这条流水线，就<a href="https://orbi.build/cloud/?ref=blog-yolo">把仓库连到 Orbi Cloud</a>，或者自托管<a href="https://github.com/orbi-build/orbi">开源 runner</a>。</p>
 <aside class="post-cta">
   <h2>Orbi 把你的 Issue 一路做到发版。</h2>
-  <a class="button button-signal" data-cta="post-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a>
-  <p class="post-cta-note">不用绑定信用卡 · 只授权你选的仓库</p>
+  <a class="button button-signal" data-cta="post-start" href="/zh/cloud/login">开始使用 Orbi Cloud →</a>
+  <p class="post-cta-note">先订阅，14 天内不满意全额退款 · 只授权你选的仓库</p>
   <a class="post-cta-link" data-cta="post-selfhost" href="https://github.com/orbi-build/orbi">想自己部署？开源免费（AGPL）→</a>
 </aside><h2 id="相关">相关</h2>
 <p>读<a href="/zh/blog/claude-code-sandbox/">Claude Code 沙箱实测：每种配置挡住了什么</a>、<a href="/zh/compare/claude-code/">Orbi 和 Claude Code 怎么比</a>、以及 <a href="/zh/cloud/">Cloud</a>。</p>

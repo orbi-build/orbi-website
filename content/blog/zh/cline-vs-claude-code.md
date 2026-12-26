@@ -1,7 +1,7 @@
 ---
 title: Cline vs Claude Code（2026）：同一模型实测对比
 date: 2026-11-18
-updated: 2026-12-10
+updated: 2026-12-26
 summary: Cline vs Claude Code 对比：审批与撤销、模型与价格、MCP 和 IDE 支持各有什么差别，外加同一模型下的无头实测，附 token 用量、测试费用和可复现命令。
 lang: zh
 author: Larry 🍀 Orbi
@@ -11,7 +11,7 @@ mirror: cline-vs-claude-code
 
 Cline 是[采用 Apache-2.0 许可的开源编程 agent](https://github.com/cline/cline/blob/main/LICENSE)，有 [VS Code 扩展、JetBrains 插件、命令行、桌面应用等形态](https://docs.cline.bot/getting-started/installing-cline)。Claude Code 是 [Anthropic 的终端编程 agent](https://code.claude.com/docs/en/headless)，也有 [VS Code 和 JetBrains 插件、桌面应用与网页版](https://code.claude.com/docs/en/overview)。正在两者之间选的话，这篇 Cline vs Claude Code 对比会讲清它们在审批与撤销、模型与价格、MCP 与扩展、IDE 支持上的差别，最后是我让两者接同一个 DeepSeek 模型做的无头实测（不开交互界面，直接在脚本里跑），命令可以照着复现。
 
-我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 接收一句话描述的改动，读你的仓库、起草 GitHub Issue，在自己的工作副本里实现并跑测试；另一个没参与写这段代码的会话评审这份工作，不达标就打回去修；评审过的代码要等 CI 在包含最新基线的提交上通过，才由 Orbi 合并。用 Cline 或 Claude Code，评审和合并还是你的事：跑完以后，改了什么、测试过没过要你去核对，PR 也得有人评审和合并。Orbi 把这部分替你做掉。Orbi 自己用的 agent 是 [Pi](/zh/guides/pi-coding-agent/)，也是开源的编程 agent。[试用 14 天，不用绑卡](https://orbi.build/zh/cloud/?ref=blog-cline-vs-cc)，第一步是用 GitHub 登录、选一个仓库。
+我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 接收一句话描述的改动，读你的仓库、起草 GitHub Issue，在自己的工作副本里实现并跑测试；另一个没参与写这段代码的会话评审这份工作，不达标就打回去修；评审过的代码要等 CI 在包含最新基线的提交上通过，才由 Orbi 合并。用 Cline 或 Claude Code，评审和合并还是你的事：跑完以后，改了什么、测试过没过要你去核对，PR 也得有人评审和合并。Orbi 把这部分替你做掉。Orbi 自己用的 agent 是 [Pi](/zh/guides/pi-coding-agent/)，也是开源的编程 agent。[先订阅，14 天内全额退款](https://orbi.build/zh/cloud/?ref=blog-cline-vs-cc)，第一步是用 GitHub 登录、选一个仓库。
 
 ## Cline vs Claude Code 一览
 
@@ -74,7 +74,7 @@ Anthropic 的 [API 标价](https://platform.claude.com/docs/en/about-claude/pric
 
 | 使用方式 | 价格与权限 |
 |---|---|
-| **[Orbi Cloud](https://orbi.build/zh/cloud/?ref=blog-cline-vs-cc)** | **Solo 标价每月 US$29，页面上的创始会员折扣期间为 US$14.50（名额有限）；模型用量包含在内，额度以价格页为准（用完后新交付暂停，不按 token 超额计费）；14 天试用，不用绑卡** |
+| **[Orbi Cloud](https://orbi.build/zh/cloud/?ref=blog-cline-vs-cc)** | **Solo 标价每月 US$29，页面上的创始会员折扣期间为 US$14.50（名额有限）；模型用量包含在内，额度以价格页为准（用完后新交付暂停，不按 token 超额计费）；先订阅，14 天内全额退款** |
 | [Cline 个人使用](https://cline.bot/pricing) | 软件免费，模型推理按用量付费，也可用自己的服务商密钥 |
 | [ClinePass](https://docs.cline.bot/getting-started/clinepass) | 可选的固定订阅，每月 $9.99；本次没测 |
 | [Cline Enterprise](https://cline.bot/pricing) | 定制报价 |
@@ -222,7 +222,7 @@ git status --short && npm test && git diff --name-only
 | Cline，`--auto-approve false` | E5 | 工具被拦，测试没修好，运行中止 | 0 |
 | Cline，`--plan` | E8 | 没有文件改动 | 0 |
 
-Claude Code 的默认运行分别记录了 9 次和 16 次权限拒绝，尝试过的 Edit、Write 和 Bash 调用全部被拒绝。它在回答里写出了正确修复，但文件没有变化，JSON 仍报告 `is_error: false`。退出码和 `is_error` 都看不出修复根本没落地，JSON 里最直接的信号是那串权限拒绝记录，无人值守的任务只能自己检查文件。Orbi 把这个检查做进了交付流程：一个没参与写这段代码的评审会话检查 diff 和测试，PR 要等 CI 在包含最新基线的提交上通过才合并。[试用 14 天，不用绑卡](https://orbi.build/zh/cloud/?ref=blog-cline-vs-cc)。
+Claude Code 的默认运行分别记录了 9 次和 16 次权限拒绝，尝试过的 Edit、Write 和 Bash 调用全部被拒绝。它在回答里写出了正确修复，但文件没有变化，JSON 仍报告 `is_error: false`。退出码和 `is_error` 都看不出修复根本没落地，JSON 里最直接的信号是那串权限拒绝记录，无人值守的任务只能自己检查文件。Orbi 把这个检查做进了交付流程：一个没参与写这段代码的评审会话检查 diff 和测试，PR 要等 CI 在包含最新基线的提交上通过才合并。[先订阅，14 天内全额退款](https://orbi.build/zh/cloud/?ref=blog-cline-vs-cc)。
 
 关掉自动批准后，Cline 提示要在 TTY 会话，也就是交互式终端里批准工具调用。它随后发出了提问，但当时没有人能回答。下面是 Claude Code 和 Cline 未完成修复时各自的结果字段：
 
@@ -326,9 +326,9 @@ codex exec -s workspace-write "The tests fail. Fix the bug in src/slug.js so tha
 cline skill add orbi-build/orbi --skill write-ai-ready-issue -y
 ```
 
-它把 `write-ai-ready-issue` 复制到 `./.agents/skills/write-ai-ready-issue`，这是 skills CLI 给 Cline 用的目录。装好后，你可以让 Cline 用它把任务写成 Issue。按插件说明，这份 skill 也能在 Codex、Copilot 和 Cursor 里加载。[Orbi 对比 Claude Code](/zh/compare/claude-code/)介绍了交接方式。Orbi Cloud Solo 标价每月 US$29，模型用量包含在内（创始会员折扣 US$14.50，名额有限），试用 14 天，不用绑卡。
+它把 `write-ai-ready-issue` 复制到 `./.agents/skills/write-ai-ready-issue`，这是 skills CLI 给 Cline 用的目录。装好后，你可以让 Cline 用它把任务写成 Issue。按插件说明，这份 skill 也能在 Codex、Copilot 和 Cursor 里加载。[Orbi 对比 Claude Code](/zh/compare/claude-code/)介绍了交接方式。Orbi Cloud Solo 标价每月 US$29，模型用量包含在内（创始会员折扣 US$14.50，名额有限），先订阅，14 天内全额退款。
 
-[试用 14 天，不用绑卡](https://orbi.build/zh/cloud/?ref=blog-cline-vs-cc)。
+[先订阅，14 天内全额退款](https://orbi.build/zh/cloud/?ref=blog-cline-vs-cc)。
 
 ## 常见问题
 

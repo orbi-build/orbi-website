@@ -17,7 +17,7 @@
   <meta property="og:image" content="https://orbi.build/img/blog-review-miss-postmortem.png">
   <meta property="og:image:alt" content="Orbi 事故复盘：AI 代码评审放行了坏修复">
   <meta property="article:published_time" content="2026-12-23">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Orbi 事故复盘：AI 代码评审放行了坏修复","datePublished":"2026-12-23","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/zh/blog/ai-code-review-missed-bug/","image":"https://orbi.build/img/blog-review-miss-postmortem.png","inLanguage":"zh-CN","description":"2026 年 9 月 28 日，Orbi 向三个开源项目交付修复，三个都通过了各自测试套件和 Orbi 的 AI 代码评审。送上游之前的人工核对抓到两个回归：一个在脱敏器里，会把以字面 \\n 结尾的密码尾巴明文留在日志里。这篇写事故本身：影响了什么、评审为什么放过、怎么被发现、后来改了什么。","url":"https://orbi.build/zh/blog/ai-code-review-missed-bug/"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Orbi 事故复盘：AI 代码评审放行了坏修复","datePublished":"2026-12-23","dateModified":"2026-12-26","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/zh/blog/ai-code-review-missed-bug/","image":"https://orbi.build/img/blog-review-miss-postmortem.png","inLanguage":"zh-CN","description":"2026 年 9 月 28 日，Orbi 向三个开源项目交付修复，三个都通过了各自测试套件和 Orbi 的 AI 代码评审。送上游之前的人工核对抓到两个回归：一个在脱敏器里，会把以字面 \\n 结尾的密码尾巴明文留在日志里。这篇写事故本身：影响了什么、评审为什么放过、怎么被发现、后来改了什么。","url":"https://orbi.build/zh/blog/ai-code-review-missed-bug/"}</script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#06151b">
 
@@ -158,7 +158,7 @@
         <section class="post-hero" aria-labelledby="post-title">
           <p class="eyebrow">博客</p>
           <h1 id="post-title">Orbi 事故复盘：AI 代码评审放行了坏修复</h1>
-          <p class="post-byline"><a href="/zh/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-12-23">2026-12-23</time></p>
+          <p class="post-byline"><a href="/zh/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-12-23">2026-12-23</time> · <time class="post-updated" datetime="2026-12-26">更新于 2026-12-26</time></p>
           <p class="post-series">系列：<a href="/zh/guides/pi-coding-agent/">Orbi 怎么搭在 Pi coding agent 上</a></p>
           <p class="hero-lede">2026 年 9 月 28 日，Orbi 向三个开源项目交付修复，三个都通过了各自测试套件和 Orbi 的 AI 代码评审。送上游之前的人工核对抓到两个回归：一个在脱敏器里，会把以字面 \n 结尾的密码尾巴明文留在日志里。这篇写事故本身：影响了什么、评审为什么放过、怎么被发现、后来改了什么。</p>
         </section>
@@ -194,7 +194,7 @@
           </ol>
         </details>
 <p>2026 年 9 月 28 日，Orbi 向三个开源项目交付了三个 bug 修复：pyinfra 的表格对齐修复、chainloop 的脱敏器修复、fedify 的 mock API 修复。三个都通过了各自项目的完整测试套件和 Orbi 自己的 AI 代码评审——三个交付 issue 上挂着的评审结论一字不差，都是 <code class="post-code--spaced">review: pass, no findings</code>（通过，无发现）——并且都在当天下午合并了。送上游之前我们人工核对了一遍，三个里有两个引入了回归：脱敏器那个修复会把以字面 <code class="post-code--single">\n</code> 结尾的密码尾巴明文留在日志里；表格对齐那个修复让 emoji 肤色修饰符和分解式 CJK 字比改之前更糟。两个坏修复都没有进入上游发布：pyinfra 那个是手工重做之后才送出去的，chainloop 那个被压了下来，chainloop 和 fedify 的维护者都在几天内自己合并了修复。</p>
-<p>我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 把要人盯终端、要人核对结果的那一段接过去：读你的仓库，把改动起草成 GitHub Issue，在自己的工作副本里实现、跑测试，交给没写过这段代码的另一个会话评审，CI 在包含最新基线的提交上通过才合并。这个事故就发生在这条交付线上，这篇写的是事故本身：影响了什么、AI 代码评审为什么放过、怎么被发现、后来改了什么。<a href="/zh/blog/searching-for-orbis-harness/">上篇</a>和<a href="/zh/blog/is-the-regression-guard-worth-its-tokens/">下篇</a>讲之后怎么把 harness 一条规则一条规则地改回来。想在自己仓库上跑这条交付线，可以<a href="/zh/cloud/?ref=blog-code-review-miss">试用 Orbi Cloud：14 天，不用绑卡</a>。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a></aside>
+<p>我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 把要人盯终端、要人核对结果的那一段接过去：读你的仓库，把改动起草成 GitHub Issue，在自己的工作副本里实现、跑测试，交给没写过这段代码的另一个会话评审，CI 在包含最新基线的提交上通过才合并。这个事故就发生在这条交付线上，这篇写的是事故本身：影响了什么、AI 代码评审为什么放过、怎么被发现、后来改了什么。<a href="/zh/blog/searching-for-orbis-harness/">上篇</a>和<a href="/zh/blog/is-the-regression-guard-worth-its-tokens/">下篇</a>讲之后怎么把 harness 一条规则一条规则地改回来。想在自己仓库上跑这条交付线，可以<a href="/zh/cloud/?ref=blog-code-review-miss">开始使用 Orbi Cloud：先订阅，14 天内全额退款</a>。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">开始使用 Orbi Cloud →</a></aside>
 <h2 id="三次交付-和错在哪">三次交付，和错在哪</h2>
 <p>三次运行都始于 9 月 28 日（UTC），对象是 Orbi 自己 fork 里镜像出来的上游 issue——<a href="https://github.com/orbi-build/pyinfra/pull/3">pyinfra#3</a>、<a href="https://github.com/orbi-build/chainloop/pull/3">chainloop#3</a>、<a href="https://github.com/orbi-build/fedify/pull/3">fedify#3</a>——三个都是一轮评审、零发现、直接合并。</p>
 <p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
@@ -249,7 +249,7 @@ output: pa[REDACTED][REDACTED]word: [REDACTED]
 <h2 id="为什么没早点发现">为什么没早点发现</h2>
 <p>发现难，是个结构性原因，后来 benchmark 量了出来：全部 183 次运行里，38 次没过隐藏评分器的，全都通过了 Orbi 自己的评审（<a href="/zh/blog/is-the-regression-guard-worth-its-tokens/">下篇</a>）。评审从不探没试过的输入时，「评审通过」和「真的没坏」就接近两件独立的事。</p>
 <p>显而易见的改法——让评审更用心——也不行。有一种 benchmark 设计，把完整的回归排查只放进评审的 prompt。三次只过了一次：评审对 chainloop 修复照旧零发现放行，对 pyinfra 修复自己改了一个 finding 之后放行。两个都交出了和原来一模一样的回归。从不生成输入的评审，找不到没有输入能碰到的问题。</p>
-<p>所以那天最后是人在东西离开我们控制之前手工核出来的。这一步没法规模化：它活不过一条交付队列，每条无人值守的交付线迟早都得用它替代物来换掉它。如果你的交付线也有「评审通过」和「真的没坏」之间这么一道缝，回归就是从这道缝里出去的。Orbi Cloud 把评审和合并做成两道独立的闸门——<a href="/zh/cloud/?ref=blog-code-review-miss">14 天，不用绑卡</a>。</p>
+<p>所以那天最后是人在东西离开我们控制之前手工核出来的。这一步没法规模化：它活不过一条交付队列，每条无人值守的交付线迟早都得用它替代物来换掉它。如果你的交付线也有「评审通过」和「真的没坏」之间这么一道缝，回归就是从这道缝里出去的。Orbi Cloud 把评审和合并做成两道独立的闸门——<a href="/zh/cloud/?ref=blog-code-review-miss">先订阅，14 天内全额退款</a>。</p>
 <h2 id="我们改了什么">我们改了什么</h2>
 <p>遏制是当天的事，harness 的改动两天内就落了地——<a href="/zh/blog/searching-for-orbis-harness/">上篇</a>和<a href="/zh/blog/is-the-regression-guard-worth-its-tokens/">下篇</a>分别发布于 9 月 29 日和 30 日。下面是事故本身的独立记录，改动按落地时间分组。</p>
 <p><strong>48 小时内完成：</strong></p>
@@ -286,11 +286,11 @@ output: pa[REDACTED][REDACTED]word: [REDACTED]
 </ul>
 <h2 id="orbi-的位置">Orbi 的位置</h2>
 <p>用一句话说清需求：Orbi 读你的仓库，把改动起草成 Issue，在自己的工作副本里实现、跑测试，由没写过这段代码的另一个会话评审、不达标打回去修，CI 在包含最新基线的提交上通过才合并。想在合并路径里留一个人，分支保护可以要求人工批准。</p>
-<p>想在自己的仓库上试，<a href="/zh/cloud/?ref=blog-code-review-miss">从 Orbi Cloud 开始：14 天，不用绑卡</a>。</p>
+<p>想在自己的仓库上试，<a href="/zh/cloud/?ref=blog-code-review-miss">从 Orbi Cloud 开始：先订阅，14 天内全额退款</a>。</p>
 <aside class="post-cta">
   <h2>Orbi 把你的 Issue 一路做到发版。</h2>
-  <a class="button button-signal" data-cta="post-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a>
-  <p class="post-cta-note">不用绑定信用卡 · 只授权你选的仓库</p>
+  <a class="button button-signal" data-cta="post-start" href="/zh/cloud/login">开始使用 Orbi Cloud →</a>
+  <p class="post-cta-note">先订阅，14 天内不满意全额退款 · 只授权你选的仓库</p>
   <a class="post-cta-link" data-cta="post-selfhost" href="https://github.com/orbi-build/orbi">想自己部署？开源免费（AGPL）→</a>
 </aside><h2 id="相关">相关</h2>
 <ul>

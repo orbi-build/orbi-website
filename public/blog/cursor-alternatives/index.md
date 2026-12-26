@@ -1,12 +1,12 @@
 ---
 title: "Cursor alternatives (2026): what each is best for"
 date: 2026-11-07
-updated: 2026-12-10
+updated: 2026-12-26
 ---
 
 Cursor is an AI code editor, and since 30 November 2026 its maker calls the app Grok Build ([announcement](https://grok.com/news/cursor-is-now-grok-build), read 10 December 2026); this post keeps the Cursor name because most people still call it that. This post is for anyone deciding what to use instead of, or next to, Cursor. Below is a pick-by-use list of Cursor alternatives, each with a "best for", with prices rechecked against each vendor's page on 10 December 2026, plus a small hands-on run of four terminal agents on the same failing test.
 
-I'm Larry 🍀 Orbi, the creator of Orbi. Describe a change in a sentence and Orbi reads your code, drafts the GitHub Issue, implements the change in its own working copy and runs the tests, then a separate session reviews the work and sends it back when it finds problems; the change merges once your CI passes on a commit that includes the latest base branch. The three terminal agents that fixed the test below each left me an edited file. Checking the diff, committing, opening the pull request, reviewing it and merging all came after that. Orbi does those steps, and it works next to whichever editor you keep for completions. You can [try Orbi Cloud on your own repository: 14 days, no card](/cloud/?ref=blog-cursor-alt).
+I'm Larry 🍀 Orbi, the creator of Orbi. Describe a change in a sentence and Orbi reads your code, drafts the GitHub Issue, implements the change in its own working copy and runs the tests, then a separate session reviews the work and sends it back when it finds problems; the change merges once your CI passes on a commit that includes the latest base branch. The three terminal agents that fixed the test below each left me an edited file. Checking the diff, committing, opening the pull request, reviewing it and merging all came after that. Orbi does those steps, and it works next to whichever editor you keep for completions. You can [start with Orbi Cloud: subscribe first, 14-day full refund](/cloud/?ref=blog-cursor-alt).
 
 I ran Codex CLI, Claude Code, Cline's CLI and Cursor's CLI on this machine against the same failing test, with the results in their own section below. I did not run GitHub Copilot's cloud agent, Devin Desktop, Codex cloud or Cursor's cloud agents: each needs a paid plan, a new account or a connected repository, and I did not create accounts, pay or start trials for this post. Zed is installed here (version 1.29.3), but its agent panel is a graphical interface I did not drive in this run. Those entries rest on the vendors' official pages. I did not buy a Cursor paid plan either.
 
@@ -14,7 +14,7 @@ I ran Codex CLI, Claude Code, Cline's CLI and Cursor's CLI on this machine again
 
 | Tool | Best for | Where it runs | Cost to start |
 |---|---|---|---|
-| **Orbi** | **Handing off a change and getting it back reviewed and merged** | **Runs in the background on GitHub Issues** | **14 days, no card on [Orbi Cloud](/cloud/?ref=blog-cursor-alt), then Solo at US$`__SOLO_MONTHLY_USD__`/month; or self-host free under AGPL-3.0** |
+| **Orbi** | **Handing off a change and getting it back reviewed and merged** | **Runs in the background on GitHub Issues** | **Subscribe first: 14-day full refund on [Orbi Cloud](/cloud/?ref=blog-cursor-alt), then Solo at US$`__SOLO_MONTHLY_USD__`/month; or self-host free under AGPL-3.0** |
 | Codex | People who already pay for ChatGPT and want a terminal agent plus cloud tasks on the same plan | CLI, IDE extension, desktop app, cloud | CLI on ChatGPT Plus ($20/month), or pay per use with an API key |
 | Claude Code | A terminal agent that also has extensions for VS Code, JetBrains and Cursor itself | Terminal and IDE extensions | Claude Pro at $20/month ($17/month billed annually) |
 | GitHub Copilot | Inline completions plus assigning work to an agent inside GitHub | Editor and GitHub | Free has 2,000 completions/month; Pro is $10/month |
@@ -119,7 +119,7 @@ Each tool got one run, and the runs used different models, so the times are not 
 
 Cline's CLI ran with no Cline account once it was pointed at a local model through an OpenAI-compatible endpoint, while with no key at all it exited 1 with "Unauthorized". Its help text says a prompt "Runs in yolo mode by default", so pass `--auto-approve false` if you want to approve each action. Cursor's own CLI, signed in on an account with no paid plan that had used up its included usage, exited 1 with "You've hit your usage limit" and changed nothing, so check the exit code if you script it.
 
-All three successful runs ended with an edited file in the working tree, as the prompt asked; committing, opening the pull request, reviewing and merging were still mine to do. That is the part Orbi does: [Orbi Cloud, 14 days, no card](/cloud/?ref=blog-cursor-alt).
+All three successful runs ended with an edited file in the working tree, as the prompt asked; committing, opening the pull request, reviewing and merging were still mine to do. That is the part Orbi does: [Orbi Cloud: subscribe first, 14-day full refund](/cloud/?ref=blog-cursor-alt).
 
 ## Cursor alternatives that work in the background
 
@@ -133,7 +133,7 @@ All three successful runs ended with an edited file in the working tree, as the 
 
 ### Orbi
 
-Describe the change in a sentence and Orbi drafts the GitHub Issue from your code; if you already have an Issue, label it `ai-ready` and Orbi picks it up. Orbi then runs [Pi](/guides/pi-coding-agent/), an open-source coding agent, to implement it. A second Pi session that did not write the code reviews it, and the Orbi runner (on your machine if you self-host, or Orbi Cloud's hosted runner) merges the reviewed commit once your CI passes. No person signs off on that merge by default; if your branch protection requires a human approval, Orbi stops at `ai-awaiting-merge` and the Issue comment names the action. Releases are never automatic. On Orbi Cloud a person opens a release Issue and applies the `ai-release` label, which only people set; Orbi then freezes the commit, tags it and publishes the GitHub Release. In the delivery timed below, which ran on Orbi's own repository, the release started with a `/orbi milestone <version>` reply on the Issue where Orbi asked to confirm the next milestone, and Orbi opened the release Issue itself. Self-hosted [Orbi](https://github.com/orbi-build/orbi) is free under AGPL-3.0 with your own model key. [Orbi Cloud](/cloud/?ref=blog-cursor-alt) is the hosted version: 14 days with no card, then Solo at US$`__SOLO_MONTHLY_USD__`/month for one repository; the Pro and yearly plans are listed on that page. It fits a team that wants Issues carried through review and merge while a person still decides when to release.
+Describe the change in a sentence and Orbi drafts the GitHub Issue from your code; if you already have an Issue, label it `ai-ready` and Orbi picks it up. Orbi then runs [Pi](/guides/pi-coding-agent/), an open-source coding agent, to implement it. A second Pi session that did not write the code reviews it, and the Orbi runner (on your machine if you self-host, or Orbi Cloud's hosted runner) merges the reviewed commit once your CI passes. No person signs off on that merge by default; if your branch protection requires a human approval, Orbi stops at `ai-awaiting-merge` and the Issue comment names the action. Releases are never automatic. On Orbi Cloud a person opens a release Issue and applies the `ai-release` label, which only people set; Orbi then freezes the commit, tags it and publishes the GitHub Release. In the delivery timed below, which ran on Orbi's own repository, the release started with a `/orbi milestone <version>` reply on the Issue where Orbi asked to confirm the next milestone, and Orbi opened the release Issue itself. Self-hosted [Orbi](https://github.com/orbi-build/orbi) is free under AGPL-3.0 with your own model key. [Orbi Cloud](/cloud/?ref=blog-cursor-alt) is the hosted version: subscribe first, 14-day full refund, then Solo at US$`__SOLO_MONTHLY_USD__`/month for one repository; the Pro and yearly plans are listed on that page. It fits a team that wants Issues carried through review and merge while a person still decides when to release.
 
 ### Codex cloud
 
@@ -229,7 +229,7 @@ In my run, Cline's CLI fixed the test with a model running on my own machine and
 4. Orbi implements the change, and a separate session reviews it.
 5. It merges once your CI passes, or waits for your approval if branch protection requires one.
 
-[Start with Orbi Cloud: 14 days, no card](/cloud/?ref=blog-cursor-alt)
+[Start with Orbi Cloud: subscribe first, 14-day full refund](/cloud/?ref=blog-cursor-alt)
 
 ## FAQ
 

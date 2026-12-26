@@ -1,13 +1,14 @@
 ---
 title: "Antigravity vs Cursor：权限模式、沙箱与无人值守实测"
 date: 2026-12-11
+updated: 2026-12-26
 ---
 
 [Antigravity](https://antigravity.google/docs/cli/headless) 是谷歌的代理式编程产品，带桌面应用和命令行 `agy`；Cursor 是 AI 代码编辑器，2026 年 11 月 30 日[改名 Grok Build](https://forum.cursor.com/t/cursor-is-now-grok-build/179623)；那份公告说命令行自动化「照原样继续能用」，所以终端 CLI `cursor-agent` 还在。这篇 Antigravity vs Cursor 写给想把其中一个放进脚本或 CI 的人，回答一个问题：没人点批准的时候，它们各自会怎么卡住。下面有 9 次 `agy` 无头运行的实测表、一份用存档回放验证过的门禁脚本，以及 Cursor 文档里的运行模式。
 
 先把不对称说清楚：下文所有代理运行都是 Antigravity。我的 Cursor 账号包含的用量已经用完，12 月 11 日 `cursor-agent` 一启动就报 `ActionRequiredError: You've hit your usage limit`，一次任务都没跑。Cursor 部分来自 Grok Build 官方文档，以及我 12 月 4 日发在 [Cursor vs Claude Code](/zh/blog/cursor-vs-claude-code/) 里的实测，今天没有重跑。
 
-我是 Larry 🍀 Orbi，Orbi 的创始人。这两个工具都把同一件事留给你：判断代理这一轮到底修没修好。Orbi 把这件事接过去：读你的仓库，把改动起草成 Issue，在自己的工作副本里实现，交给没写过这段代码的另一个会话评审，你的 CI 通过后合并。想把任务交出去、拿回一个已合并的 PR，可以[在自己的仓库上试用 Orbi Cloud 14 天，不用绑卡](/zh/cloud/?ref=blog-ag-vs-cursor)。
+我是 Larry 🍀 Orbi，Orbi 的创始人。这两个工具都把同一件事留给你：判断代理这一轮到底修没修好。Orbi 把这件事接过去：读你的仓库，把改动起草成 Issue，在自己的工作副本里实现，交给没写过这段代码的另一个会话评审，你的 CI 通过后合并。想把任务交出去、拿回一个已合并的 PR，可以[在自己的仓库上开始使用 Orbi Cloud：先订阅，14 天内全额退款](/zh/cloud/?ref=blog-ag-vs-cursor)。
 
 ## Antigravity vs Cursor 怎么选
 
@@ -172,7 +173,7 @@ Antigravity 和 Cursor 都是在一个工作副本里跑代理，判断结果、
 4. 没写过这段代码的会话评审改动，不达标打回去修。
 5. CI 在包含最新基线的提交上通过后合并；分支保护里要求人工评审的话，它会等你批准。
 
-[在自己的仓库上试用 Orbi Cloud：14 天，不用绑卡 →](/zh/cloud/?ref=blog-ag-vs-cursor)
+[在自己的仓库上开始使用 Orbi Cloud：先订阅，14 天内全额退款 →](/zh/cloud/?ref=blog-ag-vs-cursor)
 
 ## 相关
 

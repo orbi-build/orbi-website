@@ -206,7 +206,7 @@
           </ol>
         </details>
 <p>Pi 是开源终端编程 agent，Claude Code 是 Anthropic 的终端编程 agent。我用同一模型做了 Pi vs Claude Code 对比，供要为脚本或无人值守任务挑工具的开发者参考。文章汇总 token 用量、美元成本、失败时的退出码、上下文文件迁移和 Claude 订阅计费。2026 年 12 月 3 日，我用 DeepSeek V4.1 Flash 重测 Pi 1.7.0 和 Claude Code 2.1.331。两道小编程题中，默认 Claude Code 的输入 token 是 Pi 的 5.5 到 7.4 倍，比 11 月 1 日的 7.2 到 8.1 倍收窄。<code class="post-code--spaced">claude -p --bare</code> 只有 3 个工具（没有 <code class="post-code--single">Write</code>），提示词也更短，六组配对的输入 token 都低于 Pi，美元成本却几乎持平。本文测的是两个 CLI 的提示词、工具开销和无人值守表现，不评价模型写代码的能力。</p>
-<p>我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 用 <code class="post-code--spaced">pi --print</code> 启动实现与评审会话：它把带 <code class="post-code--single">ai-ready</code> 标签的 GitHub issue 交给 Pi 实现，再启动第二个 Pi 会话评审 PR；评审和 CI 都通过后才合并。<a href="/proof/orbi-build/orbi/2067">这条交付记录</a>写了一个真实安装 bug 从 issue 到 v0.7.34 发布的过程。<a href="/zh/cloud/?ref=blog-pi-vs-cc-top">Orbi Cloud</a>可以在你的仓库上运行同一套流程。Anthropic 不支持把 Claude Code 路由到 DeepSeek，本文只用这种接法控制模型变量。Pi 1.7.0 也会警告，在第三方 agent 工具中使用 Anthropic 订阅认证，会按 token 计入付费 Extra Usage（额外用量），不占 Claude 套餐额度。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a></aside>
+<p>我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 用 <code class="post-code--spaced">pi --print</code> 启动实现与评审会话：它把带 <code class="post-code--single">ai-ready</code> 标签的 GitHub issue 交给 Pi 实现，再启动第二个 Pi 会话评审 PR；评审和 CI 都通过后才合并。<a href="/proof/orbi-build/orbi/2067">这条交付记录</a>写了一个真实安装 bug 从 issue 到 v0.7.34 发布的过程。<a href="/zh/cloud/?ref=blog-pi-vs-cc-top">Orbi Cloud</a>可以在你的仓库上运行同一套流程。Anthropic 不支持把 Claude Code 路由到 DeepSeek，本文只用这种接法控制模型变量。Pi 1.7.0 也会警告，在第三方 agent 工具中使用 Anthropic 订阅认证，会按 token 计入付费 Extra Usage（额外用量），不占 Claude 套餐额度。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">开始使用 Orbi Cloud →</a></aside>
 <h2 id="核心差异一览-pi-与-claude-code">核心差异一览：Pi 与 Claude Code</h2>
 <p>Pi 1.7.0 与 Claude Code 2.1.331 自带的功能有这些差异。</p>
 <p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
@@ -639,8 +639,8 @@ env -i HOME=&quot;$CLEAN&quot; PATH=&quot;$PATH&quot; ANTHROPIC_BASE_URL=https:/
 <p>这次对比只覆盖了两道小型 Python 题，DeepSeek 下每种配置每道题各跑 3 次（12 月 3 日总计 39 次运行，含空任务矩阵、正向对照和权限对照），限定在单一模型（<code class="post-code--single">deepseek-flash</code>）、一台 Linux 机器和两个时间点版本（Pi 1.7.0 与 Claude Code 2.1.331）。11 月 1 日的 Haiku 检查在 12 月 3 日没有重跑，我也没用 Pi 实测 Claude 模型或真实的 Claude 订阅账号（订阅走 Extra Usage 的说明直接取自 Pi 1.7.0 源码与文档）。这组结果不能拿来判断大型代码库、长多轮会话、上下文压缩（compaction）质量或模型自身的编码水平。</p>
 <aside class="post-cta">
   <h2>Orbi 把你的 Issue 一路做到发版。</h2>
-  <a class="button button-signal" data-cta="post-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a>
-  <p class="post-cta-note">不用绑定信用卡 · 只授权你选的仓库</p>
+  <a class="button button-signal" data-cta="post-start" href="/zh/cloud/login">开始使用 Orbi Cloud →</a>
+  <p class="post-cta-note">先订阅，14 天内不满意全额退款 · 只授权你选的仓库</p>
   <a class="post-cta-link" data-cta="post-selfhost" href="https://github.com/orbi-build/orbi">想自己部署？开源免费（AGPL）→</a>
 </aside><h2 id="相关">相关</h2>
 <p><a href="/zh/guides/pi-coding-agent/">Pi coding agent 专题页</a>汇总了 Orbi 的 Pi 指南与实测，包括 <a href="/zh/blog/pi-agent-harness/">Pi agent harness 拆解</a>。看其他终端 agent 的横评，可以读 <a href="/zh/blog/pi-coding-agent-vs-opencode/">Pi 与 OpenCode 对比</a> 和 <a href="/zh/blog/pi-coding-agent-vs-codex/">Pi 与 Codex 对比</a>。Claude Code 方向，可以看 <a href="/zh/blog/claude-code-pricing/">Claude Code 定价分析</a>、<a href="/zh/blog/run-claude-code-unattended/">无人值守运行 Claude Code</a>、<a href="/zh/compare/claude-code/">Orbi 与 Claude Code 对比</a>，或者直接用 <a href="/zh/cloud/?ref=blog-pi-vs-cc">Orbi Cloud</a> 试跑整套托管流程。</p>

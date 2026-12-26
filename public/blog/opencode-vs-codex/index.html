@@ -200,7 +200,7 @@
           </ol>
         </details>
 <p>OpenCode vs Codex CLI is a choice between two open-source terminal coding agents: OpenCode works with many model providers, and OpenAI builds Codex CLI for its own models. If you run one of them headless (no interactive UI) from a script, a CI job or cron with nobody watching, the numbers below show what each sends to the model and what each does by default. The config and a script to repeat the simplest measurement are included. On my Linux machine on 11 November 2026, I ran OpenCode 2.2.7 and Codex CLI 0.167.1 on the same model, DeepSeek V4.1 Flash (<code class="post-code--single">deepseek-flash</code>). All 24 controlled coding runs passed once Codex had workspace-write. Codex used more total input and took longer at every task median.</p>
-<p>I&#39;m Larry 🍀 Orbi, the creator of Orbi. Orbi runs Pi, an open-source coding agent CLI, to turn GitHub Issues into merged changes. A separate Pi session reviews each one.</p><aside class="post-cta-inline"><span>Orbi takes your Issues all the way to a release.</span><a class="button button-signal" data-cta="post-inline-start" href="/cloud/login">Try Orbi Cloud free →</a></aside>
+<p>I&#39;m Larry 🍀 Orbi, the creator of Orbi. Orbi runs Pi, an open-source coding agent CLI, to turn GitHub Issues into merged changes. A separate Pi session reviews each one.</p><aside class="post-cta-inline"><span>Orbi takes your Issues all the way to a release.</span><a class="button button-signal" data-cta="post-inline-start" href="/cloud/login">Start with Orbi Cloud →</a></aside>
 <h2 id="test-setup">Test setup</h2>
 <p>I ran OpenCode with its built-in DeepSeek provider, which reads <code class="post-code--single">DEEPSEEK_API_KEY</code> from the environment. <code class="post-code--single">--standalone</code> starts a private server for the run instead of using OpenCode&#39;s background service:</p>
 <div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="language-bash" data-copy-source>opencode run --standalone --format json -m deepseek/deepseek-flash &quot;&lt;prompt&gt;&quot;
@@ -474,8 +474,8 @@ echo &quot;codex exit: ${PIPESTATUS[0]}&quot;
 <p>I tested on one machine, on one day, with one DeepSeek model. I ran four small tasks three times per tool and each probe once per setting. I used DeepSeek for the controlled runs of Codex, which is tuned for OpenAI&#39;s models. The cache numbers apply to DeepSeek and these repeated runs. I did not run OpenCode on GPT. All counts apply to the versions I tested.</p>
 <aside class="post-cta">
   <h2>Orbi takes your Issues all the way to a release.</h2>
-  <a class="button button-signal" data-cta="post-start" href="/cloud/login">Try Orbi Cloud free →</a>
-  <p class="post-cta-note">No credit card required · Orbi only sees the repos you pick</p>
+  <a class="button button-signal" data-cta="post-start" href="/cloud/login">Start with Orbi Cloud →</a>
+  <p class="post-cta-note">Subscribe first, 14-day full refund · Orbi only sees the repos you pick</p>
   <a class="post-cta-link" data-cta="post-selfhost" href="https://github.com/orbi-build/orbi">Prefer to self-host? It's open source (AGPL) →</a>
 </aside><h2 id="related">Related</h2>
 <ul>

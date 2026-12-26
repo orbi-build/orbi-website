@@ -1,17 +1,18 @@
 ---
 title: "Copilot CLI vs Claude Code: same model, same task"
 date: 2026-12-15
+updated: 2026-12-26
 ---
 
 GitHub Copilot CLI and Claude Code are two terminal coding agents: you give them a task in plain language, and they read your repository, edit files, and run commands to finish it. This Copilot CLI vs Claude Code comparison runs both on the same model (`deepseek-flash`) and the same one-line bug-fix task, headless with `-p`, on 15 December 2026. Both agents fixed the bug with the same one-line diff in under 10 seconds once you grant write and shell permissions; out of the box, the permission layer blocked both tools' writes in headless mode, and both still exited with code 0. If you are choosing between the two, or wiring one into a script or CI job, you get a decision table, the measured headless results and the flags that change them, the context-file rules, and current pricing.
 
-I'm Larry 🍀 Orbi, the creator of Orbi. Neither tool watches over the change after it is written. You still check the diff, rerun the tests independently, and decide whether to merge, whether you ran the agent interactively or from a script. Orbi takes that part on as well. You describe a change in a sentence; Orbi drafts the GitHub Issue from your code, implements it in its own working copy, has a separate session review it, and merges once your CI passes. If what you want is to hand off a task and get a reviewed, merged pull request back, [try Orbi Cloud on your own repository: 14 days, no card](/cloud/?ref=blog-copilot-cli). Its engine is Pi, an open-source agent, so it doesn't wrap Copilot CLI or Claude Code.
+I'm Larry 🍀 Orbi, the creator of Orbi. Neither tool watches over the change after it is written. You still check the diff, rerun the tests independently, and decide whether to merge, whether you ran the agent interactively or from a script. Orbi takes that part on as well. You describe a change in a sentence; Orbi drafts the GitHub Issue from your code, implements it in its own working copy, has a separate session review it, and merges once your CI passes. If what you want is to hand off a task and get a reviewed, merged pull request back, [start with Orbi Cloud: subscribe first, 14-day full refund](/cloud/?ref=blog-copilot-cli). Its engine is Pi, an open-source agent, so it doesn't wrap Copilot CLI or Claude Code.
 
 ## Copilot CLI vs Claude Code at a glance
 
 | What you want | Tool | Notes |
 |---|---|---|
-| **Hand off a task and get a reviewed, merged PR without watching** | **[Orbi Cloud](/cloud/?ref=blog-copilot-cli)** | **14 days, no card; Solo $29/month, $14.50 for founding members while places last (orbi.build/cloud/, checked 2026-12-15)** |
+| **Hand off a task and get a reviewed, merged PR without watching** | **[Orbi Cloud](/cloud/?ref=blog-copilot-cli)** | **Subscribe first: 14-day full refund; Solo $29/month, $14.50 for founding members while places last (orbi.build/cloud/, checked 2026-12-15)** |
 | Pair live in the terminal, or run headless against GitHub's models, with `/delegate` handing tasks to the Copilot cloud agent | GitHub Copilot CLI 1.0.126 | Free plan includes CLI and agent-mode usage (limited); BYOK for your own model key |
 | Pair live in the terminal, or run headless with fine-grained permission modes and plugins with `/orbi:`-style commands | Claude Code 2.1.331 | Needs a paid Claude plan (Pro, Max, Ultra, Team or Enterprise), an Anthropic API key, or Bedrock/Vertex AI/Foundry; BYOK via `ANTHROPIC_BASE_URL` |
 
@@ -87,7 +88,7 @@ Neither automation merges on its own: the cloud agent stops at a draft PR that s
 
 - **Copilot CLI**: the Free plan ($0) supports CLI and agent-mode usage with monthly limits; Pro is $10/month, Pro+ $39/month, Max $100/month. Agent-style usage, including Copilot CLI, consumes GitHub AI Credits on paid plans. BYOK lets you pay your model provider directly instead.
 - **Claude Code**: included in all paid Claude plans (Pro at $17/month annual, $20 monthly; Max at $100/month; Ultra at $200/month; Team and Enterprise seats too), or you pay per token through an Anthropic API key, Amazon Bedrock, Google Cloud's Vertex AI, or Microsoft Foundry. The Free plan's feature list does not include Claude Code (checked claude.com/pricing on 2026-12-15).
-- **Orbi Cloud** for comparison: Solo is $29/month with model usage included ($14.50/month for life for the first six founding members, while places last), after a 14-day trial with no card (prices checked on orbi.build/cloud/ on 2026-12-15). Orbi's price covers the delivery loop itself: drafting the Issue, implementing the change, reviewing it, and gating the merge.
+- **Orbi Cloud** for comparison: Solo is $29/month with model usage included ($14.50/month for life for the first six founding members, while places last), with a 14-day full refund on the first subscription (prices checked on orbi.build/cloud/ on 2026-12-15). Orbi's price covers the delivery loop itself: drafting the Issue, implementing the change, reviewing it, and gating the merge.
 
 ## The Orbi plugin installs on both
 
@@ -117,7 +118,7 @@ Orbi handles the review-and-merge loop both CLIs leave to you, which suits the t
 4. A separate session reviews the change against the Issue and sends it back for repair when it falls short.
 5. Orbi merges once CI passes on a head with the latest base. Require a review in branch protection and it waits for you.
 
-[Try Orbi Cloud on your own repository: 14 days, no card →](/cloud/?ref=blog-copilot-cli)
+[Start with Orbi Cloud: subscribe first, 14-day full refund →](/cloud/?ref=blog-copilot-cli)
 
 ## Related
 

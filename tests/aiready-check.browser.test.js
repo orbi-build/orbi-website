@@ -65,7 +65,7 @@ const COPY = {
     checking: "Checking…",
     partial: "1 of 3 checks pass. An agent would hand this Issue back for more detail.",
     allPass: "3 of 3 checks pass. An agent can take this Issue as written.",
-    cta: "Try Orbi Cloud free →",
+    cta: "Start with Orbi Cloud →",
     factors: "12 ai-ready factors",
     rows: [
       ["✗", "Observable result"],
@@ -84,7 +84,7 @@ const COPY = {
     checking: "检查中…",
     partial: "三条里通过 1 条。AI 拿到这张票会先退回来要补充。",
     allPass: "三条全部通过。AI 可以照这张票直接开工。",
-    cta: "免费试用 Orbi Cloud →",
+    cta: "开始使用 Orbi Cloud →",
     factors: "ai-ready 12 要素",
     rows: [
       ["✗", "可观察的结果"],

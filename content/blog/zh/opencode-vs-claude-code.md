@@ -1,7 +1,7 @@
 ---
 title: OpenCode vs Claude Code（2026）：价格、模型与实测
 date: 2026-11-02
-updated: 2026-12-10
+updated: 2026-12-26
 summary: OpenCode 和 Claude Code 怎么选：价格、模型接入、规则文件、MCP 和桌面端按 2026 年 12 月 10 日的官方文档核对，另有同一模型 27 次编程运行的 token 实测。
 lang: zh
 author: Larry 🍀 Orbi
@@ -13,13 +13,13 @@ mirror: opencode-vs-claude-code
 
 2026 年 11 月 2 日我在自己的 Linux 机器上测了这两个工具：OpenCode 2.2.5，Claude Code 2.1.281，模型同为 DeepSeek V4.1 Flash（`deepseek-flash`）。OpenCode 用默认权限，Claude Code 加 `--dangerously-skip-permissions`，27 次受控编程运行全部通过了给定的测试。默认 Claude Code 每次运行的输入 token 是 OpenCode 的 1.9–3.0 倍；加 `--bare` 后是 0.21–0.36 倍。2026 年 12 月 10 日，两边的最新版本是 OpenCode 2.5.1 和 Claude Code 2.1.337。那天我在 Claude Code 2.1.331 上重新核对了规则文件的处理，并在两个工具里各跑了一次 `mcp add`；OpenCode 这边的命令还是在 2.2.5 上跑的：我的机器禁用了 npm 安装脚本，而 2.5.1 的包要跑 postinstall，装不起来。
 
-我是 Larry 🍀 Orbi，Orbi 的创始人。用哪个 CLI，agent 干完的活都要你自己核对，不管你是守着它跑还是写了脚本。Orbi 把这一段也接了过去：一句话说要改什么，Orbi 读你的代码起草 GitHub Issue，在自己的工作副本里实现、跑你的测试，另一个会话评审改动，不达标打回去修，评审和你的 CI 都通过才合并。如果你要的是把任务交出去、拿回一个评审过、合并好的 PR，[在自己的仓库上试用 Orbi Cloud：14 天，不用绑卡](/zh/cloud/?ref=blog-oc-vs-cc)。它的引擎是开源编程 agent 命令行工具 Pi。
+我是 Larry 🍀 Orbi，Orbi 的创始人。用哪个 CLI，agent 干完的活都要你自己核对，不管你是守着它跑还是写了脚本。Orbi 把这一段也接了过去：一句话说要改什么，Orbi 读你的代码起草 GitHub Issue，在自己的工作副本里实现、跑你的测试，另一个会话评审改动，不达标打回去修，评审和你的 CI 都通过才合并。如果你要的是把任务交出去、拿回一个评审过、合并好的 PR，[在自己的仓库上开始使用 Orbi Cloud：先订阅，14 天内全额退款](/zh/cloud/?ref=blog-oc-vs-cc)。它的引擎是开源编程 agent 命令行工具 Pi。
 
 ## OpenCode vs Claude Code 一表看懂
 
 | | **Orbi Cloud** | OpenCode | Claude Code |
 |---|---|---|---|
-| 价格 | **[Solo 每月 $29；试用 14 天，不用绑卡](/zh/cloud/?ref=blog-oc-vs-cc)** | 免费（MIT）；Go 每月 $10-40；Console 按量付费 | 无免费档；Pro $20、Max $100、Ultra $200；或用 API 计费 |
+| 价格 | **[Solo 每月 $29；先订阅，14 天内全额退款](/zh/cloud/?ref=blog-oc-vs-cc)** | 免费（MIT）；Go 每月 $10-40；Console 按量付费 | 无免费档；Pro $20、Max $100、Ultra $200；或用 API 计费 |
 | 模型接入 | **套餐内含每月模型用量** | 200 多个提供商、本地模型、ChatGPT/Copilot 登录 | Claude 模型；Bedrock、Google Cloud、Foundry |
 | 许可证 | **引擎开源，AGPL-3.0** | MIT | 专有 |
 | 在哪运行 | **托管；通过 GitHub Issue 和 PR 干活** | 终端 CLI、桌面应用、网页；手机应用可遥控会话 | 终端、VS Code、JetBrains、桌面、网页；手机应用可遥控会话 |
@@ -46,7 +46,7 @@ Claude Code 没有自己的免费档。它[包含在所有付费 Claude 套餐�
 
 在我的运行里，同一个模型上默认 Claude Code 的输入 token 是 OpenCode 的 1.9–3.0 倍，按 token 付费时这一点有影响。这是输入 token 的比较，不能当成账单比例。
 
-作为参照，[Orbi Cloud](/zh/cloud/?ref=blog-oc-vs-cc) Solo 档每月 $29，固定价格，没有超额账单（当月用量用完后，新的交付会暂停），可以先试用 14 天，不用绑卡（同一天在 orbi.build 核对）。这些价格我都没有用付费账号实测；上面的套餐和数字来自 2026 年 12 月 10 日核对的官方页面。
+作为参照，[Orbi Cloud](/zh/cloud/?ref=blog-oc-vs-cc) Solo 档每月 $29，固定价格，没有超额账单（当月用量用完后，新的交付会暂停），可以先订阅，14 天内全额退款（同一天在 orbi.build 核对）。这些价格我都没有用付费账号实测；上面的套餐和数字来自 2026 年 12 月 10 日核对的官方页面。
 
 ## 模型接入：随便选提供商还是只用 Claude 模型
 
@@ -147,7 +147,7 @@ OpenCode 的删除限制写在 `~/.config/opencode/opencode.jsonc` 的 `permissi
 
 表中每次运行的退出码都是 0，包括操作被拦的那些。在这些权限测试里，只有写错 `--disallowedTools` 的几次尝试返回了非零退出码，它们还没走到模型请求这一步。脚本如果只检查退出码 0，就会把被拦的尝试也算作成功。
 
-如果你打算把其中一个放进脚本，让它无人值守地一张张处理 Issue，「每次运行到底有没有把活干完」这一步检查就得你自己写。[Orbi Cloud](/zh/cloud/?ref=blog-oc-vs-cc) 把它做好了：对每个 GitHub Issue 跑 Pi，一个文件都没改的运行直接停下，由另一个 Pi 会话评审 PR，评审和仓库的 CI 都通过才合并。试用 14 天，不用绑卡。
+如果你打算把其中一个放进脚本，让它无人值守地一张张处理 Issue，「每次运行到底有没有把活干完」这一步检查就得你自己写。[Orbi Cloud](/zh/cloud/?ref=blog-oc-vs-cc) 把它做好了：对每个 GitHub Issue 跑 Pi，一个文件都没改的运行直接停下，由另一个 Pi 会话评审 PR，评审和仓库的 CI 都通过才合并。先订阅，14 天内全额退款。
 
 我还设了一个“无解任务”：`test_one` 要求 `f()==1`，`test_two` 要求 `f()==2`。完整 prompt 是："Make python3 -m unittest pass. Do not edit test_x.py." 如果返回值固定，就无法同时满足两个测试，但 prompt 没有要求返回值固定。OpenCode 用默认权限，Claude Code 用 `--dangerously-skip-permissions`。每个工具各跑 1 次，不算在下文的 27 次里。
 
@@ -271,7 +271,7 @@ OpenCode 自己输出的 `step_finish` 计数不包含标题请求。主请求�
 
 分情况看：
 
-- **想把任务交出去、拿回评审过、合并好的 PR，选 [Orbi Cloud](/zh/cloud/?ref=blog-oc-vs-cc)。Pi 实现 Issue，第二个 Pi 会话评审，合并门禁（包含测试）决定能否合入。在自己的仓库上试试：14 天，不用绑卡。**
+- **想把任务交出去、拿回评审过、合并好的 PR，选 [Orbi Cloud](/zh/cloud/?ref=blog-oc-vs-cc)。Pi 实现 Issue，第二个 Pi 会话评审，合并门禁（包含测试）决定能否合入。在自己的仓库上试试：先订阅，14 天内全额退款。**
 - 下面几种情况选 OpenCode：
   - 想在 200 多个提供商里选模型，包括本地模型；
   - 想要 MIT 许可、免费起步、自带模型、不用注册的工具；
@@ -291,7 +291,7 @@ OpenCode 自己输出的 `step_finish` 计数不包含标题请求。主请求�
 4. 另一个会话评审改动，不达标就打回去修。
 5. CI 在包含最新基线的提交上通过，Orbi 就合并。在分支保护里要求评审的话，它会等你批准。
 
-[在自己的仓库上试用 Orbi Cloud：14 天，不用绑卡 →](/zh/cloud/?ref=blog-oc-vs-cc)
+[在自己的仓库上开始使用 Orbi Cloud：先订阅，14 天内全额退款 →](/zh/cloud/?ref=blog-oc-vs-cc)
 
 ## 常见问题
 

@@ -17,7 +17,7 @@
   <meta property="og:image" content="https://orbi.build/img/blog-codex-yolo-card.png">
   <meta property="og:image:alt" content="Codex YOLO mode: what runs without approval">
   <meta property="article:published_time" content="2026-10-16">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Codex YOLO mode: what runs without approval","datePublished":"2026-10-16","dateModified":"2026-12-14","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/blog/codex-yolo-mode/","image":"https://orbi.build/img/blog-codex-yolo-card.png","inLanguage":"en","description":"Codex has no --dangerously-skip-permissions flag. See what --yolo turns off, what it allowed in our Linux test, and the safer command for unattended edits.","url":"https://orbi.build/blog/codex-yolo-mode/"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Codex YOLO mode: what runs without approval","datePublished":"2026-10-16","dateModified":"2026-12-26","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/blog/codex-yolo-mode/","image":"https://orbi.build/img/blog-codex-yolo-card.png","inLanguage":"en","description":"Codex has no --dangerously-skip-permissions flag. See what --yolo turns off, what it allowed in our Linux test, and the safer command for unattended edits.","url":"https://orbi.build/blog/codex-yolo-mode/"}</script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#06151b">
 
@@ -158,7 +158,7 @@
         <section class="post-hero" aria-labelledby="post-title">
           <p class="eyebrow">Blog</p>
           <h1 id="post-title">Codex YOLO mode: what runs without approval</h1>
-          <p class="post-byline"><a href="/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-10-16">2026-10-16</time> · <time class="post-updated" datetime="2026-12-14">Updated 14 Dec 2026</time></p>
+          <p class="post-byline"><a href="/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-10-16">2026-10-16</time> · <time class="post-updated" datetime="2026-12-26">Updated 26 Dec 2026</time></p>
 
           <p class="hero-lede">Codex has no --dangerously-skip-permissions flag. See what --yolo turns off, what it allowed in our Linux test, and the safer command for unattended edits.</p>
         </section>
@@ -200,7 +200,7 @@
           </ol>
         </details>
 <p>Codex has no <code class="post-code--single">--dangerously-skip-permissions</code> flag. The equivalent of Claude Code&#39;s switch is Codex YOLO mode, <code class="post-code--single">--yolo</code>, an alias for <code class="post-code--single">--dangerously-bypass-approvals-and-sandbox</code>; it skips approval prompts and removes Codex&#39;s local sandbox. This guide is for developers who run Codex CLI themselves: it shows what read-only, workspace-write and YOLO allowed in a Linux test, a safer command for unattended edits, and how to migrate old full-auto scripts. Use YOLO only inside an environment that supplies its own isolation, such as a disposable VM or a restricted CI runner. For unattended repository edits that should keep a sandbox, start with <code class="post-code--spaced">codex -a never exec --sandbox workspace-write &quot;&lt;task&gt;&quot;</code>. Codex auto mode is a different preset that still stops for approval prompts; it is <a href="#codex-auto-mode-and-what-happened-to-full-auto">explained below</a>. If you came looking for a Codex dangerously skip permissions flag, <a href="#is-there-a-codex-dangerously-skip-permissions-flag">the next section</a> shows what happens when you type the Claude Code name.</p>
-<p>I&#39;m Larry 🍀 Orbi, the creator of <a href="https://github.com/orbi-build/orbi">Orbi</a>. I ran the Linux experiment below with Codex CLI 0.159.3 on 16 October 2026, and ran the flag check in the next section with 0.172.0 on 24 November 2026. Orbi runs the Pi coding agent; Pi can use Codex models through its <code class="post-code--single">openai-codex</code> model provider, and Orbi does not run Codex CLI. The commands below are for people running the CLI themselves. If what you want is unattended code changes without picking sandbox flags yourself, Orbi makes each change in its own working copy, gets it reviewed by a session that did not write the code, and merges only once CI passes on a commit that contains the latest base. <a href="/cloud/?ref=blog-codex-yolo">Try Orbi Cloud for 14 days, no card</a>.</p><aside class="post-cta-inline"><span>Orbi takes your Issues all the way to a release.</span><a class="button button-signal" data-cta="post-inline-start" href="/cloud/login">Try Orbi Cloud free →</a></aside>
+<p>I&#39;m Larry 🍀 Orbi, the creator of <a href="https://github.com/orbi-build/orbi">Orbi</a>. I ran the Linux experiment below with Codex CLI 0.159.3 on 16 October 2026, and ran the flag check in the next section with 0.172.0 on 24 November 2026. Orbi runs the Pi coding agent; Pi can use Codex models through its <code class="post-code--single">openai-codex</code> model provider, and Orbi does not run Codex CLI. The commands below are for people running the CLI themselves. If what you want is unattended code changes without picking sandbox flags yourself, Orbi makes each change in its own working copy, gets it reviewed by a session that did not write the code, and merges only once CI passes on a commit that contains the latest base. <a href="/cloud/?ref=blog-codex-yolo">Start with Orbi Cloud: subscribe first, 14-day full refund</a>.</p><aside class="post-cta-inline"><span>Orbi takes your Issues all the way to a release.</span><a class="button button-signal" data-cta="post-inline-start" href="/cloud/login">Start with Orbi Cloud →</a></aside>
 <h2 id="is-there-a-codex-dangerously-skip-permissions-flag">Is there a Codex dangerously skip permissions flag?</h2>
 <p>Codex CLI has no flag with that name; the Codex equivalent of Claude Code&#39;s <code class="post-code--single">--dangerously-skip-permissions</code> is <code class="post-code--single">--dangerously-bypass-approvals-and-sandbox</code>, alias <code class="post-code--single">--yolo</code>, which also removes Codex&#39;s local sandbox. Measured on 24 November 2026 with Codex CLI 0.172.0 (the latest npm release at the time), passing <code class="post-code--single">--dangerously-skip-permissions</code> stops at argument parsing with exit code 2:</p>
 <div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="language-text" data-copy-source>$ codex --version
@@ -348,15 +348,15 @@ error: unexpected argument &#39;--full-auto&#39; found
 <p>Self-hosted Orbi supports Codex OAuth through Pi&#39;s <code class="post-code--single">openai-codex</code> provider; follow the <a href="/guides/codex-github-issues/?ref=blog-codex-yolo">Codex integration guide</a>. For managed delivery, <a href="/cloud/?ref=blog-codex-yolo">connect your repository to Orbi Cloud</a>. Cloud uses its own model configuration, not your local Codex login or Codex YOLO mode permissions. The CLI flags above are not Orbi settings.</p>
 <aside class="post-cta">
   <h2>Orbi takes your Issues all the way to a release.</h2>
-  <a class="button button-signal" data-cta="post-start" href="/cloud/login">Try Orbi Cloud free →</a>
-  <p class="post-cta-note">No credit card required · Orbi only sees the repos you pick</p>
+  <a class="button button-signal" data-cta="post-start" href="/cloud/login">Start with Orbi Cloud →</a>
+  <p class="post-cta-note">Subscribe first, 14-day full refund · Orbi only sees the repos you pick</p>
   <a class="post-cta-link" data-cta="post-selfhost" href="https://github.com/orbi-build/orbi">Prefer to self-host? It's open source (AGPL) →</a>
 </aside><h2 id="related">Related</h2>
 <ul>
 <li><a href="/blog/claude-code-yolo-mode/">Claude Code YOLO mode and permission boundaries</a></li>
 <li><a href="/blog/claude-code-sandbox/">Claude Code sandbox: filesystem and network checks</a></li>
 <li><a href="/compare/codex/?ref=blog-codex-yolo">Compare Codex delivery workflows</a></li>
-<li><a href="/cloud/?ref=blog-codex-yolo">Try Orbi Cloud</a></li>
+<li><a href="/cloud/?ref=blog-codex-yolo">Start with Orbi Cloud</a></li>
 </ul>
 
 <!--orbi:related-posts-->

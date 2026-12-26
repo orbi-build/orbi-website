@@ -1,7 +1,7 @@
 ---
 title: "Write a request: Orbi Cloud drafts your GitHub Issue"
 date: 2026-10-09
-updated: 2026-11-20
+updated: 2026-12-26
 ---
 
 Orbi is a lights-out software factory for the agent era: GitHub Issues go in; reviewed, merged changes come out. Open a release ticket and Orbi tags the merged work as a release, with nobody watching the line. A coding agent works one station, writing the code in an isolated workspace. A separate AI session that did not write the code reviews the pull request. Orbi runs the whole line, from picking up an Issue labeled `ai-ready` to merging and tagging a release. Orbi Cloud is that factory, run for you on machines we operate. Unless the branch the task merges into requires an approving review, Orbi merges on its own once your CI and its review pass; more on that below. The new **Write a request** feature, part of Orbi Cloud, changes how a task starts.
@@ -138,7 +138,7 @@ Update, 20 November 2026: since Orbi Cloud v0.8.61, a stuck task's card shows th
 
 ## What it costs
 
-Your __FREE_TRIAL__ starts when you sign up, with no credit card required. The Cloud docs' [Limits and quotas](https://cloud-docs.orbi.build/limits-and-quotas) page covers what the trial includes and what happens when it ends.
+A new account starts with a subscription, and the first payment on a first subscription gets a full refund within 14 days ([terms](/terms/#refund)). The Cloud docs' [Limits and quotas](https://cloud-docs.orbi.build/limits-and-quotas) page covers what a plan includes and what happens when its allowance runs out.
 
 Paying monthly, Solo is US$__SOLO_MONTHLY_USD__ (__SOLO_INCLUDED_TOKENS__ tokens of model usage a month) and Pro is US$__CLOUD_MONTHLY_USD__ (__INCLUDED_TOKENS__ tokens). Drafts count toward that monthly usage, the same as deliveries. Once the month's usage runs out, new drafts and new deliveries pause (running ones finish) until the 1st (months are counted in UTC); there is no overage charge, and accounts that bring their own model API key aren't paused this way. Details are on the [Orbi Cloud page](/cloud/?ref=blog-write-request).
 

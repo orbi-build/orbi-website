@@ -1641,6 +1641,8 @@ h2 {
 }
 
 .self-hosted-note { color: var(--ink-soft); }
+/* Keep the repository and install-guide link labels whole on phones (Issue #1792). */
+.self-hosted-note a { white-space: nowrap; }
 .founder-talk-note { margin: 12px 0 0; color: var(--ink-soft); }
 
 .run-options {
