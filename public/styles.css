@@ -2195,6 +2195,19 @@ h2 {
   line-height: 1;
   white-space: nowrap;
 }
+/* Issue #1781: GreatApps' official snippet is inline HTML, not an image — an
+   inline-flex pill with a 44px logo tile and 12px vertical padding, so it
+   stands ~69px tall on its own. The 28px text-tile rule above squashes it and
+   draws a border the snippet never asks for (measured in Chromium: the anchor
+   box came out 28px while the logo tile overflowed it by 8px each side). The
+   snippet is pinned verbatim by the directory, so the anchor cannot carry a
+   class; the snippet's own box is restored here, scoped to that one href — the
+   same move as Issue #1610 for whatsthebigdata's badge. */
+.site-footer .footer-badges-track > a[href="https://greatapps.net"] {
+  height: auto;
+  border: 0;
+  line-height: normal;
+}
 /* WCAG 2.2.2: a strip that moves by itself for more than five seconds needs a
    pause control. Same 28px tile as the badges it governs. */
 .site-footer .footer-badges-toggle {
