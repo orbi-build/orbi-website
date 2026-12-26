@@ -2780,6 +2780,40 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1782: the official Boosted (boosted.jawuil.dev) badge from
+  // https://boosted.jawuil.dev/submit/ (recorded 2026-12-26), verbatim and
+  // dofollow (no rel attribute, no nofollow/ugc/sponsored). Free inclusion
+  // requires the badge on the site. The row renders on the two language
+  // homes only (Issue #1466).
+  it("carries the Boosted badge in the footer badge row, on en and zh (Issue #1782)", () => {
+    const href = "https://boosted.jawuil.dev";
+    const snippet = `<a href="https://boosted.jawuil.dev" target="_blank"><img src="https://boosted.jawuil.dev/badges/badge0-dark.svg" alt="Featured on Boosted" width="200" height="54"></a>`;
+    const lastExisting = "https://greatapps.net";
+    for (const output of ["index.html", "zh/index.html"]) {
+      const html = shipped.get(output);
+      expect(html).toContain('href="https://boosted.jawuil.dev"');
+      expect(html).toContain('src="https://boosted.jawuil.dev/badges/badge0-dark.svg"');
+      expect(html).toContain('alt="Featured on Boosted"');
+      const footer = footerRegion(html);
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(footer.split(snippet).length - 1, `${output}: the Boosted badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, href);
+      expect(tag, `${output}: the Boosted badge must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the Boosted badge must keep the official anchor attributes`)
+        .toBe(snippet.slice(0, snippet.indexOf(">") + 1));
+      expect(track, `${output}: the Boosted badge belongs in the badge track`).toContain(snippet);
+      expect(footer.indexOf(snippet), `${output}: the Boosted badge must follow the previous badge`)
+        .toBeGreaterThan(footer.indexOf(lastExisting));
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no Boosted badge-row backlink`)
+        .not.toContain(href);
+    }
+  });
+
   // Issue #1783: the official AITevon (aitevon.com) Featured light badge from
   // https://aitevon.com/submit (recorded 2026-12-26), verbatim and dofollow
   // (no rel attribute, no nofollow/ugc/sponsored). Free submission requires
@@ -2787,7 +2821,7 @@ describe("one unified footer on every content page", () => {
   it("carries the AITevon badge in the footer badge row, on en and zh (Issue #1783)", () => {
     const href = "https://aitevon.com";
     const snippet = '<a href="https://aitevon.com" target="_blank" title="Featured on AITevon"><img src="https://aitevon.com/badges/aitevon-featured-light.svg" alt="Featured on AITevon" width="170" height="54"></a>';
-    const lastExisting = "https://greatapps.net";
+    const lastExisting = "https://boosted.jawuil.dev";
     for (const output of ["index.html", "zh/index.html"]) {
       const html = shipped.get(output);
       expect(html).toContain('href="https://aitevon.com"');
