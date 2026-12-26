@@ -2847,6 +2847,40 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1784: the official Penguin Startup (penguinstartup.com) badge from
+  // https://penguinstartup.com/startup/orbi (recorded 2026-12-26), verbatim and
+  // dofollow (no rel attribute, no nofollow/ugc/sponsored). The listing's link
+  // becomes dofollow once the badge is in the footer. The row renders on the
+  // two language homes only (Issue #1466).
+  it("carries the Penguin Startup badge in the footer badge row, on en and zh (Issue #1784)", () => {
+    const href = "https://penguinstartup.com/startup/orbi?ref=badge";
+    const snippet = '<a href="https://penguinstartup.com/startup/orbi?ref=badge" target="_blank"><img src="https://penguinstartup.com/badge.svg" alt="Featured on Penguin Startup" width="200" height="44"></a>';
+    const lastExisting = "https://aitevon.com";
+    for (const output of ["index.html", "zh/index.html"]) {
+      const html = shipped.get(output);
+      expect(html).toContain('href="https://penguinstartup.com/startup/orbi?ref=badge"');
+      expect(html).toContain('src="https://penguinstartup.com/badge.svg"');
+      expect(html).toContain("Featured on Penguin Startup");
+      const footer = footerRegion(html);
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(footer.split(snippet).length - 1, `${output}: the Penguin Startup badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, href);
+      expect(tag, `${output}: the Penguin Startup backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the Penguin Startup badge must keep the official anchor attributes`)
+        .toBe(snippet.slice(0, snippet.indexOf(">") + 1));
+      expect(track, `${output}: the Penguin Startup badge belongs in the badge track`).toContain(snippet);
+      expect(footer.indexOf(snippet), `${output}: the Penguin Startup badge must follow the previous badge`)
+        .toBeGreaterThan(footer.indexOf(lastExisting));
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no Penguin Startup badge-row backlink`)
+        .not.toContain(href);
+    }
+  });
+
   // Issue #1693: AI Tool Hunt (aitoolhunt.best) offers the official dark badge
   // on https://aitoolhunt.best/badge as an optional way to speed up review of
   // Orbi's pending free submission. The snippet carries no rel at all: that is
