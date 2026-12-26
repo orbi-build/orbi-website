@@ -216,20 +216,24 @@ describe("Cloud monthly price constant (Issue #102)", () => {
 
 });
 
-// Issue #1216 / #1792: the first-subscription refund stopped being a per-page
-// promise. One sentence, defined once in pricing.json, appears only in the two
-// pricing notes and on the terms pages; no other product page states its own
+// Issue #1216 / #1792 / #1797: the first-subscription refund stopped being a
+// per-page promise. The terms pages use the shared sentence token from
+// pricing.json; the homepage and Cloud pricing notes carry the Issue #1797
+// wording (example task first, then the subscription refund) with the day
+// count still filled from pricing.json. No other product page states its own
 // trial or no-card terms. Blog articles under content/blog/ are dated writing,
 // not product pages: the scans below read the built non-blog pages and the
 // product articles that carry the pricing sentence, never the dated archive.
-describe("first-subscription refund copy (Issues #1216, #1792)", () => {
+describe("first-subscription refund copy (Issues #1216, #1792, #1797)", () => {
   const EN = `${FREE_TRIAL_DAYS}-day full refund`;
   const ZH = `${FREE_TRIAL_DAYS} 天内全额退款`;
+  const NOTE_EN = `One example task is free. Work in your own repository needs a subscription, with a full refund within ${FREE_TRIAL_DAYS} days of your first one.`;
+  const NOTE_ZH = `示例任务免费做一次。在自己的仓库开工要订阅，首次订阅 ${FREE_TRIAL_DAYS} 天内不满意，全额退款。`;
   const ALLOWED = {
-    "index.html": { note: "pricing-summary-trial", copy: EN },
-    "zh/index.html": { note: "pricing-summary-trial", copy: ZH },
-    "cloud/index.html": { note: "pricing-trial-note", copy: EN },
-    "zh/cloud/index.html": { note: "pricing-trial-note", copy: ZH },
+    "index.html": { note: "pricing-summary-trial", copy: NOTE_EN },
+    "zh/index.html": { note: "pricing-summary-trial", copy: NOTE_ZH },
+    "cloud/index.html": { note: "pricing-trial-note", copy: NOTE_EN },
+    "zh/cloud/index.html": { note: "pricing-trial-note", copy: NOTE_ZH },
     "terms/index.html": { copy: EN },
     "zh/terms/index.html": { copy: ZH },
   };
@@ -251,11 +255,16 @@ describe("first-subscription refund copy (Issues #1216, #1792)", () => {
     expect(pricing.freeTrialCopyZh.replace(FREE_TRIAL_DAYS_TOKEN, FREE_TRIAL_DAYS)).toBe(ZH);
   });
 
-  it("carries the sentence token exactly once on the pricing notes and terms pages, nowhere else", async () => {
+  it("carries the wording tokens on the pricing notes and terms pages, nowhere else", async () => {
     for (const dir of [SITE_PAGES_DIR, PUBLIC_DIR]) {
       for (const [relativePath, expected] of Object.entries(ALLOWED)) {
         const html = await readFile(`${dir}${relativePath}`, "utf8");
-        expect(html.split(pricing.freeTrialCopyToken).length - 1, `${dir}${relativePath}: sentence token`).toBe(1);
+        if (expected.note) {
+          expect(html.split(FREE_TRIAL_DAYS_TOKEN).length - 1, `${dir}${relativePath}: day token`).toBe(1);
+          expect(html.split(pricing.freeTrialCopyToken).length - 1, `${dir}${relativePath}: sentence token`).toBe(0);
+        } else {
+          expect(html.split(pricing.freeTrialCopyToken).length - 1, `${dir}${relativePath}: sentence token`).toBe(1);
+        }
         expect(html, `${dir}${relativePath}: no literal copy`).not.toContain(expected.copy);
       }
       const allowed = new Set(Object.keys(ALLOWED).map((relativePath) => `${dir}${relativePath}`));
@@ -373,7 +382,7 @@ describe("Cloud pricing trial integration (Issue #742)", () => {
       const html = await readFile(`${SITE_PAGES_DIR}${relativePath}`, "utf8");
       const pricing = html.match(/<section id="pricing"[\s\S]*?<\/section>\n\s*<section class="compare-section shell" aria-labelledby="cost-title">/)?.[0];
       expect(pricing, relativePath).toBeDefined();
-      expect(pricing, relativePath).toContain(FREE_TRIAL_TOKEN);
+      expect(pricing, relativePath).toContain(FREE_TRIAL_DAYS_TOKEN);
       expect(pricing.match(/<article class="pricing-card/g), relativePath).toHaveLength(2);
 
       const cards = [...pricing.matchAll(/<article class="pricing-card[\s\S]*?<\/article>/g)].map(([card]) => card);

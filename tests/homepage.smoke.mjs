@@ -975,7 +975,7 @@ async function assertHomepage(browser, path, comparisonPath, size, screenshot) {
   }
   await wall.screenshot({ path: `${artifacts}/avatar-wall-${screenshot}` });
   // Issue #711: the homepage carries exactly one primary hero CTA, visible,
-  // plus the proof CTA and the nav "Try Cloud with GitHub" keeping the same
+  // plus the proof CTA and the nav "Start Cloud with GitHub" keeping the same
   // promise (Issues #941/#977 renamed it; the Sign in link is gone).
   // The hero and proof handoff go straight to login.
   if (await hero.locator(".button-signal").count() !== 1) throw new Error(`${path}: expected one primary CTA`);
