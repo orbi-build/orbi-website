@@ -17,7 +17,7 @@
   <meta property="og:image" content="https://orbi.build/img/blog-devin-vs-cursor-card.png">
   <meta property="og:image:alt" content="Devin vs Cursor: what happens to the PRs they open">
   <meta property="article:published_time" content="2026-11-13">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Devin vs Cursor: what happens to the PRs they open","datePublished":"2026-11-13","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/blog/devin-vs-cursor/","image":"https://orbi.build/img/blog-devin-vs-cursor-card.png","inLanguage":"en","description":"Editors, cloud agents and prices for Devin and Cursor from both vendors' pages, plus counts of the PRs their GitHub Apps opened in public repositories.","url":"https://orbi.build/blog/devin-vs-cursor/"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Devin vs Cursor: what happens to the PRs they open","datePublished":"2026-11-13","dateModified":"2026-12-26","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/blog/devin-vs-cursor/","image":"https://orbi.build/img/blog-devin-vs-cursor-card.png","inLanguage":"en","description":"Editors, cloud agents and prices for Devin and Cursor from both vendors' pages, plus counts of the PRs their GitHub Apps opened in public repositories.","url":"https://orbi.build/blog/devin-vs-cursor/"}</script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#06151b">
 
@@ -158,7 +158,7 @@
         <section class="post-hero" aria-labelledby="post-title">
           <p class="eyebrow">Blog</p>
           <h1 id="post-title">Devin vs Cursor: what happens to the PRs they open</h1>
-          <p class="post-byline"><a href="/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-11-13">2026-11-13</time></p>
+          <p class="post-byline"><a href="/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-11-13">2026-11-13</time> · <time class="post-updated" datetime="2026-12-26">Updated 26 Dec 2026</time></p>
 
           <p class="hero-lede">Editors, cloud agents and prices for Devin and Cursor from both vendors' pages, plus counts of the PRs their GitHub Apps opened in public repositories.</p>
         </section>
@@ -196,7 +196,7 @@
           </ol>
         </details>
 <p>Devin vs Cursor is a choice between two product families that both offer editors and cloud agents: <a href="https://cognition.com/">Devin, from Cognition</a>, includes a cloud coding agent you hand tasks to and <a href="https://devin.ai/blog/windsurf-is-now-devin-desktop">Devin Desktop, the editor called Windsurf until 2 June 2026</a>; Cursor is an <a href="https://cursor.com/docs/agent/overview">AI code editor</a> with its own <a href="https://cursor.com/docs/cloud-agent">cloud agents</a>. For a developer or team lead deciding which to pay for, I compare the editors, cloud agents and prices from both vendors&#39; pages on 13 November 2026, count what happened to the pull requests (PRs) their GitHub Apps opened in public repositories in October 2026, and give a script to repeat the count on any repository. The short version of the count: a single merge share tells you little, because the same bot&#39;s share runs from 19% to 93% depending on how drafts and the time window are filtered. I did not buy either cloud agent for this post: <a href="https://devin.ai/pricing">Devin Cloud requires Pro at $20/month</a> and <a href="https://cursor.com/help/account-and-billing/pricing">Cursor Cloud Agents require Premium at $30/month</a>. Both vendors have a $0 plan, but neither $0 plan includes the cloud agent. So I have no hands-on results and make no judgment about which writes better code.</p>
-<p>I&#39;m Larry 🍀 Orbi, the creator of Orbi. Orbi takes GitHub Issues through implementation, separate review and merge; it competes with the cloud-agent half of both products, so read the last section with that in mind. If you want to hand off a task and get a merged pull request back, <a href="/cloud/?ref=blog-devin-cursor">try Orbi Cloud on your own repository: 14 days, no card</a>.</p><aside class="post-cta-inline"><span>Orbi takes your Issues all the way to a release.</span><a class="button button-signal" data-cta="post-inline-start" href="/cloud/login">Try Orbi Cloud free →</a></aside>
+<p>I&#39;m Larry 🍀 Orbi, the creator of Orbi. Orbi takes GitHub Issues through implementation, separate review and merge; it competes with the cloud-agent half of both products, so read the last section with that in mind. If you want to hand off a task and get a merged pull request back, <a href="/cloud/?ref=blog-devin-cursor">start with Orbi Cloud: subscribe first, 14-day full refund</a>.</p><aside class="post-cta-inline"><span>Orbi takes your Issues all the way to a release.</span><a class="button button-signal" data-cta="post-inline-start" href="/cloud/login">Start with Orbi Cloud →</a></aside>
 <h2 id="devin-vs-cursor-at-a-glance">Devin vs Cursor at a glance</h2>
 <p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
 <thead>
@@ -586,11 +586,11 @@ exit=0
 <p>Before paying for a team, I&#39;d run the same ten backlog tickets from the same baseline in separate repository copies for one week, then run the script on each repository. I&#39;d check PR authors first; if they differ from these bots, I&#39;d record the PR list manually. I&#39;d read the changes and record the actual bill.</p>
 <h2 id="where-orbi-fits-and-where-it-doesn-t">Where Orbi fits, and where it doesn&#39;t</h2>
 <p>Orbi, my product, does not review or merge PRs opened by Devin or Cursor. It handles work starting from your GitHub Issues labelled <code class="post-code--single">ai-ready</code>: it implements, has a separate session review the change, fixes findings, then merges when review passes and CI is green. When branch protection requires human approval, it stops and waits for you. A release starts when a person requests it.</p>
-<p>Orbi has no editor, and its only intake is a GitHub Issue; there is no Slack, Linear or Jira route. The <a href="/compare/devin/">Devin comparison</a> and <a href="/compare/cursor/">Cursor comparison</a> cover the handoffs. I&#39;d consider Orbi for an Issue-to-merge workflow; it won&#39;t replace either editor. <a href="/cloud/?ref=blog-devin-cursor">Orbi Cloud</a> runs that queue on your repositories — 14 days, no card.</p>
+<p>Orbi has no editor, and its only intake is a GitHub Issue; there is no Slack, Linear or Jira route. The <a href="/compare/devin/">Devin comparison</a> and <a href="/compare/cursor/">Cursor comparison</a> cover the handoffs. I&#39;d consider Orbi for an Issue-to-merge workflow; it won&#39;t replace either editor. <a href="/cloud/?ref=blog-devin-cursor">Orbi Cloud</a> runs that queue on your repositories — subscribe first, 14-day full refund.</p>
 <aside class="post-cta">
   <h2>Orbi takes your Issues all the way to a release.</h2>
-  <a class="button button-signal" data-cta="post-start" href="/cloud/login">Try Orbi Cloud free →</a>
-  <p class="post-cta-note">No credit card required · Orbi only sees the repos you pick</p>
+  <a class="button button-signal" data-cta="post-start" href="/cloud/login">Start with Orbi Cloud →</a>
+  <p class="post-cta-note">Subscribe first, 14-day full refund · Orbi only sees the repos you pick</p>
   <a class="post-cta-link" data-cta="post-selfhost" href="https://github.com/orbi-build/orbi">Prefer to self-host? It's open source (AGPL) →</a>
 </aside><h2 id="related">Related</h2>
 <ul>

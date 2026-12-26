@@ -1,7 +1,7 @@
 ---
 title: 写需求：说一句话，Orbi Cloud 替你写好 GitHub Issue
 date: 2026-10-09
-updated: 2026-11-20
+updated: 2026-12-26
 summary: 在 Orbi Cloud 里说一句想改什么，Orbi 先读你的仓库，写出 Issue 草稿，要你决定的地方用选择题问你，你确认后才开始做。每一步都配了截图。
 lang: zh
 author: Larry 🍀 Orbi
@@ -144,7 +144,7 @@ Orbi 的评审会读改动、要求修改，但它不是 GitHub 上的那种批�
 
 ## 要花多少
 
-注册后即可\_\_FREE\_TRIAL\_\_，不用绑卡。[额度与限制](https://cloud-docs.orbi.build/zh/limits-and-quotas)写了试用包含什么、结束后会怎样。
+新账号从订阅开始，首笔订阅付款 14 天内可全额退款（见[条款](/zh/terms/#refund)）。[额度与限制](https://cloud-docs.orbi.build/zh/limits-and-quotas)写了套餐包含什么、额度用完后会怎样。
 
 按月付费的话，Solo 每月 US$\_\_SOLO\_MONTHLY\_USD\_\_（含 \_\_SOLO\_INCLUDED\_TOKENS\_\_ tokens 模型用量），Pro 每月 US$\_\_CLOUD\_MONTHLY\_USD\_\_（含 \_\_INCLUDED\_TOKENS\_\_ tokens）。写草稿和交付一样计入每月用量。当月用量用完后，新草稿和新交付都会暂停（进行中的会做完），下个月 1 号恢复（按 UTC 算月份），不会额外扣钱。接了自己模型 API key 的账户不受这个限制。详情看 [Orbi Cloud 页面](/zh/cloud/?ref=blog-write-request)。
 

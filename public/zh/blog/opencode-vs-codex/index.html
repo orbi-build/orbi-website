@@ -200,7 +200,7 @@
           </ol>
         </details>
 <p>我做了 OpenCode vs Codex 的无人值守实测：OpenCode 是支持多家模型提供商的开源终端编程 agent，Codex CLI 则是 OpenAI 开发、面向自家模型的开源终端编程 agent。这篇文章写给把它们放进脚本、CI 或定时任务、运行时没人盯着的开发者。下面的数字是同一模型下两边各发给模型多少 token、默认会做什么，文末附 DeepSeek 配置和一个能复现最简单那项测量的脚本。这里的无人值守运行，就是不开交互界面、从脚本里跑。</p>
-<p>我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 用 Pi 这个开源编程 agent 命令行工具，把 GitHub Issue 做成改动并合并进仓库，每次改动都由另一个 Pi 会话评审。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a></aside>
+<p>我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 用 Pi 这个开源编程 agent 命令行工具，把 GitHub Issue 做成改动并合并进仓库，每次改动都由另一个 Pi 会话评审。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">开始使用 Orbi Cloud →</a></aside>
 <p>我在 2026 年 11 月 11 日用自己的 Linux 机器做了测试，OpenCode 2.2.7 和 Codex CLI 0.167.1 都调用 DeepSeek V4.1 Flash（<code class="post-code--single">deepseek-flash</code>）。受控编程运行中，我给 Codex 开了 workspace-write 权限，两个工具合计 24 次全部通过。按每个任务的中位数比较，Codex 的输入总量更多，耗时也更长。</p>
 <h2 id="opencode-vs-codex-的测试配置">OpenCode vs Codex 的测试配置</h2>
 <p>OpenCode 用内置的 DeepSeek provider，它从环境变量读 <code class="post-code--single">DEEPSEEK_API_KEY</code>。<code class="post-code--single">--standalone</code> 让这次运行自己起一个私有服务，不用 OpenCode 的后台服务：</p>
@@ -476,8 +476,8 @@ echo &quot;codex exit: ${PIPESTATUS[0]}&quot;
 <p>这次只用了一台机器，都在同一天测完，用一个 DeepSeek 模型跑 4 个小任务，每个任务用每个工具各跑 3 次。权限等探测每种设置只跑 1 次。受控对比中的 Codex 没有使用它主要适配的模型，缓存数据也只适用于 DeepSeek 和这批重复运行。没有 OpenCode 调用 GPT 的运行数据。用量计数只适用于这些版本。</p>
 <aside class="post-cta">
   <h2>Orbi 把你的 Issue 一路做到发版。</h2>
-  <a class="button button-signal" data-cta="post-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a>
-  <p class="post-cta-note">不用绑定信用卡 · 只授权你选的仓库</p>
+  <a class="button button-signal" data-cta="post-start" href="/zh/cloud/login">开始使用 Orbi Cloud →</a>
+  <p class="post-cta-note">先订阅，14 天内不满意全额退款 · 只授权你选的仓库</p>
   <a class="post-cta-link" data-cta="post-selfhost" href="https://github.com/orbi-build/orbi">想自己部署？开源免费（AGPL）→</a>
 </aside><h2 id="相关">相关</h2>
 <ul>

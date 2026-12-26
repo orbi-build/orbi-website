@@ -21,7 +21,7 @@ const PAGES = [
     path: "/compare/codex/",
     login: "/cloud/login",
     docs: "https://docs.orbi.build",
-    label: "Try Orbi Cloud free →",
+    label: "Start with Orbi Cloud →",
     selfHost: "Self-host Orbi ↗",
   },
   {
@@ -29,7 +29,7 @@ const PAGES = [
     path: "/zh/compare/codex/",
     login: "/zh/cloud/login",
     docs: "https://docs.orbi.build/zh",
-    label: "免费试用 Orbi Cloud →",
+    label: "开始使用 Orbi Cloud →",
     selfHost: "自托管 Orbi ↗",
   },
 ];

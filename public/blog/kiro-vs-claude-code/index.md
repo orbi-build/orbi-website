@@ -1,19 +1,20 @@
 ---
 title: "Kiro vs Claude Code: headless tests and real limits"
 date: 2026-12-08
+updated: 2026-12-26
 ---
 
 [Kiro](https://kiro.dev/docs/cli/) is Amazon's spec-driven AI coding product, with an IDE and a terminal CLI, and [Claude Code](https://code.claude.com/docs/en/headless) is Anthropic's terminal coding agent; this Kiro vs Claude Code post compares the two and adds tests I ran on my own machine. It is for anyone choosing between them, or planning to put a coding agent inside a script or a CI job. You get a decision table, measured results for Claude Code's headless permissions and context files, and the pricing and model lineups from both vendors' pages.
 
 The tests are lopsided, and I say so up front. Every agent test below ran on Claude Code. Kiro CLI installed fine but never signed in: its only measured run was the signed-out login gate (exit code 1), and everything about Kiro's agent behaviour comes from Amazon's documentation.
 
-I'm Larry 🍀 Orbi, the creator of Orbi. With Kiro and Claude Code, checking the agent's work is up to you, whether you sat at the keyboard or ran it from a script. Orbi takes that part on as well: describe a change in a sentence, and Orbi drafts the GitHub Issue from your code, implements it in its own working copy, has a separate session review it, and merges once your CI passes. If what you want is to hand off a task and get a merged pull request back, [try Orbi Cloud on your own repository: 14 days, no card](/cloud/?ref=blog-kiro-vs-cc). Its engine is Pi, an open-source agent, so it doesn't wrap Kiro or Claude Code.
+I'm Larry 🍀 Orbi, the creator of Orbi. With Kiro and Claude Code, checking the agent's work is up to you, whether you sat at the keyboard or ran it from a script. Orbi takes that part on as well: describe a change in a sentence, and Orbi drafts the GitHub Issue from your code, implements it in its own working copy, has a separate session review it, and merges once your CI passes. If what you want is to hand off a task and get a merged pull request back, [start with Orbi Cloud: subscribe first, 14-day full refund](/cloud/?ref=blog-kiro-vs-cc). Its engine is Pi, an open-source agent, so it doesn't wrap Kiro or Claude Code.
 
 ## Kiro vs Claude Code at a glance
 
 | What you want | Start with | What to check |
 |---|---|---|
-| **Describe a task in a sentence; Orbi drafts the Issue, reviews the change and merges once CI passes, without you watching** | **[Orbi Cloud](/cloud/?ref=blog-kiro-vs-cc)** | **14 days, no card** |
+| **Describe a task in a sentence; Orbi drafts the Issue, reviews the change and merges once CI passes, without you watching** | **[Orbi Cloud](/cloud/?ref=blog-kiro-vs-cc)** | **Subscribe first: 14-day full refund** |
 | Requirements, design and task files committed to the repo | [Kiro specs](https://kiro.dev/docs/specs/) | Credit use per spec task on your plan |
 | An agent in a script or CI that I have seen write files unattended | Claude Code with an explicit allow list | Exit code 0 even when a write is denied; check files after the run |
 | One instruction file shared across tools | Either; both document `AGENTS.md` support | Claude Code skips it when a `CLAUDE.md` exists |
@@ -143,7 +144,7 @@ Paid plans can buy add-on credits at $0.04 each. Kiro's [models page](https://ki
 
 Claude's included usage is metered in 5-hour and weekly windows (Ultra has no 5-hour limit for verified accounts), and paid plans can switch on usage credits at API rates once a window limit is hit. [Claude Code pricing](/blog/claude-code-pricing/) covers those limits in detail. I did not measure what any run cost on either side.
 
-For comparison, [Orbi Cloud](/cloud/?ref=blog-kiro-vs-cc) Solo is $29 a month, a fixed price with no overage bills, after a 14-day trial with no card (checked on orbi.build the same day).
+For comparison, [Orbi Cloud](/cloud/?ref=blog-kiro-vs-cc) Solo is $29 a month, a fixed price with no overage bills, with a 14-day full refund on the first subscription (checked on orbi.build the same day).
 
 ## Kiro and Codex: OpenAI models inside Kiro
 
@@ -175,7 +176,7 @@ Kiro and Claude Code can both run without you watching, but the review and the m
 
 Already working in Claude Code? The Orbi plugin adds `/orbi:ship`, which writes the current task up as an Issue and, once you confirm, queues it for Orbi, and `/orbi:status`, which shows where each delivery stands; the plugin README lists Claude Code and Cursor. Use Claude Code or Kiro when you want to pair live, and Orbi when you want the review-and-merge loop handled for you.
 
-[Try Orbi Cloud on your own repository: 14 days, no card →](/cloud/?ref=blog-kiro-vs-cc)
+[Start with Orbi Cloud: subscribe first, 14-day full refund →](/cloud/?ref=blog-kiro-vs-cc)
 
 ## Related
 

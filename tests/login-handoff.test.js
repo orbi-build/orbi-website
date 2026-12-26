@@ -140,11 +140,11 @@ describe("Issue #1342 login handoff script", () => {
 
   it("switches the clicked login link to the English pending label and blocks a second click", async () => {
     const harness = loginHarness(scriptOf(await read("public/index.html")));
-    const link = harness.anchor("/cloud/login", "Try Orbi Cloud free →");
+    const link = harness.anchor("/cloud/login", "Start with Orbi Cloud →");
 
     expect(harness.click(link).prevented, "the first click must start the jump").toBe(false);
     expect(link.getAttribute("aria-disabled"), "the link stops taking jumps at once").toBe("true");
-    expect(link.textContent, "the swap waits for the rest of the click's dispatch").toBe("Try Orbi Cloud free →");
+    expect(link.textContent, "the swap waits for the rest of the click's dispatch").toBe("Start with Orbi Cloud →");
 
     harness.flush();
     expect(link.textContent).toBe("Opening GitHub…");
@@ -157,7 +157,7 @@ describe("Issue #1342 login handoff script", () => {
 
   it("uses the Chinese label on a Chinese page and covers /zh/cloud/login", async () => {
     const harness = loginHarness(scriptOf(await read("public/zh/index.html")), "zh-CN");
-    const link = harness.anchor("/zh/cloud/login", "免费试用 Orbi Cloud →");
+    const link = harness.anchor("/zh/cloud/login", "开始使用 Orbi Cloud →");
 
     harness.click(link);
     harness.flush();
@@ -167,7 +167,7 @@ describe("Issue #1342 login handoff script", () => {
 
   it("restores the original label when the browser brings the page back from its cache", async () => {
     const harness = loginHarness(scriptOf(await read("public/cloud/index.html")));
-    const link = harness.anchor("/cloud/login", 'Try Orbi Cloud free <span aria-hidden="true">→</span>');
+    const link = harness.anchor("/cloud/login", 'Start with Orbi Cloud <span aria-hidden="true">→</span>');
 
     harness.click(link);
     harness.flush();
@@ -178,8 +178,8 @@ describe("Issue #1342 login handoff script", () => {
 
     harness.pageshow(true);
     expect(link.getAttribute("aria-disabled")).toBeNull();
-    expect(link.innerHTML).toBe('Try Orbi Cloud free <span aria-hidden="true">→</span>');
-    expect(link.textContent).toBe("Try Orbi Cloud free →");
+    expect(link.innerHTML).toBe('Start with Orbi Cloud <span aria-hidden="true">→</span>');
+    expect(link.textContent).toBe("Start with Orbi Cloud →");
 
     expect(harness.click(link).prevented, "the restored link must start a new jump").toBe(false);
     harness.flush();
@@ -193,12 +193,12 @@ describe("Issue #1342 login handoff script", () => {
   // because no Back-from-GitHub pageshow ever restores it.
   it("leaves a modified click alone, because it opens the jump in another tab", async () => {
     const harness = loginHarness(scriptOf(await read("public/index.html")));
-    const link = harness.anchor("/cloud/login", "Try Orbi Cloud free →");
+    const link = harness.anchor("/cloud/login", "Start with Orbi Cloud →");
 
     for (const modifier of ["metaKey", "ctrlKey", "shiftKey", "altKey"]) {
       expect(harness.click(link, { [modifier]: true }).prevented, modifier).toBe(false);
       harness.flush();
-      expect(link.textContent, modifier).toBe("Try Orbi Cloud free →");
+      expect(link.textContent, modifier).toBe("Start with Orbi Cloud →");
       expect(link.getAttribute("aria-disabled"), modifier).toBeNull();
     }
 

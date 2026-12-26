@@ -196,7 +196,7 @@
           </ol>
         </details>
 <p>Pi 是一个开源的终端编程 agent，体量很小；omp（Oh My Pi）是它的一个分叉，在里面塞了大量现成功能：默认开 16 个工具（Pi 默认 4 个）、工具调用审批、花费上限、子代理、联网搜索和语言服务器工具。这篇写给想让它们在没人盯着时运行的人：脚本、定时任务、CI，或者 Orbi 这样的交付流水线。2026 年 11 月 23 日，我用同一个模型、同一个任务把两者各跑了一遍，再专门试了没人按键时最要紧的几种出错情况。</p>
-<p>先说结论：两边每次都把缺陷修好了。omp 每个任务发出的 token 大约是 Pi 的 3.9 倍，但多出来的大部分命中了缓存，按 DeepSeek 标价算只贵约 1.2 倍。无人值守时更大的差别在出错处理：用 JSON 输出模式时，API 密钥错误或模型名写错，Pi 退出码是 0，omp 是 1。omp 还有审批模式，在单次模式下遇到要审批的操作会直接拒绝，不会卡住，但进程照样以 0 退出。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a></aside>
+<p>先说结论：两边每次都把缺陷修好了。omp 每个任务发出的 token 大约是 Pi 的 3.9 倍，但多出来的大部分命中了缓存，按 DeepSeek 标价算只贵约 1.2 倍。无人值守时更大的差别在出错处理：用 JSON 输出模式时，API 密钥错误或模型名写错，Pi 退出码是 0，omp 是 1。omp 还有审批模式，在单次模式下遇到要审批的操作会直接拒绝，不会卡住，但进程照样以 0 退出。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">开始使用 Orbi Cloud →</a></aside>
 <p>我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 每次交付都用上游的 Pi，我手上没有要维护的 omp 配置，这次测试之前也从没跑过 omp。</p>
 <h2 id="oh-my-pi-和-pi-的区别-omp-在-pi-之上改了什么">Oh My Pi 和 Pi 的区别：omp 在 Pi 之上改了什么</h2>
 <p>omp 的 README 说它是 Mario Zechner 的 <a href="https://github.com/badlogic/pi-mono">Pi</a> 的分叉，后来&quot;重写成以编程为先的形态&quot;，现在由 Stencil Labs 维护。上游 Pi 现在发布为 <a href="https://pi.dev/"><code class="post-code--single">@earendil-works/pi-coding-agent</code></a>。两者都是 MIT 许可。下表取自本次测试版本各自的 <code class="post-code--single">--help</code>：</p>
@@ -394,8 +394,8 @@ omp -p --no-session --model deepseek/deepseek-v4-flash --thinking off &quot;$PRO
 <p>一台 Linux 机器、一天、一个模型（DeepSeek V4.1 Flash，关闭思考）、一个小任务。每个工具 6 次编程运行；omp 的严格模式 <code class="post-code--single">write</code> 2 次、<code class="post-code--single">always-ask</code> 4 次；每个工具 3 个终止时间点（omp 多一个）；其余每种出错情况各 1 次。这些结果说明不了在难任务上谁写代码更好，那要看 Composio 的测评。omp 的设置远比我碰过的多，默认值也可能随版本变化。版本：Pi 1.6.0、omp 19.1.0。</p>
 <aside class="post-cta">
   <h2>Orbi 把你的 Issue 一路做到发版。</h2>
-  <a class="button button-signal" data-cta="post-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a>
-  <p class="post-cta-note">不用绑定信用卡 · 只授权你选的仓库</p>
+  <a class="button button-signal" data-cta="post-start" href="/zh/cloud/login">开始使用 Orbi Cloud →</a>
+  <p class="post-cta-note">先订阅，14 天内不满意全额退款 · 只授权你选的仓库</p>
   <a class="post-cta-link" data-cta="post-selfhost" href="https://github.com/orbi-build/orbi">想自己部署？开源免费（AGPL）→</a>
 </aside><h2 id="相关">相关</h2>
 <p><a href="/zh/blog/pi-coding-agent-vs-opencode/">Pi 和 OpenCode 对比</a>、<a href="/zh/blog/pi-coding-agent-vs-claude-code/">Pi 和 Claude Code 对比</a>、<a href="/zh/guides/pi-coding-agent/">Pi 编程 agent 指南</a>和<a href="/zh/blog/best-pi-extensions/">好用的 Pi 扩展</a>覆盖了 Pi 这一侧的其余内容。<a href="/zh/compare/">Orbi 对比页</a>和 <a href="/zh/cloud/?ref=blog-pi-vs-omp">Orbi Cloud</a> 介绍了基于 Pi 的交付流水线。</p>

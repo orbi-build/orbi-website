@@ -1,7 +1,7 @@
 ---
 title: "Pi 扩展推荐：20 个扩展的无人值守实测"
 date: 2026-11-05
-updated: 2026-12-09
+updated: 2026-12-26
 ---
 
 Pi 是一个开源的编程 agent，Pi 扩展给它加上 MCP、联网搜索、子代理这些工具。这类东西的官方叫法是扩展（extensions），以 package 的形式发布在 [pi.dev](https://pi.dev/packages) 上；社区帖子和包名里也常叫 Pi 插件（Pi plugins），指的是同一样东西。这篇按用途推荐该装哪些扩展，依据是 2026 年 11 月 5 日对 20 个热门扩展的实测。我是按 CI 任务、后台服务那样无人值守地跑 Pi 来测的，因为扩展在这种场景里最容易悄悄出问题：加载得好好的，模型却拿不到你以为有的工具，或者它改了下一次运行的配置。按用途先看这几个：
@@ -13,7 +13,7 @@ Pi 是一个开源的编程 agent，Pi 扩展给它加上 MCP、联网搜索、�
 - 任务清单：`@juicesharp/rpiv-todo`。
 - 命令拦截：`cc-safety-net`；`@gotgenes/pi-permission-system` 要先写明确的权限配置。
 
-下文说明这些选择的依据，你也可以用后面的脚本自行测试扩展。Orbi 是我做的交付 agent：你用一句话说要改什么，Orbi 读代码起草 GitHub Issue，在自己的工作副本里用 Pi 实现并跑测试，另一个会话评审，不达标就打回去修，CI 在包含最新基线的提交上通过才合并。它的运行器是 Pi，加载的是你在 `orbi.toml` 里钉住版本的扩展，而不是 npm 当时给出的最新版。如果想把整个任务直接交出去，[试用 Orbi Cloud：14 天，不用绑卡](/cloud/?ref=blog-pi-ext)。
+下文说明这些选择的依据，你也可以用后面的脚本自行测试扩展。Orbi 是我做的交付 agent：你用一句话说要改什么，Orbi 读代码起草 GitHub Issue，在自己的工作副本里用 Pi 实现并跑测试，另一个会话评审，不达标就打回去修，CI 在包含最新基线的提交上通过才合并。它的运行器是 Pi，加载的是你在 `orbi.toml` 里钉住版本的扩展，而不是 npm 当时给出的最新版。如果想把整个任务直接交出去，[开始使用 Orbi Cloud：先订阅，14 天内全额退款](/cloud/?ref=blog-pi-ext)。
 
 ## 无人值守时，我会留下哪些 Pi 扩展？
 
@@ -122,7 +122,7 @@ E1 多了一条私有会话总线，由下方的 `blackhole.py` 占用 `org.free
 
 启动时不带 `-ne`，Pi 的内置 MCP 就连接了这台服务器：模型拿到了 `codemode` 工具，Pi 也写出了 `mcp.log`。我把同一份 `mcp.json` 复制到适配器用过的 agent 目录，再次启动 Pi，仍然不带 `-ne`，也不加载适配器。`codemode` 和 `mcp.log` 都没有出现，因为该目录的 `settings.json` 中仍有 `-builtin:mcp`，内置 MCP 依然被禁用。省略 `-ne` 不能恢复它。我把这份 `settings.json` 里的 `extensions` 列表清空后再跑，`codemode` 和 `mcp.log` 都回来了。这几次连接 MCP 服务器的运行只用于验证配置副作用，表格里的 MCP 调用测试没有连接任何服务器。
 
-在服务里运行时，可以为每次会话准备独立、可写的 agent 目录，或者每次运行都重写 `settings.json`。配置了模型 provider 文件时，Orbi 每次运行都在工作副本里生成独立的 agent 目录和一份本次运行专用的 `settings.json`，不会改动用户全局的 `~/.pi/agent/settings.json`。在你自己的仓库上试：[Orbi Cloud：14 天，不用绑卡](/cloud/?ref=blog-pi-ext)。
+在服务里运行时，可以为每次会话准备独立、可写的 agent 目录，或者每次运行都重写 `settings.json`。配置了模型 provider 文件时，Orbi 每次运行都在工作副本里生成独立的 agent 目录和一份本次运行专用的 `settings.json`，不会改动用户全局的 `~/.pi/agent/settings.json`。在你自己的仓库上试：[Orbi Cloud：先订阅，14 天内全额退款](/cloud/?ref=blog-pi-ext)。
 
 ### 包名拼错，Pi 也可能以 0 退出
 
@@ -228,7 +228,7 @@ source = "npm:@juicesharp/rpiv-todo@2.15.0"
 source = "npm:cc-safety-net@2.7.3"
 ```
 
-Orbi 的 `src/orbi/config.py` 校验器（提交 `f5de8082`）接受了这些来源。它拒绝了 `npm:pi-web-access`、`npm:pi-web-access@latest` 和 `npm:@tintinweb/pi-subagents`，报错为 "npm source must pin a version"。钉住版本后，每次加载的都是同一个扩展版本，不会因为 registry 之后发布新版而变。[在你自己的仓库上试用 Orbi Cloud：14 天，不用绑卡](/cloud/?ref=blog-pi-ext)。
+Orbi 的 `src/orbi/config.py` 校验器（提交 `f5de8082`）接受了这些来源。它拒绝了 `npm:pi-web-access`、`npm:pi-web-access@latest` 和 `npm:@tintinweb/pi-subagents`，报错为 "npm source must pin a version"。钉住版本后，每次加载的都是同一个扩展版本，不会因为 registry 之后发布新版而变。[在你自己的仓库上开始使用 Orbi Cloud：先订阅，14 天内全额退款](/cloud/?ref=blog-pi-ext)。
 
 Pi 1.5.0 [更新日志](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/CHANGELOG.md)的 1.5.0 一节提到，`-e npm:` 指定的包如果没有固定版本，npm 包仓库里出现更新的匹配版本时会重新安装。[生产环境那篇的加载一节](/zh/blog/pi-extensions-in-production/#orbi-用-no-extensions-加白名单加载-pi-扩展)解释了 Orbi 怎样把配置中的扩展传给 Pi。
 
@@ -239,7 +239,7 @@ Pi 1.5.0 [更新日志](https://github.com/earendil-works/pi/blob/main/packages/
 3. Orbi 在自己的工作副本里用 Pi 实现、跑测试，另一个会话评审，不达标就打回去修。
 4. CI 在包含最新基线的提交上通过后合并。想自己批准合并，就在分支保护里要求一个通过的评审，Orbi 会停下来等。
 
-[试用 Orbi Cloud：14 天，不用绑卡](/cloud/?ref=blog-pi-ext)
+[开始使用 Orbi Cloud：先订阅，14 天内全额退款](/cloud/?ref=blog-pi-ext)
 
 ## 留下一个扩展之前，自己跑一次
 

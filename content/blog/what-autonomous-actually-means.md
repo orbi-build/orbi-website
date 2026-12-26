@@ -1,6 +1,7 @@
 ---
 title: What an autonomous coding agent does when it says no
 date: 2026-09-20
+updated: 2026-12-26
 summary: Most autonomous coding agents stop at a pull request. Here, a second model rejected the diff twice, while the commits and release remain inspectable.
 lang: en
 author: Larry 🍀 Orbi
@@ -21,7 +22,7 @@ defect in our own release code. A change had moved the docs sync before the tag
 push, which opened three windows where a tagged release could exist without its
 docs page.
 
-The Issue got the `ai-ready` label. Nothing else was set up. The hosted version of that queue is [Orbi Cloud](/cloud/?ref=blog-autonomous): 14 days, no card.
+The Issue got the `ai-ready` label. Nothing else was set up. The hosted version of that queue is [Orbi Cloud](/cloud/?ref=blog-autonomous): subscribe first, 14-day full refund.
 
 Orbi claimed it, worked in an isolated worktree, and opened
 [PR #1023](https://github.com/orbi-build/orbi/pull/1023) against a recorded base

@@ -1,7 +1,7 @@
 ---
 title: Best Pi extensions for unattended runs: 20 tested
 date: 2026-11-05
-updated: 2026-12-09
+updated: 2026-12-26
 summary: 20 Pi coding agent extensions tested without a terminal or desktop bus: which to use for MCP, web search and subagents, and which change config.
 lang: en
 author: Larry 🍀 Orbi
@@ -19,7 +19,7 @@ Pi is an open-source coding agent, and Pi extensions add tools to it: MCP, web s
 - Task lists: `@juicesharp/rpiv-todo`.
 - Command guards: `cc-safety-net`; use `@gotgenes/pi-permission-system` only with an explicit configuration.
 
-The results below explain those choices. You can test any package yourself with the script later in the post. Orbi is the delivery agent I build: you describe the change in one sentence, Orbi reads the code and drafts a GitHub Issue, implements it with Pi in its own working copy and runs the tests, a separate session reviews the change and sends it back for fixes until it meets the bar, and Orbi merges only after CI passes on a commit that includes the latest base. Its runner is Pi, and it loads the extensions you pin in `orbi.toml` instead of whatever npm serves that day. If you would rather hand a whole task over, [try Orbi Cloud on your own repository: 14 days, no card](/cloud/?ref=blog-pi-ext).
+The results below explain those choices. You can test any package yourself with the script later in the post. Orbi is the delivery agent I build: you describe the change in one sentence, Orbi reads the code and drafts a GitHub Issue, implements it with Pi in its own working copy and runs the tests, a separate session reviews the change and sends it back for fixes until it meets the bar, and Orbi merges only after CI passes on a commit that includes the latest base. Its runner is Pi, and it loads the extensions you pin in `orbi.toml` instead of whatever npm serves that day. If you would rather hand a whole task over, [start with Orbi Cloud: subscribe first, 14-day full refund](/cloud/?ref=blog-pi-ext).
 
 ## Which are the best Pi extensions for unattended use?
 
@@ -128,7 +128,7 @@ The `command` path is where I installed the server on the test machine; point it
 
 Started without `-ne`, Pi's built-in MCP connected to it: the model got a `codemode` tool and Pi wrote `mcp.log`. I copied the same `mcp.json` into the agent directory the adapter had used, and started Pi again without `-ne` and without the adapter. No `codemode`, no `mcp.log`: the `-builtin:mcp` line in that directory's `settings.json` kept the built-in MCP off. Leaving out `-ne` does not bring it back. When I emptied the `extensions` list in that `settings.json` and ran again, `codemode` and `mcp.log` were back. These MCP-server runs only tested this side effect. The MCP probes in the table did not connect to any server.
 
-For a service, use a separate writable agent directory per session, or rewrite `settings.json` each run. When a model provider file is configured, Orbi generates a separate agent directory in the working copy for every run, with a `settings.json` used only by that run, so your global `~/.pi/agent/settings.json` is never changed. Try it on your own repository: [Orbi Cloud: 14 days, no card](/cloud/?ref=blog-pi-ext).
+For a service, use a separate writable agent directory per session, or rewrite `settings.json` each run. When a model provider file is configured, Orbi generates a separate agent directory in the working copy for every run, with a `settings.json` used only by that run, so your global `~/.pi/agent/settings.json` is never changed. Try it on your own repository: [Orbi Cloud: subscribe first, 14-day full refund](/cloud/?ref=blog-pi-ext).
 
 ### A misspelled package can exit successfully
 
@@ -234,7 +234,7 @@ source = "npm:@juicesharp/rpiv-todo@2.15.0"
 source = "npm:cc-safety-net@2.7.3"
 ```
 
-Orbi's validator in `src/orbi/config.py` (commit `f5de8082`) accepted these sources. It rejected `npm:pi-web-access`, `npm:pi-web-access@latest` and `npm:@tintinweb/pi-subagents` with "npm source must pin a version". With versions pinned, every load gets the same extension version, and a new release on the registry later doesn't change that. [Try Orbi Cloud on your own repository: 14 days, no card](/cloud/?ref=blog-pi-ext).
+Orbi's validator in `src/orbi/config.py` (commit `f5de8082`) accepted these sources. It rejected `npm:pi-web-access`, `npm:pi-web-access@latest` and `npm:@tintinweb/pi-subagents` with "npm source must pin a version". With versions pinned, every load gets the same extension version, and a new release on the registry later doesn't change that. [Start with Orbi Cloud: subscribe first, 14-day full refund](/cloud/?ref=blog-pi-ext).
 
 Pi 1.5.0's changelog says an unpinned `-e npm:` package is reinstalled when the registry has a newer matching version. The [production post's loading section](/blog/pi-extensions-in-production/#how-orbi-loads-pi-extensions-no-extensions-plus-a-pinned-allowlist) explains how Orbi passes the configured extensions to Pi.
 
@@ -245,7 +245,7 @@ To run this on your own repository:
 3. Orbi implements it with Pi in its own working copy and runs the tests; a separate session reviews the change and sends it back for fixes.
 4. Orbi merges after CI passes on a commit that includes the latest base. If you want to approve merges yourself, require one passing review in branch protection, and Orbi stops and waits.
 
-[Try Orbi Cloud: 14 days, no card](/cloud/?ref=blog-pi-ext)
+[Start with Orbi Cloud: subscribe first, 14-day full refund](/cloud/?ref=blog-pi-ext)
 
 ## Test a package before keeping it
 

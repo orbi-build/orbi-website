@@ -101,7 +101,8 @@ an address with no Markdown original returns 404.
 
 **Managed Cloud** is live and open for subscriptions today:
 a commercial hosted control plane that keeps the same GitHub-native ledger.
-__FREE_TRIAL__; no credit card, no subscription. Cloud has Solo
+New accounts start with a subscription; the first payment on a first
+subscription gets a __FREE_TRIAL__. Cloud has Solo
 (US$__SOLO_MONTHLY_USD__/month or US$__SOLO_ANNUAL_USD__/year,
 __SOLO_INCLUDED_TOKENS__ tokens, __SOLO_REPOSITORIES__ repository) and Pro
 (US$__CLOUD_MONTHLY_USD__/month or US$__PRO_ANNUAL_USD__/year,
@@ -115,9 +116,9 @@ https://orbi.build/cloud/
 
 ## Connect a repository to Cloud
 
-Agent-executable setup for Managed Cloud. __FREE_TRIAL__, so connect the
-repository and dispatch a first delivery before any payment. The
-onboarding video covers seven steps; this operational checklist states how to
+Agent-executable setup for Managed Cloud. Subscribe from the pricing section
+and connect the repository; a first subscription payment gets a __FREE_TRIAL__.
+The onboarding video covers seven steps; this operational checklist states how to
 tell each Cloud action is done and where to go when it is not. The Cloud
 console lives on https://orbi.build under /api/ — after sign-in you are on the
 Cloud status page (https://orbi.build/api/), which is the home screen for
@@ -154,7 +155,21 @@ every step below.
    key, save. Done: the status page stops showing that message and
    provisioning proceeds. If not: see Failure diagnosis below.
 
-5. **Dispatch the first delivery.** In the connected GitHub repository,
+5. **Subscribe.** New accounts start with a subscription: the first payment
+   on a first subscription gets a __FREE_TRIAL__
+   (https://orbi.build/terms/#refund). Subscribe from the pricing section of
+   https://orbi.build/cloud/#pricing: its Solo and Pro subscribe buttons carry
+   the founding code while places remain. Founding partners get 50% off
+   forever, __FOUNDING_PARTNER_REMAINING__ of __FOUNDING_PARTNER_LIMIT__ places
+   left.__FOUNDING_DISCOUNT_NOTE__ The bare checkout addresses
+   https://orbi.build/api/checkout?plan=solo and
+   https://orbi.build/api/checkout?plan=pro carry no code and charge the
+   regular price. Done: the status page shows an active plan. If not: re-open
+   the pricing section of https://orbi.build/cloud/#pricing and use the
+   subscribe button for the plan you chose; when the founding places are
+   filled, the regular price applies.
+
+6. **Dispatch the first delivery.** In the connected GitHub repository,
    create an Issue and apply the exact label `ai-ready`. Delivery then starts
    by itself: worktree → agent → tests → independent review → exact-head
    merge → pull request. Done: the Issue gains further `ai-*` labels and a
@@ -164,20 +179,6 @@ every step below.
    if all of that checks out and the Issue still does not move, report it via
    https://github.com/orbi-build/orbi/issues with the repository name and the
    status page's request id.
-
-6. **Subscribe — optional, only to keep delivering after the allowance.**
-   __FREE_TRIAL__, so skip this step while it lasts. When you want more,
-   subscribe from the pricing section of https://orbi.build/cloud/#pricing:
-   its Solo and Pro subscribe buttons carry the founding code while places
-   remain. Founding partners get 50% off forever,
-   __FOUNDING_PARTNER_REMAINING__ of __FOUNDING_PARTNER_LIMIT__ places
-   left.__FOUNDING_DISCOUNT_NOTE__ The bare checkout addresses
-   https://orbi.build/api/checkout?plan=solo and
-   https://orbi.build/api/checkout?plan=pro carry no code and charge the
-   regular price. Done: the status page shows an active plan and no longer
-   asks you to subscribe. If not: re-open the pricing section of
-   https://orbi.build/cloud/#pricing and use the subscribe button for the plan
-   you chose; when the founding places are filled, the regular price applies.
 
 ### Failure diagnosis (measured states, not hypotheticals)
 
@@ -250,8 +251,9 @@ approvals still apply.
 pull request, labels, and run ID live in GitHub rather than in a process, so a
 restart reconstructs the same run, branch, worktree, and PR.
 
-**What does it cost?** Self-hosting is free forever. Managed Cloud offers
-__FREE_TRIAL__, then Solo (US$__SOLO_MONTHLY_USD__/month or
+**What does it cost?** Self-hosting is free forever. Managed Cloud starts with
+a subscription: the first payment on a first subscription gets a __FREE_TRIAL__.
+Plans are Solo (US$__SOLO_MONTHLY_USD__/month or
 US$__SOLO_ANNUAL_USD__/year, __SOLO_INCLUDED_TOKENS__ tokens,
 __SOLO_REPOSITORIES__ repository) and Pro (US$__CLOUD_MONTHLY_USD__/month or
 US$__PRO_ANNUAL_USD__/year, __INCLUDED_TOKENS__ tokens,

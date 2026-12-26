@@ -17,7 +17,7 @@
   <meta property="og:image" content="https://orbi.build/img/blog-kiro-vs-claude-code-card.png">
   <meta property="og:image:alt" content="Kiro 与 Claude Code 对比：实测与选型">
   <meta property="article:published_time" content="2026-12-08">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Kiro 与 Claude Code 对比：实测与选型","datePublished":"2026-12-08","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/zh/blog/kiro-vs-claude-code/","image":"https://orbi.build/img/blog-kiro-vs-claude-code-card.png","inLanguage":"zh-CN","description":"我实测了 Claude Code 在 headless 模式下的权限与上下文文件；Kiro CLI 已安装但未登录，相关内容以官方文档为准。附价格、模型与选型建议。","url":"https://orbi.build/zh/blog/kiro-vs-claude-code/"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Kiro 与 Claude Code 对比：实测与选型","datePublished":"2026-12-08","dateModified":"2026-12-26","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/zh/blog/kiro-vs-claude-code/","image":"https://orbi.build/img/blog-kiro-vs-claude-code-card.png","inLanguage":"zh-CN","description":"我实测了 Claude Code 在 headless 模式下的权限与上下文文件；Kiro CLI 已安装但未登录，相关内容以官方文档为准。附价格、模型与选型建议。","url":"https://orbi.build/zh/blog/kiro-vs-claude-code/"}</script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#06151b">
 
@@ -158,7 +158,7 @@
         <section class="post-hero" aria-labelledby="post-title">
           <p class="eyebrow">博客</p>
           <h1 id="post-title">Kiro 与 Claude Code 对比：实测与选型</h1>
-          <p class="post-byline"><a href="/zh/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-12-08">2026-12-08</time></p>
+          <p class="post-byline"><a href="/zh/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-12-08">2026-12-08</time> · <time class="post-updated" datetime="2026-12-26">更新于 2026-12-26</time></p>
 
           <p class="hero-lede">我实测了 Claude Code 在 headless 模式下的权限与上下文文件；Kiro CLI 已安装但未登录，相关内容以官方文档为准。附价格、模型与选型建议。</p>
         </section>
@@ -216,8 +216,8 @@
           </ol>
         </details>
 <p><a href="https://kiro.dev/docs/cli/">Kiro</a> 是亚马逊做的规格驱动 AI 编程产品，有 IDE 也有终端 CLI；<a href="https://code.claude.com/docs/en/headless">Claude Code</a> 是 Anthropic 的终端编程 agent。这篇 Kiro 与 Claude Code 对比写给正在二选一、或者想把编程 agent 塞进脚本和 CI 的人。读完你能拿到一张决策表、Claude Code 在 headless 模式下权限和上下文文件的实测结果，以及两家官网上的价格和模型。</p>
-<p>先说清楚，测试是偏科的：下面所有对比实验跑的都是 Claude Code。Kiro CLI 装好了但没登录，它唯一一次跑提示词就停在未登录的登录门（退出码 1），关于 Kiro agent 行为的内容都来自亚马逊的文档。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a></aside>
-<p>我是 Larry 🍀 Orbi，Orbi 的创始人。用 Kiro 和 Claude Code，agent 干完的活要你自己核对，不管你是守在键盘前还是用脚本跑。Orbi 把评审和 CI 把关也接了过去：用一句话说要改什么，Orbi 读你的代码起草 GitHub Issue，在自己的工作副本里实现，交给另一个会话评审，CI 通过就合并。如果你要的是把任务交出去、拿回一个合并好的 PR，<a href="/zh/cloud/?ref=blog-kiro-vs-cc">在自己的仓库上试用 Orbi Cloud：14 天，不用绑卡</a>。它的引擎是开源 agent Pi，不是在 Kiro 或 Claude Code 外面套壳。</p>
+<p>先说清楚，测试是偏科的：下面所有对比实验跑的都是 Claude Code。Kiro CLI 装好了但没登录，它唯一一次跑提示词就停在未登录的登录门（退出码 1），关于 Kiro agent 行为的内容都来自亚马逊的文档。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">开始使用 Orbi Cloud →</a></aside>
+<p>我是 Larry 🍀 Orbi，Orbi 的创始人。用 Kiro 和 Claude Code，agent 干完的活要你自己核对，不管你是守在键盘前还是用脚本跑。Orbi 把评审和 CI 把关也接了过去：用一句话说要改什么，Orbi 读你的代码起草 GitHub Issue，在自己的工作副本里实现，交给另一个会话评审，CI 通过就合并。如果你要的是把任务交出去、拿回一个合并好的 PR，<a href="/zh/cloud/?ref=blog-kiro-vs-cc">在自己的仓库上开始使用 Orbi Cloud：先订阅，14 天内全额退款</a>。它的引擎是开源 agent Pi，不是在 Kiro 或 Claude Code 外面套壳。</p>
 <h2 id="kiro-与-claude-code-一表看懂">Kiro 与 Claude Code 一表看懂</h2>
 <p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
 <thead>
@@ -230,7 +230,7 @@
 <tbody><tr>
 <th scope="row"><strong>一句话说需求，Orbi 起草 Issue、评审改动，CI 通过就合并，不用你盯</strong></th>
 <td><strong><a href="/zh/cloud/?ref=blog-kiro-vs-cc">Orbi Cloud</a></strong></td>
-<td><strong>试用 14 天，不用绑卡</strong></td>
+<td><strong>先订阅，14 天内全额退款</strong></td>
 </tr>
 <tr>
 <th scope="row">需求、设计、任务三份文件提交进仓库</th>
@@ -422,7 +422,7 @@
 </tr>
 </tbody></table></div>
 <p>Claude 套餐的内置用量按 5 小时窗口和每周窗口计（已验证账号的 Ultra 没有 5 小时限制），付费档在窗口用完后可以打开 usage credits，按 API 价继续用。<a href="/zh/blog/claude-code-pricing/">Claude Code 价格拆解</a>详细讲了这些限制。两边每次运行花了多少钱，我都没测。</p>
-<p>作为参照，<a href="/zh/cloud/?ref=blog-kiro-vs-cc">Orbi Cloud</a> Solo 档每月 $29，固定价格，没有超额账单；先试用 14 天，不用绑卡（同一天在 orbi.build 核对）。</p>
+<p>作为参照，<a href="/zh/cloud/?ref=blog-kiro-vs-cc">Orbi Cloud</a> Solo 档每月 $29，固定价格，没有超额账单；先订阅，14 天内全额退款（同一天在 orbi.build 核对）。</p>
 <h2 id="顺带说说-kiro-与-codex">顺带说说 Kiro 与 Codex</h2>
 <p>Codex CLI 是 OpenAI 的终端编程 agent。如果它也在你的候选名单里，<a href="/zh/blog/pi-coding-agent-vs-codex/">Pi 与 Codex 对比</a>里有我用同一个模型在两边实测的结果。这里只说一处文档写明的交集：Kiro 的 models 页列了 OpenAI 的 GPT-5.6 系列，所以 Kiro 套餐里也能跑 OpenAI 的模型。Kiro 和 Codex 我没有直接对比过。</p>
 <h2 id="选-kiro-还是-claude-code">选 Kiro 还是 Claude Code</h2>
@@ -447,11 +447,11 @@
 <li>CI 在包含最新基线的提交上通过，Orbi 就合并。在分支保护里要求评审的话，它会等你批准。</li>
 </ol>
 <p>已经在用 Claude Code？Orbi 插件加了 <code class="post-code--single">/orbi:ship</code>，把手上的任务写成 Issue，你确认后排进 Orbi 的交付队列；还有 <code class="post-code--single">/orbi:status</code>，看每个交付走到哪一步。插件说明列的是 Claude Code 和 Cursor。想实时结对就用 Claude Code 或 Kiro；想连评审和合并一起交出去，就用 Orbi。</p>
-<p><a href="/zh/cloud/?ref=blog-kiro-vs-cc">在自己的仓库上试用 Orbi Cloud：14 天，不用绑卡 →</a></p>
+<p><a href="/zh/cloud/?ref=blog-kiro-vs-cc">在自己的仓库上开始使用 Orbi Cloud：先订阅，14 天内全额退款 →</a></p>
 <aside class="post-cta">
   <h2>Orbi 把你的 Issue 一路做到发版。</h2>
-  <a class="button button-signal" data-cta="post-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a>
-  <p class="post-cta-note">不用绑定信用卡 · 只授权你选的仓库</p>
+  <a class="button button-signal" data-cta="post-start" href="/zh/cloud/login">开始使用 Orbi Cloud →</a>
+  <p class="post-cta-note">先订阅，14 天内不满意全额退款 · 只授权你选的仓库</p>
   <a class="post-cta-link" data-cta="post-selfhost" href="https://github.com/orbi-build/orbi">想自己部署？开源免费（AGPL）→</a>
 </aside><h2 id="相关">相关</h2>
 <ul>

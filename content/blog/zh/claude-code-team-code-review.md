@@ -1,6 +1,7 @@
 ---
 title: Claude Code 团队和 Orbi 怎样让 agent 审查循环停下来
 date: 2026-12-03
+updated: 2026-12-26
 summary: Claude Code 团队见过一个 PR 在两个 agent 之间来回 50 多轮。Orbi 靠审查方当场修和「重复即停」，不让这类 PR 围着同一个问题打转。本文写这样做的代价，以及 1,963 个 PR 各用了几轮审查。
 lang: zh
 author: Larry 🍀 Orbi
@@ -10,7 +11,7 @@ mirror: claude-code-team-code-review
 
 Claude Code 团队写了一篇文章，讲在 Claude 写了大约 90% 代码之后，他们怎么做代码审查（[How the Claude Code team does code review](https://x.com/addyosmani/status/2114604912520921136)，2026 年 10 月 26 日由 Addy Osmani 发在 X 上，以团队口吻写成）。这篇写给在 agent 的 PR 上跑 AI 审查、又想让审查循环能停下来的工程师，把原文的经验和 Orbi（我在做的开源交付引擎）的做法并排放在一起。文末的审查提示词规则可以直接抄走。文中的数字来自 1,963 个由 Orbi 的 agent 写、Orbi 的审查方放行的已合并 PR。
 
-我是 Larry 🍀 Orbi，[Orbi](https://github.com/orbi-build/orbi) 的创始人。Orbi 是一个开源引擎：拿到打了标签的 GitHub Issue，让 Pi（一个开源编程 agent）写代码（不是 Claude Code；Orbi Cloud 默认用 DeepSeek，也可以填你自己的模型密钥），把 PR 交给一个单独的审查会话，检查通过后合并。我和这个对照有利益关系。讲 Orbi 怎么运转的地方，都指向开源仓库里的具体文件，多数带行号；生产数字来自 Orbi Cloud 的交付回执，只有我能查，其中两个公开仓的部分，你可以用 GitHub 搜索核对 PR 数，也能在每张票下面读到每一轮的审查评论。同一套循环也能跑在你自己的仓库上：[Orbi Cloud，14 天，不用绑卡](/zh/cloud/?ref=blog-review)。
+我是 Larry 🍀 Orbi，[Orbi](https://github.com/orbi-build/orbi) 的创始人。Orbi 是一个开源引擎：拿到打了标签的 GitHub Issue，让 Pi（一个开源编程 agent）写代码（不是 Claude Code；Orbi Cloud 默认用 DeepSeek，也可以填你自己的模型密钥），把 PR 交给一个单独的审查会话，检查通过后合并。我和这个对照有利益关系。讲 Orbi 怎么运转的地方，都指向开源仓库里的具体文件，多数带行号；生产数字来自 Orbi Cloud 的交付回执，只有我能查，其中两个公开仓的部分，你可以用 GitHub 搜索核对 PR 数，也能在每张票下面读到每一轮的审查评论。同一套循环也能跑在你自己的仓库上：[Orbi Cloud，先订阅，14 天内全额退款](/zh/cloud/?ref=blog-review)。
 
 ## Claude Code 团队改了什么
 

@@ -1,6 +1,7 @@
 ---
 title: "Seven steps of an Orbi Cloud setup, on video"
 date: 2026-09-21
+updated: 2026-12-26
 ---
 
 The full setup is now on video: [Orbi Cloud: from zero to a tagged release in seven steps](https://www.youtube.com/watch?v=_OEaBwrLvvs). It is 83 seconds long, in English, and divided into chapters so you can skip to the step where you are stuck.
@@ -52,11 +53,11 @@ The seven steps are the current Cloud onboarding path:
 4. **Provision the environment.** About a minute.
 5. **Your first Issue.** Label it `ai-ready`, and Orbi writes the code and opens a pull request.
 6. **Cut a release.** Type the version; Orbi bumps it, tags it and publishes the GitHub Release.
-7. **Subscribe.** The __FREE_TRIAL__ starts when you sign up, with no credit card required; paid plans are Solo at US$`__SOLO_MONTHLY_USD__`/month with `__SOLO_INCLUDED_TOKENS__` tokens, or Pro at US$`__CLOUD_MONTHLY_USD__`/month with `__INCLUDED_TOKENS__` tokens. When the trial ends, only new deliveries pause: your data stays intact, and you can cancel at any time.
+7. **Subscribe.** A new account starts with a subscription: Solo at US$`__SOLO_MONTHLY_USD__`/month with `__SOLO_INCLUDED_TOKENS__` tokens, or Pro at US$`__CLOUD_MONTHLY_USD__`/month with `__INCLUDED_TOKENS__` tokens. The first payment on a first subscription gets a full refund within 14 days ([terms](/terms/#refund)). You can cancel at any time: only new deliveries pause, and your data stays intact.
 
 ## The seventh step is the one that starts paid delivery
 
-Steps one through six are setup and delivery: you are handing Orbi the things it cannot infer: an identity, an installation, a repository, a runtime, an Issue, and a release. Step seven is where you opt into the Managed Cloud plan once the __FREE_TRIAL__ ends.
+Steps one through six are setup and delivery: you are handing Orbi the things it cannot infer: an identity, an installation, a repository, a runtime, an Issue, and a release. Step seven is the Managed Cloud subscription that starts your deliveries.
 
 The release step still requires your decision: *you decide the version, Orbi never increments it for you.* The runner will bump the version file, create the tag and publish the Release. It will not choose the number. A version is a claim about what changed and who should care. That is a product decision, and reading it off a counter would be pretending otherwise. The release scope comes from the Milestone carrying that exact title; without one, the release stops at scope derivation and tells you why.
 

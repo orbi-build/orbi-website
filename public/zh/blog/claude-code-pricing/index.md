@@ -1,14 +1,14 @@
 ---
 title: "Claude Code 价格：Pro、Max、Ultra、Team 和 API 怎么付费"
 date: 2026-10-18
-updated: 2026-12-14
+updated: 2026-12-26
 ---
 
 Claude Code 按月订阅，Pro 每月 20 美元起；也可以不走订阅，通过 API 按量付费。Max 每月 100 美元、Ultra 每月 200 美元，提高的是订阅用量额度。选套餐之前，先确认当前会话用了哪个账号：同一条命令，设了 API key 就可能走 API 账单，不再消耗订阅内含额度。
 
 本文的价格与计费规则于 2026 年 11 月 30 日核对官方文档，价格与套餐内容于 2026 年 12 月 14 日再次核对。金额均为美元、网页订阅税前价格；手机应用内的结账价格可能不同。
 
-我是 Larry 🍀 Orbi，Orbi 的创始人。你用一句话说清需求，Orbi 读代码、起草 GitHub Issue，在自己的工作副本里实现并跑测试。另一个会话做评审，不达标就打回去修。CI 在包含最新基线的提交上通过，才会合并。Orbi Cloud 的月付套餐含模型用量，交付的是过了评审、代码已合并的 Issue，不占用你的 Claude 订阅。[试用 14 天，不用绑卡](/zh/cloud/?ref=blog-cc-pricing)。
+我是 Larry 🍀 Orbi，Orbi 的创始人。你用一句话说清需求，Orbi 读代码、起草 GitHub Issue，在自己的工作副本里实现并跑测试。另一个会话做评审，不达标就打回去修。CI 在包含最新基线的提交上通过，才会合并。Orbi Cloud 的月付套餐含模型用量，交付的是过了评审、代码已合并的 Issue，不占用你的 Claude 订阅。[先订阅，14 天内全额退款](/zh/cloud/?ref=blog-cc-pricing)。
 
 ## Claude Code 价格和套餐怎么选
 
@@ -71,7 +71,7 @@ PY
 
 API 用户去 Console 对账；订阅用户检查剩余额度，以及是否开启了 usage credits。判断成本时，把代码 diff、测试结果和计费路径一起留下来。一次运行留下了失败的测试，重试和评审的工作也要算进去。
 
-无人值守的长任务，还得有人盯着账号和账单。Orbi Cloud 的交付默认用 Orbi 自带的模型用量，不走你的 Claude 订阅，每次改动都要过独立评审和 CI 合并闸门。Orbi 不按 token 收超额费用：月度内含额度用完后，新交付暂停。配置了自己的模型 key，就改用你的 key 继续交付，费用由该服务商直接收取。[试用 14 天，不用绑卡](/zh/cloud/?ref=blog-cc-pricing)。
+无人值守的长任务，还得有人盯着账号和账单。Orbi Cloud 的交付默认用 Orbi 自带的模型用量，不走你的 Claude 订阅，每次改动都要过独立评审和 CI 合并闸门。Orbi 不按 token 收超额费用：月度内含额度用完后，新交付暂停。配置了自己的模型 key，就改用你的 key 继续交付，费用由该服务商直接收取。[先订阅，14 天内全额退款](/zh/cloud/?ref=blog-cc-pricing)。
 
 ## 用自己的工作记录判断选 Pro、Max、Ultra 还是 API
 
@@ -109,7 +109,7 @@ Orbi 使用编程 agent Pi，把 GitHub Issue 交给实现会话，再经过独�
 
 价格参照：Orbi Cloud Solo 每月 29 美元，含模型用量（2026 年 12 月 14 日核对 Orbi Cloud 页面）。
 
-[开通 Orbi Cloud：试用 14 天，不用绑卡](/zh/cloud/?ref=blog-cc-pricing)
+[开通 Orbi Cloud：先订阅，14 天内全额退款](/zh/cloud/?ref=blog-cc-pricing)
 
 ## 相关
 

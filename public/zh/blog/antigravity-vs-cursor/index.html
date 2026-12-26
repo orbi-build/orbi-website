@@ -17,7 +17,7 @@
   <meta property="og:image" content="https://orbi.build/img/blog-antigravity-vs-cursor-card.png">
   <meta property="og:image:alt" content="Antigravity vs Cursor：权限模式、沙箱与无人值守实测">
   <meta property="article:published_time" content="2026-12-11">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Antigravity vs Cursor：权限模式、沙箱与无人值守实测","datePublished":"2026-12-11","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/zh/blog/antigravity-vs-cursor/","image":"https://orbi.build/img/blog-antigravity-vs-cursor-card.png","inLanguage":"zh-CN","description":"Antigravity 和 Cursor 放进脚本和 CI 会怎么卡住。实测 9 次 agy 无头运行：默认模式什么都没改也报 SUCCESS，附一份能拦住假成功的门禁脚本。Cursor 一侧按 Grok Build 官方文档和 12-04 的实测整理。","url":"https://orbi.build/zh/blog/antigravity-vs-cursor/"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Antigravity vs Cursor：权限模式、沙箱与无人值守实测","datePublished":"2026-12-11","dateModified":"2026-12-26","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/zh/blog/antigravity-vs-cursor/","image":"https://orbi.build/img/blog-antigravity-vs-cursor-card.png","inLanguage":"zh-CN","description":"Antigravity 和 Cursor 放进脚本和 CI 会怎么卡住。实测 9 次 agy 无头运行：默认模式什么都没改也报 SUCCESS，附一份能拦住假成功的门禁脚本。Cursor 一侧按 Grok Build 官方文档和 12-04 的实测整理。","url":"https://orbi.build/zh/blog/antigravity-vs-cursor/"}</script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#06151b">
 
@@ -158,7 +158,7 @@
         <section class="post-hero" aria-labelledby="post-title">
           <p class="eyebrow">博客</p>
           <h1 id="post-title">Antigravity vs Cursor：权限模式、沙箱与无人值守实测</h1>
-          <p class="post-byline"><a href="/zh/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-12-11">2026-12-11</time></p>
+          <p class="post-byline"><a href="/zh/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-12-11">2026-12-11</time> · <time class="post-updated" datetime="2026-12-26">更新于 2026-12-26</time></p>
 
           <p class="hero-lede">Antigravity 和 Cursor 放进脚本和 CI 会怎么卡住。实测 9 次 agy 无头运行：默认模式什么都没改也报 SUCCESS，附一份能拦住假成功的门禁脚本。Cursor 一侧按 Grok Build 官方文档和 12-04 的实测整理。</p>
         </section>
@@ -200,8 +200,8 @@
           </ol>
         </details>
 <p><a href="https://antigravity.google/docs/cli/headless">Antigravity</a> 是谷歌的代理式编程产品，带桌面应用和命令行 <code class="post-code--single">agy</code>；Cursor 是 AI 代码编辑器，2026 年 11 月 30 日<a href="https://forum.cursor.com/t/cursor-is-now-grok-build/179623">改名 Grok Build</a>；那份公告说命令行自动化「照原样继续能用」，所以终端 CLI <code class="post-code--single">cursor-agent</code> 还在。这篇 Antigravity vs Cursor 写给想把其中一个放进脚本或 CI 的人，回答一个问题：没人点批准的时候，它们各自会怎么卡住。下面有 9 次 <code class="post-code--single">agy</code> 无头运行的实测表、一份用存档回放验证过的门禁脚本，以及 Cursor 文档里的运行模式。</p>
-<p>先把不对称说清楚：下文所有代理运行都是 Antigravity。我的 Cursor 账号包含的用量已经用完，12 月 11 日 <code class="post-code--single">cursor-agent</code> 一启动就报 <code class="post-code--spaced">ActionRequiredError: You&#39;ve hit your usage limit</code>，一次任务都没跑。Cursor 部分来自 Grok Build 官方文档，以及我 12 月 4 日发在 <a href="/zh/blog/cursor-vs-claude-code/">Cursor vs Claude Code</a> 里的实测，今天没有重跑。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a></aside>
-<p>我是 Larry 🍀 Orbi，Orbi 的创始人。这两个工具都把同一件事留给你：判断代理这一轮到底修没修好。Orbi 把这件事接过去：读你的仓库，把改动起草成 Issue，在自己的工作副本里实现，交给没写过这段代码的另一个会话评审，你的 CI 通过后合并。想把任务交出去、拿回一个已合并的 PR，可以<a href="/zh/cloud/?ref=blog-ag-vs-cursor">在自己的仓库上试用 Orbi Cloud 14 天，不用绑卡</a>。</p>
+<p>先把不对称说清楚：下文所有代理运行都是 Antigravity。我的 Cursor 账号包含的用量已经用完，12 月 11 日 <code class="post-code--single">cursor-agent</code> 一启动就报 <code class="post-code--spaced">ActionRequiredError: You&#39;ve hit your usage limit</code>，一次任务都没跑。Cursor 部分来自 Grok Build 官方文档，以及我 12 月 4 日发在 <a href="/zh/blog/cursor-vs-claude-code/">Cursor vs Claude Code</a> 里的实测，今天没有重跑。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">开始使用 Orbi Cloud →</a></aside>
+<p>我是 Larry 🍀 Orbi，Orbi 的创始人。这两个工具都把同一件事留给你：判断代理这一轮到底修没修好。Orbi 把这件事接过去：读你的仓库，把改动起草成 Issue，在自己的工作副本里实现，交给没写过这段代码的另一个会话评审，你的 CI 通过后合并。想把任务交出去、拿回一个已合并的 PR，可以<a href="/zh/cloud/?ref=blog-ag-vs-cursor">在自己的仓库上开始使用 Orbi Cloud：先订阅，14 天内全额退款</a>。</p>
 <h2 id="antigravity-vs-cursor-怎么选">Antigravity vs Cursor 怎么选</h2>
 <p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
 <thead>
@@ -501,11 +501,11 @@ python3 -m unittest
 <li>没写过这段代码的会话评审改动，不达标打回去修。</li>
 <li>CI 在包含最新基线的提交上通过后合并；分支保护里要求人工评审的话，它会等你批准。</li>
 </ol>
-<p><a href="/zh/cloud/?ref=blog-ag-vs-cursor">在自己的仓库上试用 Orbi Cloud：14 天，不用绑卡 →</a></p>
+<p><a href="/zh/cloud/?ref=blog-ag-vs-cursor">在自己的仓库上开始使用 Orbi Cloud：先订阅，14 天内全额退款 →</a></p>
 <aside class="post-cta">
   <h2>Orbi 把你的 Issue 一路做到发版。</h2>
-  <a class="button button-signal" data-cta="post-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a>
-  <p class="post-cta-note">不用绑定信用卡 · 只授权你选的仓库</p>
+  <a class="button button-signal" data-cta="post-start" href="/zh/cloud/login">开始使用 Orbi Cloud →</a>
+  <p class="post-cta-note">先订阅，14 天内不满意全额退款 · 只授权你选的仓库</p>
   <a class="post-cta-link" data-cta="post-selfhost" href="https://github.com/orbi-build/orbi">想自己部署？开源免费（AGPL）→</a>
 </aside><h2 id="相关">相关</h2>
 <ul>

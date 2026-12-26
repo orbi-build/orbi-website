@@ -17,7 +17,7 @@
   <meta property="og:image" content="https://orbi.build/img/blog-cline-vs-claude-code-card.png">
   <meta property="og:image:alt" content="Cline vs Claude Code（2026）：同一模型实测对比">
   <meta property="article:published_time" content="2026-11-18">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Cline vs Claude Code（2026）：同一模型实测对比","datePublished":"2026-11-18","dateModified":"2026-12-10","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/zh/blog/cline-vs-claude-code/","image":"https://orbi.build/img/blog-cline-vs-claude-code-card.png","inLanguage":"zh-CN","description":"Cline vs Claude Code 对比：审批与撤销、模型与价格、MCP 和 IDE 支持各有什么差别，外加同一模型下的无头实测，附 token 用量、测试费用和可复现命令。","url":"https://orbi.build/zh/blog/cline-vs-claude-code/"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Cline vs Claude Code（2026）：同一模型实测对比","datePublished":"2026-11-18","dateModified":"2026-12-26","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/zh/blog/cline-vs-claude-code/","image":"https://orbi.build/img/blog-cline-vs-claude-code-card.png","inLanguage":"zh-CN","description":"Cline vs Claude Code 对比：审批与撤销、模型与价格、MCP 和 IDE 支持各有什么差别，外加同一模型下的无头实测，附 token 用量、测试费用和可复现命令。","url":"https://orbi.build/zh/blog/cline-vs-claude-code/"}</script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#06151b">
 
@@ -158,7 +158,7 @@
         <section class="post-hero" aria-labelledby="post-title">
           <p class="eyebrow">博客</p>
           <h1 id="post-title">Cline vs Claude Code（2026）：同一模型实测对比</h1>
-          <p class="post-byline"><a href="/zh/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-11-18">2026-11-18</time> · <time class="post-updated" datetime="2026-12-10">更新于 2026-12-10</time></p>
+          <p class="post-byline"><a href="/zh/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-11-18">2026-11-18</time> · <time class="post-updated" datetime="2026-12-26">更新于 2026-12-26</time></p>
 
           <p class="hero-lede">Cline vs Claude Code 对比：审批与撤销、模型与价格、MCP 和 IDE 支持各有什么差别，外加同一模型下的无头实测，附 token 用量、测试费用和可复现命令。</p>
         </section>
@@ -236,7 +236,7 @@
           </ol>
         </details>
 <p>Cline 是<a href="https://github.com/cline/cline/blob/main/LICENSE">采用 Apache-2.0 许可的开源编程 agent</a>，有 <a href="https://docs.cline.bot/getting-started/installing-cline">VS Code 扩展、JetBrains 插件、命令行、桌面应用等形态</a>。Claude Code 是 <a href="https://code.claude.com/docs/en/headless">Anthropic 的终端编程 agent</a>，也有 <a href="https://code.claude.com/docs/en/overview">VS Code 和 JetBrains 插件、桌面应用与网页版</a>。正在两者之间选的话，这篇 Cline vs Claude Code 对比会讲清它们在审批与撤销、模型与价格、MCP 与扩展、IDE 支持上的差别，最后是我让两者接同一个 DeepSeek 模型做的无头实测（不开交互界面，直接在脚本里跑），命令可以照着复现。</p>
-<p>我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 接收一句话描述的改动，读你的仓库、起草 GitHub Issue，在自己的工作副本里实现并跑测试；另一个没参与写这段代码的会话评审这份工作，不达标就打回去修；评审过的代码要等 CI 在包含最新基线的提交上通过，才由 Orbi 合并。用 Cline 或 Claude Code，评审和合并还是你的事：跑完以后，改了什么、测试过没过要你去核对，PR 也得有人评审和合并。Orbi 把这部分替你做掉。Orbi 自己用的 agent 是 <a href="/zh/guides/pi-coding-agent/">Pi</a>，也是开源的编程 agent。<a href="https://orbi.build/zh/cloud/?ref=blog-cline-vs-cc">试用 14 天，不用绑卡</a>，第一步是用 GitHub 登录、选一个仓库。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a></aside>
+<p>我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 接收一句话描述的改动，读你的仓库、起草 GitHub Issue，在自己的工作副本里实现并跑测试；另一个没参与写这段代码的会话评审这份工作，不达标就打回去修；评审过的代码要等 CI 在包含最新基线的提交上通过，才由 Orbi 合并。用 Cline 或 Claude Code，评审和合并还是你的事：跑完以后，改了什么、测试过没过要你去核对，PR 也得有人评审和合并。Orbi 把这部分替你做掉。Orbi 自己用的 agent 是 <a href="/zh/guides/pi-coding-agent/">Pi</a>，也是开源的编程 agent。<a href="https://orbi.build/zh/cloud/?ref=blog-cline-vs-cc">先订阅，14 天内全额退款</a>，第一步是用 GitHub 登录、选一个仓库。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">开始使用 Orbi Cloud →</a></aside>
 <h2 id="cline-vs-claude-code-一览">Cline vs Claude Code 一览</h2>
 <p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
 <thead>
@@ -389,7 +389,7 @@
 </thead>
 <tbody><tr>
 <th scope="row"><strong><a href="https://orbi.build/zh/cloud/?ref=blog-cline-vs-cc">Orbi Cloud</a></strong></th>
-<td><strong>Solo 标价每月 US$29，页面上的创始会员折扣期间为 US$14.50（名额有限）；模型用量包含在内，额度以价格页为准（用完后新交付暂停，不按 token 超额计费）；14 天试用，不用绑卡</strong></td>
+<td><strong>Solo 标价每月 US$29，页面上的创始会员折扣期间为 US$14.50（名额有限）；模型用量包含在内，额度以价格页为准（用完后新交付暂停，不按 token 超额计费）；先订阅，14 天内全额退款</strong></td>
 </tr>
 <tr>
 <th scope="row"><a href="https://cline.bot/pricing">Cline 个人使用</a></th>
@@ -617,7 +617,7 @@ cline -P deepseek -k &quot;$DEEPSEEK_API_KEY&quot; -m deepseek-flash --json \
 <td>0</td>
 </tr>
 </tbody></table></div>
-<p>Claude Code 的默认运行分别记录了 9 次和 16 次权限拒绝，尝试过的 Edit、Write 和 Bash 调用全部被拒绝。它在回答里写出了正确修复，但文件没有变化，JSON 仍报告 <code class="post-code--spaced">is_error: false</code>。退出码和 <code class="post-code--single">is_error</code> 都看不出修复根本没落地，JSON 里最直接的信号是那串权限拒绝记录，无人值守的任务只能自己检查文件。Orbi 把这个检查做进了交付流程：一个没参与写这段代码的评审会话检查 diff 和测试，PR 要等 CI 在包含最新基线的提交上通过才合并。<a href="https://orbi.build/zh/cloud/?ref=blog-cline-vs-cc">试用 14 天，不用绑卡</a>。</p>
+<p>Claude Code 的默认运行分别记录了 9 次和 16 次权限拒绝，尝试过的 Edit、Write 和 Bash 调用全部被拒绝。它在回答里写出了正确修复，但文件没有变化，JSON 仍报告 <code class="post-code--spaced">is_error: false</code>。退出码和 <code class="post-code--single">is_error</code> 都看不出修复根本没落地，JSON 里最直接的信号是那串权限拒绝记录，无人值守的任务只能自己检查文件。Orbi 把这个检查做进了交付流程：一个没参与写这段代码的评审会话检查 diff 和测试，PR 要等 CI 在包含最新基线的提交上通过才合并。<a href="https://orbi.build/zh/cloud/?ref=blog-cline-vs-cc">先订阅，14 天内全额退款</a>。</p>
 <p>关掉自动批准后，Cline 提示要在 TTY 会话，也就是交互式终端里批准工具调用。它随后发出了提问，但当时没有人能回答。下面是 Claude Code 和 Cline 未完成修复时各自的结果字段：</p>
 <div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="已复制">复制</button><pre><code class="language-text" data-copy-source>Claude Code E1a: &quot;is_error&quot;: false
 Cline E5: &quot;type&quot;: &quot;run_result&quot;, &quot;finishReason&quot;: &quot;aborted&quot;
@@ -735,8 +735,8 @@ Cline E5: &quot;type&quot;: &quot;run_result&quot;, &quot;finishReason&quot;: &q
 <p>在 Claude Code 里，不用离开编辑器就能把任务交给 Orbi：<a href="https://github.com/orbi-build/orbi/blob/main/integrations/claude-plugin/README.md">Orbi 插件</a>提供 <code class="post-code--single">/orbi:ship</code>，把当前任务写成 Issue；在由 Orbi 交付的仓库里，你确认后它就交给 Orbi。<code class="post-code--single">/orbi:status</code> 列出进行中的交付。这些 <code class="post-code--single">/orbi:</code> 命令在 Claude Code 和 Cursor 里加载。Cline 这边，我验证了这个 skill 安装：</p>
 <div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="已复制">复制</button><pre><code class="language-bash" data-copy-source>cline skill add orbi-build/orbi --skill write-ai-ready-issue -y
 </code></pre></div>
-<p>它把 <code class="post-code--single">write-ai-ready-issue</code> 复制到 <code class="post-code--single">./.agents/skills/write-ai-ready-issue</code>，这是 skills CLI 给 Cline 用的目录。装好后，你可以让 Cline 用它把任务写成 Issue。按插件说明，这份 skill 也能在 Codex、Copilot 和 Cursor 里加载。<a href="/zh/compare/claude-code/">Orbi 对比 Claude Code</a>介绍了交接方式。Orbi Cloud Solo 标价每月 US$29，模型用量包含在内（创始会员折扣 US$14.50，名额有限），试用 14 天，不用绑卡。</p>
-<p><a href="https://orbi.build/zh/cloud/?ref=blog-cline-vs-cc">试用 14 天，不用绑卡</a>。</p>
+<p>它把 <code class="post-code--single">write-ai-ready-issue</code> 复制到 <code class="post-code--single">./.agents/skills/write-ai-ready-issue</code>，这是 skills CLI 给 Cline 用的目录。装好后，你可以让 Cline 用它把任务写成 Issue。按插件说明，这份 skill 也能在 Codex、Copilot 和 Cursor 里加载。<a href="/zh/compare/claude-code/">Orbi 对比 Claude Code</a>介绍了交接方式。Orbi Cloud Solo 标价每月 US$29，模型用量包含在内（创始会员折扣 US$14.50，名额有限），先订阅，14 天内全额退款。</p>
+<p><a href="https://orbi.build/zh/cloud/?ref=blog-cline-vs-cc">先订阅，14 天内全额退款</a>。</p>
 <h2 id="常见问题">常见问题</h2>
 <h3 id="cline-免费吗">Cline 免费吗？</h3>
 <p>软件免费，<a href="https://github.com/cline/cline/blob/main/LICENSE">Apache-2.0 许可</a>。你付的是推理费用：用自己的服务商密钥，走 Cline 的用量计费，或者每月 $9.99 的 <a href="https://docs.cline.bot/getting-started/clinepass">ClinePass</a>（开放权重模型）。Enterprise 是定制报价。</p>
@@ -752,8 +752,8 @@ Cline E5: &quot;type&quot;: &quot;run_result&quot;, &quot;finishReason&quot;: &q
 <p>在我 11 月 18 日同一模型的测试里，Cline 用得更少。修复任务上，Cline 三次运行的输入 token 是 33,588 到 42,217，Claude Code 是 59,710 到 74,426；只说 <code class="post-code--spaced">reply ok</code> 的最小提示词上，5,325 对 11,162。这只是一个任务、几次运行，样本太小，不能当基准。</p>
 <aside class="post-cta">
   <h2>Orbi 把你的 Issue 一路做到发版。</h2>
-  <a class="button button-signal" data-cta="post-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a>
-  <p class="post-cta-note">不用绑定信用卡 · 只授权你选的仓库</p>
+  <a class="button button-signal" data-cta="post-start" href="/zh/cloud/login">开始使用 Orbi Cloud →</a>
+  <p class="post-cta-note">先订阅，14 天内不满意全额退款 · 只授权你选的仓库</p>
   <a class="post-cta-link" data-cta="post-selfhost" href="https://github.com/orbi-build/orbi">想自己部署？开源免费（AGPL）→</a>
 </aside><h2 id="相关">相关</h2>
 <ul>

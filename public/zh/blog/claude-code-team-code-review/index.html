@@ -17,7 +17,7 @@
   <meta property="og:image" content="https://orbi.build/img/blog-claude-code-team-code-review-card.png">
   <meta property="og:image:alt" content="Claude Code 团队和 Orbi 怎样让 agent 审查循环停下来">
   <meta property="article:published_time" content="2026-12-03">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Claude Code 团队和 Orbi 怎样让 agent 审查循环停下来","datePublished":"2026-12-03","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/zh/blog/claude-code-team-code-review/","image":"https://orbi.build/img/blog-claude-code-team-code-review-card.png","inLanguage":"zh-CN","description":"Claude Code 团队见过一个 PR 在两个 agent 之间来回 50 多轮。Orbi 靠审查方当场修和「重复即停」，不让这类 PR 围着同一个问题打转。本文写这样做的代价，以及 1,963 个 PR 各用了几轮审查。","url":"https://orbi.build/zh/blog/claude-code-team-code-review/"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Claude Code 团队和 Orbi 怎样让 agent 审查循环停下来","datePublished":"2026-12-03","dateModified":"2026-12-26","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/zh/blog/claude-code-team-code-review/","image":"https://orbi.build/img/blog-claude-code-team-code-review-card.png","inLanguage":"zh-CN","description":"Claude Code 团队见过一个 PR 在两个 agent 之间来回 50 多轮。Orbi 靠审查方当场修和「重复即停」，不让这类 PR 围着同一个问题打转。本文写这样做的代价，以及 1,963 个 PR 各用了几轮审查。","url":"https://orbi.build/zh/blog/claude-code-team-code-review/"}</script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#06151b">
 
@@ -158,7 +158,7 @@
         <section class="post-hero" aria-labelledby="post-title">
           <p class="eyebrow">博客</p>
           <h1 id="post-title">Claude Code 团队和 Orbi 怎样让 agent 审查循环停下来</h1>
-          <p class="post-byline"><a href="/zh/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-12-03">2026-12-03</time></p>
+          <p class="post-byline"><a href="/zh/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-12-03">2026-12-03</time> · <time class="post-updated" datetime="2026-12-26">更新于 2026-12-26</time></p>
 
           <p class="hero-lede">Claude Code 团队见过一个 PR 在两个 agent 之间来回 50 多轮。Orbi 靠审查方当场修和「重复即停」，不让这类 PR 围着同一个问题打转。本文写这样做的代价，以及 1,963 个 PR 各用了几轮审查。</p>
         </section>
@@ -198,7 +198,7 @@
           </ol>
         </details>
 <p>Claude Code 团队写了一篇文章，讲在 Claude 写了大约 90% 代码之后，他们怎么做代码审查（<a href="https://x.com/addyosmani/status/2114604912520921136">How the Claude Code team does code review</a>，2026 年 10 月 26 日由 Addy Osmani 发在 X 上，以团队口吻写成）。这篇写给在 agent 的 PR 上跑 AI 审查、又想让审查循环能停下来的工程师，把原文的经验和 Orbi（我在做的开源交付引擎）的做法并排放在一起。文末的审查提示词规则可以直接抄走。文中的数字来自 1,963 个由 Orbi 的 agent 写、Orbi 的审查方放行的已合并 PR。</p>
-<p>我是 Larry 🍀 Orbi，<a href="https://github.com/orbi-build/orbi">Orbi</a> 的创始人。Orbi 是一个开源引擎：拿到打了标签的 GitHub Issue，让 Pi（一个开源编程 agent）写代码（不是 Claude Code；Orbi Cloud 默认用 DeepSeek，也可以填你自己的模型密钥），把 PR 交给一个单独的审查会话，检查通过后合并。我和这个对照有利益关系。讲 Orbi 怎么运转的地方，都指向开源仓库里的具体文件，多数带行号；生产数字来自 Orbi Cloud 的交付回执，只有我能查，其中两个公开仓的部分，你可以用 GitHub 搜索核对 PR 数，也能在每张票下面读到每一轮的审查评论。同一套循环也能跑在你自己的仓库上：<a href="/zh/cloud/?ref=blog-review">Orbi Cloud，14 天，不用绑卡</a>。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a></aside>
+<p>我是 Larry 🍀 Orbi，<a href="https://github.com/orbi-build/orbi">Orbi</a> 的创始人。Orbi 是一个开源引擎：拿到打了标签的 GitHub Issue，让 Pi（一个开源编程 agent）写代码（不是 Claude Code；Orbi Cloud 默认用 DeepSeek，也可以填你自己的模型密钥），把 PR 交给一个单独的审查会话，检查通过后合并。我和这个对照有利益关系。讲 Orbi 怎么运转的地方，都指向开源仓库里的具体文件，多数带行号；生产数字来自 Orbi Cloud 的交付回执，只有我能查，其中两个公开仓的部分，你可以用 GitHub 搜索核对 PR 数，也能在每张票下面读到每一轮的审查评论。同一套循环也能跑在你自己的仓库上：<a href="/zh/cloud/?ref=blog-review">Orbi Cloud，先订阅，14 天内全额退款</a>。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">开始使用 Orbi Cloud →</a></aside>
 <h2 id="claude-code-团队改了什么">Claude Code 团队改了什么</h2>
 <p>原文讲了六层检查，外加回滚：开 PR 前的验证、每个 PR 都过一遍 AI 审查、可以拦住合并的安全审查、CI、按风险分级的人工批准、合并队列和分阶段发布。对 agent 审 agent 最有用的是讲收敛的那一段。他们在 CLI 项目里见过一个 PR，在写代码的 agent 和审查的 agent 之间一晚上来回了 50 多轮，最后是人手动停下的。拿 <code class="post-code--spaced">git blame</code> 查审查方反复提的那些问题，大约 59% 落在第一轮就已存在的代码上：按原文的说法，审查系统「很少找到新 bug」，每一轮只是多翻出几个旧的。</p>
 <p>他们的改法是：三轮之后，审查方让作者重新考虑方案；之后几轮只审新增的改动；意见写明是哪一类问题，让作者一次改全；报过的问题不再重复报。意见分 Important、Nit、Pre-existing 三种标记，每一条都要么修掉，要么写明理由后关掉。</p>
@@ -348,8 +348,8 @@ End with one machine-readable verdict line that names the head SHA you reviewed.
 <p>有三项设置和措辞一样要紧。每一轮的结论和失败原因都发成评论，并交给下一轮的审查会话，不然「先读前几轮」无从读起。轮次上限写在代码里，不要写在提示词里（Orbi 的上限是常量 <code class="post-code--spaced">MAX_REVIEW_ROUNDS = 5</code>）。只合并你最后检查过的那个提交（Orbi 把它交给 <code class="post-code--spaced">gh pr merge --match-head-commit</code>），这样 head 一旦变动，合并就会失败。这整套循环在 <a href="/zh/cloud/?ref=blog-review">Orbi Cloud</a> 上无人值守地跑。</p>
 <aside class="post-cta">
   <h2>Orbi 把你的 Issue 一路做到发版。</h2>
-  <a class="button button-signal" data-cta="post-start" href="/zh/cloud/login">免费试用 Orbi Cloud →</a>
-  <p class="post-cta-note">不用绑定信用卡 · 只授权你选的仓库</p>
+  <a class="button button-signal" data-cta="post-start" href="/zh/cloud/login">开始使用 Orbi Cloud →</a>
+  <p class="post-cta-note">先订阅，14 天内不满意全额退款 · 只授权你选的仓库</p>
   <a class="post-cta-link" data-cta="post-selfhost" href="https://github.com/orbi-build/orbi">想自己部署？开源免费（AGPL）→</a>
 </aside><h2 id="相关">相关</h2>
 <p>Orbi 用什么门禁代替点「批准」，见<a href="/zh/blog/should-ai-approve-pull-requests/">AI 该不该批准 PR？在合并这一步把关</a>；合并门禁的细节在<a href="/zh/guides/auto-merge-ai-prs/">AI 代码审查工作流：让 AI 自己合并 PR 的四道门</a>。agent 的 PR 合并之后卡在哪，见<a href="/zh/blog/ai-code-review-bottleneck/">AI 代码评审是瓶颈吗？我们的 PR 卡在合并之后</a>；<code class="post-code--single">ai-blocked</code> 停下时用户那边看到什么，见<a href="/zh/blog/what-autonomous-actually-means/">AI 编码 agent 说不之后，交付会怎样？</a>。<a href="/zh/cloud/?ref=blog-review">Orbi Cloud</a> 在你的 GitHub 仓库上跑这套审查循环，<a href="/zh/compare/">对比页</a>把 Orbi 和其他编程 agent 放在一起比。</p>

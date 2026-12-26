@@ -59,8 +59,8 @@ describe("Issue #409 engagement build contract", () => {
       expect(ctas.length, file).toBeGreaterThan(0);
     }
     const cloudCtas = {
-      "public/cloud/index.html": 'class="button button-signal hero-cta" data-cta="cloud-hero" href="/cloud/login">Try Orbi Cloud free →',
-      "public/zh/cloud/index.html": 'class="button button-signal hero-cta" data-cta="cloud-hero" href="/zh/cloud/login">免费试用 Orbi Cloud →',
+      "public/cloud/index.html": 'class="button button-signal hero-cta" data-cta="cloud-hero" href="/cloud/login">Start with Orbi Cloud →',
+      "public/zh/cloud/index.html": 'class="button button-signal hero-cta" data-cta="cloud-hero" href="/zh/cloud/login">开始使用 Orbi Cloud →',
     };
     for (const [file, cta] of Object.entries(cloudCtas)) {
       const html = await read(file);

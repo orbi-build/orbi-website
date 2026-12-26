@@ -17,7 +17,7 @@
   <meta property="og:image" content="https://orbi.build/img/blog-opencode-vs-claude-code-card.png">
   <meta property="og:image:alt" content="OpenCode vs Claude Code (2026): price, models, tests">
   <meta property="article:published_time" content="2026-11-02">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"OpenCode vs Claude Code (2026): price, models, tests","datePublished":"2026-11-02","dateModified":"2026-12-10","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/blog/opencode-vs-claude-code/","image":"https://orbi.build/img/blog-opencode-vs-claude-code-card.png","inLanguage":"en","description":"OpenCode vs Claude Code: prices, model access, rules files, MCP and desktop support checked against vendor docs, plus my token tests across 27 coding runs.","url":"https://orbi.build/blog/opencode-vs-claude-code/"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"OpenCode vs Claude Code (2026): price, models, tests","datePublished":"2026-11-02","dateModified":"2026-12-26","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/blog/opencode-vs-claude-code/","image":"https://orbi.build/img/blog-opencode-vs-claude-code-card.png","inLanguage":"en","description":"OpenCode vs Claude Code: prices, model access, rules files, MCP and desktop support checked against vendor docs, plus my token tests across 27 coding runs.","url":"https://orbi.build/blog/opencode-vs-claude-code/"}</script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#06151b">
 
@@ -158,7 +158,7 @@
         <section class="post-hero" aria-labelledby="post-title">
           <p class="eyebrow">Blog</p>
           <h1 id="post-title">OpenCode vs Claude Code (2026): price, models, tests</h1>
-          <p class="post-byline"><a href="/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-11-02">2026-11-02</time> · <time class="post-updated" datetime="2026-12-10">Updated 10 Dec 2026</time></p>
+          <p class="post-byline"><a href="/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-11-02">2026-11-02</time> · <time class="post-updated" datetime="2026-12-26">Updated 26 Dec 2026</time></p>
 
           <p class="hero-lede">OpenCode vs Claude Code: prices, model access, rules files, MCP and desktop support checked against vendor docs, plus my token tests across 27 coding runs.</p>
         </section>
@@ -234,8 +234,8 @@
           </ol>
         </details>
 <p><a href="https://opencode.ai/">OpenCode</a> is an open-source coding agent from Anomaly under the MIT license, with support for 200+ model providers; <a href="https://code.claude.com/docs/en/overview">Claude Code</a> is Anthropic&#39;s coding agent, which runs Claude models and comes included with every paid Claude plan. This OpenCode vs Claude Code post is for anyone choosing between the two, or planning to run one inside a script unattended. You get a comparison table, price, model, rules, extension and desktop sections drawn from vendor pages checked 10 December 2026, plus my same-model headless measurements from 2 November 2026.</p>
-<p>I measured the two on my Linux machine on 2 November 2026, using OpenCode 2.2.5 and Claude Code 2.1.281 with the same DeepSeek V4.1 Flash model (<code class="post-code--single">deepseek-flash</code>). With OpenCode&#39;s default permissions and Claude Code&#39;s <code class="post-code--single">--dangerously-skip-permissions</code>, all 27 controlled coding runs passed the supplied tests. Default Claude Code used 1.9-3.0× OpenCode&#39;s input tokens per run; Claude Code <code class="post-code--single">--bare</code> used 0.21-0.36× as many. On 10 December 2026 the latest releases were OpenCode 2.5.1 and Claude Code 2.1.337. That day I re-checked rules-file handling on Claude Code 2.1.331 and ran <code class="post-code--spaced">mcp add</code> in both tools; my OpenCode commands stayed on 2.2.5, because 2.5.1 would not run on my machine: npm install scripts are disabled there and the package needs its postinstall step.</p><aside class="post-cta-inline"><span>Orbi takes your Issues all the way to a release.</span><a class="button button-signal" data-cta="post-inline-start" href="/cloud/login">Try Orbi Cloud free →</a></aside>
-<p>I&#39;m Larry 🍀 Orbi, the creator of Orbi. With either CLI, checking the agent&#39;s work is on you, whether you watched the run or scripted it. Orbi takes that part on too: describe a change in a sentence, Orbi drafts the GitHub Issue from your code, implements it in its own working copy and runs your tests, a separate session reviews the change and sends it back for repair if it falls short, and Orbi merges once that review and your CI both pass. If what you want is to hand off a task and get a reviewed, merged pull request back, <a href="/cloud/?ref=blog-oc-vs-cc">try Orbi Cloud on your own repository: 14 days, no card</a>. Its engine is Pi, an open-source coding agent CLI.</p>
+<p>I measured the two on my Linux machine on 2 November 2026, using OpenCode 2.2.5 and Claude Code 2.1.281 with the same DeepSeek V4.1 Flash model (<code class="post-code--single">deepseek-flash</code>). With OpenCode&#39;s default permissions and Claude Code&#39;s <code class="post-code--single">--dangerously-skip-permissions</code>, all 27 controlled coding runs passed the supplied tests. Default Claude Code used 1.9-3.0× OpenCode&#39;s input tokens per run; Claude Code <code class="post-code--single">--bare</code> used 0.21-0.36× as many. On 10 December 2026 the latest releases were OpenCode 2.5.1 and Claude Code 2.1.337. That day I re-checked rules-file handling on Claude Code 2.1.331 and ran <code class="post-code--spaced">mcp add</code> in both tools; my OpenCode commands stayed on 2.2.5, because 2.5.1 would not run on my machine: npm install scripts are disabled there and the package needs its postinstall step.</p><aside class="post-cta-inline"><span>Orbi takes your Issues all the way to a release.</span><a class="button button-signal" data-cta="post-inline-start" href="/cloud/login">Start with Orbi Cloud →</a></aside>
+<p>I&#39;m Larry 🍀 Orbi, the creator of Orbi. With either CLI, checking the agent&#39;s work is on you, whether you watched the run or scripted it. Orbi takes that part on too: describe a change in a sentence, Orbi drafts the GitHub Issue from your code, implements it in its own working copy and runs your tests, a separate session reviews the change and sends it back for repair if it falls short, and Orbi merges once that review and your CI both pass. If what you want is to hand off a task and get a reviewed, merged pull request back, <a href="/cloud/?ref=blog-oc-vs-cc">start with Orbi Cloud: subscribe first, 14-day full refund</a>. Its engine is Pi, an open-source coding agent CLI.</p>
 <h2 id="opencode-vs-claude-code-at-a-glance">OpenCode vs Claude Code at a glance</h2>
 <p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
 <thead>
@@ -248,7 +248,7 @@
 </thead>
 <tbody><tr>
 <th scope="row">Price</th>
-<td><strong><a href="/cloud/?ref=blog-oc-vs-cc">Solo US$29/month; try it 14 days, no card</a></strong></td>
+<td><strong><a href="/cloud/?ref=blog-oc-vs-cc">Solo US$29/month; subscribe first, 14-day full refund</a></strong></td>
 <td>Free (MIT); Go $10-40/month; Console pay-as-you-go</td>
 <td>No free tier; Pro $20, Max $100, Ultra $200; or API billing</td>
 </tr>
@@ -324,7 +324,7 @@
 </tr>
 </tbody></table></div>
 <p>In my runs, default Claude Code sent 1.9-3.0× OpenCode&#39;s input tokens on the same model, which matters when you pay per token. That is an input-token comparison, not a billing ratio.</p>
-<p>For reference, <a href="/cloud/?ref=blog-oc-vs-cc">Orbi Cloud</a> Solo is $29 a month, a fixed price with no overage bills (when a month&#39;s allowance runs out, new deliveries pause), and you can try it for 14 days with no card (checked on orbi.build the same day). I did not test any of these prices with paid accounts; the plans and numbers above come from vendor pages checked 10 December 2026.</p>
+<p>For reference, <a href="/cloud/?ref=blog-oc-vs-cc">Orbi Cloud</a> Solo is $29 a month, a fixed price with no overage bills (when a month&#39;s allowance runs out, new deliveries pause), and the first subscription payment gets a 14-day full refund (checked on orbi.build the same day). I did not test any of these prices with paid accounts; the plans and numbers above come from vendor pages checked 10 December 2026.</p>
 <h2 id="model-access-any-provider-vs-claude-models">Model access: any provider vs Claude models</h2>
 <p>OpenCode reaches <a href="https://opencode.ai/">200+ providers through models.dev</a>, including local models. Its <a href="https://opencode.ai/docs/providers/">providers docs</a> list subscription sign-in for ChatGPT Plus/Pro and GitHub Copilot, with Google AI Ultra sign-in as a pilot. Since v2.2.3 it also ships a built-in Claude Agent provider, covered below.</p>
 <p>Claude Code runs <a href="https://code.claude.com/docs/en/model-config">Claude models</a>, selected with <code class="post-code--single">/model</code>, <code class="post-code--single">--model</code> or <code class="post-code--single">ANTHROPIC_MODEL</code>, with the usual aliases (opus, sonnet, haiku, fable). It also runs through <a href="https://code.claude.com/docs/en/third-party-integrations">Amazon Bedrock, Google Cloud Agent Platform and Microsoft Foundry</a>. Anthropic <a href="https://code.claude.com/docs/en/llm-gateway">does not support</a> routing Claude Code to non-Claude models through a gateway. For running these tools against your own model server, see the local-LLM section below.</p>
@@ -622,7 +622,7 @@ env -i HOME=&quot;$(mktemp -d)&quot; PATH=&quot;$PATH&quot; \
 <p>I&#39;d use OpenCode for model choice and local models. For scripts, I&#39;d redirect stdin with <code class="post-code--spaced">&lt; /dev/null</code> and configure explicit deny rules. Either way, check the tests and diff instead of trusting exit 0; inspect Claude Code&#39;s <code class="post-code--single">permission_denials</code> too.</p>
 <p>By situation:</p>
 <ul>
-<li><strong>Choose <a href="/cloud/?ref=blog-oc-vs-cc">Orbi Cloud</a> if you want to hand off the task and get a reviewed, merged pull request back. Pi implements the Issue, a second Pi session reviews it, and merge gates that include the tests decide whether it lands. Try it on your repository: 14 days, no card.</strong></li>
+<li><strong>Choose <a href="/cloud/?ref=blog-oc-vs-cc">Orbi Cloud</a> if you want to hand off the task and get a reviewed, merged pull request back. Pi implements the Issue, a second Pi session reviews it, and merge gates that include the tests decide whether it lands. Start with Orbi Cloud on your repository: subscribe first, 14-day full refund.</strong></li>
 <li>Choose OpenCode if:<ul>
 <li>you want model choice across 200+ providers, including local models;</li>
 <li>you want an MIT-licensed tool that starts free, with built-in models and no account;</li>
@@ -645,7 +645,7 @@ env -i HOME=&quot;$(mktemp -d)&quot; PATH=&quot;$PATH&quot; \
 <li>A separate session reviews the change and sends it back for repair if it falls short.</li>
 <li>Orbi merges once CI passes on a head with the latest base. Require a review in branch protection and it waits for you.</li>
 </ol>
-<p><a href="/cloud/?ref=blog-oc-vs-cc">Try Orbi Cloud on your own repository: 14 days, no card →</a></p>
+<p><a href="/cloud/?ref=blog-oc-vs-cc">Start with Orbi Cloud: subscribe first, 14-day full refund →</a></p>
 <h2 id="faq">FAQ</h2>
 <h3 id="is-opencode-free">Is OpenCode free?</h3>
 <p>Yes. OpenCode is MIT-licensed, and its FAQ says it is &quot;100% free to use&quot; with a set of free models that need no account. Optional costs are the Go plans ($10-40 per month), pay-as-you-go Console models, and whatever a connected provider charges you.</p>
@@ -662,8 +662,8 @@ env -i HOME=&quot;$(mktemp -d)&quot; PATH=&quot;$PATH&quot; \
 <p>The 10 December checks were single runs. Pricing, plans, subscription sign-ins and every graphical surface (desktop, mobile, IDE, web) come from vendor pages checked that day; I used no paid accounts and installed nothing graphical. The 10 December OpenCode commands ran on 2.2.5, because 2.5.1 could not run on my machine.</p>
 <aside class="post-cta">
   <h2>Orbi takes your Issues all the way to a release.</h2>
-  <a class="button button-signal" data-cta="post-start" href="/cloud/login">Try Orbi Cloud free →</a>
-  <p class="post-cta-note">No credit card required · Orbi only sees the repos you pick</p>
+  <a class="button button-signal" data-cta="post-start" href="/cloud/login">Start with Orbi Cloud →</a>
+  <p class="post-cta-note">Subscribe first, 14-day full refund · Orbi only sees the repos you pick</p>
   <a class="post-cta-link" data-cta="post-selfhost" href="https://github.com/orbi-build/orbi">Prefer to self-host? It's open source (AGPL) →</a>
 </aside><h2 id="related">Related</h2>
 <p>Read <a href="/blog/pi-coding-agent-vs-claude-code/">Pi coding agent vs Claude Code</a> for the same method with Pi, <a href="/blog/aider-vs-opencode/">Aider vs OpenCode</a>, and <a href="/blog/opencode-alternatives/">OpenCode alternatives</a>. <a href="/compare/claude-code/">Orbi vs Claude Code</a> and <a href="/cloud/?ref=blog-oc-vs-cc">Orbi Cloud</a> cover the delivery workflow.</p>

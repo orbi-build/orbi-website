@@ -194,7 +194,7 @@
           </ol>
         </details>
 <p>This Pi vs Codex comparison runs Pi coding agent and OpenAI Codex CLI on the same model and the same four coding tasks. Both passed all 13 fixture unit tests and 16 independent edge assertions, each was faster on two of the four tasks, and they behaved differently on context files and on a write outside Codex&#39;s writable roots (<code class="post-code--spaced">[workdir, /tmp, $TMPDIR]</code>).</p>
-<p>I&#39;m Larry 🍀 Orbi, the creator of Orbi. On 2 December 2026 (UTC+8), I ran Pi 1.7.0 and Codex CLI 0.167.0 with the model ID <code class="post-code--single">gpt-6.1-sol</code> at low reasoning. Orbi uses Pi for issue-driven repository work, so I wanted a direct same-day check against Codex CLI instead of combining older runs. Neither CLI won on speed or test result in this small sample.</p><aside class="post-cta-inline"><span>Orbi takes your Issues all the way to a release.</span><a class="button button-signal" data-cta="post-inline-start" href="/cloud/login">Try Orbi Cloud free →</a></aside>
+<p>I&#39;m Larry 🍀 Orbi, the creator of Orbi. On 2 December 2026 (UTC+8), I ran Pi 1.7.0 and Codex CLI 0.167.0 with the model ID <code class="post-code--single">gpt-6.1-sol</code> at low reasoning. Orbi uses Pi for issue-driven repository work, so I wanted a direct same-day check against Codex CLI instead of combining older runs. Neither CLI won on speed or test result in this small sample.</p><aside class="post-cta-inline"><span>Orbi takes your Issues all the way to a release.</span><a class="button button-signal" data-cta="post-inline-start" href="/cloud/login">Start with Orbi Cloud →</a></aside>
 <h2 id="pi-vs-codex-test-scope">Pi vs Codex test scope</h2>
 <p>This test compares two configured CLIs on one Linux host. Pi and Codex CLI use different tool lists, context-loading defaults, and filesystem policies, so differences in runtime, context files, or write behavior reflect those configured setups as well as the model.</p>
 <p>On 2 December 2026, each CLI ran once on fresh copies of four small synthetic Python tasks, followed by 16 independent post-run edge assertions. I also ran a read-only no-op control, plus JSON follow-up runs to test whether token usage could be compared. For write boundaries, an earlier <code class="post-code--single">/tmp</code> probe showed both CLIs could write there, followed by one narrow probe against a disposable file outside Codex&#39;s <code class="post-code--single">workspace-write</code> grants. Five one-run context-file probes in disposable scratch fixtures tested <code class="post-code--single">AGENTS.md</code> and <code class="post-code--single">CLAUDE.md</code>.</p>
@@ -306,8 +306,8 @@
 <p>In my own workflow, Orbi uses Pi for issue-driven repository work (see <a href="/blog/orbi-on-pi-coding-agent/">why Orbi runs on Pi</a>) and does not run Codex. That existing integration is not evidence that Pi won this comparison.</p>
 <aside class="post-cta">
   <h2>Orbi takes your Issues all the way to a release.</h2>
-  <a class="button button-signal" data-cta="post-start" href="/cloud/login">Try Orbi Cloud free →</a>
-  <p class="post-cta-note">No credit card required · Orbi only sees the repos you pick</p>
+  <a class="button button-signal" data-cta="post-start" href="/cloud/login">Start with Orbi Cloud →</a>
+  <p class="post-cta-note">Subscribe first, 14-day full refund · Orbi only sees the repos you pick</p>
   <a class="post-cta-link" data-cta="post-selfhost" href="https://github.com/orbi-build/orbi">Prefer to self-host? It's open source (AGPL) →</a>
 </aside><h2 id="related">Related</h2>
 <ul>

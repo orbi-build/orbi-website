@@ -29,8 +29,8 @@ const CTAS = [
 
 const STATES = {
   newVisitor: {
-    en: { label: "Try Orbi Cloud free →", navLabel: "Try Cloud with GitHub", suffix: "" },
-    zh: { label: "免费试用 Orbi Cloud →", navLabel: "用 GitHub 试用 Cloud", suffix: "" },
+    en: { label: "Start with Orbi Cloud →", navLabel: "Try Cloud with GitHub", suffix: "" },
+    zh: { label: "开始使用 Orbi Cloud →", navLabel: "用 GitHub 试用 Cloud", suffix: "" },
   },
   signedIn: {
     en: { label: "Open dashboard →", navLabel: "Open dashboard", suffix: "-signed-in" },
@@ -46,8 +46,8 @@ const STATES = {
 // the exact shipped sentence, asserted so a returning visitor's page is known
 // to drop that sentence and not some other one.
 const NOTE_FIRST = {
-  en: "GitHub sign-in and App install required. No credit card required",
-  zh: "需 GitHub 授权并安装 App。不用绑卡。",
+  en: "GitHub sign-in and App install required",
+  zh: "需 GitHub 授权并安装 App",
 };
 
 async function homepage(path, cookie) {
@@ -165,7 +165,7 @@ describe("homepage first screen for returning visitors (Issues #1372, #1377)", (
       },
     );
     const body = await response.text();
-    expect(cta(body, "cloud-hero")?.label).toBe("Try Orbi Cloud free →");
+    expect(cta(body, "cloud-hero")?.label).toBe("Start with Orbi Cloud →");
     // The shared nav and the Cloud page's own note keep the new-visitor state:
     // Issue #1377 changes the homepage only.
     expect(cta(body, "nav-start")?.label, "/cloud/ nav-start").toBe("Try Cloud with GitHub");
