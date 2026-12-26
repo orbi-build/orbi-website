@@ -4471,10 +4471,10 @@ describe("nav CTA introduces the Cloud page (Issue #308)", () => {
 
   // Issue #977 renames the CTA so it says which product the click enters;
   // the GitHub authorization expectation is unchanged (Issue #941).
-  it("labels the nav CTA Try Cloud with GitHub on en and 用 GitHub 试用 Cloud on zh (Issues #941, #977)", () => {
+  it("labels the nav CTA Start Cloud with GitHub on en and 用 GitHub 登录 Cloud on zh (Issues #941, #977, #1797)", () => {
     for (const [output, label, loginPath] of [
-      ["index.html", "Try Cloud with GitHub", "/cloud/login"],
-      ["zh/index.html", "用 GitHub 试用 Cloud", "/zh/cloud/login"],
+      ["index.html", "Start Cloud with GitHub", "/cloud/login"],
+      ["zh/index.html", "用 GitHub 登录 Cloud", "/zh/cloud/login"],
     ]) {
       const nav = navRegion(shipped.get(output));
       expect(nav, `${output}: nav CTA label`).toContain(
@@ -4509,7 +4509,7 @@ describe("nav CTA introduces the Cloud page (Issue #308)", () => {
       expect(cta, `${output}: missing the primary-nav CTA`).toBeTruthy();
       const loginPath = output.startsWith("zh/") ? "/zh/cloud/login" : "/cloud/login";
       expect(cta[1], `${output}: nav CTA must use the language login handoff`).toBe(loginPath);
-      const label = output.startsWith("zh/") ? "用 GitHub 试用 Cloud" : "Try Cloud with GitHub";
+      const label = output.startsWith("zh/") ? "用 GitHub 登录 Cloud" : "Start Cloud with GitHub";
       expect(cta[2], `${output}: nav CTA label`).toBe(label);
     }
   });
@@ -4564,14 +4564,14 @@ describe("five-link primary nav and relocated links (Issue #711)", () => {
         .map(([, label]) => label.trim());
       expect(links, `${page.output}: primary navigation`).toEqual(
         page.lang === "zh"
-          ? ["产品怎么运作", "价格", "文档", "GitHub", "用 GitHub 试用 Cloud"]
-          : ["How it works", "Pricing", "Docs", "GitHub", "Try Cloud with GitHub"],
+          ? ["产品怎么运作", "价格", "文档", "GitHub", "用 GitHub 登录 Cloud"]
+          : ["How it works", "Pricing", "Docs", "GitHub", "Start Cloud with GitHub"],
       );
       const nav = navRegion(shipped.get(page.output));
       expect(nav, `${page.output}: GitHub CTA tracking`).toContain(
         '<a data-cta="nav-github" href="https://github.com/orbi-build/orbi">GitHub</a>',
       );
-      const startLabel = page.lang === "zh" ? "用 GitHub 试用 Cloud" : "Try Cloud with GitHub";
+      const startLabel = page.lang === "zh" ? "用 GitHub 登录 Cloud" : "Start Cloud with GitHub";
       expect(nav, `${page.output}: nav-start CTA tracking`).toMatch(
         new RegExp(`<a class="nav-apply" data-cta="nav-start" href="(?:/(?:zh/)?cloud/login|https://orbi\\.build/(?:zh/)?cloud/login)">${startLabel}</a>`),
       );

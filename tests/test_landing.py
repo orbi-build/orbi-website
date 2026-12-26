@@ -344,11 +344,11 @@ class LandingTests(unittest.TestCase):
         for html, labels in (
             (
                 self.en_html,
-                ("How it works", "Pricing", "Docs", "GitHub", "Try Cloud with GitHub"),
+                ("How it works", "Pricing", "Docs", "GitHub", "Start Cloud with GitHub"),
             ),
             (
                 self.zh_html,
-                ("产品怎么运作", "价格", "文档", "GitHub", "用 GitHub 试用 Cloud"),
+                ("产品怎么运作", "价格", "文档", "GitHub", "用 GitHub 登录 Cloud"),
             ),
         ):
             nav_start = html.index('data-primary-nav')
