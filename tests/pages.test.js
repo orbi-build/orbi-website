@@ -5893,6 +5893,71 @@ describe("support channels put Telegram first (Issue #980)", () => {
   });
 });
 
+
+// Issue #1791: the terms and support pages state the first-subscription
+// 14-day full-refund rule, and /terms/#refund resolves to the refund section.
+describe("first-subscription 14-day refund policy (Issue #1791)", () => {
+  const sectionById = (html, id) =>
+    html.match(new RegExp(`<section[^>]*\\bid="${id}"[^>]*>[\\s\\S]*?</section>`))?.[0] ?? "";
+  const sectionByLabel = (html, id) =>
+    html.match(new RegExp(`<section[^>]*aria-labelledby="${id}"[^>]*>[\\s\\S]*?</section>`))?.[0] ?? "";
+
+  const terms = {
+    "terms/index.html": {
+      days: "14 days",
+      full: /full refund/i,
+      once: /once per account/i,
+      account: /GitHub account/i,
+      invoice: /invoice ID/i,
+      old: "Refund requests are handled case by case.",
+    },
+    "zh/terms/index.html": {
+      days: "14 天",
+      full: /全额退款/,
+      once: /每个账号一次/,
+      account: /GitHub 账号/,
+      invoice: /发票编号/,
+      old: "退款请求逐笔处理。",
+    },
+  };
+
+  for (const [output, expected] of Object.entries(terms)) {
+    it(`${output} has an id="refund" section with the 14-day full-refund rule`, () => {
+      const html = shipped.get(output);
+      expect(html, `${output} is shipped`).toBeTruthy();
+      const refund = sectionById(html, "refund");
+      expect(refund, `${output}: #refund section`).toBeTruthy();
+      expect(refund, `${output}: 14-day window`).toContain(expected.days);
+      expect(refund, `${output}: full refund`).toMatch(expected.full);
+      expect(refund, `${output}: once per account`).toMatch(expected.once);
+      expect(refund, `${output}: GitHub account`).toMatch(expected.account);
+      expect(refund, `${output}: invoice ID`).toMatch(expected.invoice);
+      expect(refund, `${output}: Telegram contact`).toMatch(/Telegram/);
+      expect(refund, `${output}: backup email`).toMatch(/mailto:support@orbi\.build/);
+      expect(html, `${output}: old first-payment wording`).not.toContain(expected.old);
+    });
+  }
+
+  const support = {
+    "support/index.html": { days: "14 days", full: /full refund/i, once: /once per account/i },
+    "zh/support/index.html": { days: "14 天", full: /全额退款/, once: /每个账号一次/ },
+  };
+
+  for (const [output, expected] of Object.entries(support)) {
+    it(`${output} states the same 14-day refund rule in its refund section`, () => {
+      const html = shipped.get(output);
+      expect(html, `${output} is shipped`).toBeTruthy();
+      const refund = sectionByLabel(html, "refund-title");
+      expect(refund, `${output}: refund section`).toBeTruthy();
+      expect(refund, `${output}: 14-day window`).toContain(expected.days);
+      expect(refund, `${output}: full refund`).toMatch(expected.full);
+      expect(refund, `${output}: once per account`).toMatch(expected.once);
+      expect(refund, `${output}: Telegram contact`).toMatch(/Telegram/);
+      expect(refund, `${output}: backup email`).toMatch(/mailto:support@orbi\.build/);
+    });
+  }
+});
+
 // Issue #813: the terms billing paragraph is the contract the /cloud/ pricing
 // page actually sells — the yearly interval and the one-time Alipay / WeChat
 // Pay path must not diverge between the two. Issue #1212: the paragraph is
