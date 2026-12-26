@@ -2714,6 +2714,40 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+
+  // Issue #1781: the official GreatApps (greatapps.net) badge from
+  // https://greatapps.net/submit.html (checked 2026-12-26), verbatim and
+  // dofollow (rel="noopener" only, no nofollow/ugc/sponsored). Free inclusion
+  // requires the badge on the homepage. The row renders on the two language
+  // homes only (Issue #1466).
+  it("carries the GreatApps badge in the footer badge row, on en and zh (Issue #1781)", () => {
+    const href = "https://greatapps.net";
+    const snippet = `<a href="https://greatapps.net" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:0.75rem;padding:0.75rem 1.4rem;border-radius:18px;background:linear-gradient(135deg,#ff6154 0%,#ff7a59 45%,#ffa26b 100%);color:#ffffff;text-decoration:none;font-weight:600;font-family:'Inter',sans-serif;letter-spacing:0.01em;box-shadow:0 20px 40px -22px rgba(255,97,84,0.65);"><span style="display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,0.22);box-shadow:inset 0 1px 0 rgba(255,255,255,0.5);color:#ffffff;font-size:1.1rem;font-weight:700;letter-spacing:-0.01em;text-transform:uppercase;font-family:'Inter',sans-serif;">GA</span><span style="display:flex;flex-direction:column;line-height:1.05;"><span style="font-size:0.75rem;letter-spacing:0.16em;text-transform:uppercase;opacity:0.82;">Featured on</span><span style="font-size:1.05rem;font-weight:700;">GreatApps.net</span></span></a>`;
+    const lastExisting = "https://lovableapp.org";
+    for (const output of ["index.html", "zh/index.html"]) {
+      const html = shipped.get(output);
+      expect(html).toContain('href="https://greatapps.net"');
+      expect(html).toContain("GreatApps.net");
+      const footer = footerRegion(html);
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(footer.split(snippet).length - 1, `${output}: the GreatApps badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, href);
+      expect(tag, `${output}: the GreatApps badge must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the GreatApps badge must keep the official anchor attributes`)
+        .toBe(snippet.slice(0, snippet.indexOf(">") + 1));
+      expect(track, `${output}: the GreatApps badge belongs in the badge track`).toContain(snippet);
+      expect(footer.indexOf(snippet), `${output}: the GreatApps badge must follow the previous badge`)
+        .toBeGreaterThan(footer.indexOf(lastExisting));
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no GreatApps badge-row backlink`)
+        .not.toContain(href);
+    }
+  });
+
   // Issue #1693: AI Tool Hunt (aitoolhunt.best) offers the official dark badge
   // on https://aitoolhunt.best/badge as an optional way to speed up review of
   // Orbi's pending free submission. The snippet carries no rel at all: that is
