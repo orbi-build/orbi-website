@@ -1,7 +1,7 @@
 ---
 title: Codex vs Claude Code: same model, same task
 date: 2026-12-28
-summary: Codex vs Claude Code same model: granted writes, both fixed it with byte-identical diffs; without passwordless sudo, default headless blocked both and exited 0.
+summary: Codex vs Claude Code same model: granted writes, both fixed it with byte-identical diffs; on a no-sudo box, default headless blocked both, exit 0.
 lang: en
 author: Larry 🍀 Orbi
 image: /img/blog-codex-vs-claude-code-card.png

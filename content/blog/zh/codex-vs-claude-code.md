@@ -109,11 +109,11 @@ Codex 读 `AGENTS.md`，Claude Code 读 `CLAUDE.md`；两者都支持把技能/�
 
 模型层的事不在本文范围：本次实测中，接同一个模型时 harness 层的结果相同。社区里流传的「谁更强」印象，多数混着模型和任务，迁移不到你的环境。我的建议是：按上面五条对号入座，然后用你自己的真实仓库跑一次——两边都可以用各自套餐或 API 额度试，跑完你就有自己的数据了。
 
-## 相关阅读
+## 相关
 
-- [Codex 用量额度详解](/zh/blog/codex-usage-limits/)
-- [Claude Code 价格](/zh/blog/claude-code-pricing/)
-- [Copilot CLI vs Claude Code 实测](/zh/blog/copilot-cli-vs-claude-code/)
+- [Orbi 对比 Codex](/zh/compare/codex/)
+- [Orbi 对比 Claude Code](/zh/compare/claude-code/)
+- [Orbi Cloud](/zh/cloud/?ref=blog-codexcv)
 
 ## 来源
 
