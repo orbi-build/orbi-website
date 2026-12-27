@@ -3,8 +3,8 @@
     "slug": "codex-vs-claude-code",
     "title": "Codex vs Claude Code: same model, same task",
     "summary": "Codex vs Claude Code on one model: granted writes, both fixed it with identical diffs; on a standard box, default headless blocked both and still exited 0.",
-    "zhSlug": null,
-    "zhTitle": null,
+    "zhSlug": "codex-vs-claude-code",
+    "zhTitle": "Codex vs Claude Code：同一模型、同一改 bug 任务实测",
     "related": []
   },
   {

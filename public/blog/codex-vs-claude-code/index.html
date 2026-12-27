@@ -7,6 +7,9 @@
   <meta name="description" content="Codex vs Claude Code on one model: granted writes, both fixed it with identical diffs; on a standard box, default headless blocked both and still exited 0.">
   <link rel="canonical" href="https://orbi.build/blog/codex-vs-claude-code/">
   <link rel="alternate" type="text/markdown" href="https://orbi.build/blog/codex-vs-claude-code/index.md">
+  <link rel="alternate" hreflang="en" href="https://orbi.build/blog/codex-vs-claude-code/">
+  <link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/codex-vs-claude-code/">
+  <link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/codex-vs-claude-code/">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Codex vs Claude Code: same model, same task">
   <meta property="og:description" content="Codex vs Claude Code on one model: granted writes, both fixed it with identical diffs; on a standard box, default headless blocked both and still exited 0.">
@@ -338,7 +341,7 @@ export function splitEvenly(cents, n) {
 <h2 id="handing-a-task-to-orbi-from-either-terminal">Handing a task to Orbi from either terminal</h2>
 <p>Orbi&#39;s skills install into Claude Code (including the <code class="post-code--single">/orbi:</code> commands), Codex, Cursor, and other agents, so a task in front of you in any of those terminals can become an Issue that Orbi delivers. Orbi&#39;s engine is Pi, its own open-source agent; it doesn&#39;t run Codex or Claude Code underneath.</p>
 <h2 id="codex-vs-claude-code-which-should-you-pick">Codex vs Claude Code: which should you pick</h2>
-<p>I&#39;m not declaring a winner between the two. The same-model runs above measure the harness layer; each tool&#39;s own model was exercised at most once here (Codex&#39;s account model on the fix task; Claude Code&#39;s official models not at all, for lack of a subscription), so model-layer strength is out of scope for this post. The Claude vs Codex choice is the same question, and the measurements support a decision framework:</p>
+<p>I&#39;m not declaring a winner between the two. The same-model runs above measure the harness layer; each tool&#39;s own model was exercised at most once here (Codex&#39;s account model on the fix task; Claude Code&#39;s official models not at all — the test environment has no Anthropic credentials), so model-layer strength is out of scope for this post. The Claude vs Codex choice is the same question, and the measurements support a decision framework:</p>
 <ul>
 <li>You want the task done without sitting through it: Orbi. Describe it in a sentence; Orbi drafts the Issue, reviews the change, and merges once CI passes. <a href="/cloud/?ref=blog-codexcv">Run one sample task, free →</a></li>
 <li>You want usage bundled with a ChatGPT subscription and a sandbox-first headless posture: Codex.</li>
@@ -404,7 +407,7 @@ export function splitEvenly(cents, n) {
         <ul><li><a href="/about/">About</a></li><li><a href="/support/">Support</a></li><li><a href="https://github.com/orbi-build/orbi/milestones">Roadmap</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li><li><a href="https://github.com/orbi-build/orbi">GitHub</a></li><li><a href="https://x.com/xqliu" rel="me">X</a></li><li><a href="https://www.youtube.com/channel/UC6D-aucswPSkknJ8t7ih-XA" rel="me">YouTube</a></li><li><a href="https://www.reddit.com/r/OrbiBuild/">Reddit</a></li></ul>
       </div>
     </nav>
-    <div class="footer-language language" role="group" aria-label="Language"><span aria-current="page">EN</span><a href="/zh/blog/" lang="zh-CN" aria-label="简体中文">ZH</a></div>
+    <div class="footer-language language" role="group" aria-label="Language"><span aria-current="page">EN</span><a href="/zh/blog/codex-vs-claude-code/" lang="zh-CN" aria-label="简体中文">ZH</a></div>
     <p class="footer-legal">© 2026 Low Code, LLC</p>
   </footer>
 

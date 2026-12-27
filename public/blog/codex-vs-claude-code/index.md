@@ -137,7 +137,7 @@ Orbi's skills install into Claude Code (including the `/orbi:` commands), Codex,
 
 ## Codex vs Claude Code: which should you pick
 
-I'm not declaring a winner between the two. The same-model runs above measure the harness layer; each tool's own model was exercised at most once here (Codex's account model on the fix task; Claude Code's official models not at all, for lack of a subscription), so model-layer strength is out of scope for this post. The Claude vs Codex choice is the same question, and the measurements support a decision framework:
+I'm not declaring a winner between the two. The same-model runs above measure the harness layer; each tool's own model was exercised at most once here (Codex's account model on the fix task; Claude Code's official models not at all — the test environment has no Anthropic credentials), so model-layer strength is out of scope for this post. The Claude vs Codex choice is the same question, and the measurements support a decision framework:
 
 - You want the task done without sitting through it: Orbi. Describe it in a sentence; Orbi drafts the Issue, reviews the change, and merges once CI passes. [Run one sample task, free →](/cloud/?ref=blog-codexcv)
 - You want usage bundled with a ChatGPT subscription and a sandbox-first headless posture: Codex.
