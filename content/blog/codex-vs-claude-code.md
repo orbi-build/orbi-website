@@ -128,7 +128,7 @@ If you standardize on one model across a team, you can compare harnesses by swap
 
 ## Cloud tasks: both offer them, neither was tested here
 
-- **Claude Code GitHub Action** (`anthropics/claude-code-action`): responds to `@claude` mentions on issues and pull requests, implements changes, and the workflow file lives in your own repository. I did not run it — it needs a real repository plus a paid Anthropic plan, an API key, or a cloud provider, none of which the test environment has.
+- **Claude Code GitHub Action** (`anthropics/claude-code-action`): responds to `@claude` mentions on issues and pull requests, implements changes, and the workflow file lives in your own repository. I did not run it: it needs a real repository plus a paid Anthropic plan, an API key, or a cloud provider, none of which the test environment has.
 - **Codex Cloud**: `codex exec --cloud` exists as an option in the CLI's help. I did not run it either: a cloud task would be created under my own ChatGPT account, which I avoided during an unattended test.
 
 ## Handing a task to Orbi from either terminal
@@ -137,7 +137,7 @@ Orbi's skills install into Claude Code (including the `/orbi:` commands), Codex,
 
 ## Codex vs Claude Code: which should you pick
 
-I'm not declaring a winner between the two. The same-model runs above measure the harness layer; each tool's own model was exercised at most once here (Codex's account model on the fix task; Claude Code's official models not at all — the test environment has no Anthropic credentials), so model-layer strength is out of scope for this post. The measurements support a decision framework, and it holds under every name people use: codex vs claude code, claude vs codex, or the reverse.
+I'm not declaring a winner between the two. The same-model runs above measure the harness layer; each tool's own model was exercised at most once here (Codex's account model on the fix task; Claude Code's official models not at all, since the test environment has no Anthropic credentials), so model-layer strength is out of scope for this post. The measurements support a decision framework, and it holds under every name people use: codex vs claude code, claude vs codex, or the reverse.
 
 - You want the task done without sitting through it: Orbi. Describe it in a sentence; Orbi drafts the Issue, reviews the change, and merges once CI passes. [Run one sample task, free →](/cloud/?ref=blog-codexcv)
 - You want usage bundled with a ChatGPT subscription and a sandbox-first headless posture: Codex.
