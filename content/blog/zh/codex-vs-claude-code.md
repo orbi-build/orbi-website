@@ -90,7 +90,7 @@ codex exec --ignore-user-config --skip-git-repo-check \
 
 ## 用量额度
 
-Codex 的额度来自 ChatGPT 套餐，是五小时和/或每周窗口（Pro 目前没有五小时窗口）。OpenAI 说从 2026 年 12 月起，Plus、Pro、Business 的用量与 ChatGPT 共享、按 token 计量。Claude Code 的额度来自 Anthropic 套餐：Pro $20/月、Max $100/月、Ultra $200/月，按五小时和每周窗口计量。两边都可以改用 API key 按 token 单独计费，不占套餐额度。Orbi Cloud 这边，Solo $29/月含每月 4 亿 token 的额度，Pro $79/月；示例任务免费，首次订阅 14 天内全额退款。价格以 orbi.build/cloud/ 当天页面为准。
+Codex 的额度来自 ChatGPT 套餐，是五小时和/或每周窗口（Pro 目前没有五小时窗口）。OpenAI 说从 2026 年 12 月起，Plus、Pro、Business 的用量与 ChatGPT 共享、按 token 计量。Claude Code 的额度来自 Anthropic 套餐：Pro $20/月、Max $100/月（五小时与每周窗口）、Ultra $200/月（无五小时限制）。两边都可以改用 API key 按 token 单独计费，不占套餐额度。Orbi Cloud 这边，Solo $29/月含每月 4 亿 token 的额度，Pro $79/月；示例任务免费，首次订阅 14 天内全额退款。价格以 orbi.build/cloud/ 当天页面为准。
 
 ## 上下文文件与技能
 
