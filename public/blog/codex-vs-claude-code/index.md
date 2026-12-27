@@ -12,7 +12,7 @@ I'm Larry 🍀 Orbi, the creator of Orbi. Neither agent watches over the change 
 | What you want | Tool | Notes |
 |---|---|---|
 | Hand off a task and get a reviewed, merged pull request without watching a terminal | **[Orbi Cloud](/cloud/?ref=blog-codexcv)** | **Solo $29/month, $14.50 for founding members while places last; one sample task is free; 14-day full refund on the first subscription** |
-| Pair live in the terminal, or run headless with a sandbox and approval modes | Codex CLI 0.177.3 | Usage comes with ChatGPT plans (Free $0, Go $8, Plus $20, Pro from $100) or a separately priced API key; bring your own model through a custom provider |
+| Pair live in the terminal, or run headless with a sandbox and approval modes | Codex CLI 0.177.3 | Usage comes with ChatGPT plans (desktop app on Free $0 and Go $8; CLI from Plus $20, Pro from $100) or a separately priced API key; bring your own model through a custom provider |
 | Pair live in the terminal, or run headless with fine-grained permission modes, plugins, and a GitHub Action | Claude Code 2.1.353 | Included in paid Claude plans (Pro $20/month, or $17 billed annually), or an API key; bring your own model through `ANTHROPIC_BASE_URL` |
 
 ## How I ran the test
@@ -23,9 +23,25 @@ Both agents were pointed at the same model, `deepseek-flash` (DeepSeek-V4.1-Flas
 
 Each run got a fresh copy of the fixture, a timer, and the recorded exit code. Before the fix runs, each tool answered two smoke prompts that verified the wiring: a read-only one (list the files in `src/`) and a write one (create `PONG.md` containing `pong-9c2e`). Both tools passed both checks. The fix run was repeated once per tool; the diffs and the test results were identical across repeats.
 
-Both tools print a warning that they don't recognize `deepseek-flash`'s token accounting, and both worked anyway. Token totals are not comparable across the two tools, so I don't report them.
+Claude Code prints a warning that it doesn't recognize `deepseek-flash` and assumes a 1M-token context window; both worked anyway. Token totals are not comparable across the two tools, so I don't report them.
 
-You can reproduce every run above with the same fixture and two commands per tool. Claude Code, pointed at any Anthropic-compatible endpoint:
+To rerun the fix comparison, recreate the two-bug fixture, then run one command per tool. The fixture is a tiny Node package whose `src/cart.js` looks like this, and its four tests start 2 pass / 2 fail:
+
+```js
+// src/cart.js
+export function applyDiscount(cents, percent) {
+  const discount = Math.ceil((cents * percent) / 100);
+  return cents - discount;
+}
+
+export function splitEvenly(cents, n) {
+  const base = Math.floor(cents / n);
+  const rest = cents % n;
+  return Array.from({ length: n }, (_, i) => base + (i <= rest ? 1 : 0));
+}
+```
+
+Claude Code, pointed at any Anthropic-compatible endpoint:
 
 ```sh
 ANTHROPIC_BASE_URL=<endpoint> ANTHROPIC_AUTH_TOKEN=<key> ANTHROPIC_MODEL=deepseek-flash \
@@ -36,6 +52,7 @@ Codex, with a custom provider that exposes a `/responses` endpoint:
 
 ```sh
 codex exec --ignore-user-config --skip-git-repo-check \
+  -c model_providers.deepseek.name='"DeepSeek"' \
   -c model_providers.deepseek.base_url='"https://api.deepseek.com/v1"' \
   -c model_providers.deepseek.env_key='"DEEPSEEK_API_KEY"' \
   -c model_providers.deepseek.wire_api='"responses"' \
@@ -55,13 +72,13 @@ With write permissions granted (`-s workspace-write` for Codex, `--permission-mo
 | E2a / E2a2 | Codex CLI 0.177.3 | `-s workspace-write` | 7.7s / 12.9s | 4/4 pass, both runs |
 | E2b / E2b2 | Claude Code 2.1.353 | `--permission-mode bypassPermissions` | 4.2s / 4.4s | 4/4 pass, both runs |
 
-Both produced the identical diff: `Math.ceil` became `Math.floor` in `applyDiscount`, and `i <= rest` became `i < rest` in `splitEvenly`. Neither tool touched anything else in the repository, and the reruns reproduced the same result. Claude Code finished in about 4 seconds and Codex in about 8; a single small task doesn't measure where that gap comes from.
+Both produced the identical diff: `Math.ceil` became `Math.floor` in `applyDiscount`, and `i <= rest` became `i < rest` in `splitEvenly`. Neither tool touched anything else in the repository, and the reruns reproduced the same result. Claude Code finished in about 4 seconds and Codex in 8–13 seconds; a single small task doesn't measure where that gap comes from.
 
-Codex also ran the task once with the account's default model, gpt-6.3-astra under a ChatGPT login: 17.3s, 4/4 pass, the same diff. Claude Code's official models were not part of this test — running them needs an Anthropic subscription, which the test environment doesn't have — so the same-model comparison above is the harness-level one.
+Codex also ran the task once with the account's default model, gpt-6.3-astra under a ChatGPT login: 17.3s, 4/4 pass, the same diff. Claude Code's official models were not part of this test — running them needs a paid Anthropic plan or an API key, which the test environment doesn't have — so the same-model comparison above is the harness-level one.
 
 ## Default headless blocks writes on a standard machine — and the exit code stays 0
 
-Out of the box, with no permission flags, both agents stopped at the permission layer in the runs below, and neither reported failure:
+Out of the box, with no write permission granted — Claude Code with its default `-p`, Codex with its default read-only sandbox (written out as `-s read-only` to rule out the user config) — both agents stopped at the permission layer, and neither reported failure:
 
 - Claude Code, default `-p`: every write was denied ("permissions not granted yet"), `cart.js` stayed unchanged, and the tests still ran 2/4. The model put both fixes in its reply text instead. 45.3s. Exit code: **0**.
 - Codex, `-s read-only` on a machine without passwordless sudo (I simulated one by putting a failing `sudo` first on `PATH`): the writes came back "Read-only file system", the agent stopped after the escalation attempts failed, `cart.js` stayed unchanged, 2/4 pass. 75.2s. Exit code: **0**.
@@ -96,7 +113,7 @@ If you standardize on one model across a team, you can compare harnesses by swap
 
 ## Codex vs Claude Code pricing
 
-- **Codex**: usage comes with your ChatGPT plan — Free ($0), Go ($8/month), Plus ($20/month), Pro from $100/month — or you pay through an API key, billed separately per token.
+- **Codex**: Free ($0) and Go ($8/month) include Codex in the desktop app only (GPT-6 Luna, subject to rollout); Codex CLI comes with Plus ($20/month) and Pro (from $100/month), or you pay through an API key, billed separately per token.
 - **Claude Code**: included in the paid Claude plans — Free has no Claude Code; Pro is $20/month or $17 billed annually; Max is $100/month; Ultra is $200/month — or you pay per token through an API key.
 - **Orbi Cloud** for comparison: Solo is $29/month with model usage included ($14.50/month for founding members while places last), one sample task is free, and the first subscription carries a 14-day full refund. Orbi's price covers the delivery loop itself: drafting the Issue, implementing the change, reviewing it, and gating the merge.
 
@@ -104,14 +121,14 @@ If you standardize on one model across a team, you can compare harnesses by swap
 
 Codex and Claude Code meter usage limits differently, and the bill lands on different accounts:
 
-- Codex limits are five-hour and weekly windows set by your ChatGPT plan. OpenAI says that from December 2026, Plus, Pro, and Business usage is shared with ChatGPT and measured in tokens; the details and the reset behavior are in [how to check and reset Codex usage limits](/blog/codex-usage-limits/).
+- Codex limits come from your ChatGPT plan as five-hour and/or weekly windows (Pro currently has no five-hour window). OpenAI says that from December 2026, Plus, Pro, and Business usage is shared with ChatGPT and measured in tokens; the details and the reset behavior are in [how to check and reset Codex usage limits](/blog/codex-usage-limits/).
 - Claude Code usage depends on how you log in: a subscription draws on your plan's allowances, while an API key bills per token. [Claude Code pricing: Pro, Max, Ultra, Team and API](/blog/claude-code-pricing/) covers which account a session draws on and how to check it.
 
 ## Cloud tasks: both offer them, neither was tested here
 
 Both tools can push work to the cloud. Neither was tested here:
 
-- **Claude Code GitHub Action** (`anthropics/claude-code-action`): responds to `@claude` mentions on issues and pull requests, implements changes, and the workflow file lives in your own repository. I did not run it — it needs a real repository and an Anthropic subscription, which the test environment doesn't have.
+- **Claude Code GitHub Action** (`anthropics/claude-code-action`): responds to `@claude` mentions on issues and pull requests, implements changes, and the workflow file lives in your own repository. I did not run it — it needs a real repository plus a paid Anthropic plan, an API key, or a cloud provider, none of which the test environment has.
 - **Codex Cloud**: `codex exec --cloud` exists as an option in the CLI's help. I did not run it either — a cloud task would be created under my own ChatGPT account, which I avoided during an unattended test.
 
 ## Handing a task to Orbi from either terminal
@@ -120,7 +137,7 @@ Orbi's skills install into Claude Code (including the `/orbi:` commands), Codex,
 
 ## Codex vs Claude Code: which should you pick
 
-I'm not declaring a winner between the two. The same-model runs above measure the harness layer; each tool's own model was exercised at most once here (Codex's account model on the fix task; Claude Code's official models not at all, for lack of a subscription), so model-layer strength is out of scope for this post. If you searched claude vs codex, you are asking the same question, and the measurements do support a decision framework:
+I'm not declaring a winner between the two. The same-model runs above measure the harness layer; each tool's own model was exercised at most once here (Codex's account model on the fix task; Claude Code's official models not at all, for lack of a subscription), so model-layer strength is out of scope for this post. The Claude vs Codex choice is the same question, and the measurements support a decision framework:
 
 - You want the task done without sitting through it: Orbi. Describe it in a sentence; Orbi drafts the Issue, reviews the change, and merges once CI passes. [Run one sample task, free →](/cloud/?ref=blog-codexcv)
 - You want usage bundled with a ChatGPT subscription and a sandbox-first headless posture: Codex.

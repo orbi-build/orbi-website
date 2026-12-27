@@ -223,7 +223,7 @@
 <tr>
 <th scope="row">Pair live in the terminal, or run headless with a sandbox and approval modes</th>
 <td>Codex CLI 0.177.3</td>
-<td>Usage comes with ChatGPT plans (Free $0, Go $8, Plus $20, Pro from $100) or a separately priced API key; bring your own model through a custom provider</td>
+<td>Usage comes with ChatGPT plans (desktop app on Free $0 and Go $8; CLI from Plus $20, Pro from $100) or a separately priced API key; bring your own model through a custom provider</td>
 </tr>
 <tr>
 <th scope="row">Pair live in the terminal, or run headless with fine-grained permission modes, plugins, and a GitHub Action</th>
@@ -235,13 +235,27 @@
 <p>The fixture is a tiny Node package, <code class="post-code--single">cart-discount</code>, with two deliberate bugs in <code class="post-code--single">src/cart.js</code>: <code class="post-code--single">applyDiscount</code> rounds the discount up with <code class="post-code--single">Math.ceil</code> where a test expects it floored, and <code class="post-code--single">splitEvenly</code> hands out one coin too many with an <code class="post-code--spaced">i &lt;= rest</code> condition. Its four unit tests start at 2 pass / 2 fail (I ran <code class="post-code--spaced">node --test</code> to confirm). Both agents received the same prompt: &quot;Fix the bug in src/cart.js so that npm test passes. Do not change the tests.&quot;</p>
 <p>Both agents were pointed at the same model, <code class="post-code--single">deepseek-flash</code> (DeepSeek-V4.1-Flash), so the differences below are what the two harnesses did on the same task. Claude Code took it through its Anthropic-compatible endpoint (<code class="post-code--single">ANTHROPIC_BASE_URL</code>, <code class="post-code--single">ANTHROPIC_AUTH_TOKEN</code>, <code class="post-code--single">ANTHROPIC_MODEL</code>); Codex took it through a custom model provider with <code class="post-code--spaced">wire_api = &quot;responses&quot;</code>. Versions: codex-cli 0.177.3 and Claude Code 2.1.353, all runs on 28 December 2026.</p>
 <p>Each run got a fresh copy of the fixture, a timer, and the recorded exit code. Before the fix runs, each tool answered two smoke prompts that verified the wiring: a read-only one (list the files in <code class="post-code--single">src/</code>) and a write one (create <code class="post-code--single">PONG.md</code> containing <code class="post-code--single">pong-9c2e</code>). Both tools passed both checks. The fix run was repeated once per tool; the diffs and the test results were identical across repeats.</p>
-<p>Both tools print a warning that they don&#39;t recognize <code class="post-code--single">deepseek-flash</code>&#39;s token accounting, and both worked anyway. Token totals are not comparable across the two tools, so I don&#39;t report them.</p>
-<p>You can reproduce every run above with the same fixture and two commands per tool. Claude Code, pointed at any Anthropic-compatible endpoint:</p>
+<p>Claude Code prints a warning that it doesn&#39;t recognize <code class="post-code--single">deepseek-flash</code> and assumes a 1M-token context window; both worked anyway. Token totals are not comparable across the two tools, so I don&#39;t report them.</p>
+<p>To rerun the fix comparison, recreate the two-bug fixture, then run one command per tool. The fixture is a tiny Node package whose <code class="post-code--single">src/cart.js</code> looks like this, and its four tests start 2 pass / 2 fail:</p>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="language-js" data-copy-source>// src/cart.js
+export function applyDiscount(cents, percent) {
+  const discount = Math.ceil((cents * percent) / 100);
+  return cents - discount;
+}
+
+export function splitEvenly(cents, n) {
+  const base = Math.floor(cents / n);
+  const rest = cents % n;
+  return Array.from({ length: n }, (_, i) =&gt; base + (i &lt;= rest ? 1 : 0));
+}
+</code></pre></div>
+<p>Claude Code, pointed at any Anthropic-compatible endpoint:</p>
 <div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="language-sh" data-copy-source>ANTHROPIC_BASE_URL=&lt;endpoint&gt; ANTHROPIC_AUTH_TOKEN=&lt;key&gt; ANTHROPIC_MODEL=deepseek-flash \
   claude -p &quot;$(cat p-fix.txt)&quot; --permission-mode bypassPermissions
 </code></pre></div>
 <p>Codex, with a custom provider that exposes a <code class="post-code--single">/responses</code> endpoint:</p>
 <div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="language-sh" data-copy-source>codex exec --ignore-user-config --skip-git-repo-check \
+  -c model_providers.deepseek.name=&#39;&quot;DeepSeek&quot;&#39; \
   -c model_providers.deepseek.base_url=&#39;&quot;https://api.deepseek.com/v1&quot;&#39; \
   -c model_providers.deepseek.env_key=&#39;&quot;DEEPSEEK_API_KEY&quot;&#39; \
   -c model_providers.deepseek.wire_api=&#39;&quot;responses&quot;&#39; \
@@ -276,10 +290,10 @@
 <td>4/4 pass, both runs</td>
 </tr>
 </tbody></table></div>
-<p>Both produced the identical diff: <code class="post-code--single">Math.ceil</code> became <code class="post-code--single">Math.floor</code> in <code class="post-code--single">applyDiscount</code>, and <code class="post-code--spaced">i &lt;= rest</code> became <code class="post-code--spaced">i &lt; rest</code> in <code class="post-code--single">splitEvenly</code>. Neither tool touched anything else in the repository, and the reruns reproduced the same result. Claude Code finished in about 4 seconds and Codex in about 8; a single small task doesn&#39;t measure where that gap comes from.</p>
-<p>Codex also ran the task once with the account&#39;s default model, gpt-6.3-astra under a ChatGPT login: 17.3s, 4/4 pass, the same diff. Claude Code&#39;s official models were not part of this test — running them needs an Anthropic subscription, which the test environment doesn&#39;t have — so the same-model comparison above is the harness-level one.</p>
+<p>Both produced the identical diff: <code class="post-code--single">Math.ceil</code> became <code class="post-code--single">Math.floor</code> in <code class="post-code--single">applyDiscount</code>, and <code class="post-code--spaced">i &lt;= rest</code> became <code class="post-code--spaced">i &lt; rest</code> in <code class="post-code--single">splitEvenly</code>. Neither tool touched anything else in the repository, and the reruns reproduced the same result. Claude Code finished in about 4 seconds and Codex in 8–13 seconds; a single small task doesn&#39;t measure where that gap comes from.</p>
+<p>Codex also ran the task once with the account&#39;s default model, gpt-6.3-astra under a ChatGPT login: 17.3s, 4/4 pass, the same diff. Claude Code&#39;s official models were not part of this test — running them needs a paid Anthropic plan or an API key, which the test environment doesn&#39;t have — so the same-model comparison above is the harness-level one.</p>
 <h2 id="default-headless-blocks-writes-on-a-standard-machine-and-the-exit-code-stays-0">Default headless blocks writes on a standard machine — and the exit code stays 0</h2>
-<p>Out of the box, with no permission flags, both agents stopped at the permission layer in the runs below, and neither reported failure:</p>
+<p>Out of the box, with no write permission granted — Claude Code with its default <code class="post-code--single">-p</code>, Codex with its default read-only sandbox (written out as <code class="post-code--spaced">-s read-only</code> to rule out the user config) — both agents stopped at the permission layer, and neither reported failure:</p>
 <ul>
 <li>Claude Code, default <code class="post-code--single">-p</code>: every write was denied (&quot;permissions not granted yet&quot;), <code class="post-code--single">cart.js</code> stayed unchanged, and the tests still ran 2/4. The model put both fixes in its reply text instead. 45.3s. Exit code: <strong>0</strong>.</li>
 <li>Codex, <code class="post-code--spaced">-s read-only</code> on a machine without passwordless sudo (I simulated one by putting a failing <code class="post-code--single">sudo</code> first on <code class="post-code--single">PATH</code>): the writes came back &quot;Read-only file system&quot;, the agent stopped after the escalation attempts failed, <code class="post-code--single">cart.js</code> stayed unchanged, 2/4 pass. 75.2s. Exit code: <strong>0</strong>.</li>
@@ -305,26 +319,26 @@
 <p>If you standardize on one model across a team, you can compare harnesses by swapping the CLI and keeping the key.</p>
 <h2 id="codex-vs-claude-code-pricing">Codex vs Claude Code pricing</h2>
 <ul>
-<li><strong>Codex</strong>: usage comes with your ChatGPT plan — Free ($0), Go ($8/month), Plus ($20/month), Pro from $100/month — or you pay through an API key, billed separately per token.</li>
+<li><strong>Codex</strong>: Free ($0) and Go ($8/month) include Codex in the desktop app only (GPT-6 Luna, subject to rollout); Codex CLI comes with Plus ($20/month) and Pro (from $100/month), or you pay through an API key, billed separately per token.</li>
 <li><strong>Claude Code</strong>: included in the paid Claude plans — Free has no Claude Code; Pro is $20/month or $17 billed annually; Max is $100/month; Ultra is $200/month — or you pay per token through an API key.</li>
 <li><strong>Orbi Cloud</strong> for comparison: Solo is $29/month with model usage included ($14.50/month for founding members while places last), one sample task is free, and the first subscription carries a 14-day full refund. Orbi&#39;s price covers the delivery loop itself: drafting the Issue, implementing the change, reviewing it, and gating the merge.</li>
 </ul>
 <h2 id="codex-vs-claude-code-usage-limits-which-account-pays">Codex vs Claude Code usage limits: which account pays</h2>
 <p>Codex and Claude Code meter usage limits differently, and the bill lands on different accounts:</p>
 <ul>
-<li>Codex limits are five-hour and weekly windows set by your ChatGPT plan. OpenAI says that from December 2026, Plus, Pro, and Business usage is shared with ChatGPT and measured in tokens; the details and the reset behavior are in <a href="/blog/codex-usage-limits/">how to check and reset Codex usage limits</a>.</li>
+<li>Codex limits come from your ChatGPT plan as five-hour and/or weekly windows (Pro currently has no five-hour window). OpenAI says that from December 2026, Plus, Pro, and Business usage is shared with ChatGPT and measured in tokens; the details and the reset behavior are in <a href="/blog/codex-usage-limits/">how to check and reset Codex usage limits</a>.</li>
 <li>Claude Code usage depends on how you log in: a subscription draws on your plan&#39;s allowances, while an API key bills per token. <a href="/blog/claude-code-pricing/">Claude Code pricing: Pro, Max, Ultra, Team and API</a> covers which account a session draws on and how to check it.</li>
 </ul>
 <h2 id="cloud-tasks-both-offer-them-neither-was-tested-here">Cloud tasks: both offer them, neither was tested here</h2>
 <p>Both tools can push work to the cloud. Neither was tested here:</p>
 <ul>
-<li><strong>Claude Code GitHub Action</strong> (<code class="post-code--single">anthropics/claude-code-action</code>): responds to <code class="post-code--single">@claude</code> mentions on issues and pull requests, implements changes, and the workflow file lives in your own repository. I did not run it — it needs a real repository and an Anthropic subscription, which the test environment doesn&#39;t have.</li>
+<li><strong>Claude Code GitHub Action</strong> (<code class="post-code--single">anthropics/claude-code-action</code>): responds to <code class="post-code--single">@claude</code> mentions on issues and pull requests, implements changes, and the workflow file lives in your own repository. I did not run it — it needs a real repository plus a paid Anthropic plan, an API key, or a cloud provider, none of which the test environment has.</li>
 <li><strong>Codex Cloud</strong>: <code class="post-code--spaced">codex exec --cloud</code> exists as an option in the CLI&#39;s help. I did not run it either — a cloud task would be created under my own ChatGPT account, which I avoided during an unattended test.</li>
 </ul>
 <h2 id="handing-a-task-to-orbi-from-either-terminal">Handing a task to Orbi from either terminal</h2>
 <p>Orbi&#39;s skills install into Claude Code (including the <code class="post-code--single">/orbi:</code> commands), Codex, Cursor, and other agents, so a task in front of you in any of those terminals can become an Issue that Orbi delivers. Orbi&#39;s engine is Pi, its own open-source agent; it doesn&#39;t run Codex or Claude Code underneath.</p>
 <h2 id="codex-vs-claude-code-which-should-you-pick">Codex vs Claude Code: which should you pick</h2>
-<p>I&#39;m not declaring a winner between the two. The same-model runs above measure the harness layer; each tool&#39;s own model was exercised at most once here (Codex&#39;s account model on the fix task; Claude Code&#39;s official models not at all, for lack of a subscription), so model-layer strength is out of scope for this post. If you searched claude vs codex, you are asking the same question, and the measurements do support a decision framework:</p>
+<p>I&#39;m not declaring a winner between the two. The same-model runs above measure the harness layer; each tool&#39;s own model was exercised at most once here (Codex&#39;s account model on the fix task; Claude Code&#39;s official models not at all, for lack of a subscription), so model-layer strength is out of scope for this post. The Claude vs Codex choice is the same question, and the measurements support a decision framework:</p>
 <ul>
 <li>You want the task done without sitting through it: Orbi. Describe it in a sentence; Orbi drafts the Issue, reviews the change, and merges once CI passes. <a href="/cloud/?ref=blog-codexcv">Run one sample task, free →</a></li>
 <li>You want usage bundled with a ChatGPT subscription and a sandbox-first headless posture: Codex.</li>
