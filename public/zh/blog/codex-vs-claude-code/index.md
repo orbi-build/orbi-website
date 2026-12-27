@@ -62,7 +62,7 @@ codex exec --ignore-user-config --skip-git-repo-check \
 | 用量算在哪个账号 | ChatGPT 套餐（桌面端 Free/Go；CLI 从 Plus 起）或 API key | Anthropic 套餐（Pro/Max 等）或 API key |
 | 把活交出去后谁核对合并 | 都不做 | 都不做；Orbi 替你做完，[先跑一个示例任务，免费](/zh/cloud/?ref=blog-codexcv) |
 
-放行写入后，两边的 diff 都是同样两行：`Math.ceil` 改成 `Math.floor`，`i <= rest` 改成 `i < rest`。`node --test` 4/4 通过，复跑一次仍然 4/4。也就是说，在这个小任务上，harness 层没有谁比谁强——模型相同、权限相同，结果就相同。
+放行写入后，两边的 diff 都是同样两行：`Math.ceil` 改成 `Math.floor`，`i <= rest` 改成 `i < rest`。`node --test` 4/4 通过，复跑的 diff 相同；12-28 的验证复跑同样 4/4（原复跑的完整测试输出当时未存档）。也就是说，在这个小任务上，harness 层没有谁比谁强——模型相同、权限相同，结果就相同。
 
 ## 默认 headless 在标准机器上拦下写入，退出码还是 0
 
@@ -86,7 +86,7 @@ codex exec --ignore-user-config --skip-git-repo-check \
 
 ## 用量额度
 
-Codex 的额度来自 ChatGPT 套餐，是五小时和/或每周窗口（Pro 目前没有五小时窗口）。OpenAI 说从 2026 年 12 月起，Plus、Pro、Business 的用量与 ChatGPT 共享、按 token 计量。Claude Code 的额度来自 Anthropic 套餐：Pro $20/月、Max $100/月（五小时与每周窗口）、Ultra $200/月（无五小时限制）。两边都可以改用 API key 按 token 单独计费，不占套餐额度。Orbi Cloud 这边，Solo $29/月含每月 4 亿 token 的额度，Pro $79/月；示例任务免费，首次订阅 14 天内全额退款。价格以 orbi.build/cloud/ 当天页面为准。
+Codex 的额度来自 ChatGPT 套餐，是五小时和/或每周窗口（Pro 目前没有五小时窗口）。OpenAI 说从 2026 年 12 月起，Plus、Pro、Business 的用量与 ChatGPT 共享、按 token 计量。Claude Code 的额度来自 Anthropic 套餐：Pro $20/月、Max $100/月（五小时与每周窗口）、Ultra $200/月（已验证账号无五小时限制）。两边都可以改用 API key 按 token 单独计费，不占套餐额度。Orbi Cloud 这边，Solo $29/月含每月 4 亿 token 的额度，Pro $79/月；示例任务免费，首次订阅 14 天内全额退款。价格以 orbi.build/cloud/ 当天页面为准。
 
 ## 上下文文件与技能
 

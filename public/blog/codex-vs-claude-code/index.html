@@ -237,7 +237,7 @@ I&#39;m Larry 🍀 Orbi, the creator of Orbi. Neither agent watches over the cha
 <h2 id="how-i-ran-the-test">How I ran the test</h2>
 <p>The fixture is a tiny Node package, <code class="post-code--single">cart-discount</code>, with two deliberate bugs in <code class="post-code--single">src/cart.js</code>: <code class="post-code--single">applyDiscount</code> rounds the discount up with <code class="post-code--single">Math.ceil</code> where a test expects it floored, and <code class="post-code--single">splitEvenly</code> hands out one coin too many with an <code class="post-code--spaced">i &lt;= rest</code> condition. Its four unit tests start at 2 pass / 2 fail (I ran <code class="post-code--spaced">node --test</code> to confirm). Both agents received the same prompt: &quot;Fix the bug in src/cart.js so that npm test passes. Do not change the tests.&quot;</p>
 <p>Both agents were pointed at the same model, <code class="post-code--single">deepseek-flash</code> (DeepSeek-V4.1-Flash), so the differences below are what the two harnesses did on the same task. Claude Code took it through its Anthropic-compatible endpoint (<code class="post-code--single">ANTHROPIC_BASE_URL</code>, <code class="post-code--single">ANTHROPIC_AUTH_TOKEN</code>, <code class="post-code--single">ANTHROPIC_MODEL</code>); Codex took it through a custom model provider with <code class="post-code--spaced">wire_api = &quot;responses&quot;</code>. Versions: codex-cli 0.177.3 and Claude Code 2.1.353, all runs on 28 December 2026.</p>
-<p>Each run got a fresh copy of the fixture, a timer, and the recorded exit code. Before the fix runs, each tool answered two smoke prompts that verified the wiring: a read-only one (list the files in <code class="post-code--single">src/</code>) and a write one (create <code class="post-code--single">PONG.md</code> containing <code class="post-code--single">pong-9c2e</code>). Both tools passed both checks. The fix run was repeated once per tool; the diffs and the test results were identical across repeats.</p>
+<p>Each run got a fresh copy of the fixture, a timer, and the recorded exit code. Before the fix runs, each tool answered two smoke prompts that verified the wiring: a read-only one (list the files in <code class="post-code--single">src/</code>) and a write one (create <code class="post-code--single">PONG.md</code> containing <code class="post-code--single">pong-9c2e</code>). Both tools passed both checks. The fix run was repeated once per tool; the diffs were identical across repeats. A verification rerun on 2026-12-28 reproduced 4/4 on both tools; the original reruns&#39; full test output was not archived, so that claim rests on the identical diffs plus the later verification.</p>
 <p>Claude Code prints a warning that it doesn&#39;t recognize <code class="post-code--single">deepseek-flash</code> and assumes a 1M-token context window; both worked anyway. Token totals are not comparable across the two tools, so I don&#39;t report them.</p>
 <p>To rerun the fix comparison, recreate the fixture above, then run one command per tool. <code class="post-code--single">src/cart.js</code> looks like this:</p>
 <div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="language-js" data-copy-source>// src/cart.js
@@ -283,14 +283,14 @@ export function splitEvenly(cents, n) {
 <td>Codex CLI 0.177.3</td>
 <td><code class="post-code--spaced">-s workspace-write</code></td>
 <td>7.7s / 12.9s</td>
-<td>4/4 pass, both runs</td>
+<td>4/4 pass on the first run; the rerun diff is identical; the 2026-12-28 verification rerun also 4/4</td>
 </tr>
 <tr>
 <th scope="row">E2b / E2b2</th>
 <td>Claude Code 2.1.353</td>
 <td><code class="post-code--spaced">--permission-mode bypassPermissions</code></td>
 <td>4.2s / 4.4s</td>
-<td>4/4 pass, both runs</td>
+<td>4/4 pass on the first run; the rerun diff is identical; the 2026-12-28 verification rerun also 4/4</td>
 </tr>
 </tbody></table></div>
 <p>Both produced the byte-identical diff: <code class="post-code--single">Math.ceil</code> became <code class="post-code--single">Math.floor</code> in <code class="post-code--single">applyDiscount</code>, and <code class="post-code--spaced">i &lt;= rest</code> became <code class="post-code--spaced">i &lt; rest</code> in <code class="post-code--single">splitEvenly</code>. Neither tool touched anything else in the repository, and the reruns reproduced the same result. Claude Code finished in about 4 seconds and Codex in 7.7–12.9 seconds across its two runs; a single small task doesn&#39;t measure where that gap comes from.</p>

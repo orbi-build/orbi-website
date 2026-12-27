@@ -66,7 +66,7 @@ codex exec --ignore-user-config --skip-git-repo-check \
 | 用量算在哪个账号 | ChatGPT 套餐（桌面端 Free/Go；CLI 从 Plus 起）或 API key | Anthropic 套餐（Pro/Max 等）或 API key |
 | 把活交出去后谁核对合并 | 都不做 | 都不做；Orbi 替你做完，[先跑一个示例任务，免费](/zh/cloud/?ref=blog-codexcv) |
 
-放行写入后，两边的 diff 都是同样两行：`Math.ceil` 改成 `Math.floor`，`i <= rest` 改成 `i < rest`。`node --test` 4/4 通过，复跑一次仍然 4/4。也就是说，在这个小任务上，harness 层没有谁比谁强——模型相同、权限相同，结果就相同。
+放行写入后，两边的 diff 都是同样两行：`Math.ceil` 改成 `Math.floor`，`i <= rest` 改成 `i < rest`。`node --test` 4/4 通过，复跑的 diff 相同；12-28 的验证复跑同样 4/4（原复跑的完整测试输出当时未存档）。也就是说，在这个小任务上，harness 层没有谁比谁强——模型相同、权限相同，结果就相同。
 
 ## 默认 headless 在标准机器上拦下写入，退出码还是 0
 
