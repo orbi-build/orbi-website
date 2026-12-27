@@ -1,5 +1,13 @@
 [
   {
+    "slug": "codex-vs-claude-code",
+    "title": "Codex vs Claude Code: same model, same task",
+    "summary": "Codex vs Claude Code same model: granted writes, both fixed it with byte-identical diffs; on a no-sudo box, default headless blocked both, exit 0.",
+    "zhSlug": "codex-vs-claude-code",
+    "zhTitle": "Codex vs Claude Code：同一模型、同一改 bug 任务实测",
+    "related": []
+  },
+  {
     "slug": "orbi-weekly-12",
     "title": "Orbi weekly #12: see where your request stands",
     "summary": "One click shows where your request stands, and one link shows what Orbi has merged in your public repositories.",
