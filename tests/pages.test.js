@@ -2881,7 +2881,6 @@ describe("one unified footer on every content page", () => {
     }
   });
 
-
   // Issue #1800: the official GetBannerBid badge from
   // https://getbannerbid.com/directory (recorded 2026-12-27), verbatim and
   // dofollow (rel="noopener" only, no nofollow/ugc/sponsored). Free inclusion
@@ -2913,6 +2912,39 @@ describe("one unified footer on every content page", () => {
       if (output === "index.html" || output === "zh/index.html") continue;
       expect(html, `${output}: an inner page carries no GetBannerBid badge-row backlink`)
         .not.toContain(href);
+    }
+  });
+
+  // Issue #1801: the official VaneTools badge from vanetools.com/submit (recorded
+  // 2026-12-27), verbatim including the directory's own
+  // rel="nofollow noopener noreferrer" (the badge tier becomes dofollow once
+  // verified). The row renders on the two language homes only (Issue #1466).
+  it("carries the VaneTools badge in the footer badge row, on en and zh (Issue #1801)", () => {
+    const href = "https://vanetools.com/?utm_source=badge&utm_medium=verified";
+    const snippet = '<a href="https://vanetools.com/?utm_source=badge&utm_medium=verified" rel="nofollow noopener noreferrer" target="_blank"><img src="https://vanetools.com/badges/listed-on-vanetools-light.svg" alt="Listed on VaneTools" width="220" height="60"></a>';
+    const lastExisting = "https://getbannerbid.com/directory";
+    for (const output of ["index.html", "zh/index.html"]) {
+      const html = shipped.get(output);
+      expect(html).toContain('href="https://vanetools.com/?utm_source=badge&utm_medium=verified"');
+      expect(html).toContain('src="https://vanetools.com/badges/listed-on-vanetools-light.svg"');
+      expect(html).toContain('alt="Listed on VaneTools"');
+      const footer = footerRegion(html);
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(footer.split(snippet).length - 1, `${output}: the VaneTools badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, href);
+      expect(tag, `${output}: the VaneTools badge must keep the directory's official rel`)
+        .toContain('rel="nofollow noopener noreferrer"');
+      expect(tag, `${output}: the VaneTools badge must keep the official anchor attributes`)
+        .toBe(snippet.slice(0, snippet.indexOf(">") + 1));
+      expect(track, `${output}: the VaneTools badge belongs in the badge track`).toContain(snippet);
+      expect(footer.indexOf(snippet), `${output}: the VaneTools badge must follow the previous badge`)
+        .toBeGreaterThan(footer.indexOf(lastExisting));
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no VaneTools badge-row backlink`)
+        .not.toContain("vanetools.com");
     }
   });
 
