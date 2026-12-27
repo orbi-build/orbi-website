@@ -50,7 +50,7 @@ output: pa[REDACTED][REDACTED]word: [REDACTED]
 
 The pyinfra fix was about CJK text misaligning a results table. The fix counted wide characters as two columns. That aligned the issue's example and made 👍🏽 and a decomposed が worse than before.
 
-On both, Orbi's review, posted on the fork's issue, reads in full `review: pass, no findings`. The review ran the tests and checked the issue's example, which passed. The regressions sat in inputs nobody tried.
+On both, Orbi's review, posted on the fork's issue, reads in full `review: pass, no findings`. The review ran the tests and checked the issue's example, which passed. The regressions sat in inputs nobody tried. The [postmortem](/blog/ai-code-review-missed-bug/) covers why the review missed them.
 
 We sent one of the three upstream. The pyinfra fix was reworked by hand with Claude Code and opened as [pyinfra-dev/pyinfra#1977](https://github.com/pyinfra-dev/pyinfra/pull/1977), with the AI involvement disclosed. chainloop's waits for a fix we trust. fedify's code was fine, but fedify asks contributors to be assigned an issue before opening a PR, and the maintainer took this one and closed it.
 
