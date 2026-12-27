@@ -7,7 +7,7 @@ author: Larry 🍀 Orbi
 image: /img/blog-codex-vs-claude-code-card.png
 ---
 
-Codex 和 Claude Code 都是终端里的编程 agent：用一句话布置任务，它们自己读仓库、改文件、跑命令把活干完。2026 年 12 月 28 日，我在同一个模型（`deepseek-flash`）上做了一次 Codex vs Claude Code 对比实测：同一个改 bug 任务，都跑无人值守模式。放行权限后，两边都在几秒内修好了 bug，diff 逐字相同；标准机器上默认不放行时，两边都拦下写入，退出码却都是 0。这篇写给正在两者之间选型、或者要把其中一个放进脚本和 CI 的开发者：
+Codex 和 Claude Code 都是终端里的编程 agent：用一句话布置任务，它们自己读仓库、改文件、跑命令把活干完。2026 年 12 月 28 日，我在同一个模型（`deepseek-flash`）上做了一次 Codex vs Claude Code 对比实测：同一个改 bug 任务，都跑无人值守模式。放行权限后，两边都在几秒内修好了 bug，diff 逐字相同；无免密 sudo 的机器上默认不放行时，两边都拦下写入，退出码却都是 0。这篇写给正在两者之间选型、或者要把其中一个放进脚本和 CI 的开发者。
 
 我是 Larry 🍀 Orbi，Orbi 的创始人。这两个工具都只管把活干完，之后的核对归你：diff 要看、测试要重跑、合不合你要自己定，不管你是在终端里守着还是用脚本跑。Orbi 把核对和合并也接了过去：用一句话说要改什么，Orbi 读你的代码起草 GitHub Issue，在自己的工作副本里实现，交给另一个会话评审，CI 通过就合并。如果你要的是把任务交出去、拿回一个经过评审并已合并的 PR，[在自己的仓库上开始使用 Orbi Cloud：先订阅，14 天内全额退款](/zh/cloud/?ref=blog-codexcv)。它的引擎是开源 agent Pi，不是在 Codex 或 Claude Code 外面套壳。
 
