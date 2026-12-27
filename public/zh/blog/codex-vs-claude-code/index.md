@@ -3,7 +3,7 @@ title: "Codex vs Claude Code：同一模型、同一改 bug 任务实测"
 date: 2026-12-28
 ---
 
-Codex 和 Claude Code 都是终端里的编程 agent：用一句话布置任务，它们自己读仓库、改文件、跑命令把活干完。2026 年 12 月 28 日，我在同一个模型（`deepseek-flash`）上做了一次 Codex vs Claude Code 对比实测：同一个改 bug 任务，都跑无人值守模式。放行权限后，两边都在几秒内修好了 bug，diff 逐字相同；标准机器上默认不放行时，两边都拦下写入，退出码却都是 0。这篇写给正在两者之间选型、或者要把其中一个放进脚本和 CI 的开发者：读完你会拿到一张实测对照表、默认权限下到底会发生什么（包括一个沙箱边界的发现）、决策框架、用量额度和当前价格。
+Codex 和 Claude Code 都是终端里的编程 agent：用一句话布置任务，它们自己读仓库、改文件、跑命令把活干完。2026 年 12 月 28 日，我在同一个模型（`deepseek-flash`）上做了一次 Codex vs Claude Code 对比实测：同一个改 bug 任务，都跑无人值守模式。放行权限后，两边都在几秒内修好了 bug，diff 逐字相同；无免密 sudo 的机器上默认不放行时，两边都拦下写入，退出码却都是 0。这篇写给正在两者之间选型、或者要把其中一个放进脚本和 CI 的开发者。
 
 我是 Larry 🍀 Orbi，Orbi 的创始人。这两个工具都只管把活干完，之后的核对归你：diff 要看、测试要重跑、合不合你要自己定，不管你是在终端里守着还是用脚本跑。Orbi 把核对和合并也接了过去：用一句话说要改什么，Orbi 读你的代码起草 GitHub Issue，在自己的工作副本里实现，交给另一个会话评审，CI 通过就合并。如果你要的是把任务交出去、拿回一个经过评审并已合并的 PR，[在自己的仓库上开始使用 Orbi Cloud：先订阅，14 天内全额退款](/zh/cloud/?ref=blog-codexcv)。它的引擎是开源 agent Pi，不是在 Codex 或 Claude Code 外面套壳。
 
@@ -15,7 +15,7 @@ Codex 是 OpenAI 的编程 agent，Claude Code 是 Anthropic 的，两者都能�
 
 每个工具跑两组：放行写入（`--permission-mode bypassPermissions` / `-s workspace-write`）和默认 headless。另外单独验证上下文文件：仓库里放一个 `AGENTS.md` 和一个 `CLAUDE.md`，各写一个只有读过的 agent 知道的词。
 
-要复跑修复对比，按上面重建夹具，然后每个工具跑一条命令。夹具源码如下，四个测试初始 2 过 2 挂：
+要复跑修复对比，按上面重建夹具，然后每个工具跑一条命令。`src/cart.js` 源码如下：
 
 ```js
 // src/cart.js
@@ -66,23 +66,23 @@ codex exec --ignore-user-config --skip-git-repo-check \
 
 ## 默认 headless 在标准机器上拦下写入，退出码还是 0
 
-这一节是选型时最容易踩的坑。不放行任何权限 flag 时，两个 agent 都停在权限层：写入请求被拒，但进程退出码是 0。脚本里若按退出码判断「跑成功了」，就会拿到一个没修好、测试仍 2 挂的仓库，还以为没问题。
+不放行任何权限 flag 时，两个 agent 都停在权限层：写入请求被拒，但进程退出码是 0。脚本里若按退出码判断「跑成功了」，就会拿到一个没修好、测试仍 2 挂的仓库，还以为没问题。
 
-有一个环境特有的发现要写清楚：这台机器配了免密 sudo，Codex 在默认 `-s read-only` 沙箱下被我用 `sudo -n python3` 绕过了沙箱写进了文件——read-only 不是写保护边界。我加了一个假 sudo 垫片模拟普通机器后，Codex 在默认沙箱下写不进去，和 Claude Code 一致。所以「默认拦写入」这个结论只对没有免密 sudo 的标准机器成立；正文其余地方我都按标准机器写。
+这台机器配了免密 sudo，Codex 在默认 `-s read-only` 沙箱下被我用 `sudo -n python3` 绕过了沙箱写进了文件——read-only 不是写保护边界。我加了一个假 sudo 垫片模拟普通机器后，Codex 在默认沙箱下写不进去，和 Claude Code 一致。所以「默认拦写入」这个结论只对没有免密 sudo 的标准机器成立；正文其余地方我都按标准机器写。
 
 ## 谁更快
 
-放行组里 Claude Code 约 4 秒，Codex 8–13 秒。单次小任务测不出差距来源（模型思考时间占大头，harness 开销是零头），别据此下结论。但有一个差别对脚本有用：Claude Code 的 `--permission-mode bypassPermissions` 一行就能放行；Codex 要选沙箱模式加审批策略组合，参数多、组合也容易写错。
+放行组里 Claude Code 约 4 秒，Codex 7.7–12.9 秒。单次小任务测不出差距来源，别据此下结论。但有一个差别对脚本有用：Claude Code 的 `--permission-mode bypassPermissions` 一行就能放行；Codex 要选沙箱模式加审批策略组合，参数多、组合也容易写错。
 
 ## 怎么选
 
-Claude vs Codex 是同一个问题，实测支持的决策框架是：
+选 Claude 还是 Codex，可以按实测结果这样判断：
 
 - 你要的是「交出去拿回一个合并的 PR」：两个 CLI 都不做核对与合并，这一步 Orbi 接了过去，[在自己的仓库上开始使用 Orbi Cloud：先订阅，14 天内全额退款](/zh/cloud/?ref=blog-codexcv)。
 - 你已经在 ChatGPT 套餐里：Codex CLI 从 Plus 起含在套餐内，边际成本最低。
 - 你已经在 Anthropic 套餐里：Claude Code 含在 Pro/Max 里，且放行参数更简单。
 - 你要接自有模型或自建 endpoint：两边都支持自定义 provider；Claude Code 的 `ANTHROPIC_BASE_URL` 更直接，Codex 需要 endpoint 暴露 `/responses` 协议。
-- 你在选型 CI 无人值守：注意上面退出码 0 的坑，两边都要在脚本里自己检查测试是否真的通过；要把「评审 + 合并」也无人值守地做掉，Orbi 的循环就是干这个的，先跑示例任务感受一遍：[免费示例任务](/zh/cloud/?ref=blog-codexcv)。
+- 你要在 CI 里无人值守地跑：注意上面退出码 0 的坑，两边都要在脚本里自己检查测试是否真的通过；要把「评审 + 合并」也无人值守地做掉，Orbi 的循环就是干这个的，先跑示例任务感受一遍：[免费示例任务](/zh/cloud/?ref=blog-codexcv)。
 
 ## 用量额度
 
@@ -90,7 +90,7 @@ Codex 的额度来自 ChatGPT 套餐，是五小时和/或每周窗口（Pro 目
 
 ## 上下文文件与技能
 
-Codex 读 `AGENTS.md`，Claude Code 读 `CLAUDE.md`；两者都支持把技能/插件挂进去。Orbi 给这两个工具都提供了 skill 插件：让终端里的 Codex 或 Claude Code 能把任务交给 Orbi 的评审合并循环，而不是只改文件。装法见站内文档。
+Codex 读 `AGENTS.md`，Claude Code 读 `CLAUDE.md`；两者都支持把技能/插件挂进去。Orbi 的插件装进 Claude Code（两个 skill 加 `/orbi:` 命令；插件 README 说命令在 Cursor 也能加载，安装已在 [Copilot CLI vs Claude Code 实测](/zh/blog/copilot-cli-vs-claude-code/) 里验证），所以在 Claude Code 终端里布置的任务可以变成 Orbi 交付的 Issue，而不是只改文件。
 
 ## 没实测的部分
 
@@ -99,11 +99,11 @@ Codex 读 `AGENTS.md`，Claude Code 读 `CLAUDE.md`；两者都支持把技能/�
 - Codex Cloud（`--cloud`）：需要 OpenAI 云端权限，没跑。
 - 两家用量耗尽后的行为：没有把额度用光，没观测。
 
-以上四条在正文里都标了「没跑」，结论只覆盖实测过的部分。
+结论只覆盖实测过的部分。
 
-## 为什么这篇不站队
+## 适用范围
 
-模型层的事不在本文范围：两边接同一个模型时，harness 层的结果相同。社区里流传的「谁更强」印象，多数混着模型和任务，迁移不到你的环境。我的建议是：按上面五条对号入座，然后用你自己的真实仓库跑一次——两边都免费额度内就能试，跑完你就有自己的数据了。
+模型层的事不在本文范围：本次实测中，接同一个模型时 harness 层的结果相同。社区里流传的「谁更强」印象，多数混着模型和任务，迁移不到你的环境。我的建议是：按上面五条对号入座，然后用你自己的真实仓库跑一次——两边都可以用各自套餐或 API 额度试，跑完你就有自己的数据了。
 
 ## 相关阅读
 

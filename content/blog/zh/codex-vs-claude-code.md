@@ -94,7 +94,7 @@ Codex 的额度来自 ChatGPT 套餐，是五小时和/或每周窗口（Pro 目
 
 ## 上下文文件与技能
 
-Codex 读 `AGENTS.md`，Claude Code 读 `CLAUDE.md`；两者都支持把技能/插件挂进去。Orbi 给这两个工具都提供了 skill 插件：让终端里的 Codex 或 Claude Code 能把任务交给 Orbi 的评审合并循环，而不是只改文件。装法见站内文档。
+Codex 读 `AGENTS.md`，Claude Code 读 `CLAUDE.md`；两者都支持把技能/插件挂进去。Orbi 的插件装进 Claude Code（两个 skill 加 `/orbi:` 命令；插件 README 说命令在 Cursor 也能加载，安装已在 [Copilot CLI vs Claude Code 实测](/zh/blog/copilot-cli-vs-claude-code/) 里验证），所以在 Claude Code 终端里布置的任务可以变成 Orbi 交付的 Issue，而不是只改文件。
 
 ## 没实测的部分
 

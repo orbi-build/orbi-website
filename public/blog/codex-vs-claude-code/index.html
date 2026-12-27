@@ -179,7 +179,7 @@
           <li><a class="post-toc-link" href="#pricing">Pricing</a></li>
           <li><a class="post-toc-link" href="#usage-limits-which-account-pays">Usage limits: which account pays</a></li>
           <li><a class="post-toc-link" href="#cloud-tasks-not-tested">Cloud tasks (not tested)</a></li>
-          <li><a class="post-toc-link" href="#handing-a-task-to-orbi-from-either-terminal">Handing a task to Orbi from either terminal</a></li>
+          <li><a class="post-toc-link" href="#handing-a-task-to-orbi-from-claude-code">Handing a task to Orbi from Claude Code</a></li>
           <li><a class="post-toc-link" href="#which-should-you-pick">Which should you pick</a></li>
           <li><a class="post-toc-link" href="#where-orbi-fits">Where Orbi fits</a></li>
           <li><a class="post-toc-link" href="#sources">Sources</a></li>
@@ -200,7 +200,7 @@
           <li><a class="post-toc-link" href="#pricing">Pricing</a></li>
           <li><a class="post-toc-link" href="#usage-limits-which-account-pays">Usage limits: which account pays</a></li>
           <li><a class="post-toc-link" href="#cloud-tasks-not-tested">Cloud tasks (not tested)</a></li>
-          <li><a class="post-toc-link" href="#handing-a-task-to-orbi-from-either-terminal">Handing a task to Orbi from either terminal</a></li>
+          <li><a class="post-toc-link" href="#handing-a-task-to-orbi-from-claude-code">Handing a task to Orbi from Claude Code</a></li>
           <li><a class="post-toc-link" href="#which-should-you-pick">Which should you pick</a></li>
           <li><a class="post-toc-link" href="#where-orbi-fits">Where Orbi fits</a></li>
           <li><a class="post-toc-link" href="#sources">Sources</a></li>
@@ -296,7 +296,7 @@ export function splitEvenly(cents, n) {
 <p>Both produced the byte-identical diff: <code class="post-code--single">Math.ceil</code> became <code class="post-code--single">Math.floor</code> in <code class="post-code--single">applyDiscount</code>, and <code class="post-code--spaced">i &lt;= rest</code> became <code class="post-code--spaced">i &lt; rest</code> in <code class="post-code--single">splitEvenly</code>. Neither tool touched anything else in the repository, and the reruns reproduced the same result. Claude Code finished in about 4 seconds and Codex in 7.7–12.9 seconds across its two runs; a single small task doesn&#39;t measure where that gap comes from.</p>
 <p>Codex also ran the task once with the account&#39;s default model, gpt-6.3-astra under a ChatGPT login: 17.3s, 4/4 pass, the same diff. Claude Code&#39;s official models were not part of this test: running them needs a paid Anthropic plan or an API key, and the test environment has neither. The same-model comparison above is therefore the harness-level one.</p>
 <h2 id="default-headless-runs">Default headless runs</h2>
-<p>Out of the box, with no write permission granted (Claude Code with its default <code class="post-code--single">-p</code>, Codex with its default read-only sandbox, written out as <code class="post-code--spaced">-s read-only</code> to rule out the user config), both agents stopped at the permission layer, and neither reported failure:</p>
+<p>Out of the box, with no write permission granted (Claude Code with its default <code class="post-code--single">-p</code>, Codex with its default read-only sandbox, written out as <code class="post-code--spaced">-s read-only</code>, and Codex also passed <code class="post-code--single">--ignore-user-config</code>), both agents stopped at the permission layer, and neither reported failure:</p>
 <ul>
 <li>Claude Code, default <code class="post-code--single">-p</code>: every write was denied (&quot;permissions not granted yet&quot;), <code class="post-code--single">cart.js</code> stayed unchanged, and the tests still ran 2/4. The model put both fixes in its reply text instead. 45.3s. Exit code: <strong>0</strong>.</li>
 <li>Codex, <code class="post-code--spaced">-s read-only</code> on a machine without passwordless sudo (I simulated one by putting a failing <code class="post-code--single">sudo</code> first on <code class="post-code--single">PATH</code>): the writes came back &quot;Read-only file system&quot;, the agent stopped after the escalation attempts failed, <code class="post-code--single">cart.js</code> stayed unchanged, 2/4 pass. 75.2s. Exit code: <strong>0</strong>.</li>
@@ -336,8 +336,8 @@ export function splitEvenly(cents, n) {
 <li><strong>Claude Code GitHub Action</strong> (<code class="post-code--single">anthropics/claude-code-action</code>): responds to <code class="post-code--single">@claude</code> mentions on issues and pull requests, implements changes, and the workflow file lives in your own repository. I did not run it: it needs a real repository plus a paid Anthropic plan, an API key, or a cloud provider, none of which the test environment has.</li>
 <li><strong>Codex Cloud</strong>: <code class="post-code--spaced">codex exec --cloud</code> exists as an option in the CLI&#39;s help. I did not run it either: a cloud task would be created under my own ChatGPT account, which I avoided during an unattended test.</li>
 </ul>
-<h2 id="handing-a-task-to-orbi-from-either-terminal">Handing a task to Orbi from either terminal</h2>
-<p>Orbi&#39;s skills install into Claude Code (including the <code class="post-code--single">/orbi:</code> commands), Codex, Cursor, and other agents, so a task in front of you in any of those terminals can become an Issue that Orbi delivers. Orbi&#39;s engine is Pi, its own open-source agent; it doesn&#39;t run Codex or Claude Code underneath.</p>
+<h2 id="handing-a-task-to-orbi-from-claude-code">Handing a task to Orbi from Claude Code</h2>
+<p>Orbi&#39;s plugin installs into Claude Code: two skills plus the <code class="post-code--single">/orbi:ship</code> and <code class="post-code--single">/orbi:status</code> commands, and the plugin README says the commands also load in Cursor; the <a href="/blog/copilot-cli-vs-claude-code/">Copilot CLI test</a> verified the installs on 15 December 2026. A task in front of you in Claude Code can therefore become an Issue that Orbi delivers. Orbi&#39;s engine is Pi, its own open-source agent; it doesn&#39;t run Codex or Claude Code underneath.</p>
 <h2 id="which-should-you-pick">Which should you pick</h2>
 <p>I&#39;m not declaring a winner between the two. The same-model runs above measure the harness layer; each tool&#39;s own model was exercised at most once here (Codex&#39;s account model on the fix task; Claude Code&#39;s official models not at all, since the test environment has no Anthropic credentials), so model-layer strength is out of scope for this post. The measurements support a decision framework for the claude vs codex choice.</p>
 <ul>

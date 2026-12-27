@@ -131,9 +131,9 @@ If you standardize on one model across a team, you can compare harnesses by swap
 - **Claude Code GitHub Action** (`anthropics/claude-code-action`): responds to `@claude` mentions on issues and pull requests, implements changes, and the workflow file lives in your own repository. I did not run it: it needs a real repository plus a paid Anthropic plan, an API key, or a cloud provider, none of which the test environment has.
 - **Codex Cloud**: `codex exec --cloud` exists as an option in the CLI's help. I did not run it either: a cloud task would be created under my own ChatGPT account, which I avoided during an unattended test.
 
-## Handing a task to Orbi from either terminal
+## Handing a task to Orbi from Claude Code
 
-Orbi's skills install into Claude Code (including the `/orbi:` commands), Codex, Cursor, and other agents, so a task in front of you in any of those terminals can become an Issue that Orbi delivers. Orbi's engine is Pi, its own open-source agent; it doesn't run Codex or Claude Code underneath.
+Orbi's plugin installs into Claude Code: two skills plus the `/orbi:ship` and `/orbi:status` commands, and the plugin README says the commands also load in Cursor; the [Copilot CLI test](/blog/copilot-cli-vs-claude-code/) verified the installs on 15 December 2026. A task in front of you in Claude Code can therefore become an Issue that Orbi delivers. Orbi's engine is Pi, its own open-source agent; it doesn't run Codex or Claude Code underneath.
 
 ## Which should you pick
 

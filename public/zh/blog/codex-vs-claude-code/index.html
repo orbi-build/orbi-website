@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Codex vs Claude Code：同一模型、同一改 bug 任务实测 | Orbi</title>
-  <meta name="description" content="同一模型、同一改 bug 任务：获准写入后 Codex 和 Claude Code 用同一行 diff 修好；标准机器上默认 headless 两边都拦下写入，退出码却都是 0。本文给实测数据、决策框架和当前价格。">
+  <meta name="description" content="同一模型、同一改 bug 任务：获准写入后 Codex 和 Claude Code 用同样的两行改动修好；无免密 sudo 的机器上，默认 headless 两边都拦下写入，退出码却都是 0。本文给实测数据、决策框架和当前价格。">
   <link rel="canonical" href="https://orbi.build/zh/blog/codex-vs-claude-code/">
   <link rel="alternate" type="text/markdown" href="https://orbi.build/zh/blog/codex-vs-claude-code/index.md">
   <link rel="alternate" hreflang="en" href="https://orbi.build/blog/codex-vs-claude-code/">
@@ -12,12 +12,12 @@
   <link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/codex-vs-claude-code/">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Codex vs Claude Code：同一模型、同一改 bug 任务实测">
-  <meta property="og:description" content="同一模型、同一改 bug 任务：获准写入后 Codex 和 Claude Code 用同一行 diff 修好；标准机器上默认 headless 两边都拦下写入，退出码却都是 0。本文给实测数据、决策框架和当前价格。">
+  <meta property="og:description" content="同一模型、同一改 bug 任务：获准写入后 Codex 和 Claude Code 用同样的两行改动修好；无免密 sudo 的机器上，默认 headless 两边都拦下写入，退出码却都是 0。本文给实测数据、决策框架和当前价格。">
   <meta property="og:url" content="https://orbi.build/zh/blog/codex-vs-claude-code/">
   <meta property="og:image" content="https://orbi.build/img/blog-codex-vs-claude-code-card.png">
   <meta property="og:image:alt" content="Codex vs Claude Code：同一模型、同一改 bug 任务实测">
   <meta property="article:published_time" content="2026-12-28">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Codex vs Claude Code：同一模型、同一改 bug 任务实测","datePublished":"2026-12-28","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/zh/blog/codex-vs-claude-code/","image":"https://orbi.build/img/blog-codex-vs-claude-code-card.png","inLanguage":"zh-CN","description":"同一模型、同一改 bug 任务：获准写入后 Codex 和 Claude Code 用同一行 diff 修好；标准机器上默认 headless 两边都拦下写入，退出码却都是 0。本文给实测数据、决策框架和当前价格。","url":"https://orbi.build/zh/blog/codex-vs-claude-code/"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Codex vs Claude Code：同一模型、同一改 bug 任务实测","datePublished":"2026-12-28","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/zh/blog/codex-vs-claude-code/","image":"https://orbi.build/img/blog-codex-vs-claude-code-card.png","inLanguage":"zh-CN","description":"同一模型、同一改 bug 任务：获准写入后 Codex 和 Claude Code 用同样的两行改动修好；无免密 sudo 的机器上，默认 headless 两边都拦下写入，退出码却都是 0。本文给实测数据、决策框架和当前价格。","url":"https://orbi.build/zh/blog/codex-vs-claude-code/"}</script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#06151b">
 
@@ -160,7 +160,7 @@
           <h1 id="post-title">Codex vs Claude Code：同一模型、同一改 bug 任务实测</h1>
           <p class="post-byline"><a href="/zh/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-12-28">2026-12-28</time></p>
 
-          <p class="hero-lede">同一模型、同一改 bug 任务：获准写入后 Codex 和 Claude Code 用同一行 diff 修好；标准机器上默认 headless 两边都拦下写入，退出码却都是 0。本文给实测数据、决策框架和当前价格。</p>
+          <p class="hero-lede">同一模型、同一改 bug 任务：获准写入后 Codex 和 Claude Code 用同样的两行改动修好；无免密 sudo 的机器上，默认 headless 两边都拦下写入，退出码却都是 0。本文给实测数据、决策框架和当前价格。</p>
         </section>
       </div>
     </div>
@@ -177,7 +177,7 @@
           <li><a class="post-toc-link" href="#用量额度">用量额度</a></li>
           <li><a class="post-toc-link" href="#上下文文件与技能">上下文文件与技能</a></li>
           <li><a class="post-toc-link" href="#没实测的部分">没实测的部分</a></li>
-          <li><a class="post-toc-link" href="#为什么这篇不站队">为什么这篇不站队</a></li>
+          <li><a class="post-toc-link" href="#适用范围">适用范围</a></li>
           <li><a class="post-toc-link" href="#相关阅读">相关阅读</a></li>
           <li><a class="post-toc-link" href="#来源">来源</a></li>
           </ol>
@@ -194,18 +194,18 @@
           <li><a class="post-toc-link" href="#用量额度">用量额度</a></li>
           <li><a class="post-toc-link" href="#上下文文件与技能">上下文文件与技能</a></li>
           <li><a class="post-toc-link" href="#没实测的部分">没实测的部分</a></li>
-          <li><a class="post-toc-link" href="#为什么这篇不站队">为什么这篇不站队</a></li>
+          <li><a class="post-toc-link" href="#适用范围">适用范围</a></li>
           <li><a class="post-toc-link" href="#相关阅读">相关阅读</a></li>
           <li><a class="post-toc-link" href="#来源">来源</a></li>
           </ol>
         </details>
-<p>Codex 和 Claude Code 都是终端里的编程 agent：用一句话布置任务，它们自己读仓库、改文件、跑命令把活干完。2026 年 12 月 28 日，我在同一个模型（<code class="post-code--single">deepseek-flash</code>）上做了一次 Codex vs Claude Code 对比实测：同一个改 bug 任务，都跑无人值守模式。放行权限后，两边都在几秒内修好了 bug，diff 逐字相同；标准机器上默认不放行时，两边都拦下写入，退出码却都是 0。这篇写给正在两者之间选型、或者要把其中一个放进脚本和 CI 的开发者：读完你会拿到一张实测对照表、默认权限下到底会发生什么（包括一个沙箱边界的发现）、决策框架、用量额度和当前价格。</p>
+<p>Codex 和 Claude Code 都是终端里的编程 agent：用一句话布置任务，它们自己读仓库、改文件、跑命令把活干完。2026 年 12 月 28 日，我在同一个模型（<code class="post-code--single">deepseek-flash</code>）上做了一次 Codex vs Claude Code 对比实测：同一个改 bug 任务，都跑无人值守模式。放行权限后，两边都在几秒内修好了 bug，diff 逐字相同；无免密 sudo 的机器上默认不放行时，两边都拦下写入，退出码却都是 0。这篇写给正在两者之间选型、或者要把其中一个放进脚本和 CI 的开发者。</p>
 <p>我是 Larry 🍀 Orbi，Orbi 的创始人。这两个工具都只管把活干完，之后的核对归你：diff 要看、测试要重跑、合不合你要自己定，不管你是在终端里守着还是用脚本跑。Orbi 把核对和合并也接了过去：用一句话说要改什么，Orbi 读你的代码起草 GitHub Issue，在自己的工作副本里实现，交给另一个会话评审，CI 通过就合并。如果你要的是把任务交出去、拿回一个经过评审并已合并的 PR，<a href="/zh/cloud/?ref=blog-codexcv">在自己的仓库上开始使用 Orbi Cloud：先订阅，14 天内全额退款</a>。它的引擎是开源 agent Pi，不是在 Codex 或 Claude Code 外面套壳。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">开始使用 Orbi Cloud →</a></aside>
 <h2 id="背景与方法">背景与方法</h2>
 <p>Codex 是 OpenAI 的编程 agent，Claude Code 是 Anthropic 的，两者都能在终端、IDE 和云端跑，也都能接自定义模型。选型时大家争的往往是「谁的模型强」，但模型只是其中一层；harness（CLI 本身）的权限模型、退出码、上下文文件规则，才是每天实际用的时候摸得到的部分。所以这次实测把模型固定成同一个：<code class="post-code--single">deepseek-flash</code>（DeepSeek-V4.1-Flash），两边接同一个 endpoint，只比 harness 行为。</p>
 <p>测试夹具是一个叫 <code class="post-code--single">cart-discount</code> 的小 Node 包，里面埋了两个 bug：<code class="post-code--single">applyDiscount</code> 用了 <code class="post-code--single">Math.ceil</code> 应为 <code class="post-code--single">Math.floor</code>，<code class="post-code--single">splitEvenly</code> 里 <code class="post-code--spaced">i &lt;= rest</code> 应为 <code class="post-code--spaced">i &lt; rest</code>。四个测试初始 2 过 2 挂。提示词一句话：「修掉 <code class="post-code--single">src/cart.js</code> 里的 bug，让四个测试全过，不要改测试文件。」</p>
 <p>每个工具跑两组：放行写入（<code class="post-code--spaced">--permission-mode bypassPermissions</code> / <code class="post-code--spaced">-s workspace-write</code>）和默认 headless。另外单独验证上下文文件：仓库里放一个 <code class="post-code--single">AGENTS.md</code> 和一个 <code class="post-code--single">CLAUDE.md</code>，各写一个只有读过的 agent 知道的词。</p>
-<p>要复跑修复对比，按上面重建夹具，然后每个工具跑一条命令。夹具源码如下，四个测试初始 2 过 2 挂：</p>
+<p>要复跑修复对比，按上面重建夹具，然后每个工具跑一条命令。<code class="post-code--single">src/cart.js</code> 源码如下：</p>
 <div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="已复制">复制</button><pre><code class="language-js" data-copy-source>// src/cart.js
 export function applyDiscount(cents, percent) {
   const discount = Math.ceil((cents * percent) / 100);
@@ -278,23 +278,23 @@ export function splitEvenly(cents, n) {
 </tbody></table></div>
 <p>放行写入后，两边的 diff 都是同样两行：<code class="post-code--single">Math.ceil</code> 改成 <code class="post-code--single">Math.floor</code>，<code class="post-code--spaced">i &lt;= rest</code> 改成 <code class="post-code--spaced">i &lt; rest</code>。<code class="post-code--spaced">node --test</code> 4/4 通过，复跑一次仍然 4/4。也就是说，在这个小任务上，harness 层没有谁比谁强——模型相同、权限相同，结果就相同。</p>
 <h2 id="默认-headless-在标准机器上拦下写入-退出码还是-0">默认 headless 在标准机器上拦下写入，退出码还是 0</h2>
-<p>这一节是选型时最容易踩的坑。不放行任何权限 flag 时，两个 agent 都停在权限层：写入请求被拒，但进程退出码是 0。脚本里若按退出码判断「跑成功了」，就会拿到一个没修好、测试仍 2 挂的仓库，还以为没问题。</p>
-<p>有一个环境特有的发现要写清楚：这台机器配了免密 sudo，Codex 在默认 <code class="post-code--spaced">-s read-only</code> 沙箱下被我用 <code class="post-code--spaced">sudo -n python3</code> 绕过了沙箱写进了文件——read-only 不是写保护边界。我加了一个假 sudo 垫片模拟普通机器后，Codex 在默认沙箱下写不进去，和 Claude Code 一致。所以「默认拦写入」这个结论只对没有免密 sudo 的标准机器成立；正文其余地方我都按标准机器写。</p>
+<p>不放行任何权限 flag 时，两个 agent 都停在权限层：写入请求被拒，但进程退出码是 0。脚本里若按退出码判断「跑成功了」，就会拿到一个没修好、测试仍 2 挂的仓库，还以为没问题。</p>
+<p>这台机器配了免密 sudo，Codex 在默认 <code class="post-code--spaced">-s read-only</code> 沙箱下被我用 <code class="post-code--spaced">sudo -n python3</code> 绕过了沙箱写进了文件——read-only 不是写保护边界。我加了一个假 sudo 垫片模拟普通机器后，Codex 在默认沙箱下写不进去，和 Claude Code 一致。所以「默认拦写入」这个结论只对没有免密 sudo 的标准机器成立；正文其余地方我都按标准机器写。</p>
 <h2 id="谁更快">谁更快</h2>
-<p>放行组里 Claude Code 约 4 秒，Codex 8–13 秒。单次小任务测不出差距来源（模型思考时间占大头，harness 开销是零头），别据此下结论。但有一个差别对脚本有用：Claude Code 的 <code class="post-code--spaced">--permission-mode bypassPermissions</code> 一行就能放行；Codex 要选沙箱模式加审批策略组合，参数多、组合也容易写错。</p>
+<p>放行组里 Claude Code 约 4 秒，Codex 7.7–12.9 秒。单次小任务测不出差距来源，别据此下结论。但有一个差别对脚本有用：Claude Code 的 <code class="post-code--spaced">--permission-mode bypassPermissions</code> 一行就能放行；Codex 要选沙箱模式加审批策略组合，参数多、组合也容易写错。</p>
 <h2 id="怎么选">怎么选</h2>
-<p>Claude vs Codex 是同一个问题，实测支持的决策框架是：</p>
+<p>选 Claude 还是 Codex，可以按实测结果这样判断：</p>
 <ul>
 <li>你要的是「交出去拿回一个合并的 PR」：两个 CLI 都不做核对与合并，这一步 Orbi 接了过去，<a href="/zh/cloud/?ref=blog-codexcv">在自己的仓库上开始使用 Orbi Cloud：先订阅，14 天内全额退款</a>。</li>
 <li>你已经在 ChatGPT 套餐里：Codex CLI 从 Plus 起含在套餐内，边际成本最低。</li>
 <li>你已经在 Anthropic 套餐里：Claude Code 含在 Pro/Max 里，且放行参数更简单。</li>
 <li>你要接自有模型或自建 endpoint：两边都支持自定义 provider；Claude Code 的 <code class="post-code--single">ANTHROPIC_BASE_URL</code> 更直接，Codex 需要 endpoint 暴露 <code class="post-code--single">/responses</code> 协议。</li>
-<li>你在选型 CI 无人值守：注意上面退出码 0 的坑，两边都要在脚本里自己检查测试是否真的通过；要把「评审 + 合并」也无人值守地做掉，Orbi 的循环就是干这个的，先跑示例任务感受一遍：<a href="/zh/cloud/?ref=blog-codexcv">免费示例任务</a>。</li>
+<li>你要在 CI 里无人值守地跑：注意上面退出码 0 的坑，两边都要在脚本里自己检查测试是否真的通过；要把「评审 + 合并」也无人值守地做掉，Orbi 的循环就是干这个的，先跑示例任务感受一遍：<a href="/zh/cloud/?ref=blog-codexcv">免费示例任务</a>。</li>
 </ul>
 <h2 id="用量额度">用量额度</h2>
 <p>Codex 的额度来自 ChatGPT 套餐，是五小时和/或每周窗口（Pro 目前没有五小时窗口）。OpenAI 说从 2026 年 12 月起，Plus、Pro、Business 的用量与 ChatGPT 共享、按 token 计量。Claude Code 的额度来自 Anthropic 套餐：Pro $20/月、Max $100 或 $200/月，按五小时和每周窗口计量。两边都可以改用 API key 按 token 单独计费，不占套餐额度。Orbi Cloud 这边，Solo $29/月含每月 4 亿 token 的额度，Pro $79/月；示例任务免费，首次订阅 14 天内全额退款。价格以 orbi.build/cloud/ 当天页面为准。</p>
 <h2 id="上下文文件与技能">上下文文件与技能</h2>
-<p>Codex 读 <code class="post-code--single">AGENTS.md</code>，Claude Code 读 <code class="post-code--single">CLAUDE.md</code>；两者都支持把技能/插件挂进去。Orbi 给这两个工具都提供了 skill 插件：让终端里的 Codex 或 Claude Code 能把任务交给 Orbi 的评审合并循环，而不是只改文件。装法见站内文档。</p>
+<p>Codex 读 <code class="post-code--single">AGENTS.md</code>，Claude Code 读 <code class="post-code--single">CLAUDE.md</code>；两者都支持把技能/插件挂进去。Orbi 的插件装进 Claude Code（两个 skill 加 <code class="post-code--single">/orbi:</code> 命令；插件 README 说命令在 Cursor 也能加载，安装已在 <a href="/zh/blog/copilot-cli-vs-claude-code/">Copilot CLI vs Claude Code 实测</a> 里验证），所以在 Claude Code 终端里布置的任务可以变成 Orbi 交付的 Issue，而不是只改文件。</p>
 <h2 id="没实测的部分">没实测的部分</h2>
 <ul>
 <li>Claude Code 官方模型（Claude 系）：需要付费 Anthropic 套餐或 API key，测试环境没有，没跑。</li>
@@ -302,9 +302,9 @@ export function splitEvenly(cents, n) {
 <li>Codex Cloud（<code class="post-code--single">--cloud</code>）：需要 OpenAI 云端权限，没跑。</li>
 <li>两家用量耗尽后的行为：没有把额度用光，没观测。</li>
 </ul>
-<p>以上四条在正文里都标了「没跑」，结论只覆盖实测过的部分。</p>
-<h2 id="为什么这篇不站队">为什么这篇不站队</h2>
-<p>模型层的事不在本文范围：两边接同一个模型时，harness 层的结果相同。社区里流传的「谁更强」印象，多数混着模型和任务，迁移不到你的环境。我的建议是：按上面五条对号入座，然后用你自己的真实仓库跑一次——两边都免费额度内就能试，跑完你就有自己的数据了。</p>
+<p>结论只覆盖实测过的部分。</p>
+<h2 id="适用范围">适用范围</h2>
+<p>模型层的事不在本文范围：本次实测中，接同一个模型时 harness 层的结果相同。社区里流传的「谁更强」印象，多数混着模型和任务，迁移不到你的环境。我的建议是：按上面五条对号入座，然后用你自己的真实仓库跑一次——两边都可以用各自套餐或 API 额度试，跑完你就有自己的数据了。</p>
 <h2 id="相关阅读">相关阅读</h2>
 <ul>
 <li><a href="/zh/blog/codex-usage-limits/">Codex 用量额度详解</a></li>
