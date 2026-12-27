@@ -292,7 +292,7 @@ export function splitEvenly(cents, n) {
 <li>你要在 CI 里无人值守地跑：注意上面退出码 0 的坑，两边都要在脚本里自己检查测试是否真的通过；要把「评审 + 合并」也无人值守地做掉，Orbi 的循环就是干这个的，先跑示例任务感受一遍：<a href="/zh/cloud/?ref=blog-codexcv">免费示例任务</a>。</li>
 </ul>
 <h2 id="用量额度">用量额度</h2>
-<p>Codex 的额度来自 ChatGPT 套餐，是五小时和/或每周窗口（Pro 目前没有五小时窗口）。OpenAI 说从 2026 年 12 月起，Plus、Pro、Business 的用量与 ChatGPT 共享、按 token 计量。Claude Code 的额度来自 Anthropic 套餐：Pro $20/月、Max $100 或 $200/月，按五小时和每周窗口计量。两边都可以改用 API key 按 token 单独计费，不占套餐额度。Orbi Cloud 这边，Solo $29/月含每月 4 亿 token 的额度，Pro $79/月；示例任务免费，首次订阅 14 天内全额退款。价格以 orbi.build/cloud/ 当天页面为准。</p>
+<p>Codex 的额度来自 ChatGPT 套餐，是五小时和/或每周窗口（Pro 目前没有五小时窗口）。OpenAI 说从 2026 年 12 月起，Plus、Pro、Business 的用量与 ChatGPT 共享、按 token 计量。Claude Code 的额度来自 Anthropic 套餐：Pro $20/月、Max $100/月、Ultra $200/月，按五小时和每周窗口计量。两边都可以改用 API key 按 token 单独计费，不占套餐额度。Orbi Cloud 这边，Solo $29/月含每月 4 亿 token 的额度，Pro $79/月；示例任务免费，首次订阅 14 天内全额退款。价格以 orbi.build/cloud/ 当天页面为准。</p>
 <h2 id="上下文文件与技能">上下文文件与技能</h2>
 <p>Codex 读 <code class="post-code--single">AGENTS.md</code>，Claude Code 读 <code class="post-code--single">CLAUDE.md</code>；两者都支持把技能/插件挂进去。Orbi 的插件装进 Claude Code（两个 skill 加 <code class="post-code--single">/orbi:</code> 命令；插件 README 说命令在 Cursor 也能加载，安装已在 <a href="/zh/blog/copilot-cli-vs-claude-code/">Copilot CLI vs Claude Code 实测</a> 里验证），所以在 Claude Code 终端里布置的任务可以变成 Orbi 交付的 Issue，而不是只改文件。</p>
 <h2 id="没实测的部分">没实测的部分</h2>

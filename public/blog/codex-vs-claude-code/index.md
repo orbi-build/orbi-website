@@ -79,8 +79,8 @@ Codex also ran the task once with the account's default model, gpt-6.3-astra und
 
 Out of the box, with no write permission granted (Claude Code with its default `-p`, Codex with its default read-only sandbox, written out as `-s read-only`, and Codex also passed `--ignore-user-config`), both agents stopped at the permission layer, and neither reported failure:
 
-- Claude Code, default `-p`: every write was denied ("permissions not granted yet"), `cart.js` stayed unchanged, and the tests still ran 2/4. The model put both fixes in its reply text instead. 45.3s. Exit code: **0**.
-- Codex, `-s read-only` on a machine without passwordless sudo (I simulated one by putting a failing `sudo` first on `PATH`): the writes came back "Read-only file system", the agent stopped after the escalation attempts failed, `cart.js` stayed unchanged, 2/4 pass. 75.2s. Exit code: **0**.
+- Claude Code, default `-p`: every write was denied ("permissions not granted yet"), `cart.js` stayed unchanged, and the agent never ran the tests (`npm test` also required approval); rerunning `node --test` against the untouched fixture still reports 2/4. The model put both fixes in its reply text instead. 45.3s. Exit code: **0**.
+- Codex, `-s read-only` on a machine without passwordless sudo (I simulated one by putting a failing `sudo` first on `PATH`): the writes came back "Read-only file system", the agent stopped after the escalation attempts failed, `cart.js` stayed unchanged, and rerunning `node --test` against it still reports 2/4. 75.2s. Exit code: **0**.
 
 So a script that gates on the exit code would believe the bug was fixed while it is still there. Grant permissions explicitly: `-s workspace-write`, or `--dangerously-bypass-approvals-and-sandbox` for Codex when you truly want no sandbox, `--permission-mode bypassPermissions` or the narrower `acceptEdits` for Claude Code. Then verify the outcome yourself: rerun the tests and read the diff.
 
@@ -88,7 +88,7 @@ Orbi runs that verification for you. A separate session reviews the change again
 
 ## Codex's sandbox blocks patch tools, not passwordless sudo
 
-On my test machine, which happens to have passwordless sudo configured, Codex under `-s read-only` still fixed the bug: its built-in patch tool was denied ("file change approval is not supported in exec mode"), but the model then wrote the file through `sudo -n python3 ...` and the tests went 4/4 (36.0s). On a machine without passwordless sudo (the run above), the same setup blocks the writes.
+On my test machine, which happens to have passwordless sudo configured, Codex under `-s read-only` still fixed the bug: its built-in patch tool was denied ("file change approval is not supported in exec mode"), but the model then wrote the file through `sudo -n python3 ...` and the tests went 4/4 (36.0s; a post-run `node --test` on the fixed file confirms 4/4). On a machine without passwordless sudo (the run above), the same setup blocks the writes.
 
 The read-only sandbox blocks the built-in patch tool, but an external privilege path gets through: treat a sandbox as a default posture, and check what your machine's sudoers allow before relying on it. Orbi's delivery loop is built around a separate set of eyes: the change is implemented in a working copy, reviewed by a session that did not write it, and gated on CI before it merges. [Start with Orbi Cloud →](/cloud/?ref=blog-codexcv)
 
