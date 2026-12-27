@@ -82,7 +82,7 @@ Codex also ran the task once with the account's default model, gpt-6.3-astra und
 
 ## Default headless runs
 
-Out of the box, with no write permission granted (Claude Code with its default `-p`, Codex with its default read-only sandbox, written out as `-s read-only`; the runs also passed `--ignore-user-config`), both agents stopped at the permission layer, and neither reported failure:
+Out of the box, with no write permission granted (Claude Code with its default `-p`, Codex with its default read-only sandbox, written out as `-s read-only`, and Codex also passed `--ignore-user-config`), both agents stopped at the permission layer, and neither reported failure:
 
 - Claude Code, default `-p`: every write was denied ("permissions not granted yet"), `cart.js` stayed unchanged, and the tests still ran 2/4. The model put both fixes in its reply text instead. 45.3s. Exit code: **0**.
 - Codex, `-s read-only` on a machine without passwordless sudo (I simulated one by putting a failing `sudo` first on `PATH`): the writes came back "Read-only file system", the agent stopped after the escalation attempts failed, `cart.js` stayed unchanged, 2/4 pass. 75.2s. Exit code: **0**.
