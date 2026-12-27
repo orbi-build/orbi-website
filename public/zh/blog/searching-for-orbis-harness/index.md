@@ -44,7 +44,7 @@ chainloop 那个是密钥脱敏器。原 issue 说：JWT 后面紧跟一个转�
 
 pyinfra 那个是中日韩文字把结果表格挤歪了。修复把宽字符按两列算，issue 里的例子对齐了，👍🏽 和分解形式的「が」却比修之前更歪。
 
-两个交付上，Orbi 写在 fork issue 里的评审意见全文都是 `review: pass, no findings`。评审跑了测试，核对了 issue 里的例子，例子确实过了。回归藏在没人试过的输入里。
+两个交付上，Orbi 写在 fork issue 里的评审意见全文都是 `review: pass, no findings`。评审跑了测试，核对了 issue 里的例子，例子确实过了。回归藏在没人试过的输入里。评审为什么没查出来，见[这次事故的复盘](/zh/blog/ai-code-review-missed-bug/)。
 
 三个修复里我们只提了一个到上游。pyinfra 的修复用 Claude Code 手工重写后，提成了 [pyinfra-dev/pyinfra#1977](https://github.com/pyinfra-dev/pyinfra/pull/1977)，并注明了 AI 的参与。chainloop 的要等我们有了信得过的修法再提。fedify 的代码没问题，可 fedify 要求贡献者先被指派 issue 才能开 PR，而维护者自己接了这张票，已经关掉。
 
