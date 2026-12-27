@@ -72,7 +72,7 @@ With write permissions granted (`-s workspace-write` for Codex, `--permission-mo
 | E2b / E2b2 | Claude Code 2.1.353 | `--permission-mode bypassPermissions` | 4.2s / 4.4s | 4/4 pass on the first run; the rerun diff is identical |
 | RV | Codex and Claude Code, 2026-12-28 verification rerun | same flags as above | 12.6s / 4.5s | 4/4 both, diffs identical to E2a / E2b |
 
-Both produced the byte-identical diff: `Math.ceil` became `Math.floor` in `applyDiscount`, and `i <= rest` became `i < rest` in `splitEvenly`. Neither tool touched anything else in the repository, and the reruns reproduced the same result. Claude Code finished in about 4 seconds and Codex in 7.7–12.9 seconds across its two runs; a single small task doesn't measure where that gap comes from.
+Both produced the byte-identical diff: `Math.ceil` became `Math.floor` in `applyDiscount`, and `i <= rest` became `i < rest` in `splitEvenly`. Neither tool touched anything else in the repository, and the reruns reproduced the same result. Claude Code finished in about 4 seconds and Codex in 7.7–12.9 seconds across its runs; a single small task doesn't measure where that gap comes from.
 
 Codex also ran the task once with the account's default model, gpt-6.3-astra under a ChatGPT login: 17.3s, 4/4 pass, the same diff. Claude Code's official models were not part of this test: running them needs a paid Anthropic plan or an API key, and the test environment has neither. The same-model comparison above is therefore the harness-level one.
 
