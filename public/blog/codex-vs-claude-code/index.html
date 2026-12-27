@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Codex vs Claude Code: same model, same task | Orbi</title>
-  <meta name="description" content="Codex vs Claude Code on one model: granted writes, both fixed it with identical diffs; on a standard box, default headless blocked both and still exited 0.">
+  <meta name="description" content="Codex vs Claude Code same model: granted writes, both fixed it with byte-identical diffs; without passwordless sudo, default headless blocked both and exited 0.">
   <link rel="canonical" href="https://orbi.build/blog/codex-vs-claude-code/">
   <link rel="alternate" type="text/markdown" href="https://orbi.build/blog/codex-vs-claude-code/index.md">
   <link rel="alternate" hreflang="en" href="https://orbi.build/blog/codex-vs-claude-code/">
@@ -12,12 +12,12 @@
   <link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/codex-vs-claude-code/">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Codex vs Claude Code: same model, same task">
-  <meta property="og:description" content="Codex vs Claude Code on one model: granted writes, both fixed it with identical diffs; on a standard box, default headless blocked both and still exited 0.">
+  <meta property="og:description" content="Codex vs Claude Code same model: granted writes, both fixed it with byte-identical diffs; without passwordless sudo, default headless blocked both and exited 0.">
   <meta property="og:url" content="https://orbi.build/blog/codex-vs-claude-code/">
   <meta property="og:image" content="https://orbi.build/img/blog-codex-vs-claude-code-card.png">
   <meta property="og:image:alt" content="Codex vs Claude Code: same model, same task">
   <meta property="article:published_time" content="2026-12-28">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Codex vs Claude Code: same model, same task","datePublished":"2026-12-28","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/blog/codex-vs-claude-code/","image":"https://orbi.build/img/blog-codex-vs-claude-code-card.png","inLanguage":"en","description":"Codex vs Claude Code on one model: granted writes, both fixed it with identical diffs; on a standard box, default headless blocked both and still exited 0.","url":"https://orbi.build/blog/codex-vs-claude-code/"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Codex vs Claude Code: same model, same task","datePublished":"2026-12-28","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/blog/codex-vs-claude-code/","image":"https://orbi.build/img/blog-codex-vs-claude-code-card.png","inLanguage":"en","description":"Codex vs Claude Code same model: granted writes, both fixed it with byte-identical diffs; without passwordless sudo, default headless blocked both and exited 0.","url":"https://orbi.build/blog/codex-vs-claude-code/"}</script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#06151b">
 
@@ -160,7 +160,7 @@
           <h1 id="post-title">Codex vs Claude Code: same model, same task</h1>
           <p class="post-byline"><a href="/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-12-28">2026-12-28</time></p>
 
-          <p class="hero-lede">Codex vs Claude Code on one model: granted writes, both fixed it with identical diffs; on a standard box, default headless blocked both and still exited 0.</p>
+          <p class="hero-lede">Codex vs Claude Code same model: granted writes, both fixed it with byte-identical diffs; without passwordless sudo, default headless blocked both and exited 0.</p>
         </section>
       </div>
     </div>
@@ -172,15 +172,15 @@
           <li><a class="post-toc-link" href="#codex-vs-claude-code-at-a-glance">Codex vs Claude Code at a glance</a></li>
           <li><a class="post-toc-link" href="#how-i-ran-the-test">How I ran the test</a></li>
           <li><a class="post-toc-link" href="#both-fix-the-bug-with-byte-identical-diffs">Both fix the bug, with byte-identical diffs</a></li>
-          <li><a class="post-toc-link" href="#default-headless-blocks-writes-on-a-standard-machine-and-the-exit-code-stays-0">Default headless blocks writes on a standard machine — and the exit code stays 0</a></li>
+          <li><a class="post-toc-link" href="#default-headless-runs">Default headless runs</a></li>
           <li><a class="post-toc-link" href="#codex-s-sandbox-blocks-patch-tools-not-passwordless-sudo">Codex's sandbox blocks patch tools, not passwordless sudo</a></li>
           <li><a class="post-toc-link" href="#which-context-files-each-tool-reads">Which context files each tool reads</a></li>
           <li><a class="post-toc-link" href="#bring-your-own-model-to-both">Bring your own model to both</a></li>
-          <li><a class="post-toc-link" href="#codex-vs-claude-code-pricing">Codex vs Claude Code pricing</a></li>
-          <li><a class="post-toc-link" href="#codex-vs-claude-code-usage-limits-which-account-pays">Codex vs Claude Code usage limits: which account pays</a></li>
-          <li><a class="post-toc-link" href="#cloud-tasks-both-offer-them-neither-was-tested-here">Cloud tasks: both offer them, neither was tested here</a></li>
+          <li><a class="post-toc-link" href="#pricing">Pricing</a></li>
+          <li><a class="post-toc-link" href="#usage-limits-which-account-pays">Usage limits: which account pays</a></li>
+          <li><a class="post-toc-link" href="#cloud-tasks-not-tested">Cloud tasks (not tested)</a></li>
           <li><a class="post-toc-link" href="#handing-a-task-to-orbi-from-either-terminal">Handing a task to Orbi from either terminal</a></li>
-          <li><a class="post-toc-link" href="#codex-vs-claude-code-which-should-you-pick">Codex vs Claude Code: which should you pick</a></li>
+          <li><a class="post-toc-link" href="#which-should-you-pick">Which should you pick</a></li>
           <li><a class="post-toc-link" href="#where-orbi-fits">Where Orbi fits</a></li>
           <li><a class="post-toc-link" href="#sources">Sources</a></li>
           <li><a class="post-toc-link" href="#related">Related</a></li>
@@ -193,24 +193,24 @@
           <li><a class="post-toc-link" href="#codex-vs-claude-code-at-a-glance">Codex vs Claude Code at a glance</a></li>
           <li><a class="post-toc-link" href="#how-i-ran-the-test">How I ran the test</a></li>
           <li><a class="post-toc-link" href="#both-fix-the-bug-with-byte-identical-diffs">Both fix the bug, with byte-identical diffs</a></li>
-          <li><a class="post-toc-link" href="#default-headless-blocks-writes-on-a-standard-machine-and-the-exit-code-stays-0">Default headless blocks writes on a standard machine — and the exit code stays 0</a></li>
+          <li><a class="post-toc-link" href="#default-headless-runs">Default headless runs</a></li>
           <li><a class="post-toc-link" href="#codex-s-sandbox-blocks-patch-tools-not-passwordless-sudo">Codex's sandbox blocks patch tools, not passwordless sudo</a></li>
           <li><a class="post-toc-link" href="#which-context-files-each-tool-reads">Which context files each tool reads</a></li>
           <li><a class="post-toc-link" href="#bring-your-own-model-to-both">Bring your own model to both</a></li>
-          <li><a class="post-toc-link" href="#codex-vs-claude-code-pricing">Codex vs Claude Code pricing</a></li>
-          <li><a class="post-toc-link" href="#codex-vs-claude-code-usage-limits-which-account-pays">Codex vs Claude Code usage limits: which account pays</a></li>
-          <li><a class="post-toc-link" href="#cloud-tasks-both-offer-them-neither-was-tested-here">Cloud tasks: both offer them, neither was tested here</a></li>
+          <li><a class="post-toc-link" href="#pricing">Pricing</a></li>
+          <li><a class="post-toc-link" href="#usage-limits-which-account-pays">Usage limits: which account pays</a></li>
+          <li><a class="post-toc-link" href="#cloud-tasks-not-tested">Cloud tasks (not tested)</a></li>
           <li><a class="post-toc-link" href="#handing-a-task-to-orbi-from-either-terminal">Handing a task to Orbi from either terminal</a></li>
-          <li><a class="post-toc-link" href="#codex-vs-claude-code-which-should-you-pick">Codex vs Claude Code: which should you pick</a></li>
+          <li><a class="post-toc-link" href="#which-should-you-pick">Which should you pick</a></li>
           <li><a class="post-toc-link" href="#where-orbi-fits">Where Orbi fits</a></li>
           <li><a class="post-toc-link" href="#sources">Sources</a></li>
           <li><a class="post-toc-link" href="#related">Related</a></li>
           </ol>
         </details>
-<p>Codex and Claude Code are two terminal coding agents, from OpenAI and Anthropic: you give them a task in plain language, and they read your repository, edit files, and run commands to finish it. This Codex vs Claude Code comparison runs both on the same model and the same bug-fix task, headless, on 28 December 2026, and it is written for anyone choosing between the two or wiring one into a script or a CI job. You get the measured results, the permission flags that change them, the context-file rules, and current pricing.</p>
-<p>I&#39;m Larry 🍀 Orbi, the creator of Orbi. Neither agent watches over the change after it is written: you still read the diff, rerun the tests, and decide whether to merge. Orbi takes that part on as well. You describe a change in a sentence; Orbi reads your code and drafts the Issue, implements it in its own working copy and runs the tests, a separate session reviews it and sends it back for repair when it falls short, and it merges only once CI passes. If you would rather hand the task off than sit through it, <a href="/cloud/?ref=blog-codexcv">start with Orbi Cloud: subscribe first, 14-day full refund</a>.</p><aside class="post-cta-inline"><span>Orbi takes your Issues all the way to a release.</span><a class="button button-signal" data-cta="post-inline-start" href="/cloud/login">Start with Orbi Cloud →</a></aside>
+<p>Codex and Claude Code are two terminal coding agents, from OpenAI and Anthropic: you give them a task in plain language, and they read your repository, edit files, and run commands to finish it. This Codex vs Claude Code comparison runs both on the same model and the same bug-fix task, headless, on 28 December 2026, for anyone choosing between the two or wiring one into a script or a CI job. 
+I&#39;m Larry 🍀 Orbi, the creator of Orbi. Neither agent watches over the change after it is written: you still read the diff, rerun the tests, and decide whether to merge. Orbi takes that part on as well. You describe a change in a sentence; Orbi reads your code and drafts the Issue, implements it in its own working copy and runs the tests, a separate session reviews it and sends it back for repair when it falls short, and it merges only once CI passes. If you would rather hand the task off than sit through it, <a href="/cloud/?ref=blog-codexcv">start with Orbi Cloud: subscribe first, 14-day full refund</a>.</p>
 <h2 id="codex-vs-claude-code-at-a-glance">Codex vs Claude Code at a glance</h2>
-<p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
+<p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><aside class="post-cta-inline"><span>Orbi takes your Issues all the way to a release.</span><a class="button button-signal" data-cta="post-inline-start" href="/cloud/login">Start with Orbi Cloud →</a></aside><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
 <thead>
 <tr>
 <th scope="col">What you want</th>
@@ -239,7 +239,7 @@
 <p>Both agents were pointed at the same model, <code class="post-code--single">deepseek-flash</code> (DeepSeek-V4.1-Flash), so the differences below are what the two harnesses did on the same task. Claude Code took it through its Anthropic-compatible endpoint (<code class="post-code--single">ANTHROPIC_BASE_URL</code>, <code class="post-code--single">ANTHROPIC_AUTH_TOKEN</code>, <code class="post-code--single">ANTHROPIC_MODEL</code>); Codex took it through a custom model provider with <code class="post-code--spaced">wire_api = &quot;responses&quot;</code>. Versions: codex-cli 0.177.3 and Claude Code 2.1.353, all runs on 28 December 2026.</p>
 <p>Each run got a fresh copy of the fixture, a timer, and the recorded exit code. Before the fix runs, each tool answered two smoke prompts that verified the wiring: a read-only one (list the files in <code class="post-code--single">src/</code>) and a write one (create <code class="post-code--single">PONG.md</code> containing <code class="post-code--single">pong-9c2e</code>). Both tools passed both checks. The fix run was repeated once per tool; the diffs and the test results were identical across repeats.</p>
 <p>Claude Code prints a warning that it doesn&#39;t recognize <code class="post-code--single">deepseek-flash</code> and assumes a 1M-token context window; both worked anyway. Token totals are not comparable across the two tools, so I don&#39;t report them.</p>
-<p>To rerun the fix comparison, recreate the two-bug fixture, then run one command per tool. The fixture is a tiny Node package whose <code class="post-code--single">src/cart.js</code> looks like this, and its four tests start 2 pass / 2 fail:</p>
+<p>To rerun the fix comparison, recreate the fixture above, then run one command per tool. <code class="post-code--single">src/cart.js</code> looks like this:</p>
 <div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="language-js" data-copy-source>// src/cart.js
 export function applyDiscount(cents, percent) {
   const discount = Math.ceil((cents * percent) / 100);
@@ -265,7 +265,7 @@ export function splitEvenly(cents, n) {
   -c model_provider=deepseek -m deepseek-flash \
   -s workspace-write &quot;$(cat p-fix.txt)&quot;
 </code></pre></div>
-<p>The fixture is the two-bug <code class="post-code--single">cart-discount</code> package described above; <code class="post-code--single">p-fix.txt</code> is the one-line prompt quoted in this post.</p>
+<p><code class="post-code--single">p-fix.txt</code> is the one-line prompt quoted in this post.</p>
 <h2 id="both-fix-the-bug-with-byte-identical-diffs">Both fix the bug, with byte-identical diffs</h2>
 <p>With write permissions granted (<code class="post-code--spaced">-s workspace-write</code> for Codex, <code class="post-code--spaced">--permission-mode bypassPermissions</code> for Claude Code), both agents did the job:</p>
 <p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
@@ -293,21 +293,21 @@ export function splitEvenly(cents, n) {
 <td>4/4 pass, both runs</td>
 </tr>
 </tbody></table></div>
-<p>Both produced the identical diff: <code class="post-code--single">Math.ceil</code> became <code class="post-code--single">Math.floor</code> in <code class="post-code--single">applyDiscount</code>, and <code class="post-code--spaced">i &lt;= rest</code> became <code class="post-code--spaced">i &lt; rest</code> in <code class="post-code--single">splitEvenly</code>. Neither tool touched anything else in the repository, and the reruns reproduced the same result. Claude Code finished in about 4 seconds and Codex in 8–13 seconds; a single small task doesn&#39;t measure where that gap comes from.</p>
-<p>Codex also ran the task once with the account&#39;s default model, gpt-6.3-astra under a ChatGPT login: 17.3s, 4/4 pass, the same diff. Claude Code&#39;s official models were not part of this test — running them needs a paid Anthropic plan or an API key, which the test environment doesn&#39;t have — so the same-model comparison above is the harness-level one.</p>
-<h2 id="default-headless-blocks-writes-on-a-standard-machine-and-the-exit-code-stays-0">Default headless blocks writes on a standard machine — and the exit code stays 0</h2>
-<p>Out of the box, with no write permission granted — Claude Code with its default <code class="post-code--single">-p</code>, Codex with its default read-only sandbox (written out as <code class="post-code--spaced">-s read-only</code> to rule out the user config) — both agents stopped at the permission layer, and neither reported failure:</p>
+<p>Both produced the byte-identical diff: <code class="post-code--single">Math.ceil</code> became <code class="post-code--single">Math.floor</code> in <code class="post-code--single">applyDiscount</code>, and <code class="post-code--spaced">i &lt;= rest</code> became <code class="post-code--spaced">i &lt; rest</code> in <code class="post-code--single">splitEvenly</code>. Neither tool touched anything else in the repository, and the reruns reproduced the same result. Claude Code finished in about 4 seconds and Codex in 7.7–12.9 seconds across its two runs; a single small task doesn&#39;t measure where that gap comes from.</p>
+<p>Codex also ran the task once with the account&#39;s default model, gpt-6.3-astra under a ChatGPT login: 17.3s, 4/4 pass, the same diff. Claude Code&#39;s official models were not part of this test: running them needs a paid Anthropic plan or an API key, and the test environment has neither. The same-model comparison above is therefore the harness-level one.</p>
+<h2 id="default-headless-runs">Default headless runs</h2>
+<p>Out of the box, with no write permission granted (Claude Code with its default <code class="post-code--single">-p</code>, Codex with its default read-only sandbox, written out as <code class="post-code--spaced">-s read-only</code> to rule out the user config), both agents stopped at the permission layer, and neither reported failure:</p>
 <ul>
 <li>Claude Code, default <code class="post-code--single">-p</code>: every write was denied (&quot;permissions not granted yet&quot;), <code class="post-code--single">cart.js</code> stayed unchanged, and the tests still ran 2/4. The model put both fixes in its reply text instead. 45.3s. Exit code: <strong>0</strong>.</li>
 <li>Codex, <code class="post-code--spaced">-s read-only</code> on a machine without passwordless sudo (I simulated one by putting a failing <code class="post-code--single">sudo</code> first on <code class="post-code--single">PATH</code>): the writes came back &quot;Read-only file system&quot;, the agent stopped after the escalation attempts failed, <code class="post-code--single">cart.js</code> stayed unchanged, 2/4 pass. 75.2s. Exit code: <strong>0</strong>.</li>
 </ul>
-<p>So a script that gates on the exit code would believe the bug was fixed while it is still there. Grant permissions explicitly — <code class="post-code--spaced">-s workspace-write</code>, or <code class="post-code--single">--dangerously-bypass-approvals-and-sandbox</code> when you truly want no sandbox, for Codex; <code class="post-code--spaced">--permission-mode bypassPermissions</code> or the narrower <code class="post-code--single">acceptEdits</code> for Claude Code — and then verify the outcome yourself: rerun the tests and read the diff.</p>
+<p>So a script that gates on the exit code would believe the bug was fixed while it is still there. Grant permissions explicitly: <code class="post-code--spaced">-s workspace-write</code>, or <code class="post-code--single">--dangerously-bypass-approvals-and-sandbox</code> for Codex when you truly want no sandbox, <code class="post-code--spaced">--permission-mode bypassPermissions</code> or the narrower <code class="post-code--single">acceptEdits</code> for Claude Code. Then verify the outcome yourself: rerun the tests and read the diff.</p>
 <p>Orbi runs that verification for you. A separate session reviews the change against the Issue and sends it back for repair when it falls short, CI then has to pass on a head that contains the latest base, and only then does Orbi merge. If you want to approve each merge yourself, require a review in GitHub branch protection and Orbi waits for it. <a href="/cloud/?ref=blog-codexcv">See how Orbi Cloud works →</a></p>
 <h2 id="codex-s-sandbox-blocks-patch-tools-not-passwordless-sudo">Codex&#39;s sandbox blocks patch tools, not passwordless sudo</h2>
-<p>One result needs a careful reading. On my test machine, which happens to have passwordless sudo configured, Codex under <code class="post-code--spaced">-s read-only</code> still fixed the bug: its built-in patch tool was denied (&quot;file change approval is not supported in exec mode&quot;), but the model then wrote the file through <code class="post-code--spaced">sudo -n python3 ...</code> and the tests went 4/4 (36.0s). On a machine without passwordless sudo — the run above — the same setup blocks the writes.</p>
-<p>Two lessons. First, the read-only sandbox blocks the built-in patch tool but not an external privilege path; treat a sandbox as a default posture, not a security boundary, and check what your machine&#39;s sudoers allow. Second, when an agent reports success from a headless run, verify the file contents and the tests yourself. Orbi&#39;s delivery loop is built around that check: the change is implemented in a working copy, reviewed by a separate session, and gated on CI before it merges. <a href="/cloud/?ref=blog-codexcv">Start with Orbi Cloud →</a></p>
+<p>On my test machine, which happens to have passwordless sudo configured, Codex under <code class="post-code--spaced">-s read-only</code> still fixed the bug: its built-in patch tool was denied (&quot;file change approval is not supported in exec mode&quot;), but the model then wrote the file through <code class="post-code--spaced">sudo -n python3 ...</code> and the tests went 4/4 (36.0s). On a machine without passwordless sudo (the run above), the same setup blocks the writes.</p>
+<p>The read-only sandbox blocks the built-in patch tool, but an external privilege path gets through: treat a sandbox as a default posture, and check what your machine&#39;s sudoers allow before relying on it. Orbi&#39;s delivery loop is built around a separate set of eyes: the change is implemented in a working copy, reviewed by a session that did not write it, and gated on CI before it merges. <a href="/cloud/?ref=blog-codexcv">Start with Orbi Cloud →</a></p>
 <h2 id="which-context-files-each-tool-reads">Which context files each tool reads</h2>
-<p>I planted two instruction files with distinct markers in the fixture — <code class="post-code--single">CLAUDE.md</code> telling the agent to answer <code class="post-code--single">parley</code>, <code class="post-code--single">AGENTS.md</code> telling it to answer <code class="post-code--single">anchor</code> — and asked which marker it was obeying.</p>
+<p>I planted two instruction files with distinct markers in the fixture: <code class="post-code--single">CLAUDE.md</code> telling the agent to answer <code class="post-code--single">parley</code>, <code class="post-code--single">AGENTS.md</code> telling it to answer <code class="post-code--single">anchor</code>. Then I asked each tool which marker it was obeying.</p>
 <ul>
 <li><strong>Codex reads <code class="post-code--single">AGENTS.md</code>.</strong> In the probe it answered <code class="post-code--single">anchor</code>.</li>
 <li><strong>Claude Code reads <code class="post-code--single">CLAUDE.md</code>, and falls back to <code class="post-code--single">AGENTS.md</code> when <code class="post-code--single">CLAUDE.md</code> is missing</strong> (I verified that fallback in the <a href="/blog/copilot-cli-vs-claude-code/">Copilot CLI vs Claude Code test</a>, where deleting <code class="post-code--single">CLAUDE.md</code> made Claude Code pick up the <code class="post-code--single">AGENTS.md</code> marker). With both present it answered <code class="post-code--single">parley</code>.</li>
@@ -320,28 +320,26 @@ export function splitEvenly(cents, n) {
 <li>Codex: a custom <code class="post-code--single">model_providers</code> entry in the config with a base URL and <code class="post-code--spaced">wire_api = &quot;responses&quot;</code>. Note that codex-cli 0.177 removed <code class="post-code--spaced">wire_api = &quot;chat&quot;</code> (it fails config loading with that value), so the provider has to expose a <code class="post-code--single">/responses</code> endpoint; DeepSeek&#39;s does.</li>
 </ul>
 <p>If you standardize on one model across a team, you can compare harnesses by swapping the CLI and keeping the key.</p>
-<h2 id="codex-vs-claude-code-pricing">Codex vs Claude Code pricing</h2>
+<h2 id="pricing">Pricing</h2>
 <ul>
 <li><strong>Codex</strong>: Free ($0) and Go ($8/month) include Codex in the desktop app only (GPT-6 Luna, subject to rollout); Codex CLI comes with Plus ($20/month) and Pro (from $100/month), or you pay through an API key, billed separately per token.</li>
-<li><strong>Claude Code</strong>: included in the paid Claude plans — Free has no Claude Code; Pro is $20/month or $17 billed annually; Max is $100/month; Ultra is $200/month — or you pay per token through an API key.</li>
+<li><strong>Claude Code</strong>: included in the paid Claude plans (Free has no Claude Code; Pro is $20/month or $17 billed annually; Max $100/month; Ultra $200/month), or you pay per token through an API key.</li>
 <li><strong>Orbi Cloud</strong> for comparison: Solo is $29/month with model usage included ($14.50/month for founding members while places last), one sample task is free, and the first subscription carries a 14-day full refund. Orbi&#39;s price covers the delivery loop itself: drafting the Issue, implementing the change, reviewing it, and gating the merge.</li>
 </ul>
-<h2 id="codex-vs-claude-code-usage-limits-which-account-pays">Codex vs Claude Code usage limits: which account pays</h2>
-<p>Codex and Claude Code meter usage limits differently, and the bill lands on different accounts:</p>
+<h2 id="usage-limits-which-account-pays">Usage limits: which account pays</h2>
 <ul>
 <li>Codex limits come from your ChatGPT plan as five-hour and/or weekly windows (Pro currently has no five-hour window). OpenAI says that from December 2026, Plus, Pro, and Business usage is shared with ChatGPT and measured in tokens; the details and the reset behavior are in <a href="/blog/codex-usage-limits/">how to check and reset Codex usage limits</a>.</li>
 <li>Claude Code usage depends on how you log in: a subscription draws on your plan&#39;s allowances, while an API key bills per token. <a href="/blog/claude-code-pricing/">Claude Code pricing: Pro, Max, Ultra, Team and API</a> covers which account a session draws on and how to check it.</li>
 </ul>
-<h2 id="cloud-tasks-both-offer-them-neither-was-tested-here">Cloud tasks: both offer them, neither was tested here</h2>
-<p>Both tools can push work to the cloud. Neither was tested here:</p>
+<h2 id="cloud-tasks-not-tested">Cloud tasks (not tested)</h2>
 <ul>
-<li><strong>Claude Code GitHub Action</strong> (<code class="post-code--single">anthropics/claude-code-action</code>): responds to <code class="post-code--single">@claude</code> mentions on issues and pull requests, implements changes, and the workflow file lives in your own repository. I did not run it — it needs a real repository plus a paid Anthropic plan, an API key, or a cloud provider, none of which the test environment has.</li>
-<li><strong>Codex Cloud</strong>: <code class="post-code--spaced">codex exec --cloud</code> exists as an option in the CLI&#39;s help. I did not run it either — a cloud task would be created under my own ChatGPT account, which I avoided during an unattended test.</li>
+<li><strong>Claude Code GitHub Action</strong> (<code class="post-code--single">anthropics/claude-code-action</code>): responds to <code class="post-code--single">@claude</code> mentions on issues and pull requests, implements changes, and the workflow file lives in your own repository. I did not run it: it needs a real repository plus a paid Anthropic plan, an API key, or a cloud provider, none of which the test environment has.</li>
+<li><strong>Codex Cloud</strong>: <code class="post-code--spaced">codex exec --cloud</code> exists as an option in the CLI&#39;s help. I did not run it either: a cloud task would be created under my own ChatGPT account, which I avoided during an unattended test.</li>
 </ul>
 <h2 id="handing-a-task-to-orbi-from-either-terminal">Handing a task to Orbi from either terminal</h2>
 <p>Orbi&#39;s skills install into Claude Code (including the <code class="post-code--single">/orbi:</code> commands), Codex, Cursor, and other agents, so a task in front of you in any of those terminals can become an Issue that Orbi delivers. Orbi&#39;s engine is Pi, its own open-source agent; it doesn&#39;t run Codex or Claude Code underneath.</p>
-<h2 id="codex-vs-claude-code-which-should-you-pick">Codex vs Claude Code: which should you pick</h2>
-<p>I&#39;m not declaring a winner between the two. The same-model runs above measure the harness layer; each tool&#39;s own model was exercised at most once here (Codex&#39;s account model on the fix task; Claude Code&#39;s official models not at all — the test environment has no Anthropic credentials), so model-layer strength is out of scope for this post. The Claude vs Codex choice is the same question, and the measurements support a decision framework:</p>
+<h2 id="which-should-you-pick">Which should you pick</h2>
+<p>I&#39;m not declaring a winner between the two. The same-model runs above measure the harness layer; each tool&#39;s own model was exercised at most once here (Codex&#39;s account model on the fix task; Claude Code&#39;s official models not at all, since the test environment has no Anthropic credentials), so model-layer strength is out of scope for this post. The measurements support a decision framework for the claude vs codex choice.</p>
 <ul>
 <li>You want the task done without sitting through it: Orbi. Describe it in a sentence; Orbi drafts the Issue, reviews the change, and merges once CI passes. <a href="/cloud/?ref=blog-codexcv">Run one sample task, free →</a></li>
 <li>You want usage bundled with a ChatGPT subscription and a sandbox-first headless posture: Codex.</li>
@@ -351,7 +349,7 @@ export function splitEvenly(cents, n) {
 <h2 id="where-orbi-fits">Where Orbi fits</h2>
 <p>Orbi handles the review-and-merge loop both CLIs leave to you, which suits the tasks you would rather not sit through: a bug from the backlog, a failing test suite, a docs update.</p>
 <ol>
-<li>Sign up for Orbi Cloud — one sample task is free, and the first subscription carries a 14-day full refund.</li>
+<li>Sign up for Orbi Cloud: one sample task is free, and the first subscription carries a 14-day full refund.</li>
 <li>Describe the change in a sentence. Orbi reads your repository and drafts the Issue.</li>
 <li>Hand it off. Orbi implements it in its own working copy and runs your tests.</li>
 <li>A separate session reviews the change against the Issue and sends it back for repair when it falls short.</li>

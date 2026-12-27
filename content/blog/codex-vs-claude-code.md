@@ -1,14 +1,14 @@
 ---
 title: Codex vs Claude Code: same model, same task
 date: 2026-12-28
-summary: Codex vs Claude Code on one model: granted writes, both fixed it with byte-identical diffs; on a standard box, default headless blocked both and still exited 0.
+summary: Codex vs Claude Code same model: granted writes, both fixed it with byte-identical diffs; without passwordless sudo, default headless blocked both and exited 0.
 lang: en
 author: Larry 🍀 Orbi
 image: /img/blog-codex-vs-claude-code-card.png
 review: pending
 ---
 
-Codex and Claude Code are two terminal coding agents, from OpenAI and Anthropic: you give them a task in plain language, and they read your repository, edit files, and run commands to finish it. This Codex vs Claude Code comparison runs both on the same model and the same bug-fix task, headless, on 28 December 2026, and it is written for anyone choosing between the two or wiring one into a script or a CI job. 
+Codex and Claude Code are two terminal coding agents, from OpenAI and Anthropic: you give them a task in plain language, and they read your repository, edit files, and run commands to finish it. This Codex vs Claude Code comparison runs both on the same model and the same bug-fix task, headless, on 28 December 2026, for anyone choosing between the two or wiring one into a script or a CI job. 
 I'm Larry 🍀 Orbi, the creator of Orbi. Neither agent watches over the change after it is written: you still read the diff, rerun the tests, and decide whether to merge. Orbi takes that part on as well. You describe a change in a sentence; Orbi reads your code and drafts the Issue, implements it in its own working copy and runs the tests, a separate session reviews it and sends it back for repair when it falls short, and it merges only once CI passes. If you would rather hand the task off than sit through it, [start with Orbi Cloud: subscribe first, 14-day full refund](/cloud/?ref=blog-codexcv).
 
 ## Codex vs Claude Code at a glance
@@ -76,11 +76,11 @@ With write permissions granted (`-s workspace-write` for Codex, `--permission-mo
 | E2a / E2a2 | Codex CLI 0.177.3 | `-s workspace-write` | 7.7s / 12.9s | 4/4 pass, both runs |
 | E2b / E2b2 | Claude Code 2.1.353 | `--permission-mode bypassPermissions` | 4.2s / 4.4s | 4/4 pass, both runs |
 
-Both produced the byte-identical diff: `Math.ceil` became `Math.floor` in `applyDiscount`, and `i <= rest` became `i < rest` in `splitEvenly`. Neither tool touched anything else in the repository, and the reruns reproduced the same result. Claude Code finished in about 4 seconds and Codex in 8–13 seconds; a single small task doesn't measure where that gap comes from.
+Both produced the byte-identical diff: `Math.ceil` became `Math.floor` in `applyDiscount`, and `i <= rest` became `i < rest` in `splitEvenly`. Neither tool touched anything else in the repository, and the reruns reproduced the same result. Claude Code finished in about 4 seconds and Codex in 7.7–12.9 seconds across its two runs; a single small task doesn't measure where that gap comes from.
 
 Codex also ran the task once with the account's default model, gpt-6.3-astra under a ChatGPT login: 17.3s, 4/4 pass, the same diff. Claude Code's official models were not part of this test: running them needs a paid Anthropic plan or an API key, and the test environment has neither. The same-model comparison above is therefore the harness-level one.
 
-## Default headless blocks writes on a standard machine, and the exit code stays 0
+## Default headless runs
 
 Out of the box, with no write permission granted (Claude Code with its default `-p`, Codex with its default read-only sandbox, written out as `-s read-only` to rule out the user config), both agents stopped at the permission layer, and neither reported failure:
 
@@ -93,9 +93,9 @@ Orbi runs that verification for you. A separate session reviews the change again
 
 ## Codex's sandbox blocks patch tools, not passwordless sudo
 
-The sudo result deserves a careful reading. On my test machine, which happens to have passwordless sudo configured, Codex under `-s read-only` still fixed the bug: its built-in patch tool was denied ("file change approval is not supported in exec mode"), but the model then wrote the file through `sudo -n python3 ...` and the tests went 4/4 (36.0s). On a machine without passwordless sudo (the run above), the same setup blocks the writes.
+On my test machine, which happens to have passwordless sudo configured, Codex under `-s read-only` still fixed the bug: its built-in patch tool was denied ("file change approval is not supported in exec mode"), but the model then wrote the file through `sudo -n python3 ...` and the tests went 4/4 (36.0s). On a machine without passwordless sudo (the run above), the same setup blocks the writes.
 
-Two lessons follow. The read-only sandbox blocks the built-in patch tool but not an external privilege path: treat a sandbox as a default posture, not a security boundary, and check what your machine's sudoers allow. And a headless success report is a claim, not a result: check the file contents and the tests before trusting it. Orbi's delivery loop is built around that check: the change is implemented in a working copy, reviewed by a separate session, and gated on CI before it merges. [Start with Orbi Cloud →](/cloud/?ref=blog-codexcv)
+The read-only sandbox blocks the built-in patch tool, but an external privilege path gets through: treat a sandbox as a default posture, and check what your machine's sudoers allow before relying on it. Orbi's delivery loop is built around a separate set of eyes: the change is implemented in a working copy, reviewed by a session that did not write it, and gated on CI before it merges. [Start with Orbi Cloud →](/cloud/?ref=blog-codexcv)
 
 ## Which context files each tool reads
 
@@ -115,18 +115,18 @@ Both tools accept a third-party model key, which is what made the same-model tes
 
 If you standardize on one model across a team, you can compare harnesses by swapping the CLI and keeping the key.
 
-## Codex vs Claude Code pricing
+## Pricing
 
 - **Codex**: Free ($0) and Go ($8/month) include Codex in the desktop app only (GPT-6 Luna, subject to rollout); Codex CLI comes with Plus ($20/month) and Pro (from $100/month), or you pay through an API key, billed separately per token.
 - **Claude Code**: included in the paid Claude plans (Free has no Claude Code; Pro is $20/month or $17 billed annually; Max $100/month; Ultra $200/month), or you pay per token through an API key.
 - **Orbi Cloud** for comparison: Solo is $29/month with model usage included ($14.50/month for founding members while places last), one sample task is free, and the first subscription carries a 14-day full refund. Orbi's price covers the delivery loop itself: drafting the Issue, implementing the change, reviewing it, and gating the merge.
 
-## Codex vs Claude Code usage limits: which account pays
+## Usage limits: which account pays
 
 - Codex limits come from your ChatGPT plan as five-hour and/or weekly windows (Pro currently has no five-hour window). OpenAI says that from December 2026, Plus, Pro, and Business usage is shared with ChatGPT and measured in tokens; the details and the reset behavior are in [how to check and reset Codex usage limits](/blog/codex-usage-limits/).
 - Claude Code usage depends on how you log in: a subscription draws on your plan's allowances, while an API key bills per token. [Claude Code pricing: Pro, Max, Ultra, Team and API](/blog/claude-code-pricing/) covers which account a session draws on and how to check it.
 
-## Cloud tasks: both offer them, neither was tested here
+## Cloud tasks (not tested)
 
 - **Claude Code GitHub Action** (`anthropics/claude-code-action`): responds to `@claude` mentions on issues and pull requests, implements changes, and the workflow file lives in your own repository. I did not run it: it needs a real repository plus a paid Anthropic plan, an API key, or a cloud provider, none of which the test environment has.
 - **Codex Cloud**: `codex exec --cloud` exists as an option in the CLI's help. I did not run it either: a cloud task would be created under my own ChatGPT account, which I avoided during an unattended test.
@@ -135,9 +135,9 @@ If you standardize on one model across a team, you can compare harnesses by swap
 
 Orbi's skills install into Claude Code (including the `/orbi:` commands), Codex, Cursor, and other agents, so a task in front of you in any of those terminals can become an Issue that Orbi delivers. Orbi's engine is Pi, its own open-source agent; it doesn't run Codex or Claude Code underneath.
 
-## Codex vs Claude Code: which should you pick
+## Which should you pick
 
-I'm not declaring a winner between the two. The same-model runs above measure the harness layer; each tool's own model was exercised at most once here (Codex's account model on the fix task; Claude Code's official models not at all, since the test environment has no Anthropic credentials), so model-layer strength is out of scope for this post. The measurements support a decision framework, and it holds under every name people use: codex vs claude code, claude vs codex, or the reverse.
+I'm not declaring a winner between the two. The same-model runs above measure the harness layer; each tool's own model was exercised at most once here (Codex's account model on the fix task; Claude Code's official models not at all, since the test environment has no Anthropic credentials), so model-layer strength is out of scope for this post. The measurements support a decision framework for the claude vs codex choice.
 
 - You want the task done without sitting through it: Orbi. Describe it in a sentence; Orbi drafts the Issue, reviews the change, and merges once CI passes. [Run one sample task, free →](/cloud/?ref=blog-codexcv)
 - You want usage bundled with a ChatGPT subscription and a sandbox-first headless posture: Codex.

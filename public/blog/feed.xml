@@ -10,7 +10,7 @@
       <link>https://orbi.build/blog/codex-vs-claude-code/</link>
       <guid isPermaLink="true">https://orbi.build/blog/codex-vs-claude-code/</guid>
       <pubDate>Mon, 28 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Codex vs Claude Code on one model: granted writes, both fixed it with identical diffs; on a standard box, default headless blocked both and still exited 0.</description>
+      <description>Codex vs Claude Code same model: granted writes, both fixed it with byte-identical diffs; without passwordless sudo, default headless blocked both and exited 0.</description>
     </item>
     <item>
       <title>Orbi weekly #12: see where your request stands</title>
