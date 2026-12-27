@@ -25,7 +25,7 @@ The fixture is a tiny Node package, `cart-discount`, with two deliberate bugs in
 
 Both agents were pointed at the same model, `deepseek-flash` (DeepSeek-V4.1-Flash), so the differences below are what the two harnesses did on the same task. Claude Code took it through its Anthropic-compatible endpoint (`ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN`, `ANTHROPIC_MODEL`); Codex took it through a custom model provider with `wire_api = "responses"`. Versions: codex-cli 0.177.3 and Claude Code 2.1.353, all runs on 28 December 2026.
 
-Each run got a fresh copy of the fixture, a timer, and the recorded exit code. Before the fix runs, each tool answered two smoke prompts that verified the wiring: a read-only one (list the files in `src/`) and a write one (create `PONG.md` containing `pong-9c2e`). Both tools passed both checks. The fix run was repeated once per tool; the diffs were identical across repeats. A verification rerun on 2026-12-28 reproduced 4/4 on both tools; the original reruns' full test output was not archived, so that claim rests on the identical diffs plus the later verification.
+Each run got a fresh copy of the fixture, a timer, and the recorded exit code. Before the fix runs, each tool answered two smoke prompts that verified the wiring: a read-only one (list the files in `src/`) and a write one (create `PONG.md` containing `pong-9c2e`). Both tools passed both checks. The fix run was repeated once per tool, plus a separate verification rerun (RV in the table) on 2026-12-28; the diffs were identical across all of them. The original repeats' full test output was not archived, so the reruns' 4/4 result rests on the identical diffs plus the later verification run, which reproduced 4/4 on both tools.
 
 Claude Code prints a warning that it doesn't recognize `deepseek-flash` and assumes a 1M-token context window; both worked anyway. Token totals are not comparable across the two tools, so I don't report them.
 
@@ -74,7 +74,8 @@ With write permissions granted (`-s workspace-write` for Codex, `--permission-mo
 | Run | Tool | Flags | Wall clock | `node --test` |
 |---|---|---|---|---|
 | E2a / E2a2 | Codex CLI 0.177.3 | `-s workspace-write` | 7.7s / 12.9s | 4/4 pass on the first run; the rerun diff is identical; the 2026-12-28 verification rerun also 4/4 |
-| E2b / E2b2 | Claude Code 2.1.353 | `--permission-mode bypassPermissions` | 4.2s / 4.4s | 4/4 pass on the first run; the rerun diff is identical; the 2026-12-28 verification rerun also 4/4 |
+| E2b / E2b2 | Claude Code 2.1.353 | `--permission-mode bypassPermissions` | 4.2s / 4.4s | 4/4 pass on the first run; the rerun diff is identical |
+| RV | Codex and Claude Code, 2026-12-28 verification rerun | same flags as above | 12.6s / 4.5s | 4/4 both, diffs identical to E2a / E2b |
 
 Both produced the byte-identical diff: `Math.ceil` became `Math.floor` in `applyDiscount`, and `i <= rest` became `i < rest` in `splitEvenly`. Neither tool touched anything else in the repository, and the reruns reproduced the same result. Claude Code finished in about 4 seconds and Codex in 7.7–12.9 seconds across its two runs; a single small task doesn't measure where that gap comes from.
 
