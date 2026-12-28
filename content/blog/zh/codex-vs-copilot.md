@@ -26,7 +26,7 @@ Codex CLI 和 GitHub Copilot CLI 是两个跑在终端里的编程 agent，一�
 
 两个 agent 都指向同一个模型 `deepseek-flash`，下面的差异就是两个 harness 在同一个任务上各自做了什么。Codex 走自定义 provider（`--ignore-user-config` 加一条 `model_providers.deepseek` 配置，`wire_api = "responses"`）；Copilot CLI 走自带的接模型变量（`COPILOT_PROVIDER_BASE_URL`、`COPILOT_PROVIDER_TYPE=openai`、`COPILOT_PROVIDER_API_KEY`、`COPILOT_PROVIDER_WIRE_API=completions`、`COPILOT_MODEL`）。版本：codex-cli 0.177.3 和 GitHub Copilot CLI 1.0.129，全部运行都在 2026 年 12 月 29 日。
 
-每次运行都用夹具的全新副本，计时并记录退出码。修复任务之前，每个工具先答两个冒烟提示验证接线：一个只读的（列出 `src/` 里的文件）和一个要写的（创建内容为 `pong-9c2e` 的 `PONG.md`）。两个工具两项都过。修复任务每个工具各复跑一次，diff 和测试结果在复跑之间相同。token 总数在两个工具之间不可比，所以本文不报。
+每次运行都用夹具的全新副本，计时并记录退出码。修复任务之前，每个工具先跑两个冒烟提示确认能连上模型：一个只读的（列出 `src/` 里的文件），和一个要写的（创建内容为 `pong-9c2e` 的 `PONG.md`，写的那项显式给了权限：Codex 用 `-s workspace-write`，Copilot 用 `--allow-all`）。两个工具两项都过。修复任务每个工具各复跑一次，diff 和测试结果在复跑之间相同。token 总数在两个工具之间不可比，所以本文不报。
 
 要复跑修复对比，先重建夹具：`package.json` 里写 `{ "scripts": { "test": "node --test" } }` 和 `"type": "module"`，加上下面四个测试和这段带 bug 的 `src/cart.js`。`src/cart.test.js`：
 
@@ -93,7 +93,7 @@ COPILOT_MODEL=deepseek-flash \
 
 `p-fix.txt` 就是本文引用的那句一行提示词。
 
-## 同一个模型下，两边都修好了，diff 逐字节相同
+## 同一个模型下的修复结果
 
 放行写权限之后（Codex 用 `-s workspace-write`，Copilot CLI 用 `--allow-all`），两个 agent 都干完了活：
 
@@ -104,11 +104,11 @@ COPILOT_MODEL=deepseek-flash \
 
 两边产出的 diff 逐字节相同：`applyDiscount` 里的 `Math.ceil` 改成了 `Math.floor`，`splitEvenly` 里的 `i <= rest` 改成了 `i < rest`，md5 一致。仓库里没有别的改动，复跑在两边都重现了同样的结果。首跑两边差在半秒以内（9.2s 对 9.6s）；复跑波动更大（12.2s 对 7.8s）。一个小任务量不出差距从哪来。
 
-## 默认 headless：两边的正经写入通道都被拦，退出码却都是 0
+## 默认 headless 的权限行为
 
 不加任何权限参数、开箱直接跑，两个工具的正经写入通道都被权限层挡住：
 
-- **Codex CLI**：`codex exec` 不带 `-s` 参数时跑只读沙箱，改文件要请求审批；非交互模式下审批请求直接被拒，这一轮里 `apply_patch` 返回被拒（我再用替身把 sudo 也屏蔽掉复跑了一轮，`apply_patch` 共被拒 7 次）。这台测试机是配了免密 sudo 的开发机，模型随后改试 `sudo -n sed -i`，落地了，测试 4/4 通过，用时 19.0s。这条提权路径是机器相关的，别指望它，锁严的机器会拦住。
+- **Codex CLI**：`codex exec` 不带 `-s` 参数时跑只读沙箱，改文件要请求审批；非交互模式下审批请求直接被拒，第一轮 `apply_patch` 返回被拒。这台测试机是配了免密 sudo 的开发机，模型随后改试 `sudo -n sed -i`，落地了，测试 4/4 通过，用时 19.0s——这条提权路径是机器相关的，别指望它，锁严的机器会拦住。我又把 sudo 屏蔽掉复跑了一轮（用退出码 1 的假 sudo 脚本挡住提权），那一轮 `apply_patch` 被拒 7 次，一个字没写进去。
 - **GitHub Copilot CLI，默认 `-p`**：所有写入都被拒——「Permission denied because no interactive user response was available」——因为非交互模式弹不出审批框。`cart.js` 原样没动，测试仍是 2/4，模型把两处修法写在了回复文本里。用时 16.4s。退出码：**0**，和 Codex 提权成功那轮一样。
 
 这就是这次对比里的坑：退出码 0 不说明改动落没落地。Copilot 的 headless 模式可以一个字的活都不干、照样退出 0；Codex 的 headless 模式改没改成，要看那台机器的提权规则。要写入就显式给权限——Codex 用 `-s workspace-write`，Copilot CLI 用 `--allow-all`，或者更窄的权限集——然后自己核对结果：重跑测试、读 diff。
@@ -141,7 +141,7 @@ COPILOT_MODEL=deepseek-flash \
 
 - **Codex**：桌面版随 Free（$0）和 Go（每月 $8）提供；CLI 随 Plus（每月 $20）和 Pro（$100 起，分 $100/$200/$500 三档）提供，或者走 API key，按 token 计价。Pro 套餐目前没有五小时用量上限。
 - **Copilot**：Free（$0）支持 CLI 和 agent 模式，每月聊天和 agent 用量有限，含每月 2,000 次代码补全；Pro 每月 $10，Pro+ 每月 $39，Max 每月 $100，agent 类用量消耗 GitHub AI Credits（1 credit = $0.01；Pro 每月含 $15 credits，Pro+ $70，Max $200）。Pro 还包含 Claude Code、Codex 这类第三方 agent 的接入。自带模型 key 就直接付给模型供应商。
-- **Orbi Cloud** 做参照：Solo 每月 $29，含模型用量（创始会员名额内每月 $14.50），Pro 每月 US$`__CLOUD_MONTHLY_USD__`（同样的创始价口径），一个示例任务免费，首次订阅 14 天内全额退款。自托管 Orbi（AGPL-3.0）$0。Orbi 的价格覆盖的是交付流程本身：起草 Issue、实现改动、评审、合并闸门。
+- **Orbi Cloud** 做参照：Solo 每月 US$`__SOLO_MONTHLY_USD__`、Pro 每月 US$`__CLOUD_MONTHLY_USD__`（标价），创始会员名额内每月 US$`__SOLO_PAID_MONTHLY_USD__` 和 US$`__PRO_PAID_MONTHLY_USD__`；一个示例任务免费，首次订阅 14 天内全额退款。自托管 Orbi（AGPL-3.0）$0。Orbi 的价格覆盖的是交付流程本身：起草 Issue、实现改动、评审、合并闸门。
 
 ## 本文没测的
 

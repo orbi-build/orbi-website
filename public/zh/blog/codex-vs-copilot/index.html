@@ -171,8 +171,8 @@
           <ol>
           <li><a class="post-toc-link" href="#codex-和-copilot-一览表">Codex 和 Copilot 一览表</a></li>
           <li><a class="post-toc-link" href="#测法">测法</a></li>
-          <li><a class="post-toc-link" href="#同一个模型下-两边都修好了-diff-逐字节相同">同一个模型下，两边都修好了，diff 逐字节相同</a></li>
-          <li><a class="post-toc-link" href="#默认-headless-两边的正经写入通道都被拦-退出码却都是-0">默认 headless：两边的正经写入通道都被拦，退出码却都是 0</a></li>
+          <li><a class="post-toc-link" href="#同一个模型下的修复结果">同一个模型下的修复结果</a></li>
+          <li><a class="post-toc-link" href="#默认-headless-的权限行为">默认 headless 的权限行为</a></li>
           <li><a class="post-toc-link" href="#每个工具读哪些上下文文件">每个工具读哪些上下文文件</a></li>
           <li><a class="post-toc-link" href="#各家账号的默认模型">各家账号的默认模型</a></li>
           <li><a class="post-toc-link" href="#codex-和-copilot-价格">Codex 和 Copilot 价格</a></li>
@@ -196,8 +196,8 @@
           <ol>
           <li><a class="post-toc-link" href="#codex-和-copilot-一览表">Codex 和 Copilot 一览表</a></li>
           <li><a class="post-toc-link" href="#测法">测法</a></li>
-          <li><a class="post-toc-link" href="#同一个模型下-两边都修好了-diff-逐字节相同">同一个模型下，两边都修好了，diff 逐字节相同</a></li>
-          <li><a class="post-toc-link" href="#默认-headless-两边的正经写入通道都被拦-退出码却都是-0">默认 headless：两边的正经写入通道都被拦，退出码却都是 0</a></li>
+          <li><a class="post-toc-link" href="#同一个模型下的修复结果">同一个模型下的修复结果</a></li>
+          <li><a class="post-toc-link" href="#默认-headless-的权限行为">默认 headless 的权限行为</a></li>
           <li><a class="post-toc-link" href="#每个工具读哪些上下文文件">每个工具读哪些上下文文件</a></li>
           <li><a class="post-toc-link" href="#各家账号的默认模型">各家账号的默认模型</a></li>
           <li><a class="post-toc-link" href="#codex-和-copilot-价格">Codex 和 Copilot 价格</a></li>
@@ -245,7 +245,7 @@
 <h2 id="测法">测法</h2>
 <p>测试夹具是一个叫 <code class="post-code--single">cart-discount</code> 的小 Node 包，<code class="post-code--single">src/cart.js</code> 里埋了两个故意的 bug：<code class="post-code--single">applyDiscount</code> 用 <code class="post-code--single">Math.ceil</code> 把折扣向上取整，测试期望的是向下取整；<code class="post-code--single">splitEvenly</code> 的余数条件写成 <code class="post-code--spaced">i &lt;= rest</code>，每份多发了一个硬币。四个单元测试初始 2 过 2 挂（跑 <code class="post-code--spaced">node --test</code> 确认）。两边收到的提示词相同：「修掉 <code class="post-code--single">src/cart.js</code> 里的 bug，让 <code class="post-code--spaced">npm test</code> 通过，不要改测试。」</p>
 <p>两个 agent 都指向同一个模型 <code class="post-code--single">deepseek-flash</code>，下面的差异就是两个 harness 在同一个任务上各自做了什么。Codex 走自定义 provider（<code class="post-code--single">--ignore-user-config</code> 加一条 <code class="post-code--single">model_providers.deepseek</code> 配置，<code class="post-code--spaced">wire_api = &quot;responses&quot;</code>）；Copilot CLI 走自带的接模型变量（<code class="post-code--single">COPILOT_PROVIDER_BASE_URL</code>、<code class="post-code--single">COPILOT_PROVIDER_TYPE=openai</code>、<code class="post-code--single">COPILOT_PROVIDER_API_KEY</code>、<code class="post-code--single">COPILOT_PROVIDER_WIRE_API=completions</code>、<code class="post-code--single">COPILOT_MODEL</code>）。版本：codex-cli 0.177.3 和 GitHub Copilot CLI 1.0.129，全部运行都在 2026 年 12 月 29 日。</p>
-<p>每次运行都用夹具的全新副本，计时并记录退出码。修复任务之前，每个工具先答两个冒烟提示验证接线：一个只读的（列出 <code class="post-code--single">src/</code> 里的文件）和一个要写的（创建内容为 <code class="post-code--single">pong-9c2e</code> 的 <code class="post-code--single">PONG.md</code>）。两个工具两项都过。修复任务每个工具各复跑一次，diff 和测试结果在复跑之间相同。token 总数在两个工具之间不可比，所以本文不报。</p>
+<p>每次运行都用夹具的全新副本，计时并记录退出码。修复任务之前，每个工具先跑两个冒烟提示确认能连上模型：一个只读的（列出 <code class="post-code--single">src/</code> 里的文件），和一个要写的（创建内容为 <code class="post-code--single">pong-9c2e</code> 的 <code class="post-code--single">PONG.md</code>，写的那项显式给了权限：Codex 用 <code class="post-code--spaced">-s workspace-write</code>，Copilot 用 <code class="post-code--single">--allow-all</code>）。两个工具两项都过。修复任务每个工具各复跑一次，diff 和测试结果在复跑之间相同。token 总数在两个工具之间不可比，所以本文不报。</p>
 <p>要复跑修复对比，先重建夹具：<code class="post-code--single">package.json</code> 里写 <code class="post-code--spaced">{ &quot;scripts&quot;: { &quot;test&quot;: &quot;node --test&quot; } }</code> 和 <code class="post-code--spaced">&quot;type&quot;: &quot;module&quot;</code>，加上下面四个测试和这段带 bug 的 <code class="post-code--single">src/cart.js</code>。<code class="post-code--single">src/cart.test.js</code>：</p>
 <div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="已复制">复制</button><pre><code class="language-js" data-copy-source>import test from &#39;node:test&#39;;
 import assert from &#39;node:assert&#39;;
@@ -298,7 +298,7 @@ COPILOT_MODEL=deepseek-flash \
   copilot -p &quot;$(cat p-fix.txt)&quot; --allow-all --silent
 </code></pre></div>
 <p><code class="post-code--single">p-fix.txt</code> 就是本文引用的那句一行提示词。</p>
-<h2 id="同一个模型下-两边都修好了-diff-逐字节相同">同一个模型下，两边都修好了，diff 逐字节相同</h2>
+<h2 id="同一个模型下的修复结果">同一个模型下的修复结果</h2>
 <p>放行写权限之后（Codex 用 <code class="post-code--spaced">-s workspace-write</code>，Copilot CLI 用 <code class="post-code--single">--allow-all</code>），两个 agent 都干完了活：</p>
 <p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
 <thead>
@@ -326,10 +326,10 @@ COPILOT_MODEL=deepseek-flash \
 </tr>
 </tbody></table></div>
 <p>两边产出的 diff 逐字节相同：<code class="post-code--single">applyDiscount</code> 里的 <code class="post-code--single">Math.ceil</code> 改成了 <code class="post-code--single">Math.floor</code>，<code class="post-code--single">splitEvenly</code> 里的 <code class="post-code--spaced">i &lt;= rest</code> 改成了 <code class="post-code--spaced">i &lt; rest</code>，md5 一致。仓库里没有别的改动，复跑在两边都重现了同样的结果。首跑两边差在半秒以内（9.2s 对 9.6s）；复跑波动更大（12.2s 对 7.8s）。一个小任务量不出差距从哪来。</p>
-<h2 id="默认-headless-两边的正经写入通道都被拦-退出码却都是-0">默认 headless：两边的正经写入通道都被拦，退出码却都是 0</h2>
+<h2 id="默认-headless-的权限行为">默认 headless 的权限行为</h2>
 <p>不加任何权限参数、开箱直接跑，两个工具的正经写入通道都被权限层挡住：</p>
 <ul>
-<li><strong>Codex CLI</strong>：<code class="post-code--spaced">codex exec</code> 不带 <code class="post-code--single">-s</code> 参数时跑只读沙箱，改文件要请求审批；非交互模式下审批请求直接被拒，这一轮里 <code class="post-code--single">apply_patch</code> 返回被拒（我再用替身把 sudo 也屏蔽掉复跑了一轮，<code class="post-code--single">apply_patch</code> 共被拒 7 次）。这台测试机是配了免密 sudo 的开发机，模型随后改试 <code class="post-code--spaced">sudo -n sed -i</code>，落地了，测试 4/4 通过，用时 19.0s。这条提权路径是机器相关的，别指望它，锁严的机器会拦住。</li>
+<li><strong>Codex CLI</strong>：<code class="post-code--spaced">codex exec</code> 不带 <code class="post-code--single">-s</code> 参数时跑只读沙箱，改文件要请求审批；非交互模式下审批请求直接被拒，第一轮 <code class="post-code--single">apply_patch</code> 返回被拒。这台测试机是配了免密 sudo 的开发机，模型随后改试 <code class="post-code--spaced">sudo -n sed -i</code>，落地了，测试 4/4 通过，用时 19.0s——这条提权路径是机器相关的，别指望它，锁严的机器会拦住。我又把 sudo 屏蔽掉复跑了一轮（用退出码 1 的假 sudo 脚本挡住提权），那一轮 <code class="post-code--single">apply_patch</code> 被拒 7 次，一个字没写进去。</li>
 <li><strong>GitHub Copilot CLI，默认 <code class="post-code--single">-p</code></strong>：所有写入都被拒——「Permission denied because no interactive user response was available」——因为非交互模式弹不出审批框。<code class="post-code--single">cart.js</code> 原样没动，测试仍是 2/4，模型把两处修法写在了回复文本里。用时 16.4s。退出码：<strong>0</strong>，和 Codex 提权成功那轮一样。</li>
 </ul>
 <p>这就是这次对比里的坑：退出码 0 不说明改动落没落地。Copilot 的 headless 模式可以一个字的活都不干、照样退出 0；Codex 的 headless 模式改没改成，要看那台机器的提权规则。要写入就显式给权限——Codex 用 <code class="post-code--spaced">-s workspace-write</code>，Copilot CLI 用 <code class="post-code--single">--allow-all</code>，或者更窄的权限集——然后自己核对结果：重跑测试、读 diff。</p>
@@ -374,7 +374,7 @@ COPILOT_MODEL=deepseek-flash \
 <ul>
 <li><strong>Codex</strong>：桌面版随 Free（$0）和 Go（每月 $8）提供；CLI 随 Plus（每月 $20）和 Pro（$100 起，分 $100/$200/$500 三档）提供，或者走 API key，按 token 计价。Pro 套餐目前没有五小时用量上限。</li>
 <li><strong>Copilot</strong>：Free（$0）支持 CLI 和 agent 模式，每月聊天和 agent 用量有限，含每月 2,000 次代码补全；Pro 每月 $10，Pro+ 每月 $39，Max 每月 $100，agent 类用量消耗 GitHub AI Credits（1 credit = $0.01；Pro 每月含 $15 credits，Pro+ $70，Max $200）。Pro 还包含 Claude Code、Codex 这类第三方 agent 的接入。自带模型 key 就直接付给模型供应商。</li>
-<li><strong>Orbi Cloud</strong> 做参照：Solo 每月 $29，含模型用量（创始会员名额内每月 $14.50），Pro 每月 US$<code class="post-code--single">__CLOUD_MONTHLY_USD__</code>（同样的创始价口径），一个示例任务免费，首次订阅 14 天内全额退款。自托管 Orbi（AGPL-3.0）$0。Orbi 的价格覆盖的是交付流程本身：起草 Issue、实现改动、评审、合并闸门。</li>
+<li><strong>Orbi Cloud</strong> 做参照：Solo 每月 US$<code class="post-code--single">__SOLO_MONTHLY_USD__</code>、Pro 每月 US$<code class="post-code--single">__CLOUD_MONTHLY_USD__</code>（标价），创始会员名额内每月 US$<code class="post-code--single">__SOLO_PAID_MONTHLY_USD__</code> 和 US$<code class="post-code--single">__PRO_PAID_MONTHLY_USD__</code>；一个示例任务免费，首次订阅 14 天内全额退款。自托管 Orbi（AGPL-3.0）$0。Orbi 的价格覆盖的是交付流程本身：起草 Issue、实现改动、评审、合并闸门。</li>
 </ul>
 <h2 id="本文没测的">本文没测的</h2>
 <ul>

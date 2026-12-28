@@ -135,7 +135,7 @@ Plans and prices were checked on 29 December 2026 against each vendor's pricing 
 
 - **Codex**: the desktop app is included with Free ($0) and Go ($8/month); the CLI comes with Plus ($20/month) and Pro (from $100/month, in $100/$200/$500 tiers), or you pay through an API key, billed per token. Pro plans currently have no five-hour limit.
 - **Copilot**: Free ($0) supports CLI and agent mode with limited monthly chat and agent usage, and includes 2,000 code completions a month; Pro is $10/month, Pro+ $39/month, Max $100/month, and agent-style usage consumes GitHub AI Credits (1 credit = $0.01; Pro carries $15 in monthly credits, Pro+ $70, Max $200). Pro also includes access to third-party agents such as Claude Code and Codex. Bring your own model key and you pay your provider directly instead.
-- **Orbi Cloud** for comparison: Solo is $29/month with model usage included ($14.50/month for founding members while places last), Pro is US$`__CLOUD_MONTHLY_USD__`/month on the same founding terms, one sample task is free, and the first subscription carries a 14-day full refund. Self-hosting Orbi under AGPL-3.0 costs $0. Orbi's price covers the delivery loop itself: drafting the Issue, implementing the change, reviewing it, and gating the merge.
+- **Orbi Cloud** for comparison: Solo is US$`__SOLO_MONTHLY_USD__`/month and Pro is US$`__CLOUD_MONTHLY_USD__`/month list, with founding places priced US$`__SOLO_PAID_MONTHLY_USD__` and US$`__PRO_PAID_MONTHLY_USD__` while they last; one sample task is free, and the first subscription carries a 14-day full refund. Self-hosting Orbi under AGPL-3.0 costs $0. Orbi's price covers the delivery loop itself: drafting the Issue, implementing the change, reviewing it, and gating the merge.
 
 ## Not tested here
 
