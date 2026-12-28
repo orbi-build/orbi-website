@@ -2948,6 +2948,40 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1808: the official TheSaaSDir badge from
+  // https://thesaasdir.com/submit/?tier=free (checked 2026-12-28), verbatim
+  // with rel="dofollow" (no nofollow/ugc/sponsored). The free listing goes live
+  // once this badge is on the site. The row renders on the two language homes
+  // only (Issue #1466).
+  it("carries the TheSaaSDir badge in the footer badge row, on en and zh (Issue #1808)", () => {
+    const href = "https://thesaasdir.com/product/orbi?ref=badge";
+    const snippet = '<a href="https://thesaasdir.com/product/orbi?ref=badge" rel="dofollow"><img src="https://thesaasdir.com/badge/orbi.svg" alt="Featured on TheSaaSDir" width="160" height="44"></a>';
+    const lastExisting = "https://vanetools.com/?utm_source=badge&utm_medium=verified";
+    for (const output of ["index.html", "zh/index.html"]) {
+      const html = shipped.get(output);
+      expect(html).toContain('href="https://thesaasdir.com/product/orbi?ref=badge"');
+      expect(html).toContain('src="https://thesaasdir.com/badge/orbi.svg"');
+      expect(html).toContain('alt="Featured on TheSaaSDir"');
+      const footer = footerRegion(html);
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(footer.split(snippet).length - 1, `${output}: the TheSaaSDir badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, href);
+      expect(tag, `${output}: the TheSaaSDir backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the TheSaaSDir badge must keep the official anchor attributes`)
+        .toBe(snippet.slice(0, snippet.indexOf(">") + 1));
+      expect(track, `${output}: the TheSaaSDir badge belongs in the badge track`).toContain(snippet);
+      expect(footer.indexOf(snippet), `${output}: the TheSaaSDir badge must follow the previous badge`)
+        .toBeGreaterThan(footer.indexOf(lastExisting));
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no TheSaaSDir badge-row backlink`)
+        .not.toContain("thesaasdir.com");
+    }
+  });
+
   // Issue #1693: AI Tool Hunt (aitoolhunt.best) offers the official dark badge
   // on https://aitoolhunt.best/badge as an optional way to speed up review of
   // Orbi's pending free submission. The snippet carries no rel at all: that is
