@@ -492,6 +492,20 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/trust/"/>
   </url>
   <url>
+    <loc>https://orbi.build/blog/codex-vs-copilot/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/codex-vs-copilot/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/codex-vs-copilot/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/codex-vs-copilot/"/>
+  </url>
+  <url>
+    <loc>https://orbi.build/zh/blog/codex-vs-copilot/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/codex-vs-copilot/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/codex-vs-copilot/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/codex-vs-copilot/"/>
+  </url>
+  <url>
     <loc>https://orbi.build/blog/codex-vs-claude-code/</loc>
     <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/codex-vs-claude-code/"/>

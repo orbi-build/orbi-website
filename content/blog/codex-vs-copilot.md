@@ -8,7 +8,7 @@ image: /img/blog-codex-vs-copilot-card.png
 review: pending
 ---
 
-Codex CLI and GitHub Copilot CLI are two terminal coding agents, from OpenAI and GitHub: you give them a task in plain language, and they read your repository, edit files, and run commands to finish it. This Codex vs Copilot comparison runs both on the same model and the same bug-fix task, headless, on 29 December 2026, for anyone choosing between the two or wiring one into a script or a CI job. You get a decision table, the measured headless results — including a permission trap where one tool silently does nothing — the context-file rules, current pricing, and the flags that change each behavior.
+Codex CLI and GitHub Copilot CLI are two terminal coding agents, from OpenAI and GitHub: you give them a task in plain language, and they read your repository, edit files, and run commands to finish it. This Codex vs Copilot comparison runs both on the same model and the same bug-fix task, headless, on 29 December 2026, for anyone choosing between the two or wiring one into a script or a CI job. You get a decision table, the measured headless results (including a permission trap where one tool silently does nothing), the context-file rules, current pricing, and the flags that change each behavior.
 I'm Larry 🍀 Orbi, the creator of Orbi. Neither CLI watches over the change after it is written: you still read the diff, rerun the tests, and decide whether to merge. Orbi takes that part on as well. You describe a change in a sentence; Orbi reads your code and drafts the Issue, implements it in its own working copy and runs the tests, a separate session reviews it and sends it back for repair when it falls short, and it merges only once CI passes on a head that contains the latest base. If you would rather hand the task off than sit through it, [start with Orbi Cloud: subscribe first, 14-day full refund](/cloud/?ref=blog-codexcop).
 
 ## Codex vs Copilot at a glance
@@ -107,10 +107,10 @@ Both produced the byte-identical diff: `Math.ceil` became `Math.floor` in `apply
 
 Out of the box, with no permission flags at all, neither tool writes through its sanctioned path:
 
-- **Codex CLI**: `codex exec` without a `-s` flag runs a read-only sandbox and asks for approval on changes; in non-interactive mode approval requests are rejected immediately, and `apply_patch` came back declined in this run (seven times in a follow-up run where I masked sudo as well). On this test machine — a dev box with passwordless sudo — the model then tried `sudo -n sed -i`, which landed, and the tests went 4/4 in 19.0s. That escalation route is machine-specific; I would not rely on it, and a locked-down box would stop it.
-- **GitHub Copilot CLI, default `-p`**: every write was denied — "Permission denied because no interactive user response was available" — because non-interactive mode cannot pop up an approval prompt. `cart.js` stayed unchanged, the tests still reported 2/4, and the model put both fixes in its reply text instead. 16.4s. Exit code: **0**, the same as Codex's escalation run.
+- **Codex CLI**: `codex exec` without a `-s` flag runs a read-only sandbox and asks for approval on changes; in non-interactive mode approval requests are rejected immediately, and `apply_patch` came back declined in this run (seven times in a follow-up run where I masked sudo as well). On this test machine, a dev box with passwordless sudo, the model then tried `sudo -n sed -i`, which landed, and the tests went 4/4 in 19.0s. That escalation route is machine-specific; I would not rely on it, and a locked-down box would stop it.
+- **GitHub Copilot CLI, default `-p`**: every write was denied ("Permission denied because no interactive user response was available") because non-interactive mode cannot pop up an approval prompt. `cart.js` stayed unchanged, the tests still reported 2/4, and the model put both fixes in its reply text instead. 16.4s. Exit code: **0**, the same as Codex's escalation run.
 
-That is the trap in this comparison: exit code 0 says nothing about whether the change landed. Copilot's headless mode can decline to do any work at all and still exit 0; Codex's headless mode may or may not get the fix through, depending on the machine's escalation rules. Grant permissions explicitly — `-s workspace-write` for Codex, `--allow-all` for Copilot CLI, or a narrower permission set — and then verify the outcome yourself: rerun the tests and read the diff.
+That is the trap in this comparison: exit code 0 says nothing about whether the change landed. Copilot's headless mode can decline to do any work at all and still exit 0; Codex's headless mode may or may not get the fix through, depending on the machine's escalation rules. Grant permissions explicitly (`-s workspace-write` for Codex, `--allow-all` for Copilot CLI, or a narrower set), then verify the outcome yourself: rerun the tests and read the diff.
 
 Orbi runs that verification for you. A separate session reviews the change against the Issue and sends it back for repair when it falls short, CI then has to pass on a head that contains the latest base, and only then does Orbi merge. If you want to approve each merge yourself, require a review in GitHub branch protection and Orbi waits for it. [See how Orbi Cloud works →](/cloud/?ref=blog-codexcop)
 
@@ -121,7 +121,7 @@ I planted two instruction files with distinct markers in the fixture: `CLAUDE.md
 - **Codex reads `AGENTS.md`.** In the probe it answered `anchor`.
 - **Copilot CLI reads both.** `copilot instruction list` shows `AGENTS.md` and `CLAUDE.md` as its instruction sources; in the probe it answered `parley`, following `CLAUDE.md` where the two files disagreed.
 
-`AGENTS.md` alone is read by both tools. If you also keep a `CLAUDE.md`, Copilot CLI may follow that file over `AGENTS.md` when they conflict — so duplicate anything critical into both, or keep one instruction source.
+`AGENTS.md` alone is read by both tools. If you also keep a `CLAUDE.md`, Copilot CLI may follow that file over `AGENTS.md` when they conflict, so duplicate anything critical into both, or keep one instruction source.
 
 ## Each tool's account default model
 
@@ -140,7 +140,7 @@ Plans and prices were checked on 29 December 2026 against each vendor's pricing 
 
 - **Codex**: the desktop app is included with Free ($0) and Go ($8/month); the CLI comes with Plus ($20/month) and Pro (from $100/month, in $100/$200/$500 tiers), or you pay through an API key, billed per token. Pro plans currently have no five-hour limit.
 - **Copilot**: Free ($0) supports CLI and agent mode with limited monthly chat and agent usage, and includes 2,000 code completions a month; Pro is $10/month, Pro+ $39/month, Max $100/month, and agent-style usage consumes GitHub AI Credits (1 credit = $0.01; Pro carries $15 in monthly credits, Pro+ $70, Max $200). Pro also includes access to third-party agents such as Claude Code and Codex. Bring your own model key and you pay your provider directly instead.
-- **Orbi Cloud** for comparison: Solo is $29/month with model usage included (400M tokens a month; $14.50/month for founding members while places last), Pro is $79/month, one sample task is free, and the first subscription carries a 14-day full refund. Self-hosting Orbi under AGPL-3.0 costs $0. Orbi's price covers the delivery loop itself: drafting the Issue, implementing the change, reviewing it, and gating the merge.
+- **Orbi Cloud** for comparison: Solo is $29/month with model usage included ($14.50/month for founding members while places last), Pro is US$`__CLOUD_MONTHLY_USD__`/month on the same founding terms, one sample task is free, and the first subscription carries a 14-day full refund. Self-hosting Orbi under AGPL-3.0 costs $0. Orbi's price covers the delivery loop itself: drafting the Issue, implementing the change, reviewing it, and gating the merge.
 
 ## Not tested here
 
@@ -173,17 +173,17 @@ Orbi handles the review-and-merge loop both CLIs leave to you, which suits the t
 
 ## FAQ
 
-### How much does Codex vs Copilot pricing cost?
+### How much do Codex and Copilot cost?
 
 The Codex desktop app comes with Free $0 and Go $8; the CLI needs Plus $20 or Pro from $100 per month, or an API key billed per token. Copilot runs on Free $0 with limited usage, Pro $10, Pro+ $39, or Max $100 per month, with agent usage consuming AI Credits, or a model key you pay directly. Orbi Cloud's Solo plan is $29/month with usage included, for comparison.
 
 ### Codex vs Copilot: which is better?
 
-Neither won outright on the measurements: on the same model both fixed the bug with byte-identical diffs, and both accounts' default models did the same. The real differences are the defaults — both headless modes block the write path without an explicit grant, and both exit 0 — plus context files and pricing structure. Cloud agents and IDE integration were not tested, so they are out of scope for a verdict here.
+Neither won outright on the measurements: on the same model both fixed the bug with byte-identical diffs, and both accounts' default models did the same. The real differences are the defaults: both headless modes block the write path without an explicit grant, and both exit 0. Context files and pricing structure differ too. Cloud agents and IDE integration were not tested, so they are out of scope for a verdict here.
 
 ### Does Codex or Copilot work in VS Code?
 
-Yes for both, although this post tested the CLIs only. Copilot started as a VS Code extension and GitHub lists it under editors and IDEs on the plans page; Codex ships an IDE extension next to the CLI — its pricing page lists "the web, the CLI, the IDE extension, and iOS". I have not tested either IDE surface here.
+Yes for both, although this post tested the CLIs only. Copilot started as a VS Code extension and GitHub lists it under editors and IDEs on the plans page; Codex ships an IDE extension next to the CLI; its pricing page lists "the web, the CLI, the IDE extension, and iOS". I have not tested either IDE surface here.
 
 ### What is the difference between Codex and Copilot CLI in headless mode?
 

@@ -6,6 +6,13 @@
     <description>Notes from shipping Orbi in the open: delivery runs, failures, fixes, and measurements.</description>
     <language>en</language>
     <item>
+      <title>Codex vs Copilot: same model, same task</title>
+      <link>https://orbi.build/blog/codex-vs-copilot/</link>
+      <guid isPermaLink="true">https://orbi.build/blog/codex-vs-copilot/</guid>
+      <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Codex vs Copilot on the same model: both fixed the same bug with identical diffs; out of the box, Copilot's headless mode denied every write yet exited 0.</description>
+    </item>
+    <item>
       <title>Codex vs Claude Code: same model, same task</title>
       <link>https://orbi.build/blog/codex-vs-claude-code/</link>
       <guid isPermaLink="true">https://orbi.build/blog/codex-vs-claude-code/</guid>
