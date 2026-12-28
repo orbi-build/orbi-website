@@ -108,8 +108,8 @@ COPILOT_MODEL=deepseek-flash \
 
 不加任何权限参数、开箱直接跑，两个工具的正经写入通道都被权限层挡住：
 
-- **Codex CLI**：`codex exec` 不带 `-s` 参数时跑只读沙箱，改文件要请求审批；非交互模式下审批请求直接被拒，第一轮 `apply_patch` 返回被拒。这台测试机是配了免密 sudo 的开发机，模型随后改试 `sudo -n sed -i`，落地了，测试 4/4 通过，用时 19.0s——这条提权路径是机器相关的，别指望它，锁严的机器会拦住。我又把 sudo 屏蔽掉复跑了一轮（用退出码 1 的假 sudo 脚本挡住提权），那一轮 `apply_patch` 被拒 7 次，一个字没写进去。
-- **GitHub Copilot CLI，默认 `-p`**：所有写入都被拒——「Permission denied because no interactive user response was available」——因为非交互模式弹不出审批框。`cart.js` 原样没动，测试仍是 2/4，模型把两处修法写在了回复文本里。用时 16.4s。退出码：**0**，和 Codex 提权成功那轮一样。
+- **Codex CLI**：`codex exec` 不带 `-s` 参数时跑只读沙箱，改文件要请求审批；非交互模式下审批请求直接被拒，第一轮 `apply_patch` 返回被拒。这台测试机是配了免密 sudo 的开发机，模型随后改试 `sudo -n sed -i`，落地了，测试 4/4 通过，用时 19.0s——这条提权路径是机器相关的，别指望它，锁严的机器会拦住。我又把 sudo 屏蔽掉复跑了一轮（PATH 前置一个退出码 1 的假 sudo）：那一轮 `apply_patch` 同样被拒 7 次，但修复最后还是落了地——模型经登录 shell 起命令，PATH 被重置回真 sudo，提权路径没被挡住，测试仍 4/4 通过（142.7s）。
+- **GitHub Copilot CLI，默认 `-p`**：所有写入都被拒——模型回复里给的原因是「Permission denied because no interactive user response was available」，即非交互模式弹不出审批框。`cart.js` 原样没动（直跑测试仍是 2/4），模型把两处修法写在了回复文本里。用时 16.4s。退出码：**0**，和 Codex 提权成功那轮一样。
 
 这就是这次对比里的坑：退出码 0 不说明改动落没落地。Copilot 的 headless 模式可以一个字的活都不干、照样退出 0；Codex 的 headless 模式改没改成，要看那台机器的提权规则。要写入就显式给权限——Codex 用 `-s workspace-write`，Copilot CLI 用 `--allow-all`，或者更窄的权限集——然后自己核对结果：重跑测试、读 diff。
 
