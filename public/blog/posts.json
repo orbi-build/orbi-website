@@ -3,8 +3,8 @@
     "slug": "spec-driven-development-claude-code",
     "title": "What Is Spec-Driven Development with Claude Code?",
     "summary": "Spec-driven development with Claude Code, tested 2026-12-30: a copyable spec template, headless commands, control-group results, and a Spec Kit comparison.",
-    "zhSlug": null,
-    "zhTitle": null,
+    "zhSlug": "spec-driven-development-claude-code",
+    "zhTitle": "Claude Code 规格驱动开发：先写规格、拆任务、再实现（实测）",
     "related": []
   },
   {

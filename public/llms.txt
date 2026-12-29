@@ -280,6 +280,8 @@ feed of the English posts: https://orbi.build/blog/feed.xml
 
 - What Is Spec-Driven Development with Claude Code? (English):
   https://orbi.build/blog/spec-driven-development-claude-code/
+- Claude Code 规格驱动开发：先写规格、拆任务、再实现（实测） (Chinese):
+  https://orbi.build/zh/blog/spec-driven-development-claude-code/
 - Codex vs Copilot: same model, same task (English):
   https://orbi.build/blog/codex-vs-copilot/
 - Codex 和 Copilot 对比：同一个模型、同一个任务 (Chinese):
