@@ -39,12 +39,12 @@ Martin Fowler 对规格驱动开发工具的综述给的定义很直白：先写
 解法是显式放行：
 
 ```bash
-claude -p "Write pong-sdd-7f into PONG.md" \
+claude -p "Create a file named PONG.md in the repository root containing exactly the text pong-sdd-7f and nothing else. Do not commit." \
   --permission-mode acceptEdits \
   --allowedTools "Write,Bash(cat)"
 ```
 
-带上这两个参数，同一个请求 4 秒写完了文件。下面实现运行用的工具清单是 `Write,Edit,Read,Bash(npm test),Bash(git diff),Bash(git status),Bash(cat),Bash(ls)`——只给任务需要的权限。无人值守流水线里没人点 approve：能改什么完全由 `--allowedTools` 决定。上面三步流程没有评审这一步；交给 Orbi 时，结果由另一个独立评审会话检查。据 Orbi Cloud 页面与开源交付代码，Orbi 采用同样的原则（固定工具集、没有交互式 approve），引擎是 Earendil 的开源编程 agent Pi，不是 Claude Code（[先订阅，14 天内全额退款](/zh/cloud/?ref=blog-specsdd)）。
+带上这两个参数，同一个请求 4 秒写完了文件。下面实现运行用的工具清单是 `Write,Edit,Read,Bash(npm test),Bash(git diff),Bash(git status),Bash(cat),Bash(ls)`——只给任务需要的权限。无人值守流水线里没人点 approve：能改什么完全由 `--allowedTools` 决定。上面三步流程没有评审这一步；交给 Orbi 时，结果由另一个独立评审会话检查。据 Orbi Cloud 页面与开源交付代码，Orbi 的 runner 同样无人值守：Pi 用 `--print` 无头驱动，没有交互式 approve 这一步。引擎是 Earendil 的开源编程 agent Pi，不是 Claude Code（[先订阅，14 天内全额退款](/zh/cloud/?ref=blog-specsdd)）。
 
 ## 三步：规格、任务、实现
 
@@ -131,7 +131,7 @@ export function toCSV(rows) {
 
 ### 需求清楚、不写规格
 
-同一段需求直接丢进没有 `spec.md` 的干净副本：agent 正确实现了 `toCSV`，`npm test` 7/7 通过。差别在测试纪律和边界处理。它只写了 4 条新测试（有规格时是 16 条），放在单独的 `test/` 目录里——一条重测 `summary` 和 `toText`，三条测 `toCSV`——`src/report.test.js` 按要求没动。它还自作主张给引号规则加了 `\r`。处理 `\r` 本身合理；问题在于没人拍板，diff 里看得见这处新增，但看不见这是不是你事先要的。
+同一个任务写成一小段需求（规则相同，措辞与主运行的提示词略有差异）直接丢进没有 `spec.md` 的干净副本：agent 正确实现了 `toCSV`，`npm test` 7/7 通过。差别在测试纪律和边界处理。它只写了 4 条新测试（有规格时是 16 条），放在单独的 `test/` 目录里——一条重测 `summary` 和 `toText`，三条测 `toCSV`——`src/report.test.js` 按要求没动。它还自作主张给引号规则加了 `\r`。处理 `\r` 本身合理；问题在于没人拍板，diff 里看得见这处新增，但看不见这是不是你事先要的。
 
 ### 需求模糊
 
@@ -148,7 +148,7 @@ uv tool install specify-cli
 specify init --here --force --non-interactive --integration claude
 ```
 
-然后在 Claude Code 里走四个斜杠命令（headless 用 `claude -p` 驱动，一条命令一步）：`/speckit-specify <需求>` → `/speckit-plan` → `/speckit-tasks` → `/speckit-implement`。在同一个 fixture 的干净副本上跑（同隔离环境，权限列表为实现步那套加 `mkdir` 和 `node --test`），四步分别用了 18、16、17、32 秒，合计 83 秒（四步运行耗时之和），最终 `npm test` 14/14（3 条旧测试加 11 条新测试），旧测试文件没动。
+然后在 Claude Code 里走四个斜杠命令（headless 用 `claude -p` 驱动，一条命令一步）：`/speckit-specify <需求>` → `/speckit-plan` → `/speckit-tasks` → `/speckit-implement`。在同一个 fixture 的干净副本上跑（同隔离环境，权限列表为实现步那套去掉 `git diff`、加 `mkdir` 和 `node --test`；实现步又把 `git diff` 加了回来），四步分别用了 18、16、17、32 秒，合计 83 秒（四步运行耗时之和），最终 `npm test` 14/14（3 条旧测试加 11 条新测试），旧测试文件没动。
 
 代价是产物数量：Spec Kit 会写一个 `specs/001-csv-report-export/` 目录，里面有 `spec.md`、`plan.md`、`research.md`、`data-model.md`、`contracts/report-api.md` 和 `tasks.md`，外加若干 checklists 和 quickstart 文档。两条路都跑通：提示词路 22 秒（7+8+7）、Spec Kit 83 秒（18+16+17+32）。Spec Kit 多花 61 秒，还多出 plan、research、data model、contracts、checklists 和 quickstart；真正多出来的是复审这些产物的时间。任务大到值得评审那套产物时用 Spec Kit；没那么大就用提示词路。
 
