@@ -22,7 +22,7 @@ Claude Code 规格驱动开发（spec-driven development）指先把规格写成
 
 ## Claude Code 规格驱动开发是什么
 
-Martin Fowler 对规格驱动开发工具的综述给的定义很直白：先写规格再和 AI 写代码，规格成为人和 AI 共同的事实来源（[sdd-3-tools](https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html)）。GitHub 的 Spec Kit README 从工具侧说了同一件事：给编程 agent 结构化流程、可复用模板和 documented 产物的开源工具包（[github/spec-kit](https://github.com/github/spec-kit)）。
+Martin Fowler 对规格驱动开发工具的综述给的定义很直白：先写规格再和 AI 写代码，规格成为人和 AI 共同的事实来源（[sdd-3-tools](https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html)）。GitHub 的 Spec Kit README 从工具侧说了同一件事：为编程 agent 提供结构化流程、可复用模板和文档化产物的开源工具包（[github/spec-kit](https://github.com/github/spec-kit)）。
 
 落到 Claude Code 上，规格就是仓库里的一个文件——行为、示例、验收项、明确的「不做」清单——后面每个提示都指向它，而不是指向一段 agent 可能已经跟丢的聊天历史。
 
@@ -44,7 +44,7 @@ claude -p "Write pong-sdd-7f into PONG.md" \
   --allowedTools "Write,Bash(cat)"
 ```
 
-带上这两个参数，同一个请求 4 秒写完了文件。下面实现运行用的工具清单是 `Write,Edit,Read,Bash(npm test),Bash(git diff),Bash(git status),Bash(cat),Bash(ls)`——任务需要的都有，不需要的没有。无人值守流水线里没人点 approve，allowed-tools 清单就是把关本身；Orbi 的交付就是这么跑的：固定工具集、没有交互式 approve，另一个会话在合并前检查结果（[先订阅，14 天内全额退款](/zh/cloud/?ref=blog-specsdd)）。
+带上这两个参数，同一个请求 4 秒写完了文件。下面实现运行用的工具清单是 `Write,Edit,Read,Bash(npm test),Bash(git diff),Bash(git status),Bash(cat),Bash(ls)`——只给任务需要的权限。无人值守流水线里没人点 approve，allowed-tools 清单就是把关本身；Orbi 的交付就是这么跑的：固定工具集、没有交互式 approve，另一个会话在合并前检查结果（[先订阅，14 天内全额退款](/zh/cloud/?ref=blog-specsdd)）。
 
 ## 三步：规格、任务、实现
 
@@ -78,9 +78,9 @@ agent 7 秒写出 `spec.md`。它的结构就是值得照抄的模板：
   | `[{ name: "line1\nline2", amount: 1 }]` | `name,amount\n"line1\nline2",1` |
 
 - **Acceptance criteria**——五条可检查项：函数导出且行为如述、新测试覆盖示例、现有测试不变、`summary` 和 `toText` 行为不变、`npm test` 通过。
-- **Out of scope**——七条明确排除：可配置分隔符或行尾选项（CRLF、BOM）不做、首尾带空格的字段不引号、缺失或 null 字段不校验、金额不做货币或 locale 格式化、不做 CSV 解析或往返或文件系统访问、不做电子表格公式注入防护、不改 `summary` 和 `toText`。
+- **Out of scope**——七条明确排除：可配置分隔符或行尾选项（CRLF、BOM）不做、首尾带空格的字段不加引号、缺失或 null 字段不校验、金额不做货币或 locale 格式化、不做 CSV 解析或往返或文件系统访问、不做电子表格公式注入防护、不改 `summary` 和 `toText`。
 
-示例表是多数规格会漏掉、而实现者会最照字面执行的部分。
+这次运行里，实现者最照字面执行的就是示例表。
 
 ### 第二步：把规格拆成任务
 
@@ -91,7 +91,7 @@ checkable (which file changes, which test proves it). No code in tasks.md.
 Maximum 10 tasks.
 ```
 
-8 秒产出 8 个任务，每个三行——**Files**、**Tests proving it**、**Done when**——最后一个任务检查旧测试文件无 diff 且全量测试通过。没有代码，只是一份能逐项打勾的清单。
+8 秒产出 8 个任务，每个三行——**Files**、**Tests proving it**、**Done when**——最后一个任务检查旧测试文件无 diff 且全量测试通过。产出是一份无代码的清单，能逐项打勾。
 
 ### 第三步：照着规格实现
 
@@ -103,7 +103,7 @@ Do not commit or push; leave the change in the working tree. When done, run
 npm test and report the result.
 ```
 
-实现运行 7 秒，产出 `src/report.js` 的核心——一共 16 行：
+实现运行 7 秒，产出 `src/report.js` 的核心（归档 diff 为 +16 行）：
 
 ```js
 function quoteField(value) {
@@ -125,17 +125,17 @@ export function toCSV(rows) {
 
 它只处理规格列出的三个字符——没有自作主张加 `\r` 处理——`git status` 显示 `src/report.test.js` 没动。`npm test` 19/19：3 条旧测试加 16 条新测试，全在新文件 `src/toCSV.test.js` 里。
 
-这条路还有三个手动点：测试自己跑、diff 自己看、后续工作自己写。Orbi 把这三样都接了——实现、测试、评审和 Issue 交接在一次交付里完成，合并以最新 base 上 CI 通过为门槛（[先订阅，14 天内全额退款](/zh/cloud/?ref=blog-specsdd)）。
+这条路还有三个手动点：测试结果自己确认、diff 自己看、后续工作自己写。Orbi 把这三样都接了过去，评审也并在同一次交付里：实现、测试、评审和 Issue 交接一次完成，合并以最新 base 上 CI 通过为门槛（[先订阅，14 天内全额退款](/zh/cloud/?ref=blog-specsdd)）。
 
 ## 规格什么时候值得写
 
 两组对照回答那个绕不开的问题：需求本来就写清楚了，规格还改变什么？
 
-**需求清楚、不写规格。** 同一段需求直接丢进没有 `spec.md` 的干净副本：agent 正确实现了 `toCSV`，`npm test` 7/7 通过。差别在纪律，不在功能。它只写了 4 条新测试（有规格时是 16 条），把它们放进新的 `test/report.test.js`——一条重测 `summary` 和 `toText`，三条测 `toCSV`——而不是改现有文件，还自作主张给引号规则加了 `\r`，这是需求从没做过的边界决定。
+**需求清楚、不写规格。** 同一段需求直接丢进没有 `spec.md` 的干净副本：agent 正确实现了 `toCSV`，`npm test` 7/7 通过。差别在测试纪律和边界处理。它只写了 4 条新测试（有规格时是 16 条），把它们放进新的 `test/report.test.js`——一条重测 `summary` 和 `toText`，三条测 `toCSV`——而不是改现有文件，还自作主张给引号规则加了 `\r`，这是需求里没提过的边界处理。
 
-**需求模糊。** 一行、没规格：「周报应该能导出。弄一下。」agent 也收在通过的测试上（8/8），但每个没定的决定都替你做完了：它发明了 `toJSON(rows)` 函数、建了 `exportReport(rows, format)` 三格式分发器、给未知格式加了错误路径，还改了现有测试文件（+34/−1 行）把它们接进去。这些没一样是被要求过的，也没人评审过这些决定。
+**需求模糊。** 一行、没规格：「周报应该能导出。弄一下。」agent 最终也跑通了测试（8/8），但每个没定的决定都替你做完了：它发明了 `toJSON(rows)` 函数、建了 `exportReport(rows, format)` 三格式分发器、给未知格式加了错误路径，还改了现有测试文件（+34/−1 行）把它们接进去。这些没一样是被要求过的，也没人评审过这些决定。
 
-两次运行给出的判断方法：**检查你需求里的每个决定是否已经做了。** 需求把格式、边界、什么不能改动都定死了，可以不写规格直接提示。需求只要还留着一个开放决定——哪些格式、哪些边界、空输入怎么办——agent 就会悄悄替你决定，而规格就是把这些决定交回人做的地方。
+两次运行给出的判断方法：**检查你需求里的每个决定是否已经做了。** 需求把格式、边界、什么不能改动都定死了，可以不写规格直接提示。需求只要还留着一个还没定的问题（哪些格式、哪些边界、空输入怎么办），agent 就会替你决定，而规格就是让人来决定这些事。
 
 ## Spec Kit 路线
 
@@ -146,13 +146,13 @@ uv tool install specify-cli
 specify init --here --force --non-interactive --integration claude
 ```
 
-然后在 Claude Code 里走四个斜杠命令：`/speckit-specify <需求>` → `/speckit-plan` → `/speckit-tasks` → `/speckit-implement`。同一个 fixture 上四步分别用了 18、16、17、32 秒——合计约 83 秒 agent 时间——收在 `npm test` 14/14，旧测试文件没动。
+然后在 Claude Code 里走四个斜杠命令：`/speckit-specify <需求>` → `/speckit-plan` → `/speckit-tasks` → `/speckit-implement`。同一个 fixture 上四步分别用了 18、16、17、32 秒——合计约 83 秒 agent 时间——最终 `npm test` 14/14，旧测试文件没动。
 
 代价是产物数量：Spec Kit 会写一个 `specs/001-csv-report-export/` 目录，里面有 `spec.md`、`plan.md`、`research.md`、`data-model.md`、`contracts/report-api.md` 和 `tasks.md`，外加 checklists 和 quickstart。对一个函数级的改动来说结构偏多；上面手写的三步路在 22 秒 agent 时间里产出同类的通过实现。任务大到值得评审那些文件时就用 Spec Kit；没那么大就用手写路。
 
 ## 把规格交给 Orbi
 
-上面流程最后的手动一步是把做完的活变成票。orbi 仓库 Claude Code 插件里的 `write-ai-ready-issue` skill 干的就是这个：读仓库和对话，起草一个带 Background、Acceptance criteria、Out of scope 的 Issue，每条验收项是 WHEN/THEN 一行、能在仓库里验证。在 fixture 仓库上跑（Issue 创建明确禁用），91 秒产出：
+上面流程最后的手动一步是把做完的活写成 Issue。orbi 仓库 Claude Code 插件里的 `write-ai-ready-issue` skill 干的就是这个：读仓库和对话，起草一个带 Background、Acceptance criteria、Out of scope 的 Issue，每条验收项是 WHEN/THEN 一行、能在仓库里验证。在 fixture 仓库上跑（Issue 创建明确禁用），91 秒产出：
 
 ```text
 ## Acceptance
@@ -178,20 +178,20 @@ claude plugin install orbi@orbi
 
 这就加载了 `write-ai-ready-issue` skill 和 `/orbi:ship`、`/orbi:status` 两个命令。在 Orbi 交付的仓库上，`/orbi:ship` 对当前任务跑这个 skill，你确认后用 `ai-ready` 标签建 Issue；`/orbi:status` 列出该仓库的 Orbi 交付 Issue 和状态。本文背后的运行没有执行 `/orbi:ship` 真正建 Issue 那一步。
 
-一个澄清，因为插件名容易让人误会：Orbi 的交付引擎是 Pi，Earendil 的开源编程 agent——插件的活到写 Issue 交给 Orbi 为止，Orbi 认领它、在自己的 runner 上实现、开一个 PR，由独立评审检查后才过 CI 门槛合并。Claude Code 是你写票的地方；Orbi 是交付它的地方。
+一个澄清，因为插件名容易让人误会：Orbi 的交付引擎是 Pi，Earendil 的开源编程 agent——插件的活到写 Issue 交给 Orbi 为止，Orbi 认领它、在自己的 runner 上实现、开一个 PR，由独立评审检查后才过 CI 门槛合并。
 
 ## 选哪个
 
 - **想让改动直接交出去、不自己守全程：** 一句话说要什么；**Orbi** 读你的代码、起草带可检查验收项的 Issue，在自己的工作副本里实现，另一个会话评审，CI 门槛合并。你在这里写的规格正是它要的输入。
 - **需求已经从头定死、任务小：** 不写规格，直接提示 Claude Code——但要预算好看 diff、自己跑测试。
-- **需求还留着开放决定、或改动碰别人依赖的行为：** 先写规格。规格那次运行里 16 条针对性测试、旧测试文件没动，就是纪律在 diff 里的样子。
+- **需求还留着还没定的问题、或改动碰别人依赖的行为：** 先写规格。那次运行产出 16 条针对性测试，旧测试文件没动。
 - **任务大、要团队约定、要文档产物：** Spec Kit 的四命令流水线，接受多出来的文件要评审。
 
 ## FAQ
 
 ### 用 Claude Code 做规格驱动开发，必须先写规格吗？
 
-不是规则。需求清楚那组对照不写规格也过了。需求里还留着开放决定时才写规格——模糊需求那组显示 agent 会自己发明格式和分发器、改现有测试去迁就，没有任何人签字。
+不是规则。需求清楚那组对照不写规格也过了。需求里还留着还没定的问题时才写规格——模糊需求那组显示 agent 会自己发明格式和分发器、改现有测试去迁就，没有任何人签字。
 
 ### Spec Kit 还是手写规格？
 
@@ -203,7 +203,7 @@ claude plugin install orbi@orbi
 
 ### 这些运行用的什么模型？
 
-经 Claude Code 的 Anthropic 兼容端点跑的 `deepseek-flash`，不是 Anthropic 官方模型。流程和坑是关于 harness 的，官方模型上行为可能不同。
+经 Claude Code 的 Anthropic 兼容端点跑的 `deepseek-flash`，不是 Anthropic 官方模型。这套流程和这些坑都取决于 harness；换成官方模型，行为可能不同。
 
 ### Orbi 跑的是 Claude Code 吗？
 
@@ -218,7 +218,7 @@ claude plugin install orbi@orbi
 3. 一个没写这份代码的会话评审交付，不合格打回重修。
 4. CI 必须在包含最新 base 的提交上通过；然后 Orbi 合并 PR。发版是另一步：你开 release Issue、打 `ai-release` 标签。
 
-你在这里写的规格正是它要的输入。[在自己的仓库上开始使用 Orbi Cloud：先订阅，14 天内全额退款](/zh/cloud/?ref=blog-specsdd)
+上面的流程不跑完也能用它。[在自己的仓库上开始使用 Orbi Cloud：先订阅，14 天内全额退款](/zh/cloud/?ref=blog-specsdd)
 
 ## 来源
 
