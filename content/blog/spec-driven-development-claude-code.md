@@ -1,7 +1,7 @@
 ---
 title: What Is Spec-Driven Development with Claude Code?
 date: 2026-12-30
-summary: I tested spec-driven development with Claude Code on 30 December 2026: copy the spec template, run headless commands, and see control runs beside Spec Kit.
+summary: Spec-driven development with Claude Code, measured on a fixture repo: copy the spec prompts, run headless commands, and compare control runs with Spec Kit.
 lang: en
 author: Larry 🍀 Orbi
 image: /img/blog-spec-driven-development-claude-code-card.png
@@ -16,9 +16,9 @@ I'm Larry 🍀 Orbi, the creator of Orbi. Orbi carries a spec all the way to a m
 
 | What you want | Path | What it costs and who verifies |
 |---|---|---|
-| Hand over a change and get a reviewed, merged pull request without watching a terminal | **[Orbi Cloud](/cloud/?ref=blog-specsdd)** | Solo US$29/month, US$14.50 for founding members; one sample task is free; 14-day full refund on the first subscription |
+| Hand over a change and get a reviewed, merged pull request without watching a terminal | **[Orbi Cloud](/cloud/?ref=blog-specsdd)** | Solo US$29/month, US$14.50/month for founding members (50% off forever, 6 places); one sample task is free; 14-day full refund on the first subscription |
 | Write the spec yourself, then run Claude Code headless step by step | Hand-written spec + `claude -p` | Runs on your own Claude plan or API key; you run the tests, read the diffs, and open any Issues yourself |
-| Follow a ready-made specification workflow with documented artifacts | GitHub Spec Kit (`specify` CLI + `/speckit-*` commands) | Open source; on the same fixture it produced a passing implementation in 83 seconds of agent time |
+| Follow a ready-made specification workflow with documented artifacts | GitHub Spec Kit (`specify` CLI + `/speckit-*` commands) | Open source; on the same fixture it produced a passing implementation in 83 seconds of agent time (wall clock of the four runs) |
 
 ## What spec-driven development with Claude Code means
 
@@ -34,7 +34,7 @@ The requirement used in the main runs, verbatim: "the weekly report must be expo
 
 ## The headless permissions trap
 
-One trap I hit when wiring `claude -p` into a script. Under default permissions, Claude Code refused to write `PONG.md` when asked, and still exited with code 0. The JSON output showed `refused.may_change: 1` and the message "the write request was declined", but the process status said success.
+One trap I hit when wiring `claude -p` into a script. Under default permissions, Claude Code refused to write `PONG.md` when asked, and still exited with code 0. The JSON output flagged `may_change: 1`, admitting nothing was changed, with the message "the write request was declined", but the process status said success.
 
 The fix is to grant the permissions explicitly:
 
@@ -44,13 +44,13 @@ claude -p "Write pong-sdd-7f into PONG.md" \
   --allowedTools "Write,Bash(cat)"
 ```
 
-With those flags the same request wrote the file in 4 seconds. For the implementation runs below, the tool list was `Write,Edit,Read,Bash(npm test),Bash(git diff),Bash(git status),Bash(cat),Bash(ls)`: only the permissions the task needs. In an unattended pipeline there is nobody to tap approve, so the allowed-tools list is the supervision; Orbi runs deliveries with a fixed tool set and no interactive approval, and a separate review session checks the result before merge ([subscribe first, 14-day full refund](/cloud/?ref=blog-specsdd)).
+With those flags the same request wrote the file in 4 seconds. For the implementation runs below, the tool list was `Write,Edit,Read,Bash(npm test),Bash(git diff),Bash(git status),Bash(cat),Bash(ls)`: only the permissions the task needs. In an unattended pipeline there is nobody to tap approve: what the agent may change is decided by `--allowedTools`, and the quality of the result is checked by a separate review session. Orbi runs deliveries this way, with a fixed tool set and no interactive approval: [subscribe first, 14-day full refund](/cloud/?ref=blog-specsdd).
 
 ## Three steps: spec, tasks, implementation
 
 ### Step 1: write the spec
 
-The prompt (copyable, this is the one that produced the run below):
+Copy this prompt; it produced the run below:
 
 ```text
 Read src/report.js and src/report.test.js first. Then write a specification
@@ -67,7 +67,7 @@ The agent wrote `spec.md` in 7 seconds. Its structure is the template worth copy
 
 - **Purpose:** one sentence naming the function and file.
 - **Inputs:** the shape of `rows`.
-- **Observable behaviour:** every rule a test can check, with a five-row examples table:
+- **Observable behaviour:** every rule a test can check, with a five-row examples table (in the table, `\n` means an actual newline):
 
   | Input rows | Output |
   | --- | --- |
@@ -80,7 +80,7 @@ The agent wrote `spec.md` in 7 seconds. Its structure is the template worth copy
 - **Acceptance criteria:** five checkable items: the function is exported and behaves as described, new tests cover the examples, existing tests are unchanged, `summary` and `toText` keep their behaviour, `npm test` passes.
 - **Out of scope:** seven explicit exclusions: no configurable delimiters or line-ending options (CRLF, BOM), no quoting of fields with leading or trailing whitespace, no validation of missing or null fields, no currency or locale formatting of amounts, no CSV parsing or round-tripping or file-system access, no spreadsheet formula-injection protection, and no changes to `summary` or `toText`.
 
-The run's 16 new tests line up with the example rows and the boundaries the spec lists.
+Before Step 2, read the generated `spec.md` and correct anything the agent got wrong; in these runs the draft passed as written, but the decisions in it are yours.
 
 ### Step 2: break the spec into tasks
 
@@ -103,7 +103,7 @@ Do not commit or push; leave the change in the working tree. When done, run
 npm test and report the result.
 ```
 
-The implementation run took 7 seconds and produced this core of `src/report.js` (the archived diff adds 16 lines):
+The implementation run took 7 seconds and produced this core of `src/report.js` (the diff adds 16 lines):
 
 ```js
 function quoteField(value) {
@@ -125,21 +125,21 @@ export function toCSV(rows) {
 
 It quotes exactly the three characters the spec lists and did not invent extra handling for `\r`; `git status` showed `src/report.test.js` untouched. `npm test` came back 19/19: 3 old tests plus 16 new ones, all in a new `src/toCSV.test.js`.
 
-That path still needs a person at three points: you still run the tests, read the diff, and write up any follow-up work. Orbi takes all three over, and folds the review into the same delivery: implementation, tests, review, and the Issue handoff happen in one pass, with the merge gated on CI passing on the latest base ([subscribe first, 14-day full refund](/cloud/?ref=blog-specsdd)).
+That path still needs a person at three points: you still verify the test result, read the diff, and write up any follow-up work. Orbi takes over the checking and the merge: implementation, tests, and a separate review happen in one pass, with the merge gated on CI passing on the latest base ([subscribe first, 14-day full refund](/cloud/?ref=blog-specsdd)).
 
 ## When the spec earns its keep
 
 Two control runs answer the obvious question: if the requirement was already written clearly, does the spec change anything?
 
-**Clear requirement, no spec.** The same one-paragraph requirement, dropped straight into a clean copy with no `spec.md`: the agent implemented `toCSV` correctly and `npm test` passed 7/7. The difference is in test discipline and boundary handling. It wrote only 4 new tests (16 with the spec), put them in a new `test/report.test.js` (one test re-checks `summary` and `toText`, three cover `toCSV`) instead of editing the existing file, and added `\r` to the quoting rule on its own initiative, a boundary decision the requirement never made.
+**Clear requirement, no spec.** The same one-paragraph requirement, dropped straight into a clean copy with no `spec.md`: the agent implemented `toCSV` correctly and `npm test` passed 7/7. The difference is in test discipline and boundary handling. It wrote only 4 new tests (16 with the spec), put them in a new `test/report.test.js` (a different directory from the existing `src/report.test.js`; one test re-checks `summary` and `toText`, three cover `toCSV`) instead of editing the existing file, and added `\r` to the quoting rule on its own initiative. Handling `\r` would be reasonable; the problem is that nobody signed off on it, so the boundary is neither reproducible nor reviewable.
 
 **Vague requirement.** One line, no spec: "The weekly report should be exportable. Make it so." The agent also finished with a passing suite (8/8), but it made every undecided choice for you: it invented a `toJSON(rows)` function, built an `exportReport(rows, format)` dispatcher for three formats, added an error path for unknown formats, and modified the existing test file (+34/−1 lines) to wire it all in. None of that was asked for, and nobody reviewed those decisions.
 
-The judgment method that falls out of these two runs: check whether every decision in your requirement is already made. If the requirement settles the format, the edge cases, and what must not change, you can skip the spec and prompt directly. If the requirement leaves any decision open (which formats, which boundaries, what happens on empty input), the agent will decide for you, and the spec is where those decisions get made by a human instead.
+The judgment method that falls out of these two runs: check whether every decision in your requirement is already made. If the requirement settles the format, the edge cases, and what must not change, you can skip the spec and prompt directly. If the requirement leaves any decision open (which formats, which boundaries, what happens on empty input), the agent will decide for you in runs like these two; the spec is where you settle those decisions yourself before anything is implemented.
 
 ## The Spec Kit route
 
-If you would rather not hand-write the spec structure, GitHub's Spec Kit provides the whole workflow as a ready-made process, and it doubles as a step-by-step tutorial for what a full specification pipeline looks like. Install and initialize (measured with `specify` 1.5.1):
+If you would rather not hand-write the spec structure, GitHub's Spec Kit provides the whole workflow as a ready-made process, and it works as a reference pipeline for what a full specification workflow looks like. Install and initialize (measured with `specify` 1.5.1):
 
 ```bash
 uv tool install specify-cli
@@ -148,11 +148,11 @@ specify init --here --force --non-interactive --integration claude
 
 Then four slash commands through Claude Code: `/speckit-specify <requirement>` → `/speckit-plan` → `/speckit-tasks` → `/speckit-implement`. On the same fixture the four steps took 18, 16, 17, and 32 seconds, 83 seconds of agent time in total, and finished with `npm test` at 14/14 and the old test file unchanged.
 
-The cost is artifact volume: Spec Kit writes a `specs/001-csv-report-export/` directory holding `spec.md`, `plan.md`, `research.md`, `data-model.md`, `contracts/report-api.md`, and `tasks.md`, plus checklists and a quickstart. That is more structure than a one-function change needs, and the hand-written three-step path above produces the same kind of passing implementation in 22 seconds of agent time. Use Spec Kit when the task is large enough to justify reviewing all of those files; use the hand-written path when it is not.
+The cost is artifact volume: Spec Kit writes a `specs/001-csv-report-export/` directory holding `spec.md`, `plan.md`, `research.md`, `data-model.md`, `contracts/report-api.md`, and `tasks.md`, plus checklists and a quickstart. The point is not speed: the hand-written path above produces the same kind of passing implementation in 22 seconds of agent time, but the real cost of Spec Kit is the six extra files you have to review. Use it when the task is large enough to justify that; use the hand-written path when it is not.
 
 ## Handing the spec to Orbi
 
-The last manual step in the workflow above is turning finished work into a ticket. The `write-ai-ready-issue` skill from the Orbi repository's Claude Code plugin does exactly that: it reads the repository and the conversation and drafts an Issue with Background, Acceptance criteria, and Out of scope, where each acceptance item is a WHEN/THEN line checkable inside the repo. Run on the fixture repo (with Issue creation explicitly disabled), it produced this in 91 seconds:
+The last manual step is writing the task up as a ticket an unattended agent can deliver. The `write-ai-ready-issue` skill from the Orbi repository's Claude Code plugin does exactly that: it reads the repository and the current Claude Code session and drafts an Issue with Background, Acceptance criteria, and Out of scope, where each acceptance item is a WHEN/THEN line checkable inside the repo. Run on the fixture repo (with Issue creation explicitly disabled), it produced this in 91 seconds:
 
 ```text
 ## Acceptance
@@ -176,15 +176,15 @@ claude plugin marketplace add orbi-build/orbi
 claude plugin install orbi@orbi
 ```
 
-That loads the `write-ai-ready-issue` skill plus the `/orbi:ship` and `/orbi:status` commands. On a repository that Orbi delivers, `/orbi:ship` runs the skill on the current task and, after you confirm, creates the Issue with the `ai-ready` label; `/orbi:status` lists that repository's Orbi delivery Issues and their states. The actual Issue-creation step of `/orbi:ship` was not exercised in the runs behind this article.
+That loads the `write-ai-ready-issue` skill plus the `/orbi:ship` and `/orbi:status` commands. On a repository connected to Orbi Cloud, `/orbi:ship` runs the skill on the current task and, after you confirm, creates the Issue with the `ai-ready` label; `/orbi:status` lists that repository's Orbi delivery Issues and their states. The actual Issue-creation step of `/orbi:ship` was not exercised in the runs behind this article.
 
-One clarification, because the plugin name suggests otherwise: Orbi's delivery engine is Pi, the open-source coding agent from Earendil, and the plugin's job ends at writing the Issue and handing it to Orbi, which claims it, implements it on its runner, and opens a pull request that an independent reviewer checks before CI-gated merge.
+Orbi's delivery engine is Pi, the open-source coding agent from Earendil, and the plugin's job ends at writing the Issue and handing it to Orbi, which claims it, implements it on its runner, and opens a pull request that a separate review session checks before CI-gated merge.
 
 ## Which should you choose
 
-- **Want the change delivered without sitting through it:** say what you want in a sentence; **Orbi** reads your code and drafts the Issue with checkable acceptance criteria, implements it in its own working copy, a separate session reviews it, and CI gates the merge. The spec you wrote here is exactly the input it wants.
+- **Want the change delivered without sitting through it:** say what you want in a sentence; **Orbi** reads your code and drafts the Issue with checkable acceptance criteria, implements it in its own working copy, a separate session reviews it, and CI gates the merge. A finished spec works as input too: either way it lands as an Issue with checkable acceptance criteria.
 - **Requirement already decided end to end, small task:** skip the spec, prompt Claude Code directly, but budget for reading the diff and running the tests yourself.
-- **Requirement leaves decisions open, or the change touches behavior others depend on:** write the spec first. The spec run produced 16 targeted tests and left the old test file untouched.
+- **Requirement leaves decisions open, or the change touches behavior others depend on:** write the spec first. The spec run produced 16 new tests and left the old test file untouched.
 - **Large task, team conventions, documented artifacts wanted:** Spec Kit's four-command pipeline, accepting the extra files to review.
 
 
@@ -204,7 +204,7 @@ Permissions and isolation. Default permissions decline file writes while still e
 
 ### Which model were these runs on?
 
-`deepseek-flash` through Claude Code's Anthropic-compatible endpoint, not an Anthropic official model. The workflow and the traps are about the harness, but behavior on an official model may differ.
+`deepseek-flash` through Claude Code's Anthropic-compatible endpoint, not an Anthropic official model. We only measured that one; the workflow itself does not depend on the model, but timing and quality may differ.
 
 ### Does Orbi run Claude Code?
 
@@ -212,7 +212,7 @@ No. Orbi's delivery runs on Pi, Earendil's open-source coding agent. The Claude 
 
 ## Start with one sentence
 
-If you would rather not sit through any of this yourself, the whole pipeline above has an unattended version:
+If you would rather not sit through any of this yourself, there is an unattended version of this workflow: it skips the hand-written spec and tasks files and writes the acceptance criteria straight into the Issue.
 
 1. Say what you want in a sentence; Orbi reads your code and drafts the Issue with checkable acceptance criteria.
 2. Orbi implements it in its own working copy and runs the tests.
@@ -228,12 +228,12 @@ You do not have to finish the workflow above to use it. [Start with Orbi Cloud �
 - [github/spec-kit README](https://github.com/github/spec-kit) — toolkit description, install and workflow commands
 - [Claude Code docs: headless runs](https://code.claude.com/docs/en/headless) and [skills](https://code.claude.com/docs/en/skills) — `claude -p`, `--allowedTools`, project-level skill locations
 - [orbi-build/orbi Claude Code plugin README](https://github.com/orbi-build/orbi/blob/main/integrations/claude-plugin/README.md) — `write-ai-ready-issue`, `/orbi:ship`, `/orbi:status`; read 30 December 2026
-- All measured numbers: runs on the `report-export` fixture (Claude Code 2.1.353, `deepseek-flash`, 30 December 2026); raw output archived with this article's evidence file
+- All measured numbers: runs on the `report-export` fixture (Claude Code 2.1.353, `deepseek-flash`, 30 December 2026)
 
 ## Related
 
 - [Orbi vs Claude Code](/compare/claude-code/) — how the managed delivery compares side by side
 - [Codex vs Claude Code](/blog/codex-vs-claude-code/) — same model, same task, headless
 - [AI-generated tests: do they catch real bugs?](/blog/ai-generated-tests/) — what to check after the agent writes the tests
-- [Searching for Orbi's harness](/blog/searching-for-orbis-harness/) — the pillar this workflow sits under
+- [Searching for Orbi's harness](/blog/searching-for-orbis-harness/) — the overview article this workflow sits under
 - Ready to hand the next change off? [Subscribe to Orbi Cloud — subscribe first, 14-day full refund](/cloud/?ref=blog-specsdd)
