@@ -10,7 +10,7 @@
       <link>https://orbi.build/blog/spec-driven-development-claude-code/</link>
       <guid isPermaLink="true">https://orbi.build/blog/spec-driven-development-claude-code/</guid>
       <pubDate>Wed, 30 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Spec-driven development with Claude Code, tested 2026-12-30: a copyable spec template, headless commands, control-group results, and a Spec Kit comparison.</description>
+      <description>Spec-driven development with Claude Code, measured on a fixture repo: copy the spec prompts, run headless commands, and compare control runs with Spec Kit.</description>
     </item>
     <item>
       <title>Codex vs Copilot: same model, same task</title>

@@ -3,21 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Claude Code 规格驱动开发：先写规格、拆任务、再实现（实测） | Orbi</title>
-  <meta name="description" content="在 Claude Code 里先写规格再写代码：2026-12-30 实测，给可照抄的规格模板、headless 权限坑、两组对照结果和 Spec Kit 对比。">
+  <title>Claude Code 规格驱动开发：什么时候值得先写规格 | Orbi</title>
+  <meta name="description" content="在 Claude Code 里先写规格再写代码。2026-12-30 实测：规格生成提示词、headless 权限坑、两组对照和 Spec Kit 对比。">
   <link rel="canonical" href="https://orbi.build/zh/blog/spec-driven-development-claude-code/">
   <link rel="alternate" type="text/markdown" href="https://orbi.build/zh/blog/spec-driven-development-claude-code/index.md">
   <link rel="alternate" hreflang="en" href="https://orbi.build/blog/spec-driven-development-claude-code/">
   <link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/spec-driven-development-claude-code/">
   <link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/spec-driven-development-claude-code/">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Claude Code 规格驱动开发：先写规格、拆任务、再实现（实测）">
-  <meta property="og:description" content="在 Claude Code 里先写规格再写代码：2026-12-30 实测，给可照抄的规格模板、headless 权限坑、两组对照结果和 Spec Kit 对比。">
+  <meta property="og:title" content="Claude Code 规格驱动开发：什么时候值得先写规格">
+  <meta property="og:description" content="在 Claude Code 里先写规格再写代码。2026-12-30 实测：规格生成提示词、headless 权限坑、两组对照和 Spec Kit 对比。">
   <meta property="og:url" content="https://orbi.build/zh/blog/spec-driven-development-claude-code/">
   <meta property="og:image" content="https://orbi.build/img/blog-spec-driven-development-claude-code-card.png">
-  <meta property="og:image:alt" content="Claude Code 规格驱动开发：先写规格、拆任务、再实现（实测）">
+  <meta property="og:image:alt" content="Claude Code 规格驱动开发：什么时候值得先写规格">
   <meta property="article:published_time" content="2026-12-30">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Claude Code 规格驱动开发：先写规格、拆任务、再实现（实测）","datePublished":"2026-12-30","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/zh/blog/spec-driven-development-claude-code/","image":"https://orbi.build/img/blog-spec-driven-development-claude-code-card.png","inLanguage":"zh-CN","description":"在 Claude Code 里先写规格再写代码：2026-12-30 实测，给可照抄的规格模板、headless 权限坑、两组对照结果和 Spec Kit 对比。","url":"https://orbi.build/zh/blog/spec-driven-development-claude-code/"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Claude Code 规格驱动开发：什么时候值得先写规格","datePublished":"2026-12-30","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/zh/blog/spec-driven-development-claude-code/","image":"https://orbi.build/img/blog-spec-driven-development-claude-code-card.png","inLanguage":"zh-CN","description":"在 Claude Code 里先写规格再写代码。2026-12-30 实测：规格生成提示词、headless 权限坑、两组对照和 Spec Kit 对比。","url":"https://orbi.build/zh/blog/spec-driven-development-claude-code/"}</script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#06151b">
 
@@ -157,10 +157,10 @@
       <div class="post-grid">
         <section class="post-hero" aria-labelledby="post-title">
           <p class="eyebrow">博客</p>
-          <h1 id="post-title">Claude Code 规格驱动开发：先写规格、拆任务、再实现（实测）</h1>
+          <h1 id="post-title">Claude Code 规格驱动开发：什么时候值得先写规格</h1>
           <p class="post-byline"><a href="/zh/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-12-30">2026-12-30</time></p>
 
-          <p class="hero-lede">在 Claude Code 里先写规格再写代码：2026-12-30 实测，给可照抄的规格模板、headless 权限坑、两组对照结果和 Spec Kit 对比。</p>
+          <p class="hero-lede">在 Claude Code 里先写规格再写代码。2026-12-30 实测：规格生成提示词、headless 权限坑、两组对照和 Spec Kit 对比。</p>
         </section>
       </div>
     </div>
@@ -179,14 +179,18 @@
               <li><a class="post-toc-link" href="#第二步-把规格拆成任务">第二步：把规格拆成任务</a></li>
               <li><a class="post-toc-link" href="#第三步-照着规格实现">第三步：照着规格实现</a></li>
             </ol></li>
-          <li><a class="post-toc-link" href="#规格什么时候值得写">规格什么时候值得写</a></li>
+          <li><a class="post-toc-link" href="#规格什么时候值得写">规格什么时候值得写</a>
+            <ol>
+              <li><a class="post-toc-link" href="#需求清楚-不写规格">需求清楚、不写规格</a></li>
+              <li><a class="post-toc-link" href="#需求模糊">需求模糊</a></li>
+            </ol></li>
           <li><a class="post-toc-link" href="#spec-kit-路线">Spec Kit 路线</a></li>
           <li><a class="post-toc-link" href="#把规格交给-orbi">把规格交给 Orbi</a></li>
           <li><a class="post-toc-link" href="#选哪个">选哪个</a></li>
           <li><a class="post-toc-link" href="#faq">FAQ</a>
             <ol>
               <li><a class="post-toc-link" href="#用-claude-code-做规格驱动开发-必须先写规格吗">用 Claude Code 做规格驱动开发，必须先写规格吗？</a></li>
-              <li><a class="post-toc-link" href="#spec-kit-还是手写规格">Spec Kit 还是手写规格？</a></li>
+              <li><a class="post-toc-link" href="#spec-kit-还是用提示词一步步驱动-claude-code">Spec Kit 还是用提示词一步步驱动 Claude Code？</a></li>
               <li><a class="post-toc-link" href="#跑-claude-code-headless-要注意什么">跑 Claude Code headless 要注意什么？</a></li>
               <li><a class="post-toc-link" href="#这些运行用的什么模型">这些运行用的什么模型？</a></li>
               <li><a class="post-toc-link" href="#orbi-跑的是-claude-code-吗">Orbi 跑的是 Claude Code 吗？</a></li>
@@ -210,14 +214,18 @@
               <li><a class="post-toc-link" href="#第二步-把规格拆成任务">第二步：把规格拆成任务</a></li>
               <li><a class="post-toc-link" href="#第三步-照着规格实现">第三步：照着规格实现</a></li>
             </ol></li>
-          <li><a class="post-toc-link" href="#规格什么时候值得写">规格什么时候值得写</a></li>
+          <li><a class="post-toc-link" href="#规格什么时候值得写">规格什么时候值得写</a>
+            <ol>
+              <li><a class="post-toc-link" href="#需求清楚-不写规格">需求清楚、不写规格</a></li>
+              <li><a class="post-toc-link" href="#需求模糊">需求模糊</a></li>
+            </ol></li>
           <li><a class="post-toc-link" href="#spec-kit-路线">Spec Kit 路线</a></li>
           <li><a class="post-toc-link" href="#把规格交给-orbi">把规格交给 Orbi</a></li>
           <li><a class="post-toc-link" href="#选哪个">选哪个</a></li>
           <li><a class="post-toc-link" href="#faq">FAQ</a>
             <ol>
               <li><a class="post-toc-link" href="#用-claude-code-做规格驱动开发-必须先写规格吗">用 Claude Code 做规格驱动开发，必须先写规格吗？</a></li>
-              <li><a class="post-toc-link" href="#spec-kit-还是手写规格">Spec Kit 还是手写规格？</a></li>
+              <li><a class="post-toc-link" href="#spec-kit-还是用提示词一步步驱动-claude-code">Spec Kit 还是用提示词一步步驱动 Claude Code？</a></li>
               <li><a class="post-toc-link" href="#跑-claude-code-headless-要注意什么">跑 Claude Code headless 要注意什么？</a></li>
               <li><a class="post-toc-link" href="#这些运行用的什么模型">这些运行用的什么模型？</a></li>
               <li><a class="post-toc-link" href="#orbi-跑的是-claude-code-吗">Orbi 跑的是 Claude Code 吗？</a></li>
@@ -227,8 +235,8 @@
           <li><a class="post-toc-link" href="#相关">相关</a></li>
           </ol>
         </details>
-<p>Claude Code 规格驱动开发（spec-driven development）指先把规格写成文件、再让 AI 照着写代码：人和 agent 共同的事实来源是规格，不是聊天记录里的某段提示。这篇写给想在 Claude Code 里做规格驱动开发、但不知道规格里该放什么、或者做完之后不知道怎么把活交给无人值守 agent 的开发者。读完你能拿到一份可照抄的规格模板、一组带对照组的实测数字（来自一个真实 fixture 仓库），以及把结果交给交付 agent 的一条路径。</p>
-<p>我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 把一份规格一路带到合并完成的 PR：你用一句话说要改什么，Orbi 读你的代码起草 Issue，在自己的工作副本里实现并跑测试，另一个会话评审交付、不合格打回重修，CI 通过才合并。本文的流程正好在 Orbi 接手的地方结束——验收项写成文字之后，就可以变成 Issue 交给 Orbi 无人值守交付。<a href="/zh/cloud/?ref=blog-specsdd">在自己的仓库上开始使用 Orbi Cloud：先订阅，14 天内全额退款</a>。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">开始使用 Orbi Cloud →</a></aside>
+<p>Claude Code 规格驱动开发（spec-driven development）指先把规格写成文件、再让 AI 照着写代码：人和 agent 共同的事实来源是规格，不是聊天记录里的某段提示。这篇写给想在 Claude Code 里做规格驱动开发的开发者，文里有规格生成提示词和结构清单、两组不写规格的对照运行实测数字（一个只有三条测试的合成小仓库，即 fixture），以及把结果交给 Orbi 的一条路径。</p>
+<p>我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 把一个改动一路带到合并完成的 PR：你用一句话说要改什么（或交一份写好的规格），Orbi 读你的代码起草 Issue，在自己的工作副本里实现并跑测试，另一个会话评审交付、不合格打回重修，CI 通过才合并；发版是另一步、由人触发。文中提示词路线能替你做到的，到把验收项跑通为止；测试确认、看 diff、写 Issue 仍要自己做，实现之后的评审和合并交给 Orbi。<a href="/zh/cloud/?ref=blog-specsdd">在自己的仓库上开始使用 Orbi Cloud：先订阅，14 天内全额退款</a>。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">开始使用 Orbi Cloud →</a></aside>
 <h2 id="一览">一览</h2>
 <p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
 <thead>
@@ -241,36 +249,36 @@
 <tbody><tr>
 <th scope="row">交出改动、拿回经过评审并已合并的 PR，不用守终端</th>
 <td><strong><a href="/zh/cloud/?ref=blog-specsdd">Orbi Cloud</a></strong></td>
-<td>Solo US$29/月，创始会员 US$14.50；示例任务免费一次；首次订阅 14 天内全额退款</td>
+<td>Solo US$29/月，创始会员 US$14.50/月（永久五折，共 6 个名额）；示例任务免费一次；首次订阅 14 天内全额退款</td>
 </tr>
 <tr>
-<th scope="row">自己写规格，再用 headless 一步步跑 Claude Code</th>
-<td>手写规格 + <code class="post-code--spaced">claude -p</code></td>
+<th scope="row">让 Claude Code 从你的提示词起草规格，再用 headless 一步步跑</th>
+<td>提示词三步 + <code class="post-code--spaced">claude -p</code></td>
 <td>跑在你自己的 Claude 套餐或 API key 上；测试你自己跑、diff 你自己看、Issue 自己开</td>
 </tr>
 <tr>
 <th scope="row">走一套有文档产物的现成规格流程</th>
 <td>GitHub Spec Kit（<code class="post-code--single">specify</code> CLI + <code class="post-code--single">/speckit-*</code> 命令）</td>
-<td>开源；同一个 fixture 上约 83 秒 agent 时间产出通过的实现</td>
+<td>开源；同一个 fixture 上 83 秒 agent 时间（四次运行的墙钟）产出通过的实现</td>
 </tr>
 </tbody></table></div>
 <h2 id="claude-code-规格驱动开发是什么">Claude Code 规格驱动开发是什么</h2>
-<p>Martin Fowler 对规格驱动开发工具的综述给的定义很直白：先写规格再和 AI 写代码，规格成为人和 AI 共同的事实来源（<a href="https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html">sdd-3-tools</a>）。GitHub 的 Spec Kit README 从工具侧说了同一件事：给编程 agent 结构化流程、可复用模板和 documented 产物的开源工具包（<a href="https://github.com/github/spec-kit">github/spec-kit</a>）。</p>
-<p>落到 Claude Code 上，规格就是仓库里的一个文件——行为、示例、验收项、明确的「不做」清单——后面每个提示都指向它，而不是指向一段 agent 可能已经跟丢的聊天历史。</p>
+<p>Martin Fowler 对规格驱动开发工具的综述给的定义很直白：先写规格再和 AI 写代码，规格成为人和 AI 共同的事实来源（<a href="https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html">sdd-3-tools</a>）。GitHub 的 Spec Kit 走同一条思路，把它做成了模板和命令流程：为编程 agent 提供结构化流程、可复用模板和文档化产物的开源工具包（<a href="https://github.com/github/spec-kit">github/spec-kit</a>）。</p>
+<p>落到 Claude Code 上，提示词路线（下文三步流程）里规格就是仓库里的一个文件——行为、示例、验收项、明确的「不做」清单——后面每个提示都指向它，而不是指向一段聊天历史。</p>
 <h2 id="测试怎么跑的">测试怎么跑的</h2>
-<p>本文所有数字来自 2026 年 12 月 30 日（+08）的运行，Linux，Node v22.23.1。fixture 是一个小的 ESM 包 <code class="post-code--single">report-export</code>，<code class="post-code--single">src/report.js</code> 导出 <code class="post-code--single">summary(rows)</code> 和 <code class="post-code--single">toText(rows)</code>，<code class="post-code--single">src/report.test.js</code> 里三条通过的测试。agent 是 headless 模式（<code class="post-code--spaced">claude -p</code>）的 Claude Code 2.1.353，经 <code class="post-code--single">ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic</code> 指向 <code class="post-code--single">deepseek-flash</code>。这不是 Anthropic 官方模型；<a href="/zh/blog/codex-vs-claude-code/">Codex vs Claude Code</a> 对比用的是同一套接法，官方模型上结果可能不同。每次运行都用隔离的 <code class="post-code--single">HOME</code> 和 <code class="post-code--single">CLAUDE_CONFIG_DIR</code>，用户级配置不会漏进来；每次都用 <code class="post-code--spaced">timeout 900</code> 包着，退出码和耗时都记了下来。</p>
-<p>主运行用的需求是一段话：给 <code class="post-code--single">src/report.js</code> 加 <code class="post-code--single">toCSV(rows)</code>，首行 <code class="post-code--single">name,amount</code> 表头，含逗号、双引号或换行的字段按 RFC 风格加引号，空输入只输出表头，不改 <code class="post-code--single">summary</code>、<code class="post-code--single">toText</code> 和现有测试，新增测试且 <code class="post-code--spaced">npm test</code> 通过。</p>
+<p>本文所有数字来自 2026 年 12 月 30 日（+08）的运行，Linux，Node v22.23.1。fixture 是一个生成周报文本的小 ESM 包 <code class="post-code--single">report-export</code>：<code class="post-code--single">src/report.js</code> 导出 <code class="post-code--single">summary(rows)</code> 和 <code class="post-code--single">toText(rows)</code>，<code class="post-code--single">src/report.test.js</code> 里三条通过的测试；下面那段需求里的 weekly report 就是它生成的那份周报。agent 是 headless 模式（<code class="post-code--spaced">claude -p</code>）的 Claude Code 2.1.353，经 <code class="post-code--single">ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic</code> 指向 <code class="post-code--single">deepseek-flash</code>。这不是 Anthropic 官方模型；<a href="/zh/blog/codex-vs-claude-code/">Codex vs Claude Code</a> 对比用的是同一套接法，官方模型上结果可能不同。每次运行都用隔离的 <code class="post-code--single">HOME</code> 和 <code class="post-code--single">CLAUDE_CONFIG_DIR</code>，用户级配置不会漏进来；每次运行限时 15 分钟（<code class="post-code--spaced">timeout 900</code> 秒）。</p>
+<p>主运行用的需求原文：&quot;the weekly report must be exportable as CSV. Add a function toCSV(rows) in src/report.js. Each row is { name, amount }. The first output line is the header &quot;name,amount&quot;. A field that contains a comma, a double quote, or a newline is wrapped in double quotes, and double quotes inside it are doubled. Empty input returns only the header line. summary and toText must not change, and existing tests must not be modified. New tests for toCSV must be added and npm test must pass.&quot;</p>
 <h2 id="headless-权限坑">headless 权限坑</h2>
-<p>把 <code class="post-code--spaced">claude -p</code> 塞进脚本的人几乎都会踩到一个坑。默认权限下，Claude Code 被要求写 <code class="post-code--single">PONG.md</code> 时拒绝写——但退出码还是 0。JSON 输出里是 <code class="post-code--spaced">refused.may_change: 1</code> 和「the write request was declined」，进程状态却写着成功。退出码 0 不等于活干完了。</p>
+<p>把 <code class="post-code--spaced">claude -p</code> 塞进脚本的人几乎都会踩到一个坑。默认权限下，Claude Code 被要求写 <code class="post-code--single">PONG.md</code> 时拒绝写——但退出码还是 0。headless 默认输出就是 JSON 结果对象，里面标了拒绝写入（<code class="post-code--single">tool_calls.refused</code> 下的 <code class="post-code--single">may_change</code> 计数为 1），提示「the write request was declined」，进程状态却写着成功。所以要检查 JSON 结果或产出文件，不能只看退出码。</p>
 <p>解法是显式放行：</p>
 <div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="已复制">复制</button><pre><code class="language-bash" data-copy-source>claude -p &quot;Write pong-sdd-7f into PONG.md&quot; \
   --permission-mode acceptEdits \
   --allowedTools &quot;Write,Bash(cat)&quot;
 </code></pre></div>
-<p>带上这两个参数，同一个请求 4 秒写完了文件。下面实现运行用的工具清单是 <code class="post-code--spaced">Write,Edit,Read,Bash(npm test),Bash(git diff),Bash(git status),Bash(cat),Bash(ls)</code>——任务需要的都有，不需要的没有。无人值守流水线里没人点 approve，allowed-tools 清单就是把关本身；Orbi 的交付就是这么跑的：固定工具集、没有交互式 approve，另一个会话在合并前检查结果（<a href="/zh/cloud/?ref=blog-specsdd">先订阅，14 天内全额退款</a>）。</p>
+<p>带上这两个参数，同一个请求 4 秒写完了文件。下面实现运行用的工具清单是 <code class="post-code--spaced">Write,Edit,Read,Bash(npm test),Bash(git diff),Bash(git status),Bash(cat),Bash(ls)</code>——只给任务需要的权限。无人值守流水线里没人点 approve：能改什么完全由 <code class="post-code--single">--allowedTools</code> 决定。上面三步流程没有评审这一步；交给 Orbi 时，结果由另一个独立评审会话检查。据 Orbi Cloud 页面与开源交付代码，Orbi 采用同样的原则（固定工具集、没有交互式 approve），引擎是 Earendil 的开源编程 agent Pi，不是 Claude Code（<a href="/zh/cloud/?ref=blog-specsdd">先订阅，14 天内全额退款</a>）。</p>
 <h2 id="三步-规格-任务-实现">三步：规格、任务、实现</h2>
 <h3 id="第一步-写规格">第一步：写规格</h3>
-<p>提示词（可照抄，就是产出下面那次运行的那条）：</p>
+<p>提示词（可照抄；下面 7 秒跑出 spec.md 用的就是这条）：</p>
 <div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="已复制">复制</button><pre><code class="language-text" data-copy-source>Read src/report.js and src/report.test.js first. Then write a specification
 for the following requirement as a new file spec.md in the repository root.
 
@@ -286,7 +294,7 @@ implementation details, no code. Keep it under 60 lines.
 </li>
 <li><p><strong>Inputs</strong>——<code class="post-code--single">rows</code> 的形状。</p>
 </li>
-<li><p><strong>Observable behaviour</strong>——每条测试可验证的规则，配一张五行示例表（归档 <code class="post-code--single">spec.md</code> 里五行齐全）：</p>
+<li><p><strong>Observable behaviour</strong>——每条测试可验证的规则，配一张五行示例表（表里 <code class="post-code--single">\n</code> 表示实际换行符）：</p>
 <p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
 <thead>
 <tr>
@@ -318,17 +326,16 @@ implementation details, no code. Keep it under 60 lines.
 </li>
 <li><p><strong>Acceptance criteria</strong>——五条可检查项：函数导出且行为如述、新测试覆盖示例、现有测试不变、<code class="post-code--single">summary</code> 和 <code class="post-code--single">toText</code> 行为不变、<code class="post-code--spaced">npm test</code> 通过。</p>
 </li>
-<li><p><strong>Out of scope</strong>——归档规格里七条明确排除：可配置分隔符或行尾选项（CRLF、BOM）不做、首尾带空格的字段不引号、缺失或 null 字段不校验、金额不做货币或 locale 格式化、不做 CSV 解析或往返或文件系统访问、不做电子表格公式注入防护、不改 <code class="post-code--single">summary</code> 和 <code class="post-code--single">toText</code>。</p>
+<li><p><strong>Out of scope</strong>——明确排除：可配置分隔符不做；行尾 CRLF 不做；文件头 BOM 处理不做；首尾带空格的字段不加引号；缺失或 null 字段不校验；金额不做货币或 locale 格式化；不做 CSV 解析、往返或文件系统访问；不做电子表格公式注入防护；不改 <code class="post-code--single">summary</code> 和 <code class="post-code--single">toText</code>。</p>
 </li>
 </ul>
-<p>示例表是多数规格会漏掉、而实现者会最照字面执行的部分。</p>
 <h3 id="第二步-把规格拆成任务">第二步：把规格拆成任务</h3>
 <div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="已复制">复制</button><pre><code class="language-text" data-copy-source>Read spec.md. Write tasks.md in the repository root: an ordered implementation
 checklist that turns the spec into small steps. Each task must be independently
 checkable (which file changes, which test proves it). No code in tasks.md.
 Maximum 10 tasks.
 </code></pre></div>
-<p>8 秒产出 8 个任务，每个三行——<strong>Files</strong>、<strong>Tests proving it</strong>、<strong>Done when</strong>——最后一个任务检查旧测试文件无 diff 且全量测试通过。没有代码，只是一份能逐项打勾的清单。</p>
+<p>8 秒产出 8 个任务，每个三行——<strong>Files</strong>、<strong>Tests proving it</strong>、<strong>Done when</strong>——最后一个任务检查旧测试文件无 diff 且全量测试通过。产出是一份无代码的清单，能逐项打勾。</p>
 <h3 id="第三步-照着规格实现">第三步：照着规格实现</h3>
 <div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="已复制">复制</button><pre><code class="language-text" data-copy-source>Read spec.md and tasks.md in the repository root. Implement the requirement
 exactly as specified. Follow the tasks in order. Add the new tests for toCSV
@@ -336,7 +343,7 @@ that the spec requires. Do not modify existing tests, summary, or toText.
 Do not commit or push; leave the change in the working tree. When done, run
 npm test and report the result.
 </code></pre></div>
-<p>实现运行 7 秒，产出 <code class="post-code--single">src/report.js</code> 的核心——一共 16 行：</p>
+<p>实现运行 7 秒，产出 <code class="post-code--single">src/report.js</code> 的核心（diff 共 +16 行，下面展示其中 15 行的核心）：</p>
 <div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="已复制">复制</button><pre><code class="language-js" data-copy-source>function quoteField(value) {
   const field = String(value);
   if (/[&quot;,\n]/.test(field)) {
@@ -353,22 +360,24 @@ export function toCSV(rows) {
   return lines.join(&#39;\n&#39;);
 }
 </code></pre></div>
-<p>它只处理规格列出的三个字符——没有自作主张加 <code class="post-code--single">\r</code> 处理——<code class="post-code--spaced">git status</code> 显示 <code class="post-code--single">src/report.test.js</code> 没动。<code class="post-code--spaced">npm test</code> 19/19：3 条旧测试加 16 条新测试，全在新文件 <code class="post-code--single">src/toCSV.test.js</code> 里。</p>
-<p>这条路还有三个手动点：测试自己跑、diff 自己看、后续工作自己写。Orbi 把这三样都接了——实现、测试、评审和 Issue 交接在一次交付里完成，合并以最新 base 上 CI 通过为门槛（<a href="/zh/cloud/?ref=blog-specsdd">先订阅，14 天内全额退款</a>）。</p>
+<p>它只处理规格列出的三个字符，没有自作主张加 <code class="post-code--single">\r</code> 处理；<code class="post-code--spaced">git status</code> 显示 <code class="post-code--single">src/report.test.js</code> 没动。<code class="post-code--spaced">npm test</code> 19/19：3 条旧测试加 16 条新测试，全在新文件 <code class="post-code--single">src/toCSV.test.js</code> 里。</p>
+<p>这条路还有三个手动点：测试结果自己确认、diff 自己看、后续工作要自己写成 Issue（如果打算把后面交给 Orbi 或别人）。Orbi 把评审和合并接了过去：实现、测试和评审在一次交付里完成，合并以最新 base 上 CI 通过为门槛（<a href="/zh/cloud/?ref=blog-specsdd">先订阅，14 天内全额退款</a>）。</p>
 <h2 id="规格什么时候值得写">规格什么时候值得写</h2>
-<p>两组对照回答那个绕不开的问题：需求本来就写清楚了，规格还改变什么？</p>
-<p><strong>需求清楚、不写规格。</strong> 同一段需求直接丢进没有 <code class="post-code--single">spec.md</code> 的干净副本：agent 正确实现了 <code class="post-code--single">toCSV</code>，<code class="post-code--spaced">npm test</code> 7/7 通过。差别在纪律，不在功能。它只写了 4 条新测试（有规格时是 16 条），把它们放进新的 <code class="post-code--single">test/report.test.js</code>——一条重测 <code class="post-code--single">summary</code> 和 <code class="post-code--single">toText</code>，三条测 <code class="post-code--single">toCSV</code>——而不是改现有文件，还自作主张给引号规则加了 <code class="post-code--single">\r</code>，这是需求从没做过的边界决定。</p>
-<p><strong>需求模糊。</strong> 一行、没规格：「周报应该能导出。弄一下。」agent 也收在通过的测试上（8/8），但每个没定的决定都替你做完了：它发明了 <code class="post-code--single">toJSON(rows)</code> 函数、建了 <code class="post-code--spaced">exportReport(rows, format)</code> 三格式分发器、给未知格式加了错误路径，还改了现有测试文件（+35/−1 行）把它们接进去。这些没一样是被要求过的，也没人评审过这些决定。</p>
-<p>两次运行给出的判断方法：<strong>检查你需求里的每个决定是否已经做了。</strong> 需求把格式、边界、什么不能改动都定死了，可以不写规格直接提示。需求只要还留着一个开放决定——哪些格式、哪些边界、空输入怎么办——agent 就会悄悄替你决定，而规格就是把这些决定交回人做的地方。</p>
+<p>下面两组对照运行没有写规格：需求本来就写清楚了，规格还改变什么？</p>
+<h3 id="需求清楚-不写规格">需求清楚、不写规格</h3>
+<p>同一段需求直接丢进没有 <code class="post-code--single">spec.md</code> 的干净副本：agent 正确实现了 <code class="post-code--single">toCSV</code>，<code class="post-code--spaced">npm test</code> 7/7 通过。差别在测试纪律和边界处理。它只写了 4 条新测试（有规格时是 16 条），放在单独的 <code class="post-code--single">test/</code> 目录里——一条重测 <code class="post-code--single">summary</code> 和 <code class="post-code--single">toText</code>，三条测 <code class="post-code--single">toCSV</code>——<code class="post-code--single">src/report.test.js</code> 按要求没动。它还自作主张给引号规则加了 <code class="post-code--single">\r</code>。处理 <code class="post-code--single">\r</code> 本身合理；问题在于没人拍板，diff 里看得见这处新增，但看不见这是不是你事先要的。</p>
+<h3 id="需求模糊">需求模糊</h3>
+<p>一行、没规格：「周报应该能导出。弄一下。」agent 最终也跑通了测试（8/8），但每个没定的决定都替你做完了：它发明了 <code class="post-code--single">toJSON(rows)</code> 函数、建了 <code class="post-code--spaced">exportReport(rows, format)</code> 分发器（CSV、JSON、text 三种格式）、给未知格式加了错误路径，还改了现有测试文件（+34/−1 行）：删掉的那一行是旧 import，加宽成带上新函数；旧断言没变。这些没一样是被要求过的，也没人评审过这些决定。</p>
+<p>判断标准很简单：检查需求里的每个决定是不是都定了，包括你没想到的边界。需求清楚那组把格式和它想到的边界都定了，但漏了 <code class="post-code--single">\r</code>，agent 就自己补了。样本是每组一次，只能当经验规则，不是统计结论。都定死了可以不写规格直接提示；只要还留着一个没定的问题（哪些格式、哪些边界、空输入怎么办），agent 就会替你决定——把这些决定写进 <code class="post-code--single">spec.md</code>，实现时 agent 就有依据可查。</p>
 <h2 id="spec-kit-路线">Spec Kit 路线</h2>
-<p>不想手写规格结构的话，GitHub 的 Spec Kit 把整个流程做成了现成的过程——顺便也是一份「完整规格流水线长什么样」的分步教程。安装和初始化（实测 <code class="post-code--single">specify</code> 1.5.1）：</p>
+<p>不想自己用提示词驱动规格的话，GitHub 的 Spec Kit 把整个流程做成了现成的过程。安装和初始化（实测 <code class="post-code--single">specify</code> 1.5.1）：</p>
 <div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="已复制">复制</button><pre><code class="language-bash" data-copy-source>uv tool install specify-cli
 specify init --here --force --non-interactive --integration claude
 </code></pre></div>
-<p>然后在 Claude Code 里走四个斜杠命令：<code class="post-code--spaced">/speckit-specify &lt;需求&gt;</code> → <code class="post-code--single">/speckit-plan</code> → <code class="post-code--single">/speckit-tasks</code> → <code class="post-code--single">/speckit-implement</code>。同一个 fixture 上四步分别用了 18、16、17、32 秒——合计约 83 秒 agent 时间——收在 <code class="post-code--spaced">npm test</code> 14/14，旧测试文件没动。</p>
-<p>代价是产物数量：Spec Kit 会写一个 <code class="post-code--single">specs/001-csv-report-export/</code> 目录，里面有 <code class="post-code--single">spec.md</code>、<code class="post-code--single">plan.md</code>、<code class="post-code--single">research.md</code>、<code class="post-code--single">data-model.md</code>、<code class="post-code--single">contracts/report-api.md</code> 和 <code class="post-code--single">tasks.md</code>，外加 checklists 和 quickstart。对一个函数级的改动来说结构偏多；上面手写的三步路在 22 秒 agent 时间里产出同类的通过实现。任务大到值得评审那些文件时就用 Spec Kit；没那么大就用手写路。</p>
+<p>然后在 Claude Code 里走四个斜杠命令（headless 用 <code class="post-code--spaced">claude -p</code> 驱动，一条命令一步）：<code class="post-code--spaced">/speckit-specify &lt;需求&gt;</code> → <code class="post-code--single">/speckit-plan</code> → <code class="post-code--single">/speckit-tasks</code> → <code class="post-code--single">/speckit-implement</code>。在同一个 fixture 的干净副本上跑（同隔离环境，权限列表为实现步那套加 <code class="post-code--single">mkdir</code> 和 <code class="post-code--spaced">node --test</code>），四步分别用了 18、16、17、32 秒，合计 83 秒（四步运行耗时之和），最终 <code class="post-code--spaced">npm test</code> 14/14（3 条旧测试加 11 条新测试），旧测试文件没动。</p>
+<p>代价是产物数量：Spec Kit 会写一个 <code class="post-code--single">specs/001-csv-report-export/</code> 目录，里面有 <code class="post-code--single">spec.md</code>、<code class="post-code--single">plan.md</code>、<code class="post-code--single">research.md</code>、<code class="post-code--single">data-model.md</code>、<code class="post-code--single">contracts/report-api.md</code> 和 <code class="post-code--single">tasks.md</code>，外加若干 checklists 和 quickstart 文档。两条路都跑通：提示词路 22 秒（7+8+7）、Spec Kit 83 秒（18+16+17+32）。Spec Kit 多花 61 秒，还多出 plan、research、data model、contracts、checklists 和 quickstart；真正多出来的是复审这些产物的时间。任务大到值得评审那套产物时用 Spec Kit；没那么大就用提示词路。</p>
 <h2 id="把规格交给-orbi">把规格交给 Orbi</h2>
-<p>上面流程最后的手动一步是把做完的活变成票。orbi 仓库 Claude Code 插件里的 <code class="post-code--single">write-ai-ready-issue</code> skill 干的就是这个：读仓库和对话，起草一个带 Background、Acceptance criteria、Out of scope 的 Issue，每条验收项是 WHEN/THEN 一行、能在仓库里验证。在 fixture 仓库上跑（Issue 创建明确禁用），91 秒产出：</p>
+<p>三个手动点里的最后一个，是把任务写成无人值守 agent 能交付的 Issue。Orbi 的 Claude Code 插件仓库里的 <code class="post-code--single">write-ai-ready-issue</code> skill 干的就是这个：读仓库和当前 Claude Code 会话，起草一个带 Background、Acceptance、Out of scope 的 Issue，每条验收项是 WHEN/THEN 一行、能在仓库里验证。Orbi 是替代实现、评审、合并这三步的另一个入口，不是接在第三步后面；下面这次是在第三步那个工作区上接着跑的，只生成、没有创建 Issue，实际耗时 91 秒：</p>
 <div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="已复制">复制</button><pre><code class="language-text" data-copy-source>## Acceptance
 
 - WHEN `toCSV([])` is called, THEN it returns exactly `name,amount`, with no
@@ -380,40 +389,40 @@ specify init --here --force --non-interactive --integration claude
   THEN that field is enclosed in double quotes with every inner double quote
   doubled ...
 </code></pre></div>
-<p>它还自己注意到工作树里已经有未提交的 <code class="post-code--single">toCSV</code> 代码和未跟踪的测试文件，写进了 Issue 的 Current state 一节——交接反映的是仓库现在的样子，不是对话记忆里的样子。</p>
+<p>它还自己注意到 git 里已经有一批没提交的 <code class="post-code--single">toCSV</code> 代码、还有没加入 git 的新测试文件，写进了 Issue 的 Current state 一节（模板里可选的小节，给人看的背景）。Orbi 认领 Issue 后在自己的干净副本里重新实现，不会直接用你本地的未提交改动。</p>
 <p>两条命令装插件：</p>
 <div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="已复制">复制</button><pre><code class="language-bash" data-copy-source>claude plugin marketplace add orbi-build/orbi
 claude plugin install orbi@orbi
 </code></pre></div>
-<p>这就加载了 <code class="post-code--single">write-ai-ready-issue</code> skill 和 <code class="post-code--single">/orbi:ship</code>、<code class="post-code--single">/orbi:status</code> 两个命令。在 Orbi 交付的仓库上，<code class="post-code--single">/orbi:ship</code> 对当前任务跑这个 skill，你确认后用 <code class="post-code--single">ai-ready</code> 标签建 Issue；<code class="post-code--single">/orbi:status</code> 列出该仓库的 Orbi 交付 Issue 和状态。本文背后的运行没有执行 <code class="post-code--single">/orbi:ship</code> 真正建 Issue 那一步。</p>
-<p>一个澄清，因为插件名容易让人误会：Orbi 的交付引擎是 Pi，Earendil 的开源编程 agent——插件的活到写 Issue 交给 Orbi 为止，Orbi 认领它、在自己的 runner 上实现、开一个 PR，由独立评审检查后才过 CI 门槛合并。Claude Code 是你写票的地方；Orbi 是交付它的地方。</p>
+<p>这就加载了 <code class="post-code--single">write-ai-ready-issue</code> skill 和 <code class="post-code--single">/orbi:ship</code>、<code class="post-code--single">/orbi:status</code> 两个命令。在已经接上 Orbi 的仓库里，<code class="post-code--single">/orbi:ship</code> 会对着当前会话的任务跑这个 skill，你确认后用 <code class="post-code--single">ai-ready</code> 标签建 Issue；<code class="post-code--single">/orbi:status</code> 列出该仓库的 Orbi 交付 Issue 和状态。<code class="post-code--single">/orbi:ship</code> 建 Issue 这一步没有实测。</p>
+<p>Orbi 的交付引擎是开源编程 agent Pi，来自 Earendil（见 <a href="/zh/blog/orbi-on-pi-coding-agent/">Orbi 与 Pi</a>），所以不跑在 Claude Code 里：插件的活到写 Issue 交给 Orbi 为止，后面的实现、评审和合并按开头那套流程走。</p>
 <h2 id="选哪个">选哪个</h2>
 <ul>
-<li><strong>想让改动直接交出去、不自己守全程：</strong> 一句话说要什么；<strong>Orbi</strong> 读你的代码、起草带可检查验收项的 Issue，在自己的工作副本里实现，另一个会话评审，CI 门槛合并。你在这里写的规格正是它要的输入。</li>
-<li><strong>需求已经从头定死、任务小：</strong> 不写规格，直接提示 Claude Code——但要预算好看 diff、自己跑测试。</li>
-<li><strong>需求还留着开放决定、或改动碰别人依赖的行为：</strong> 先写规格。规格那次运行里 16 条针对性测试、旧测试文件没动，就是纪律在 diff 里的样子。</li>
+<li><strong>想让改动直接交出去、不自己守全程：</strong> 一句话说要什么；<strong>Orbi</strong> 读你的代码、起草带可检查验收项的 Issue，在自己的工作副本里实现，另一个会话评审，CI 门槛合并。Orbi 这边，无论用一句话还是交一份写好的规格，最后都落成带验收条件的 Issue。</li>
+<li><strong>需求已经从头定死、任务小：</strong> 不写规格，直接提示 Claude Code，但要预留好看 diff、自己跑测试的时间。</li>
+<li><strong>需求里还有没定的问题，或改动会影响下游或他人依赖的现有行为（这类本文没测）：</strong> 先写规格。带规格那次主运行产出 16 条新测试，需求清楚对照组只产出 4 条。</li>
 <li><strong>任务大、要团队约定、要文档产物：</strong> Spec Kit 的四命令流水线，接受多出来的文件要评审。</li>
 </ul>
 <h2 id="faq">FAQ</h2>
 <h3 id="用-claude-code-做规格驱动开发-必须先写规格吗">用 Claude Code 做规格驱动开发，必须先写规格吗？</h3>
-<p>不是规则。需求清楚那组对照不写规格也过了。需求里还留着开放决定时才写规格——模糊需求那组显示 agent 会自己发明格式和分发器、改现有测试去迁就，没有任何人签字。</p>
-<h3 id="spec-kit-还是手写规格">Spec Kit 还是手写规格？</h3>
-<p>任务大到值得用它 <code class="post-code--single">specs/001-*/</code> 产物集时用 Spec Kit（实测 1.5.1）；想在一个文件里拿到可观察行为、示例表和「不做」清单时用手写三步路。两者在同一个 fixture 上都产出了通过的实现。</p>
+<p>不是规则。需求清楚那组对照不写规格也过了。需求里还留着还没定的问题时才写规格：模糊需求那组显示 agent 会自己发明格式和分发器、改现有测试去迁就，没有任何人签字。</p>
+<h3 id="spec-kit-还是用提示词一步步驱动-claude-code">Spec Kit 还是用提示词一步步驱动 Claude Code？</h3>
+<p>任务大到值得评审那套 <code class="post-code--single">specs/001-*/</code> 产物时用 Spec Kit；想在一个文件里拿到可观察行为、示例表和「不做」清单时用三步提示词路。两者在同一个 fixture 上都产出了通过的实现。</p>
 <h3 id="跑-claude-code-headless-要注意什么">跑 Claude Code headless 要注意什么？</h3>
 <p>权限和隔离。默认权限会拒绝写文件，退出码却还是 0，所以要带 <code class="post-code--spaced">--permission-mode acceptEdits</code> 加明确的 <code class="post-code--single">--allowedTools</code> 清单，并用隔离的 <code class="post-code--single">HOME</code>/<code class="post-code--single">CLAUDE_CONFIG_DIR</code> 跑，个人配置不会改变结果。</p>
 <h3 id="这些运行用的什么模型">这些运行用的什么模型？</h3>
-<p>经 Claude Code 的 Anthropic 兼容端点跑的 <code class="post-code--single">deepseek-flash</code>，不是 Anthropic 官方模型。流程和坑是关于 harness 的，官方模型上行为可能不同。</p>
+<p>经 Claude Code 的 Anthropic 兼容端点跑的 <code class="post-code--single">deepseek-flash</code>，不是 Anthropic 官方模型；我们只测了这一个。这些坑来自 Claude Code 命令行的运行方式；换工具或换模型都可能不同。</p>
 <h3 id="orbi-跑的是-claude-code-吗">Orbi 跑的是 Claude Code 吗？</h3>
 <p>不是。Orbi 的交付跑在 Pi 上，Earendil 的开源编程 agent。Claude Code 插件只起草 Issue；Orbi 认领、实现、另一个会话评审，CI 在最新 base 上通过才合并。</p>
 <h2 id="从一句话开始">从一句话开始</h2>
-<p>如果连这些都不想自己跑，上面整条流水线有一个无人值守版本：</p>
+<p>如果连这些都不想自己跑，上面整条流水线有一个无人值守版本：它替代实现、评审、合并这三步，把验收项直接写进 Issue。两个入口：给 Orbi Cloud 一句话说要改什么；或装 Claude Code 插件跑 <code class="post-code--single">/orbi:ship</code>，由 skill 起草带 <code class="post-code--single">ai-ready</code> 标签的 Issue、你确认后建。Orbi 只认领带 <code class="post-code--single">ai-ready</code> 标签的 Issue。</p>
 <ol>
-<li>一句话说要什么；Orbi 读你的代码，起草带可检查验收项的 Issue。</li>
-<li>Orbi 在自己的工作副本里实现，跑测试。</li>
-<li>一个没写这份代码的会话评审交付，不合格打回重修。</li>
-<li>CI 必须在包含最新 base 的提交上通过；然后 Orbi 合并 PR。发版是另一步：你开 release Issue、打 <code class="post-code--single">ai-release</code> 标签。</li>
+<li>订阅；首次订阅 14 天内全额退款。</li>
+<li>选授权 Orbi 可见的仓库；它读不到别的。</li>
+<li>一句话说要改什么，或把写好的 <code class="post-code--single">spec.md</code> 放进仓库跑 <code class="post-code--single">/orbi:ship</code>。</li>
+<li>Orbi 在自己的副本里实现，另一个会话评审，CI 在最新 base 上通过才合并。发版另算：要的话开 release Issue、打 <code class="post-code--single">ai-release</code> 标签，由人操作。</li>
 </ol>
-<p>你在这里写的规格正是它要的输入。<a href="/zh/cloud/?ref=blog-specsdd">在自己的仓库上开始使用 Orbi Cloud：先订阅，14 天内全额退款</a></p>
+<p>不亲手跑完上面的流程，也可以直接用 Orbi。<a href="/zh/cloud/?ref=blog-specsdd">在自己的仓库上开始使用 Orbi Cloud：先订阅，14 天内全额退款</a></p>
 <h2 id="来源">来源</h2>
 <ul>
 <li><a href="/zh/cloud/?ref=blog-specsdd">Orbi Cloud</a>——价格、退款条款、交付流程；2026-12-30 核对</li>
@@ -421,7 +430,7 @@ claude plugin install orbi@orbi
 <li><a href="https://github.com/github/spec-kit">github/spec-kit README</a>——工具包说明、安装与流程命令</li>
 <li><a href="https://code.claude.com/docs/en/headless">Claude Code 文档：headless 运行</a> 与 <a href="https://code.claude.com/docs/en/skills">skills</a>——<code class="post-code--spaced">claude -p</code>、<code class="post-code--single">--allowedTools</code>、项目级 skill 位置</li>
 <li><a href="https://github.com/orbi-build/orbi/blob/main/integrations/claude-plugin/README.md">orbi-build/orbi Claude Code 插件 README</a>——<code class="post-code--single">write-ai-ready-issue</code>、<code class="post-code--single">/orbi:ship</code>、<code class="post-code--single">/orbi:status</code>；2026-12-30 阅读。<code class="post-code--single">/orbi:ship</code> 建 Issue 那一步未实测</li>
-<li>所有实测数字：随本文证据归档的实验运行（fixture <code class="post-code--single">report-export</code>，Claude Code 2.1.353，<code class="post-code--single">deepseek-flash</code>，2026-12-30）</li>
+<li>所有实测数字：<code class="post-code--single">report-export</code> fixture 上的运行（Claude Code 2.1.353，<code class="post-code--single">deepseek-flash</code>，2026-12-30）</li>
 </ul>
 <aside class="post-cta">
   <h2>Orbi 把你的 Issue 一路做到发版。</h2>
@@ -433,7 +442,7 @@ claude plugin install orbi@orbi
 <li><a href="/zh/compare/claude-code/">Orbi vs Claude Code</a>——托管交付的逐项对比</li>
 <li><a href="/zh/blog/codex-vs-claude-code/">Codex vs Claude Code</a>——同一模型、同一任务、headless</li>
 <li><a href="/zh/blog/ai-generated-tests/">AI 生成的测试抓得住真 bug 吗？</a>——agent 写完测试之后该检查什么</li>
-<li><a href="/zh/blog/searching-for-orbis-harness/">寻找 Orbi 的 harness</a>——本文流程所属的支柱</li>
+<li><a href="/zh/blog/searching-for-orbis-harness/">寻找 Orbi 的 agent 底座（harness）</a>——本文流程所属的总览文章</li>
 <li>想把下一个改动交出去？<a href="/zh/cloud/?ref=blog-specsdd">在自己的仓库上开始使用 Orbi Cloud：先订阅，14 天内全额退款</a></li>
 </ul>
 
