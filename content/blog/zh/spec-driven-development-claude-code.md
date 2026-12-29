@@ -1,5 +1,5 @@
 ---
-title: Claude Code 规格驱动开发：先写规格、拆任务、再实现（实测）
+title: Claude Code 规格驱动开发：什么时候值得先写规格
 date: 2026-12-30
 summary: 在 Claude Code 里先写规格再写代码：2026-12-30 实测，给规格生成提示词、headless 权限坑、两组对照结果和 Spec Kit 对比。
 lang: zh
@@ -8,7 +8,7 @@ image: /img/blog-spec-driven-development-claude-code-card.png
 review: pending
 ---
 
-Claude Code 规格驱动开发（spec-driven development）指先把规格写成文件、再让 AI 照着写代码：人和 agent 共同的事实来源是规格，不是聊天记录里的某段提示。这篇写给想在 Claude Code 里做规格驱动开发的开发者。规格里该放什么、做完之后怎么把活交给无人值守 agent，是这篇要回答的两个问题。读完你能拿到规格生成提示词和结构清单、两组不写规格对照组的实测数字（来自一个只有三条测试的合成小仓库，即 fixture），以及把结果交给交付 agent 的一条路径。文中所有实测耗时和测试数字来自 2026-12-30 的同一批运行：Claude Code 2.1.353、模型 deepseek-flash（不是 Anthropic 官方模型）；价格和名额以当天官网页为准，细节见「测试怎么跑的」。
+Claude Code 规格驱动开发（spec-driven development）指先把规格写成文件、再让 AI 照着写代码：人和 agent 共同的事实来源是规格，不是聊天记录里的某段提示。这篇写给想在 Claude Code 里做规格驱动开发的开发者，给的是规格生成提示词和结构清单、两组不写规格对照组的实测数字（来自一个只有三条测试的合成小仓库，即 fixture），以及把结果交给交付 agent 的一条路径。文中所有实测耗时和测试数字来自 2026-12-30 的同一批运行：Claude Code 2.1.353、模型 deepseek-flash（不是 Anthropic 官方模型）；价格和名额以当天官网页为准，细节见「测试怎么跑的」。
 
 我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 把一份规格一路带到合并完成的 PR：你用一句话说要改什么，Orbi 读你的代码起草 Issue，在自己的工作副本里实现并跑测试，另一个会话评审交付、不合格打回重修，CI 通过才合并。文中提示词驱动的流程到把验收项写成文字为止；之后这些验收项可以变成 Issue，交给 Orbi 无人值守交付。[在自己的仓库上开始使用 Orbi Cloud：先订阅，14 天内全额退款](/zh/cloud/?ref=blog-specsdd)。
 
@@ -24,7 +24,7 @@ Claude Code 规格驱动开发（spec-driven development）指先把规格写成
 
 Martin Fowler 对规格驱动开发工具的综述给的定义很直白：先写规格再和 AI 写代码，规格成为人和 AI 共同的事实来源（[sdd-3-tools](https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html)）。GitHub 的 Spec Kit README 从工具侧说了同一件事：为编程 agent 提供结构化流程、可复用模板和文档化产物的开源工具包（[github/spec-kit](https://github.com/github/spec-kit)）。
 
-落到 Claude Code 上，提示词路线里规格就是仓库里的一个文件——行为、示例、验收项、明确的「不做」清单——后面每个提示都指向它，而不是指向一段 agent 可能已经跟丢的聊天历史。
+落到 Claude Code 上，提示词路线里规格就是仓库里的一个文件——行为、示例、验收项、明确的「不做」清单——后面每个提示都指向它，而不是指向一段聊天历史。
 
 ## 测试怎么跑的
 
