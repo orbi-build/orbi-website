@@ -44,7 +44,7 @@ claude -p "Write pong-sdd-7f into PONG.md" \
   --allowedTools "Write,Bash(cat)"
 ```
 
-With those flags the same request wrote the file in 4 seconds. For the implementation runs below, the tool list was `Write,Edit,Read,Bash(npm test),Bash(git diff),Bash(git status),Bash(cat),Bash(ls)` — everything the task needs, nothing it doesn't. In an unattended pipeline there is nobody to tap approve, so the allowed-tools list is the supervision; Orbi runs its deliveries this way by construction — its runner grants exactly what the delivery needs, and a separate review session checks the result before merge ([subscribe first, 14-day full refund](/cloud/?ref=blog-specsdd)).
+With those flags the same request wrote the file in 4 seconds. For the implementation runs below, the tool list was `Write,Edit,Read,Bash(npm test),Bash(git diff),Bash(git status),Bash(cat),Bash(ls)` — everything the task needs, nothing it doesn't. In an unattended pipeline there is nobody to tap approve, so the allowed-tools list is the supervision; Orbi runs deliveries with a fixed tool set and no interactive approval, and a separate review session checks the result before merge ([subscribe first, 14-day full refund](/cloud/?ref=blog-specsdd)).
 
 ## Three steps: spec, tasks, implementation
 
@@ -67,7 +67,7 @@ The agent wrote `spec.md` in 7 seconds. Its structure is the template worth copy
 
 - **Purpose** — one sentence naming the function and file.
 - **Inputs** — the shape of `rows`.
-- **Observable behaviour** — every rule a test can check, with a five-row examples table:
+- **Observable behaviour** — every rule a test can check, with a five-row examples table (the archive's `spec.md` has all five):
 
   | Input rows | Output |
   | --- | --- |
@@ -75,9 +75,10 @@ The agent wrote `spec.md` in 7 seconds. Its structure is the template worth copy
   | `[{ name: "a", amount: 10 }, { name: "b", amount: 5.5 }]` | `name,amount\na,10\nb,5.5` |
   | `[{ name: "Doe, Jane", amount: 3 }]` | `name,amount\n"Doe, Jane",3` |
   | `[{ name: 'say "hi"', amount: 2 }]` | `name,amount\n"say ""hi""",2` |
+  | `[{ name: "line1\nline2", amount: 1 }]` | `name,amount\n"line1\nline2",1` |
 
 - **Acceptance criteria** — five checkable items: the function is exported and behaves as described, new tests cover the examples, existing tests are unchanged, `summary` and `toText` keep their behaviour, `npm test` passes.
-- **Out of scope** — seven explicit exclusions: no CSV parsing, no formula-injection protection, no CRLF or BOM options, no changes to the other functions.
+- **Out of scope** — seven explicit exclusions in the archive's spec: no configurable delimiters or line-ending options (CRLF, BOM), no quoting of fields with leading or trailing whitespace, no validation of missing or null fields, no currency or locale formatting of amounts, no CSV parsing or round-tripping or file-system access, no spreadsheet formula-injection protection, and no changes to `summary` or `toText`.
 
 That example table is the part most specs leave out, and it is the part the implementer follows most literally.
 
@@ -130,7 +131,7 @@ That path still needs a person at three points: running the tests yourself, read
 
 Two control runs answer the obvious question: if the requirement was already written clearly, does the spec change anything?
 
-**Clear requirement, no spec.** The same one-paragraph requirement, dropped straight into a clean copy with no `spec.md`: the agent implemented `toCSV` correctly and `npm test` passed 7/7. The difference is discipline, not function. It wrote only 4 new tests (16 with the spec), copied the old test file into a new `test/` directory and re-tested `summary` and `toText` there, and added `\r` to the quoting rule on its own initiative — a boundary decision the requirement never made.
+**Clear requirement, no spec.** The same one-paragraph requirement, dropped straight into a clean copy with no `spec.md`: the agent implemented `toCSV` correctly and `npm test` passed 7/7. The difference is discipline, not function. It wrote only 4 new tests (16 with the spec), put them in a new `test/report.test.js` — one test re-checks `summary` and `toText`, three cover `toCSV` — instead of editing the existing file, and added `\r` to the quoting rule on its own initiative, a boundary decision the requirement never made.
 
 **Vague requirement.** One line, no spec: "The weekly report should be exportable. Make it so." The agent also finished with a passing suite (8/8), but it made every undecided choice for you: it invented a `toJSON(rows)` function, built an `exportReport(rows, format)` dispatcher for three formats, added an error path for unknown formats, and modified the existing test file (+35/−1 lines) to wire it all in. None of that was asked for, and nobody reviewed those decisions.
 
@@ -175,16 +176,17 @@ claude plugin marketplace add orbi-build/orbi
 claude plugin install orbi@orbi
 ```
 
-That loads the `write-ai-ready-issue` skill plus the `/orbi:ship` and `/orbi:status` commands. On a repository that Orbi delivers, `/orbi:ship` runs the skill on the current task and, after you confirm, creates the Issue with the `ai-ready` label; `/orbi:status` lists that repository's Orbi delivery Issues and their states. (The actual Issue-creation step of `/orbi:ship` was not exercised in the runs behind this article; the flow description comes from the [plugin README](https://github.com/orbi-build/orbi/blob/main/integrations/claude-plugin/README.md) and the [Orbi Cloud page](/cloud/?ref=blog-specsdd), checked 30 December 2026.)
+That loads the `write-ai-ready-issue` skill plus the `/orbi:ship` and `/orbi:status` commands. On a repository that Orbi delivers, `/orbi:ship` runs the skill on the current task and, after you confirm, creates the Issue with the `ai-ready` label; `/orbi:status` lists that repository's Orbi delivery Issues and their states. The actual Issue-creation step of `/orbi:ship` was not exercised in the runs behind this article.
 
-One clarification, because the plugin name suggests otherwise: Orbi's delivery engine is Pi, Orbi's own coding-agent harness — the plugin's job ends at writing the Issue and handing it to Orbi, which claims it, implements it on its runner, and opens a pull request that an independent reviewer checks before CI-gated merge. Claude Code is where you draft the ticket; Orbi is what delivers it.
+One clarification, because the plugin name suggests otherwise: Orbi's delivery engine is Pi, the open-source coding agent from Earendil — the plugin's job ends at writing the Issue and handing it to Orbi, which claims it, implements it on its runner, and opens a pull request that an independent reviewer checks before CI-gated merge. Claude Code is where you draft the ticket; Orbi is what delivers it.
 
 ## Which should you choose
 
+- **Want the change delivered without sitting through it:** say what you want in a sentence; **Orbi** reads your code and drafts the Issue with checkable acceptance criteria, implements it in its own working copy, a separate session reviews it, and CI gates the merge. The spec you wrote here is exactly the input it wants.
 - **Requirement already decided end to end, small task:** skip the spec, prompt Claude Code directly — but budget for reading the diff and running the tests yourself.
 - **Requirement leaves decisions open, or the change touches behavior others depend on:** write the spec first. The 16 targeted tests and untouched old test file in the spec run are what discipline looks like in the diff.
 - **Large task, team conventions, documented artifacts wanted:** Spec Kit's four-command pipeline, accepting the extra files to review.
-- **No terminal budget at all:** hand the acceptance criteria to Orbi as an Issue and let it implement, test, get reviewed, and merge. The spec you wrote here is exactly the input it wants.
+
 
 ## FAQ
 
@@ -206,7 +208,7 @@ Permissions and isolation. Default permissions decline file writes while still e
 
 ### Does Orbi run Claude Code?
 
-No. Orbi's delivery runs on Pi, its own harness. The Claude Code plugin only drafts the Issue; Orbi claims it, implements it, reviews it in a separate session, and merges when CI passes on the latest base.
+No. Orbi's delivery runs on Pi, Earendil's open-source coding agent. The Claude Code plugin only drafts the Issue; Orbi claims it, implements it, reviews it in a separate session, and merges when CI passes on the latest base.
 
 ## Start with one sentence
 
@@ -215,7 +217,7 @@ If you would rather not sit through any of this yourself, the whole pipeline abo
 1. Say what you want in a sentence; Orbi reads your code and drafts the Issue with checkable acceptance criteria.
 2. Orbi implements it in its own working copy and runs the tests.
 3. A separate session that did not write the code reviews the delivery and sends it back for repair when it falls short.
-4. CI has to pass on a commit that contains the latest base; only then does Orbi merge and publish the release.
+4. CI has to pass on a commit that contains the latest base; only then does Orbi merge the pull request. A release ships only after you open a release Issue and apply the `ai-release` label.
 
 The spec you wrote here is exactly the input it wants. [Start with Orbi Cloud — subscribe first, 14-day full refund](/cloud/?ref=blog-specsdd)
 
@@ -233,4 +235,5 @@ The spec you wrote here is exactly the input it wants. [Start with Orbi Cloud �
 - [Orbi vs Claude Code](/compare/claude-code/) — how the managed delivery compares side by side
 - [Codex vs Claude Code](/blog/codex-vs-claude-code/) — same model, same task, headless
 - [AI-generated tests: do they catch real bugs?](/blog/ai-generated-tests/) — what to check after the agent writes the tests
+- [Searching for Orbi's harness](/blog/searching-for-orbis-harness/) — the pillar this workflow sits under
 - Ready to hand the next change off? [Subscribe to Orbi Cloud — subscribe first, 14-day full refund](/cloud/?ref=blog-specsdd)

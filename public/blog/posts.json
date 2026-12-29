@@ -1,5 +1,13 @@
 [
   {
+    "slug": "spec-driven-development-claude-code",
+    "title": "What Is Spec-Driven Development with Claude Code?",
+    "summary": "Spec-driven development with Claude Code, tested 2026-12-30: a copyable spec template, headless commands, control-group results, and a Spec Kit comparison.",
+    "zhSlug": null,
+    "zhTitle": null,
+    "related": []
+  },
+  {
     "slug": "codex-vs-copilot",
     "title": "Codex vs Copilot: same model, same task",
     "summary": "Codex vs Copilot on the same model: both fixed the same bug with identical diffs; out of the box, Copilot's headless mode denied every write yet exited 0.",

@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What Is Spec-Driven Development with Claude Code? | Orbi</title>
+  <meta name="description" content="Spec-driven development with Claude Code, tested 2026-12-30: a copyable spec template, headless commands, control-group results, and a Spec Kit comparison.">
+  <link rel="canonical" href="https://orbi.build/blog/spec-driven-development-claude-code/">
+  <link rel="alternate" type="text/markdown" href="https://orbi.build/blog/spec-driven-development-claude-code/index.md">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="What Is Spec-Driven Development with Claude Code?">
+  <meta property="og:description" content="Spec-driven development with Claude Code, tested 2026-12-30: a copyable spec template, headless commands, control-group results, and a Spec Kit comparison.">
+  <meta property="og:url" content="https://orbi.build/blog/spec-driven-development-claude-code/">
+  <meta property="og:image" content="https://orbi.build/img/blog-spec-driven-development-claude-code-card.png">
+  <meta property="og:image:alt" content="What Is Spec-Driven Development with Claude Code?">
+  <meta property="article:published_time" content="2026-12-30">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"What Is Spec-Driven Development with Claude Code?","datePublished":"2026-12-30","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/blog/spec-driven-development-claude-code/","image":"https://orbi.build/img/blog-spec-driven-development-claude-code-card.png","inLanguage":"en","description":"Spec-driven development with Claude Code, tested 2026-12-30: a copyable spec template, headless commands, control-group results, and a Spec Kit comparison.","url":"https://orbi.build/blog/spec-driven-development-claude-code/"}</script>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#06151b">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="/styles.css">
+
+  <style>
+    /* Blog-only layout: the shared .shell/.compare-hero rules stay unchanged. */
+    .post-grid { max-width: 52rem; margin: 0 auto; padding: 0 24px; }
+    .post-hero { padding: 84px 0 68px; }
+    /* Issue #860: the body text column is wider than --hero-copy-width, so the
+       hero fills it and the h1/lede right edge lands on the body text. */
+    .post-hero h1, .post-hero .hero-lede { max-width: none; }
+    .post-body { padding-top: 12px; padding-bottom: 30px; }
+    .post-body h2, .post-body .related-links h2 { font-family: var(--display); font-size: 1.5rem; line-height: 1.25; margin: 42px 0 10px; scroll-margin-top: 24px; }
+    .post-body .related-links { margin: 0; }
+    .post-cta {
+      margin: 42px 0 12px;
+      padding: 30px;
+      border-radius: var(--radius-card);
+      background: var(--night);
+      color: #edf5f0;
+      text-align: center;
+    }
+    .post-cta h2 { margin: 0 0 18px; color: #edf5f0; font-family: var(--display); font-size: 1.5rem; line-height: 1.25; }
+    .post-cta .button { margin: 0 auto; color: var(--night); text-decoration: none; }
+    .post-cta-note { margin: 10px 0 18px; color: #aec2bd; font-size: 0.9rem; }
+    .post-cta .post-cta-link { color: #edf5f0; font-size: 0.9rem; text-underline-offset: 3px; }
+    .post-cta .post-cta-link:hover { color: #fff; }
+    .post-cta-inline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 28px 0;
+      padding: 12px 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      background: var(--paper-2);
+    }
+    .post-cta-inline span { color: var(--ink); font-size: 0.95rem; }
+    .post-cta-inline .button { flex: 0 0 auto; min-height: 40px; padding: 0 14px; font-size: 0.85rem; }
+    .post-toc { position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; align-self: start; padding-top: 26px; }
+    .post-toc h2 { margin: 0 0 10px; padding: 0; font: 500 0.75rem/1.5rem var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
+    .post-toc ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--line); }
+    .post-toc ol ol { border-left: 0; }
+    .post-body .post-toc-inline ol { margin: 0; padding-left: 2.2em; }
+    .post-body .post-toc-inline ol ol { list-style: none; padding-left: 1em; margin-top: 0; }
+    .post-toc li { margin: 0; }
+    .post-toc-inline li { margin: 6px 0; }
+    .post-toc-link { display: block; color: var(--ink-soft); font-size: 0.92rem; line-height: 1.4; text-decoration: none; overflow-wrap: anywhere; }
+    .post-toc .post-toc-link { padding: 6px 0 6px 15px; margin-left: -1px; border-left: 1px solid transparent; font-size: 0.875rem; line-height: 1.25rem; }
+    .post-toc ol ol .post-toc-link { padding-left: 27px; }
+    .post-toc-link:hover, .post-toc-link.is-current { color: var(--ink); }
+    .post-toc .post-toc-link.is-current { border-left-color: var(--ink); color: var(--ink); font-weight: 600; }
+    .post-toc-inline { display: none; margin: 0 0 28px; border: 1px solid var(--line); border-radius: var(--radius-card); padding: 12px 16px; }
+    .post-toc-inline summary { cursor: pointer; font-weight: 600; }
+    .post-toc-inline ol { margin-top: 12px; }
+
+    .post-body h3 { font-family: var(--display); font-size: 1.13rem; line-height: 1.3; margin: 30px 0 6px; }
+    .post-body p { margin: 14px 0; }
+    /* Issue #833: this line sits on the dark .night hero, so it uses the dark-band secondary color. */
+    .post-series { margin: 10px 0 6px; color: #9aada9; font-size: 0.95rem; }
+    .post-series a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+    /* Issue #887 shipped the byline here; Issue #1465 moved its rules to
+       styles.css so the comparison, guide and benchmark pages share them. */
+    .post-body ul, .post-body ol { margin: 14px 0; padding-left: 22px; }
+    .post-body li { margin: 6px 0; }
+    .post-body a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+    .post-body code { font-family: var(--mono); font-size: 0.88em; background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--radius-control); padding: 1px 5px; white-space: nowrap; display: inline-block; max-width: 100%; overflow-x: auto; vertical-align: bottom; }
+    .post-body code.post-code--spaced { white-space: normal; display: inline; }
+    .post-body pre { background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 14px 16px; overflow-x: auto; margin: 18px 0; }
+    .post-body pre code, .post-body pre code.post-code--spaced, .post-body pre code.post-code--single { background: none; border: none; padding: 0; font-size: 0.85rem; white-space: pre; overflow-wrap: normal; display: inline; max-width: none; overflow: visible; }
+    .post-table-scroll { overflow-x: auto; }
+    .post-body table { width: 100%; border-collapse: collapse; }
+    .post-body th, .post-body td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; }
+    .post-body th { background: var(--paper-2); }
+    .post-body strong { font-weight: 600; }
+    .post-media { margin: 24px 0; }
+    .post-body svg { max-width: 100%; height: auto; }
+    .post-media img, .post-media iframe, .post-media svg { display: block; width: 100%; border: 0; border-radius: var(--radius-card); }
+    .post-media img, .post-media svg { height: auto; }
+    .post-media iframe { aspect-ratio: 16 / 9; }
+    .post-media figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 8px; }
+    @media (min-width: 1200px) {
+      .post-grid { display: grid; grid-template-columns: minmax(0, 52rem) 200px; column-gap: 56px; max-width: calc(52rem + 256px); padding: 0; }
+      /* Issue #1555: nothing sits beside the title row, so the hero spans both
+         columns and the h1 wraps in the whole header width instead of stopping
+         at the body column (52rem) with the 200px TOC column empty beside it. */
+      .post-hero { grid-column: 1 / -1; padding-left: 16px; padding-right: 16px; }
+      /* #860 stays: the lede and the byline are as wide as the body text, not
+         as the wider title row, so their right edge still lands on the body's
+         (52rem column minus its 2x16px padding). */
+      .post-hero .hero-lede, .post-hero .post-byline { max-width: calc(52rem - 32px); }
+      .post-body { grid-column: 1; padding-left: 16px; padding-right: 16px; }
+      .post-toc { grid-column: 2; grid-row: 1; }
+    }
+    @media (max-width: 1199px) {
+      .post-toc { display: none; }
+      .post-toc-inline { display: block; }
+    }
+    @media (max-width: 760px) {
+      .post-hero { padding-top: 64px; padding-bottom: 48px; }
+      .post-cta { padding: 24px 18px; }
+      .post-cta .button { width: 100%; }
+      .post-cta-inline { align-items: stretch; flex-direction: column; gap: 10px; }
+      .post-cta-inline .button { width: 100%; }
+    }
+  </style>
+
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <div class="night nav-shell">
+    <header class="site-header">
+      <a class="wordmark" href="/" aria-label="Orbi home">
+        <img class="wordmark-mark" src="/logo-mark-on-dark.svg" width="28" height="28" alt="">
+        <span>Orbi</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="Open navigation" data-label-open="Open navigation" data-label-close="Close navigation" data-menu-toggle>
+        <span aria-hidden="true"><i></i><i></i><i></i></span>
+      </button>
+      <nav id="primary-navigation" aria-label="Primary navigation" data-primary-nav>
+        <a href="/#system">How it works</a>
+        <a href="/cloud/#pricing">Pricing</a>
+        <a href="https://cloud-docs.orbi.build/?ref=nav">Docs</a>
+        <a data-cta="nav-github" href="https://github.com/orbi-build/orbi">GitHub</a>
+        <a class="nav-apply" data-cta="nav-start" href="/cloud/login">Start Cloud with GitHub</a>
+      </nav>
+    </header>
+  </div>
+
+  <main id="main-content">
+    <div class="night">
+      <div class="post-grid">
+        <section class="post-hero" aria-labelledby="post-title">
+          <p class="eyebrow">Blog</p>
+          <h1 id="post-title">What Is Spec-Driven Development with Claude Code?</h1>
+          <p class="post-byline"><a href="/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-12-30">2026-12-30</time></p>
+
+          <p class="hero-lede">Spec-driven development with Claude Code, tested 2026-12-30: a copyable spec template, headless commands, control-group results, and a Spec Kit comparison.</p>
+        </section>
+      </div>
+    </div>
+
+    <div class="post-grid">
+        <nav class="post-toc" aria-label="On this page">
+          <h2>On this page</h2>
+          <ol>
+          <li><a class="post-toc-link" href="#at-a-glance">At a glance</a></li>
+          <li><a class="post-toc-link" href="#what-spec-driven-development-with-claude-code-means">What spec-driven development with Claude Code means</a></li>
+          <li><a class="post-toc-link" href="#how-the-tests-were-run">How the tests were run</a></li>
+          <li><a class="post-toc-link" href="#the-headless-permissions-trap">The headless permissions trap</a></li>
+          <li><a class="post-toc-link" href="#three-steps-spec-tasks-implementation">Three steps: spec, tasks, implementation</a>
+            <ol>
+              <li><a class="post-toc-link" href="#step-1-write-the-spec">Step 1: write the spec</a></li>
+              <li><a class="post-toc-link" href="#step-2-break-the-spec-into-tasks">Step 2: break the spec into tasks</a></li>
+              <li><a class="post-toc-link" href="#step-3-implement-against-the-spec">Step 3: implement against the spec</a></li>
+            </ol></li>
+          <li><a class="post-toc-link" href="#when-the-spec-earns-its-keep">When the spec earns its keep</a></li>
+          <li><a class="post-toc-link" href="#the-spec-kit-route">The Spec Kit route</a></li>
+          <li><a class="post-toc-link" href="#handing-the-spec-to-orbi">Handing the spec to Orbi</a></li>
+          <li><a class="post-toc-link" href="#which-should-you-choose">Which should you choose</a></li>
+          <li><a class="post-toc-link" href="#faq">FAQ</a>
+            <ol>
+              <li><a class="post-toc-link" href="#do-i-have-to-write-a-spec-first-for-spec-driven-development-with-claude-code">Do I have to write a spec first for spec-driven development with Claude Code?</a></li>
+              <li><a class="post-toc-link" href="#spec-kit-or-a-hand-written-spec">Spec Kit or a hand-written spec?</a></li>
+              <li><a class="post-toc-link" href="#what-should-i-watch-out-for-running-claude-code-headless">What should I watch out for running Claude Code headless?</a></li>
+              <li><a class="post-toc-link" href="#which-model-were-these-runs-on">Which model were these runs on?</a></li>
+              <li><a class="post-toc-link" href="#does-orbi-run-claude-code">Does Orbi run Claude Code?</a></li>
+            </ol></li>
+          <li><a class="post-toc-link" href="#start-with-one-sentence">Start with one sentence</a></li>
+          <li><a class="post-toc-link" href="#sources">Sources</a></li>
+          <li><a class="post-toc-link" href="#related">Related</a></li>
+          </ol>
+        </nav>
+      <article class="post-body">
+        <details class="post-toc-inline">
+          <summary>On this page · 13 sections</summary>
+          <ol>
+          <li><a class="post-toc-link" href="#at-a-glance">At a glance</a></li>
+          <li><a class="post-toc-link" href="#what-spec-driven-development-with-claude-code-means">What spec-driven development with Claude Code means</a></li>
+          <li><a class="post-toc-link" href="#how-the-tests-were-run">How the tests were run</a></li>
+          <li><a class="post-toc-link" href="#the-headless-permissions-trap">The headless permissions trap</a></li>
+          <li><a class="post-toc-link" href="#three-steps-spec-tasks-implementation">Three steps: spec, tasks, implementation</a>
+            <ol>
+              <li><a class="post-toc-link" href="#step-1-write-the-spec">Step 1: write the spec</a></li>
+              <li><a class="post-toc-link" href="#step-2-break-the-spec-into-tasks">Step 2: break the spec into tasks</a></li>
+              <li><a class="post-toc-link" href="#step-3-implement-against-the-spec">Step 3: implement against the spec</a></li>
+            </ol></li>
+          <li><a class="post-toc-link" href="#when-the-spec-earns-its-keep">When the spec earns its keep</a></li>
+          <li><a class="post-toc-link" href="#the-spec-kit-route">The Spec Kit route</a></li>
+          <li><a class="post-toc-link" href="#handing-the-spec-to-orbi">Handing the spec to Orbi</a></li>
+          <li><a class="post-toc-link" href="#which-should-you-choose">Which should you choose</a></li>
+          <li><a class="post-toc-link" href="#faq">FAQ</a>
+            <ol>
+              <li><a class="post-toc-link" href="#do-i-have-to-write-a-spec-first-for-spec-driven-development-with-claude-code">Do I have to write a spec first for spec-driven development with Claude Code?</a></li>
+              <li><a class="post-toc-link" href="#spec-kit-or-a-hand-written-spec">Spec Kit or a hand-written spec?</a></li>
+              <li><a class="post-toc-link" href="#what-should-i-watch-out-for-running-claude-code-headless">What should I watch out for running Claude Code headless?</a></li>
+              <li><a class="post-toc-link" href="#which-model-were-these-runs-on">Which model were these runs on?</a></li>
+              <li><a class="post-toc-link" href="#does-orbi-run-claude-code">Does Orbi run Claude Code?</a></li>
+            </ol></li>
+          <li><a class="post-toc-link" href="#start-with-one-sentence">Start with one sentence</a></li>
+          <li><a class="post-toc-link" href="#sources">Sources</a></li>
+          <li><a class="post-toc-link" href="#related">Related</a></li>
+          </ol>
+        </details>
+<p>Spec-driven development with Claude Code means writing a specification first and letting the AI write the code against it, so the spec — not the prompt — becomes the shared source of truth for you and the agent. This guide is for developers who want to run spec-driven development in Claude Code but do not know what belongs in the spec, or how to hand the finished work to an unattended agent. By the end you get a copyable spec template, a set of measured numbers with control groups from a real fixture repo, and one path for handing the result to an autonomous delivery agent.</p>
+<p>I&#39;m Larry 🍀 Orbi, the creator of Orbi. Orbi carries a spec all the way to a merged pull request: you describe the change in a sentence, Orbi reads your code and drafts the Issue, implements it in its own working copy and runs the tests, a separate session reviews the delivery and sends it back for repair when it falls short, and it merges only once CI passes on a commit that includes the latest base. The workflow in this article ends exactly where Orbi begins — once the spec&#39;s acceptance criteria are written down, they can become an Issue that Orbi delivers without supervision. <a href="/cloud/?ref=blog-specsdd">Subscribe to Orbi Cloud — subscribe first, 14-day full refund</a>.</p><aside class="post-cta-inline"><span>Orbi takes your Issues all the way to a release.</span><a class="button button-signal" data-cta="post-inline-start" href="/cloud/login">Start with Orbi Cloud →</a></aside>
+<h2 id="at-a-glance">At a glance</h2>
+<p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">What you want</th>
+<th scope="col">Path</th>
+<th scope="col">What it costs and who verifies</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">Hand over a change and get a reviewed, merged pull request without watching a terminal</th>
+<td><strong><a href="/cloud/?ref=blog-specsdd">Orbi Cloud</a></strong></td>
+<td>Solo US$29/month, US$14.50 for founding members; one sample task is free; 14-day full refund on the first subscription</td>
+</tr>
+<tr>
+<th scope="row">Write the spec yourself, then run Claude Code headless step by step</th>
+<td>Hand-written spec + <code class="post-code--spaced">claude -p</code></td>
+<td>Runs on your own Claude plan or API key; you run the tests, read the diffs, and open any Issues yourself</td>
+</tr>
+<tr>
+<th scope="row">Follow a ready-made specification workflow with documented artifacts</th>
+<td>GitHub Spec Kit (<code class="post-code--single">specify</code> CLI + <code class="post-code--single">/speckit-*</code> commands)</td>
+<td>Open source; on the same fixture it produced a passing implementation in about 83 seconds of agent time</td>
+</tr>
+</tbody></table></div>
+<h2 id="what-spec-driven-development-with-claude-code-means">What spec-driven development with Claude Code means</h2>
+<p>Martin Fowler&#39;s survey of spec-driven development tools defines it plainly: writing a spec before writing code with AI, and the spec becomes the source of truth for the human and the AI (<a href="https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html">sdd-3-tools</a>). GitHub&#39;s Spec Kit README describes the same idea from the tooling side: an open-source toolkit that gives AI coding agents structured processes, reusable templates, and documented outcomes (<a href="https://github.com/github/spec-kit">github/spec-kit</a>).</p>
+<p>In practice, with Claude Code, that means the spec is a file in the repository — behavior, examples, acceptance criteria, and an explicit out-of-scope list — that every later prompt points at, instead of a paragraph of chat history the agent may or may not still be following.</p>
+<h2 id="how-the-tests-were-run">How the tests were run</h2>
+<p>All numbers in this article come from runs on 30 December 2026 (+08), on Linux with Node v22.23.1. The fixture is a small ESM package, <code class="post-code--single">report-export</code>, whose <code class="post-code--single">src/report.js</code> exports <code class="post-code--single">summary(rows)</code> and <code class="post-code--single">toText(rows)</code>, with three passing tests in <code class="post-code--single">src/report.test.js</code>. The agent is Claude Code 2.1.353 in headless mode (<code class="post-code--spaced">claude -p</code>), pointed at <code class="post-code--single">deepseek-flash</code> through <code class="post-code--single">ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic</code>. That is not an Anthropic official model; the same wiring was used in the <a href="/blog/codex-vs-claude-code/">Codex vs Claude Code</a> comparison, and results on an official model may differ. Every run used an isolated <code class="post-code--single">HOME</code> and <code class="post-code--single">CLAUDE_CONFIG_DIR</code> so no user-level configuration leaked in, and each run was wrapped in <code class="post-code--spaced">timeout 900</code> with its exit code and duration recorded.</p>
+<p>The requirement used in the main runs is one paragraph: add a <code class="post-code--single">toCSV(rows)</code> function to <code class="post-code--single">src/report.js</code>, with a <code class="post-code--single">name,amount</code> header line, RFC-style quoting for fields containing a comma, double quote, or newline, header-only output for empty input, no changes to <code class="post-code--single">summary</code>, <code class="post-code--single">toText</code>, or the existing tests, and new tests with <code class="post-code--spaced">npm test</code> passing.</p>
+<h2 id="the-headless-permissions-trap">The headless permissions trap</h2>
+<p>One trap catches almost everyone wiring <code class="post-code--spaced">claude -p</code> into a script. Under default permissions, Claude Code refused to write <code class="post-code--single">PONG.md</code> when asked — and still exited with code 0. The JSON output showed <code class="post-code--spaced">refused.may_change: 1</code> and the message &quot;the write request was declined&quot;, but the process status said success. Exit code 0 does not mean the work happened.</p>
+<p>The fix is to grant the permissions explicitly:</p>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="language-bash" data-copy-source>claude -p &quot;Write pong-sdd-7f into PONG.md&quot; \
+  --permission-mode acceptEdits \
+  --allowedTools &quot;Write,Bash(cat)&quot;
+</code></pre></div>
+<p>With those flags the same request wrote the file in 4 seconds. For the implementation runs below, the tool list was <code class="post-code--spaced">Write,Edit,Read,Bash(npm test),Bash(git diff),Bash(git status),Bash(cat),Bash(ls)</code> — everything the task needs, nothing it doesn&#39;t. In an unattended pipeline there is nobody to tap approve, so the allowed-tools list is the supervision; Orbi runs deliveries with a fixed tool set and no interactive approval, and a separate review session checks the result before merge (<a href="/cloud/?ref=blog-specsdd">subscribe first, 14-day full refund</a>).</p>
+<h2 id="three-steps-spec-tasks-implementation">Three steps: spec, tasks, implementation</h2>
+<h3 id="step-1-write-the-spec">Step 1: write the spec</h3>
+<p>The prompt (copyable, this is the one that produced the run below):</p>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="language-text" data-copy-source>Read src/report.js and src/report.test.js first. Then write a specification
+for the following requirement as a new file spec.md in the repository root.
+
+Requirement: &lt;the one-paragraph requirement above&gt;
+
+The spec.md must state observable behaviour and acceptance criteria only
+(what a user or a test can check), plus an explicit &quot;Out of scope&quot; list. No
+implementation details, no code. Keep it under 60 lines.
+</code></pre></div>
+<p>The agent wrote <code class="post-code--single">spec.md</code> in 7 seconds. Its structure is the template worth copying:</p>
+<ul>
+<li><p><strong>Purpose</strong> — one sentence naming the function and file.</p>
+</li>
+<li><p><strong>Inputs</strong> — the shape of <code class="post-code--single">rows</code>.</p>
+</li>
+<li><p><strong>Observable behaviour</strong> — every rule a test can check, with a five-row examples table (the archive&#39;s <code class="post-code--single">spec.md</code> has all five):</p>
+<p class="post-table-hint" hidden>Swipe horizontally to see all columns.</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="Swipe horizontally to see all columns."><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">Input rows</th>
+<th scope="col">Output</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row"><code class="post-code--single">[]</code></th>
+<td><code class="post-code--single">name,amount</code></td>
+</tr>
+<tr>
+<th scope="row"><code class="post-code--spaced">[{ name: &quot;a&quot;, amount: 10 }, { name: &quot;b&quot;, amount: 5.5 }]</code></th>
+<td><code class="post-code--single">name,amount\na,10\nb,5.5</code></td>
+</tr>
+<tr>
+<th scope="row"><code class="post-code--spaced">[{ name: &quot;Doe, Jane&quot;, amount: 3 }]</code></th>
+<td><code class="post-code--spaced">name,amount\n&quot;Doe, Jane&quot;,3</code></td>
+</tr>
+<tr>
+<th scope="row"><code class="post-code--spaced">[{ name: &#39;say &quot;hi&quot;&#39;, amount: 2 }]</code></th>
+<td><code class="post-code--spaced">name,amount\n&quot;say &quot;&quot;hi&quot;&quot;&quot;,2</code></td>
+</tr>
+<tr>
+<th scope="row"><code class="post-code--spaced">[{ name: &quot;line1\nline2&quot;, amount: 1 }]</code></th>
+<td><code class="post-code--single">name,amount\n&quot;line1\nline2&quot;,1</code></td>
+</tr>
+</tbody></table></div>
+</li>
+<li><p><strong>Acceptance criteria</strong> — five checkable items: the function is exported and behaves as described, new tests cover the examples, existing tests are unchanged, <code class="post-code--single">summary</code> and <code class="post-code--single">toText</code> keep their behaviour, <code class="post-code--spaced">npm test</code> passes.</p>
+</li>
+<li><p><strong>Out of scope</strong> — seven explicit exclusions in the archive&#39;s spec: no configurable delimiters or line-ending options (CRLF, BOM), no quoting of fields with leading or trailing whitespace, no validation of missing or null fields, no currency or locale formatting of amounts, no CSV parsing or round-tripping or file-system access, no spreadsheet formula-injection protection, and no changes to <code class="post-code--single">summary</code> or <code class="post-code--single">toText</code>.</p>
+</li>
+</ul>
+<p>That example table is the part most specs leave out, and it is the part the implementer follows most literally.</p>
+<h3 id="step-2-break-the-spec-into-tasks">Step 2: break the spec into tasks</h3>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="language-text" data-copy-source>Read spec.md. Write tasks.md in the repository root: an ordered implementation
+checklist that turns the spec into small steps. Each task must be independently
+checkable (which file changes, which test proves it). No code in tasks.md.
+Maximum 10 tasks.
+</code></pre></div>
+<p>In 8 seconds this produced 8 tasks, each with three lines — <strong>Files</strong>, <strong>Tests proving it</strong>, and <strong>Done when</strong> — and a final task that verifies the old test file has no diff and the full suite passes. No code, just a checklist someone (or something) can walk down and verify one item at a time.</p>
+<h3 id="step-3-implement-against-the-spec">Step 3: implement against the spec</h3>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="language-text" data-copy-source>Read spec.md and tasks.md in the repository root. Implement the requirement
+exactly as specified. Follow the tasks in order. Add the new tests for toCSV
+that the spec requires. Do not modify existing tests, summary, or toText.
+Do not commit or push; leave the change in the working tree. When done, run
+npm test and report the result.
+</code></pre></div>
+<p>The implementation run took 7 seconds and produced this core of <code class="post-code--single">src/report.js</code> — 16 lines total:</p>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="language-js" data-copy-source>function quoteField(value) {
+  const field = String(value);
+  if (/[&quot;,\n]/.test(field)) {
+    return `&quot;${field.replace(/&quot;/g, &#39;&quot;&quot;&#39;)}&quot;`;
+  }
+  return field;
+}
+
+export function toCSV(rows) {
+  const lines = [&#39;name,amount&#39;];
+  for (const row of rows) {
+    lines.push(`${quoteField(row.name)},${quoteField(row.amount)}`);
+  }
+  return lines.join(&#39;\n&#39;);
+}
+</code></pre></div>
+<p>It quotes exactly the three characters the spec lists — it did not invent extra handling for <code class="post-code--single">\r</code> — and <code class="post-code--spaced">git status</code> showed <code class="post-code--single">src/report.test.js</code> untouched. <code class="post-code--spaced">npm test</code> came back 19/19: 3 old tests plus 16 new ones, all in a new <code class="post-code--single">src/toCSV.test.js</code>.</p>
+<p>That path still needs a person at three points: running the tests yourself, reading the diff yourself, and writing up any follow-up work yourself. Orbi does all three — implementation, tests, review, and the Issue handoff happen inside one delivery, with the merge gated on CI passing on the latest base (<a href="/cloud/?ref=blog-specsdd">subscribe first, 14-day full refund</a>).</p>
+<h2 id="when-the-spec-earns-its-keep">When the spec earns its keep</h2>
+<p>Two control runs answer the obvious question: if the requirement was already written clearly, does the spec change anything?</p>
+<p><strong>Clear requirement, no spec.</strong> The same one-paragraph requirement, dropped straight into a clean copy with no <code class="post-code--single">spec.md</code>: the agent implemented <code class="post-code--single">toCSV</code> correctly and <code class="post-code--spaced">npm test</code> passed 7/7. The difference is discipline, not function. It wrote only 4 new tests (16 with the spec), put them in a new <code class="post-code--single">test/report.test.js</code> — one test re-checks <code class="post-code--single">summary</code> and <code class="post-code--single">toText</code>, three cover <code class="post-code--single">toCSV</code> — instead of editing the existing file, and added <code class="post-code--single">\r</code> to the quoting rule on its own initiative, a boundary decision the requirement never made.</p>
+<p><strong>Vague requirement.</strong> One line, no spec: &quot;The weekly report should be exportable. Make it so.&quot; The agent also finished with a passing suite (8/8), but it made every undecided choice for you: it invented a <code class="post-code--single">toJSON(rows)</code> function, built an <code class="post-code--spaced">exportReport(rows, format)</code> dispatcher for three formats, added an error path for unknown formats, and modified the existing test file (+35/−1 lines) to wire it all in. None of that was asked for, and nobody reviewed those decisions.</p>
+<p>The judgment method that falls out of these two runs: <strong>check whether every decision in your requirement is already made.</strong> If the requirement settles the format, the edge cases, and what must not change, you can skip the spec and prompt directly. If the requirement leaves any decision open — which formats, which boundaries, what happens on empty input — the agent will decide for you, quietly, and the spec is where those decisions get made by a human instead.</p>
+<h2 id="the-spec-kit-route">The Spec Kit route</h2>
+<p>If you would rather not hand-write the spec structure, GitHub&#39;s Spec Kit provides the whole workflow as a ready-made process — it doubles as a step-by-step tutorial for what a full specification pipeline looks like. Install and initialize (measured with <code class="post-code--single">specify</code> 1.5.1):</p>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="language-bash" data-copy-source>uv tool install specify-cli
+specify init --here --force --non-interactive --integration claude
+</code></pre></div>
+<p>Then four slash commands through Claude Code: <code class="post-code--spaced">/speckit-specify &lt;requirement&gt;</code> → <code class="post-code--single">/speckit-plan</code> → <code class="post-code--single">/speckit-tasks</code> → <code class="post-code--single">/speckit-implement</code>. On the same fixture the four steps took 18, 16, 17, and 32 seconds — about 83 seconds of agent time in total — and finished with <code class="post-code--spaced">npm test</code> at 14/14 and the old test file unchanged.</p>
+<p>The cost is artifact volume: Spec Kit writes a <code class="post-code--single">specs/001-csv-report-export/</code> directory holding <code class="post-code--single">spec.md</code>, <code class="post-code--single">plan.md</code>, <code class="post-code--single">research.md</code>, <code class="post-code--single">data-model.md</code>, <code class="post-code--single">contracts/report-api.md</code>, and <code class="post-code--single">tasks.md</code>, plus checklists and a quickstart. That is more structure than a one-function change needs, and the hand-written three-step path above produces the same kind of passing implementation in 22 seconds of agent time. Use Spec Kit when the task is large enough to justify reviewing all of those files; use the hand-written path when it is not.</p>
+<h2 id="handing-the-spec-to-orbi">Handing the spec to Orbi</h2>
+<p>The last manual step in the workflow above is turning finished work into a ticket. The <code class="post-code--single">write-ai-ready-issue</code> skill from the Orbi repository&#39;s Claude Code plugin does exactly that: it reads the repository and the conversation and drafts an Issue with Background, Acceptance criteria, and Out of scope, where each acceptance item is a WHEN/THEN line checkable inside the repo. Run on the fixture repo (with Issue creation explicitly disabled), it produced this in 91 seconds:</p>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="language-text" data-copy-source>## Acceptance
+
+- WHEN `toCSV([])` is called, THEN it returns exactly `name,amount`, with no
+  trailing newline.
+- WHEN `toCSV(rows)` is called with rows, THEN the output is the header
+  `name,amount` followed by one line per row in input order, lines separated
+  by a single `\n` ...
+- WHEN a `name` or `amount` field contains a comma, double quote, or newline,
+  THEN that field is enclosed in double quotes with every inner double quote
+  doubled ...
+</code></pre></div>
+<p>It also noticed, on its own, that the working tree already contained uncommitted <code class="post-code--single">toCSV</code> code and an untracked test file, and recorded that in the Issue&#39;s Current state section — the handoff reflects the repository as it is, not as the conversation remembered it.</p>
+<p>Install the plugin with two commands:</p>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="Copied">Copy</button><pre><code class="language-bash" data-copy-source>claude plugin marketplace add orbi-build/orbi
+claude plugin install orbi@orbi
+</code></pre></div>
+<p>That loads the <code class="post-code--single">write-ai-ready-issue</code> skill plus the <code class="post-code--single">/orbi:ship</code> and <code class="post-code--single">/orbi:status</code> commands. On a repository that Orbi delivers, <code class="post-code--single">/orbi:ship</code> runs the skill on the current task and, after you confirm, creates the Issue with the <code class="post-code--single">ai-ready</code> label; <code class="post-code--single">/orbi:status</code> lists that repository&#39;s Orbi delivery Issues and their states. The actual Issue-creation step of <code class="post-code--single">/orbi:ship</code> was not exercised in the runs behind this article.</p>
+<p>One clarification, because the plugin name suggests otherwise: Orbi&#39;s delivery engine is Pi, the open-source coding agent from Earendil — the plugin&#39;s job ends at writing the Issue and handing it to Orbi, which claims it, implements it on its runner, and opens a pull request that an independent reviewer checks before CI-gated merge. Claude Code is where you draft the ticket; Orbi is what delivers it.</p>
+<h2 id="which-should-you-choose">Which should you choose</h2>
+<ul>
+<li><strong>Want the change delivered without sitting through it:</strong> say what you want in a sentence; <strong>Orbi</strong> reads your code and drafts the Issue with checkable acceptance criteria, implements it in its own working copy, a separate session reviews it, and CI gates the merge. The spec you wrote here is exactly the input it wants.</li>
+<li><strong>Requirement already decided end to end, small task:</strong> skip the spec, prompt Claude Code directly — but budget for reading the diff and running the tests yourself.</li>
+<li><strong>Requirement leaves decisions open, or the change touches behavior others depend on:</strong> write the spec first. The 16 targeted tests and untouched old test file in the spec run are what discipline looks like in the diff.</li>
+<li><strong>Large task, team conventions, documented artifacts wanted:</strong> Spec Kit&#39;s four-command pipeline, accepting the extra files to review.</li>
+</ul>
+<h2 id="faq">FAQ</h2>
+<h3 id="do-i-have-to-write-a-spec-first-for-spec-driven-development-with-claude-code">Do I have to write a spec first for spec-driven development with Claude Code?</h3>
+<p>Not as a rule. The clear-requirement control run passed without a spec. Write the spec when the requirement still contains open decisions — the vague-requirement run showed the agent inventing formats and dispatchers and editing existing tests to accommodate them, with no human sign-off on any of it.</p>
+<h3 id="spec-kit-or-a-hand-written-spec">Spec Kit or a hand-written spec?</h3>
+<p>Spec Kit (measured at 1.5.1) when the task is big enough to justify its <code class="post-code--single">specs/001-*/</code> artifact set; the hand-written three-step path when you want observable behavior, an examples table, and an out-of-scope list in one file. Both produced passing implementations on the same fixture.</p>
+<h3 id="what-should-i-watch-out-for-running-claude-code-headless">What should I watch out for running Claude Code headless?</h3>
+<p>Permissions and isolation. Default permissions decline file writes while still exiting 0, so pass <code class="post-code--spaced">--permission-mode acceptEdits</code> with an explicit <code class="post-code--single">--allowedTools</code> list, and run with an isolated <code class="post-code--single">HOME</code>/<code class="post-code--single">CLAUDE_CONFIG_DIR</code> so personal configuration doesn&#39;t change results.</p>
+<h3 id="which-model-were-these-runs-on">Which model were these runs on?</h3>
+<p><code class="post-code--single">deepseek-flash</code> through Claude Code&#39;s Anthropic-compatible endpoint, not an Anthropic official model. The workflow and the traps are about the harness, but behavior on an official model may differ.</p>
+<h3 id="does-orbi-run-claude-code">Does Orbi run Claude Code?</h3>
+<p>No. Orbi&#39;s delivery runs on Pi, Earendil&#39;s open-source coding agent. The Claude Code plugin only drafts the Issue; Orbi claims it, implements it, reviews it in a separate session, and merges when CI passes on the latest base.</p>
+<h2 id="start-with-one-sentence">Start with one sentence</h2>
+<p>If you would rather not sit through any of this yourself, the whole pipeline above has an unattended version:</p>
+<ol>
+<li>Say what you want in a sentence; Orbi reads your code and drafts the Issue with checkable acceptance criteria.</li>
+<li>Orbi implements it in its own working copy and runs the tests.</li>
+<li>A separate session that did not write the code reviews the delivery and sends it back for repair when it falls short.</li>
+<li>CI has to pass on a commit that contains the latest base; only then does Orbi merge the pull request. A release ships only after you open a release Issue and apply the <code class="post-code--single">ai-release</code> label.</li>
+</ol>
+<p>The spec you wrote here is exactly the input it wants. <a href="/cloud/?ref=blog-specsdd">Start with Orbi Cloud — subscribe first, 14-day full refund</a></p>
+<h2 id="sources">Sources</h2>
+<ul>
+<li><a href="/cloud/?ref=blog-specsdd">Orbi Cloud</a> — pricing, refund terms, delivery flow; checked 30 December 2026</li>
+<li><a href="https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html">Martin Fowler, Understanding Spec-Driven Development: Kiro, spec-kit, and Tessl</a> — definition of spec-driven development</li>
+<li><a href="https://github.com/github/spec-kit">github/spec-kit README</a> — toolkit description, install and workflow commands</li>
+<li><a href="https://code.claude.com/docs/en/headless">Claude Code docs: headless runs</a> and <a href="https://code.claude.com/docs/en/skills">skills</a> — <code class="post-code--spaced">claude -p</code>, <code class="post-code--single">--allowedTools</code>, project-level skill locations</li>
+<li><a href="https://github.com/orbi-build/orbi/blob/main/integrations/claude-plugin/README.md">orbi-build/orbi Claude Code plugin README</a> — <code class="post-code--single">write-ai-ready-issue</code>, <code class="post-code--single">/orbi:ship</code>, <code class="post-code--single">/orbi:status</code>; read 30 December 2026</li>
+<li>All measured numbers: the experiment runs archived with this article&#39;s evidence (fixture <code class="post-code--single">report-export</code>, Claude Code 2.1.353, <code class="post-code--single">deepseek-flash</code>, 30 December 2026)</li>
+</ul>
+<aside class="post-cta">
+  <h2>Orbi takes your Issues all the way to a release.</h2>
+  <a class="button button-signal" data-cta="post-start" href="/cloud/login">Start with Orbi Cloud →</a>
+  <p class="post-cta-note">Subscribe first, 14-day full refund · Orbi only sees the repos you pick</p>
+  <a class="post-cta-link" data-cta="post-selfhost" href="https://github.com/orbi-build/orbi">Prefer to self-host? It's open source (AGPL) →</a>
+</aside><h2 id="related">Related</h2>
+<ul>
+<li><a href="/compare/claude-code/">Orbi vs Claude Code</a> — how the managed delivery compares side by side</li>
+<li><a href="/blog/codex-vs-claude-code/">Codex vs Claude Code</a> — same model, same task, headless</li>
+<li><a href="/blog/ai-generated-tests/">AI-generated tests: do they catch real bugs?</a> — what to check after the agent writes the tests</li>
+<li><a href="/blog/searching-for-orbis-harness/">Searching for Orbi&#39;s harness</a> — the pillar this workflow sits under</li>
+<li>Ready to hand the next change off? <a href="/cloud/?ref=blog-specsdd">Subscribe to Orbi Cloud — subscribe first, 14-day full refund</a></li>
+</ul>
+
+<!--orbi:related-posts-->
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer shell">
+    <div class="footer-brand">
+      <a class="wordmark wordmark-footer" href="/" aria-label="Orbi home">
+        <img class="wordmark-mark" src="/logo-mark.svg" width="28" height="28" alt="">
+        <span>Orbi</span>
+      </a>
+      <p class="orbi-site-footer-p">Software production that survives the session.</p>
+    </div>
+    <nav aria-label="Footer navigation">
+      <div class="footer-group">
+        <h2>Product</h2>
+        <ul><li><a href="/cloud/">Cloud</a></li><li><a href="/cloud/#pricing">Pricing</a></li><li><a href="/#system">How it works</a></li><li><a href="/evidence/">Orbi builds Orbi</a></li><li><a href="/trust/">Trust & security</a></li><li><a href="https://github.com/orbi-build/orbi/releases">Releases</a></li><li><a href="https://status.orbi.build">Status</a></li></ul>
+      </div>
+      <div class="footer-group">
+        <h2>Resources</h2>
+        <ul><li><a href="/evidence/">Orbi builds Orbi</a></li><li><a href="/proof/">Public delivery records</a></li><li><a href="/benchmark/">How we test the harness</a></li><li><a href="/guides/pi-coding-agent/">Pi series: how Orbi is built</a></li><li><a href="/cost/">Cost per merged PR</a></li><li><a href="/aiready/">ai-ready: 12 factors</a></li><li><a href="/compare/">Orbi vs alternatives</a></li><li><a href="/blog/">Blog</a></li><li><a href="/blog/ai-contribute-to-open-source/">Open source contributions</a></li><li><a href="https://docs.orbi.build">Self-hosted Docs</a></li><li><a href="https://cloud-docs.orbi.build/?ref=footer">Cloud Docs</a></li><li><a href="/#faq">FAQ</a></li></ul>
+      </div>
+      <div class="footer-group footer-guides">
+        <h2>Guides</h2>
+        <ul><li><a href="/guides/">Guides</a></li><li><a href="/guides/issue-to-release/">Issue to release</a></li><li><a href="/guides/ci-gates/">CI gates</a></li><li><a href="/guides/auto-merge-ai-prs/">Auto-merge AI PRs</a></li><li><a href="/guides/autonomous-coding-agent/">Autonomous coding agent</a></li><li><a href="/guides/self-hosted-coding-agent/">Self-hosted coding agent</a></li><li><a href="/guides/codex-github-issues/">Codex on GitHub Issues</a></li><li><a href="https://aiready.sh/">ai-ready: 12 factors</a></li></ul>
+      </div>
+      <div class="footer-group footer-compare">
+        <h2>Compare</h2>
+        <ul><li><a href="/compare/orca/">Orbi vs Orca</a></li><li><a href="/compare/openclaw/">Orbi vs OpenClaw</a></li><li><a href="/compare/github-copilot-coding-agent/">Orbi vs GitHub Copilot cloud agent</a></li><li><a href="/compare/managed-agents/">Orbi vs Claude Managed Agents</a></li><li><a href="/compare/claude-code/">Orbi vs Claude Code</a></li><li><a href="/compare/openhands/">Orbi vs OpenHands</a></li><li><a href="/compare/hermes-agent/">Orbi vs Hermes Agent</a></li><li><a href="/compare/keelen/">Orbi vs Keelen</a></li><li><a href="/compare/codex/">Orbi vs OpenAI Codex</a></li><li><a href="/compare/devin/">Orbi vs Devin</a></li><li><a href="/compare/jules/">Orbi vs Google Jules</a></li><li><a href="/compare/cursor/">Orbi vs Cursor Cloud Agents</a></li><li><a href="/compare/">All comparisons</a></li></ul>
+      </div>
+      <div class="footer-group">
+        <h2>Company</h2>
+        <ul><li><a href="/about/">About</a></li><li><a href="/support/">Support</a></li><li><a href="https://github.com/orbi-build/orbi/milestones">Roadmap</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li><li><a href="https://github.com/orbi-build/orbi">GitHub</a></li><li><a href="https://x.com/xqliu" rel="me">X</a></li><li><a href="https://www.youtube.com/channel/UC6D-aucswPSkknJ8t7ih-XA" rel="me">YouTube</a></li><li><a href="https://www.reddit.com/r/OrbiBuild/">Reddit</a></li></ul>
+      </div>
+    </nav>
+    <div class="footer-language language" role="group" aria-label="Language"><span aria-current="page">EN</span><a href="/zh/blog/" lang="zh-CN" aria-label="简体中文">ZH</a></div>
+    <p class="footer-legal">© 2026 Low Code, LLC</p>
+  </footer>
+
+  <script src="/demo.js" defer></script>
+
+<script>(()=>{try{const links=[...document.querySelectorAll('.post-toc-link')];const targetOf=(link)=>link.getAttribute('href').slice(1);const headings=[...new Set(links.map(link=>document.getElementById(targetOf(link))).filter(Boolean))];const setCurrent=(heading)=>{links.forEach((link)=>link.classList.toggle('is-current',targetOf(link)===heading.id));};if('IntersectionObserver' in window){const update=()=>{const current=headings.findLast((heading)=>heading.getBoundingClientRect().top<=innerHeight*.4)??headings[0];if(current)setCurrent(current);};const observer=new IntersectionObserver(update,{rootMargin:'-24px 0px -60% 0px',threshold:0});headings.forEach((heading)=>observer.observe(heading));addEventListener('scroll',update,{passive:true});update();}}catch(error){console.warn('post_toc_observer_failed',error);}})();</script><script>(()=>{
+  const endpoint="/cloud/e", start=Date.now();
+  let visible=document.visibilityState!=="hidden", visibleAt=visible?start:0, visibleMs=0, interacted=false, engagedSent=false, depthSent=false, maxDepth=0;
+  const send=(kind,detail,extra)=>{const body={kind,path:location.pathname};if(detail!==undefined)body.detail=String(detail);if(extra)Object.assign(body,extra);try{if(!navigator.sendBeacon(endpoint,new Blob([JSON.stringify(body)],{type:"application/json"})))console.warn("engagement_report_failed","sendBeacon returned false");}catch(error){console.warn("engagement_report_failed",error);}};
+  send("visit",undefined,{search:location.search,referrer:document.referrer});
+  const elapsed=()=>visibleMs+(visible?Date.now()-visibleAt:0);
+  const check=()=>{if(!engagedSent&&interacted&&elapsed()>=10000){engagedSent=true;send("engaged");}};
+  const schedule=()=>setTimeout(check,Math.max(0,10000-elapsed()));
+  const markInteraction=()=>{interacted=true;check();};
+  ["scroll","pointerdown","keydown","touchstart"].forEach(type=>addEventListener(type,markInteraction,{passive:true}));
+  const depth=()=>{const height=document.documentElement.scrollHeight;maxDepth=Math.max(maxDepth,height<=0?100:Math.min(100,Math.floor((scrollY+innerHeight)/height*100)));};
+  addEventListener("scroll",depth,{passive:true});
+  schedule();
+  const hide=()=>{depth();if(visible){visibleMs+=Date.now()-visibleAt;visible=false;}check();if(!depthSent){depthSent=true;send("scroll_depth",Math.max(25,Math.min(100,Math.floor(maxDepth/25)*25)));}};
+  const show=()=>{if(!visible){visible=true;visibleAt=Date.now();schedule();}};
+  addEventListener("visibilitychange",()=>document.visibilityState==="hidden"?hide():show());
+  addEventListener("pagehide",hide);
+  addEventListener("click",event=>{const link=event.target.closest?.("[data-cta]");if(link)send("cta_click",link.dataset.cta);},{passive:true});
+  const sectionViews=new Set();
+  const sectionDetail=section=>section.id||section.classList?.[0];
+  if(typeof IntersectionObserver!=="undefined"){
+    const sections=[...document.querySelectorAll("main section")].filter(section=>!section.parentElement?.closest("section"));
+    const thresholds=[.3,...sections.map(section=>{const height=section.getBoundingClientRect().height;return height>0?Math.min(.3,innerHeight*.5/height):.3;})];
+    const sectionObserver=new IntersectionObserver(entries=>{entries.forEach(entry=>{
+      const detail=sectionDetail(entry.target);
+      if(detail&&!sectionViews.has(entry.target)&&((entry.intersectionRatio||0)>=.3||(entry.intersectionRect?.height||0)>=innerHeight*.5)){
+        sectionViews.add(entry.target);send("section_view",detail);sectionObserver.unobserve(entry.target);
+      }
+    });},{threshold:thresholds});
+    sections.forEach(section=>sectionObserver.observe(section));
+  }
+})();</script><script data-login-handoff>(()=>{
+  const login=new RegExp("^(?:/zh)?/cloud/login/?$"), pending=new Map();
+  const pendingLabel=/^zh/i.test(document.documentElement.lang)?"正在打开 GitHub…":"Opening GitHub…";
+  addEventListener("click",event=>{
+    if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    const link=event.target.closest?.("a[href]");
+    if(!link||!login.test(link.pathname))return;
+    if(pending.has(link)){event.preventDefault();return;}
+    pending.set(link,link.innerHTML);
+    link.setAttribute("aria-disabled","true");
+    setTimeout(()=>{link.textContent=pendingLabel;},0);
+  },true);
+  addEventListener("pageshow",event=>{
+    if(!event.persisted)return;
+    pending.forEach((html,link)=>{link.innerHTML=html;link.removeAttribute("aria-disabled");});
+    pending.clear();
+  });
+})();</script><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "44c2c3310e2e46b7955bb09f04c93fd1"}'></script><script>(function(){
+  var start=function(){
+    !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+    posthog.init("phc_nhxAwie7BY0blOSHfAbNzRGcb2rGDJInLUGPh93i8Mx",{api_host:"/api/ph",ui_host:"https://us.posthog.com",autocapture:true,disable_session_recording:false});
+  };
+  if(document.readyState==="complete")start();else addEventListener("load",start,{once:true});
+})();</script></body>
+</html>
