@@ -148,7 +148,7 @@ specify init --here --force --non-interactive --integration claude
 
 Then four slash commands through Claude Code, driven headless with `claude -p`, one command per step: `/speckit-specify <requirement>` → `/speckit-plan` → `/speckit-tasks` → `/speckit-implement`. On a clean copy of the same fixture, with the same isolated environment and tool list, the four steps took 18, 16, 17, and 32 seconds, 83 seconds in total, and finished with `npm test` at 14/14 (3 old tests plus 11 new) and the old test file unchanged.
 
-The cost is artifact volume: Spec Kit writes a `specs/001-csv-report-export/` directory holding `spec.md`, `plan.md`, `research.md`, `data-model.md`, `contracts/report-api.md`, and `tasks.md`, plus checklists and a quickstart. The point is not speed: both paths run the whole workflow, the prompt path in 22 seconds and Spec Kit in 83; the real cost of Spec Kit is the four extra files you have to review (plan, research, data model, contracts), plus checklists and a quickstart. Use it when the task is large enough to justify that; use the prompt path when it is not.
+The cost is artifact volume: Spec Kit writes a `specs/001-csv-report-export/` directory holding `spec.md`, `plan.md`, `research.md`, `data-model.md`, `contracts/report-api.md`, and `tasks.md`, plus checklists and a quickstart. Both paths run the whole workflow: the prompt path in 22 seconds, Spec Kit in 83. What Spec Kit adds is four extra files to review (plan, research, data model, contracts), plus checklists and a quickstart. Use it when the task is large enough to justify that; use the prompt path when it is not.
 
 ## Handing the spec to Orbi
 
@@ -208,7 +208,7 @@ Permissions and isolation. Default permissions decline file writes while still e
 
 ### Does Orbi run Claude Code?
 
-No. Orbi's delivery runs on Pi, Earendil's open-source coding agent. The Claude Code plugin only drafts the Issue; Orbi claims it, implements it, reviews it in a separate session, and merges when CI passes on the latest base.
+No. Orbi's delivery runs on Pi, Earendil's open-source coding agent. The Claude Code plugin's job ends at creating the Issue; Orbi claims it, implements it, reviews it in a separate session, and merges when CI passes on the latest base.
 
 ## Start with one sentence
 
