@@ -1,5 +1,13 @@
 [
   {
+    "slug": "spec-driven-development-claude-code",
+    "title": "What Is Spec-Driven Development with Claude Code?",
+    "summary": "Spec-driven development with Claude Code, measured on a fixture repo: copy the spec prompts, run headless commands, and compare control runs with Spec Kit.",
+    "zhSlug": "spec-driven-development-claude-code",
+    "zhTitle": "Claude Code 规格驱动开发：什么时候值得先写规格",
+    "related": []
+  },
+  {
     "slug": "codex-vs-copilot",
     "title": "Codex vs Copilot: same model, same task",
     "summary": "Codex vs Copilot on the same model: both fixed the same bug with identical diffs; out of the box, Copilot's headless mode denied every write yet exited 0.",
