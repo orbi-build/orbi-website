@@ -3084,6 +3084,40 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1820: the official AI Toolz Dir (aitoolzdir.com) light badge from
+  // https://www.aitoolzdir.com/badge (checked 2026-12-29), verbatim and
+  // dofollow (no rel attribute, no nofollow/ugc/sponsored). The free listing
+  // requires the backlink on the site. The row renders on the two language
+  // homes only (Issue #1466).
+  it("carries the AI Toolz Dir badge in the footer badge row, on en and zh (Issue #1820)", () => {
+    const href = "https://www.aitoolzdir.com";
+    const snippet = '<a href="https://www.aitoolzdir.com" target="_blank"><img src="https://www.aitoolzdir.com/badges/listed-light.svg" alt="Listed on AI Toolz Dir" width="173" height="56" /></a>';
+    const lastExisting = "https://aitoolsdirectory.si";
+    for (const output of ["index.html", "zh/index.html"]) {
+      const html = shipped.get(output);
+      expect(html).toContain('href="https://www.aitoolzdir.com"');
+      expect(html).toContain('src="https://www.aitoolzdir.com/badges/listed-light.svg"');
+      expect(html).toContain('alt="Listed on AI Toolz Dir"');
+      const footer = footerRegion(html);
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(footer.split(snippet).length - 1, `${output}: the AI Toolz Dir badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, href);
+      expect(tag, `${output}: the AI Toolz Dir backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the AI Toolz Dir badge must keep the official anchor attributes`)
+        .toBe(snippet.slice(0, snippet.indexOf(">") + 1));
+      expect(track, `${output}: the AI Toolz Dir badge belongs in the badge track`).toContain(snippet);
+      expect(footer.indexOf(snippet), `${output}: the AI Toolz Dir badge must follow the previous badge`)
+        .toBeGreaterThan(footer.indexOf(`href="${lastExisting}"`));
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no AI Toolz Dir badge-row backlink`)
+        .not.toContain("aitoolzdir.com");
+    }
+  });
+
   // Issue #1693: AI Tool Hunt (aitoolhunt.best) offers the official dark badge
   // on https://aitoolhunt.best/badge as an optional way to speed up review of
   // Orbi's pending free submission. The snippet carries no rel at all: that is
