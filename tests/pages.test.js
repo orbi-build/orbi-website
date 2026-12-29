@@ -3050,6 +3050,40 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+
+  // Issue #1817: the official AIToolsDirectory.si badge from
+  // https://aitoolsdirectory.si/submit.php (checked 2026-12-29), verbatim and
+  // dofollow (rel="noopener" only, no nofollow/ugc/sponsored). The free listing
+  // requires the badge by 2027-01-05. The row renders on the two language homes
+  // only (Issue #1466).
+  it("carries the AIToolsDirectory.si badge in the footer badge row, on en and zh (Issue #1817)", () => {
+    const href = "https://aitoolsdirectory.si";
+    const snippet = "<a href=\"https://aitoolsdirectory.si\" target=\"_blank\" rel=\"noopener\" style=\"display:inline-flex;align-items:center;gap:9px;padding:7px 11px; border:2px solid #e7e5e4;border-radius:10px; background:linear-gradient(135deg,#fafaf9,#ffffff); text-decoration:none;font-family:system-ui,sans-serif; box-shadow:0 2px 5px rgba(0,0,0,.05);\"> <span style=\"display:flex;align-items:center;justify-content:center; width:30px;height:30px;flex-shrink:0;border-radius:8px; background:#ccfbf1;color:#0d9488;\"> <svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"currentColor\"> <path d=\"M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z\"/> </svg> </span> <span style=\"display:flex;flex-direction:column;gap:1px;line-height:1.3;\"> <span style=\"font-size:11px;font-weight:600;letter-spacing:1px;color:#78716c;\">FEATURED ON</span> <span style=\"font-size:13px;font-weight:750;color:#0d9488;white-space:nowrap;\">AIToolsDirectory.si</span> </span> </a>";
+    const lastExisting = "https://tooldirs.com";
+    for (const output of ["index.html", "zh/index.html"]) {
+      const html = shipped.get(output);
+      expect(html).toContain('href="https://aitoolsdirectory.si"');
+      expect(html).toContain('AIToolsDirectory.si');
+      const footer = footerRegion(html);
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(footer.split(snippet).length - 1, `${output}: the AIToolsDirectory.si badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, href);
+      expect(tag, `${output}: the AIToolsDirectory.si backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the AIToolsDirectory.si badge must keep the official anchor attributes`)
+        .toBe(snippet.slice(0, snippet.indexOf(">") + 1));
+      expect(track, `${output}: the AIToolsDirectory.si badge belongs in the badge track`).toContain(snippet);
+      expect(footer.indexOf(snippet), `${output}: the AIToolsDirectory.si badge must follow the previous badge`)
+        .toBeGreaterThan(footer.indexOf(`href="${lastExisting}"`));
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no AIToolsDirectory.si badge-row backlink`)
+        .not.toContain("aitoolsdirectory.si");
+    }
+  });
+
   // Issue #1693: AI Tool Hunt (aitoolhunt.best) offers the official dark badge
   // on https://aitoolhunt.best/badge as an optional way to speed up review of
   // Orbi's pending free submission. The snippet carries no rel at all: that is
