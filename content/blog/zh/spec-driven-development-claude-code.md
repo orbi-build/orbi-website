@@ -8,23 +8,23 @@ image: /img/blog-spec-driven-development-claude-code-card.png
 review: pending
 ---
 
-Claude Code 规格驱动开发（spec-driven development）指先把规格写成文件、再让 AI 照着写代码：人和 agent 共同的事实来源是规格，不是聊天记录里的某段提示。这篇写给想在 Claude Code 里做规格驱动开发、但不知道规格里该放什么、或者做完之后不知道怎么把活交给无人值守 agent 的开发者。读完你能拿到可照抄的规格生成提示词和结构清单、两组不写规格对照组的实测数字（来自一个真实 fixture 仓库），以及把结果交给交付 agent 的一条路径。文中所有「实测」数字都来自同一组运行：Claude Code 2.1.353、模型 deepseek-flash（不是 Anthropic 官方模型），细节见「测试怎么跑的」。
+Claude Code 规格驱动开发（spec-driven development）指先把规格写成文件、再让 AI 照着写代码：人和 agent 共同的事实来源是规格，不是聊天记录里的某段提示。这篇写给想在 Claude Code 里做规格驱动开发、但不知道规格里该放什么、或者做完之后不知道怎么把活交给无人值守 agent 的开发者。读完你能拿到可照抄的规格生成提示词和结构清单、两组不写规格对照组的实测数字（来自一个只有三条测试的合成小仓库，即 fixture），以及把结果交给交付 agent 的一条路径。文中所有实测耗时和测试数字来自 2026-12-30 的同一批运行：Claude Code 2.1.353、模型 deepseek-flash（不是 Anthropic 官方模型）；价格和名额以当天官网页为准，细节见「测试怎么跑的」。
 
-我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 把一份规格一路带到合并完成的 PR：你用一句话说要改什么，Orbi 读你的代码起草 Issue，在自己的工作副本里实现并跑测试，另一个会话评审交付、不合格打回重修，CI 通过才合并。文中手写的流程到把验收项写成文字为止；之后它们可以变成 Issue，交给 Orbi 无人值守交付。[在自己的仓库上开始使用 Orbi Cloud：先订阅，14 天内全额退款](/zh/cloud/?ref=blog-specsdd)。
+我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 把一份规格一路带到合并完成的 PR：你用一句话说要改什么，Orbi 读你的代码起草 Issue，在自己的工作副本里实现并跑测试，另一个会话评审交付、不合格打回重修，CI 通过才合并。文中提示词驱动的流程到把验收项写成文字为止；之后这些验收项可以变成 Issue，交给 Orbi 无人值守交付。[在自己的仓库上开始使用 Orbi Cloud：先订阅，14 天内全额退款](/zh/cloud/?ref=blog-specsdd)。
 
 ## 一览
 
 | 你想要什么 | 路径 | 成本与谁把关 |
 |---|---|---|
 | 交出改动、拿回经过评审并已合并的 PR，不用守终端 | **[Orbi Cloud](/zh/cloud/?ref=blog-specsdd)** | Solo US$29/月，创始会员 US$14.50/月（永久五折，共 6 个名额）；示例任务免费一次；首次订阅 14 天内全额退款 |
-| 自己写规格，再用 headless 一步步跑 Claude Code | 手写规格 + `claude -p` | 跑在你自己的 Claude 套餐或 API key 上；测试你自己跑、diff 你自己看、Issue 自己开 |
+| 让 Claude Code 从你的提示词起草规格，再用 headless 一步步跑 | 提示词三步 + `claude -p` | 跑在你自己的 Claude 套餐或 API key 上；测试你自己跑、diff 你自己看、Issue 自己开 |
 | 走一套有文档产物的现成规格流程 | GitHub Spec Kit（`specify` CLI + `/speckit-*` 命令） | 开源；同一个 fixture 上 83 秒 agent 时间（四次运行的墙钟）产出通过的实现 |
 
 ## Claude Code 规格驱动开发是什么
 
 Martin Fowler 对规格驱动开发工具的综述给的定义很直白：先写规格再和 AI 写代码，规格成为人和 AI 共同的事实来源（[sdd-3-tools](https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html)）。GitHub 的 Spec Kit README 从工具侧说了同一件事：为编程 agent 提供结构化流程、可复用模板和文档化产物的开源工具包（[github/spec-kit](https://github.com/github/spec-kit)）。
 
-落到 Claude Code 上，规格就是仓库里的一个文件——行为、示例、验收项、明确的「不做」清单——后面每个提示都指向它，而不是指向一段 agent 可能已经跟丢的聊天历史。
+落到 Claude Code 上，提示词路线里规格就是仓库里的一个文件——行为、示例、验收项、明确的「不做」清单——后面每个提示都指向它，而不是指向一段 agent 可能已经跟丢的聊天历史。
 
 ## 测试怎么跑的
 
@@ -101,7 +101,7 @@ Do not commit or push; leave the change in the working tree. When done, run
 npm test and report the result.
 ```
 
-实现运行 7 秒，产出 `src/report.js` 的核心（核心 diff 为 +16 行）：
+实现运行 7 秒，产出 `src/report.js` 的核心（核心 diff 为 +16 行，含空行）：
 
 ```js
 function quoteField(value) {
@@ -141,16 +141,16 @@ export function toCSV(rows) {
 
 ## Spec Kit 路线
 
-不想手写规格结构的话，GitHub 的 Spec Kit 把整个流程做成了现成的过程——顺便也是一份「完整规格流水线长什么样」的分步教程。安装和初始化（实测 `specify` 1.5.1）：
+不想自己用提示词驱动规格的话，GitHub 的 Spec Kit 把整个流程做成了现成的过程。安装和初始化（实测 `specify` 1.5.1）：
 
 ```bash
 uv tool install specify-cli
 specify init --here --force --non-interactive --integration claude
 ```
 
-然后在 Claude Code 里走四个斜杠命令：`/speckit-specify <需求>` → `/speckit-plan` → `/speckit-tasks` → `/speckit-implement`。同一个 fixture 上四步分别用了 18、16、17、32 秒，合计 83 秒 agent 时间，最终 `npm test` 14/14（3 条旧测试加 11 条新测试），旧测试文件没动。
+然后在 Claude Code 里走四个斜杠命令（headless 用 `claude -p` 驱动，一条命令一步）：`/speckit-specify <需求>` → `/speckit-plan` → `/speckit-tasks` → `/speckit-implement`。同一个 fixture 上四步分别用了 18、16、17、32 秒，合计 83 秒 agent 时间，最终 `npm test` 14/14（3 条旧测试加 11 条新测试），旧测试文件没动。
 
-代价是产物数量：Spec Kit 会写一个 `specs/001-csv-report-export/` 目录，里面有 `spec.md`、`plan.md`、`research.md`、`data-model.md`、`contracts/report-api.md` 和 `tasks.md`，外加若干 checklists 和 quickstart 文档。重点不是速度：手写三步路 22 秒产出 1 份 spec 加 1 份 tasks，Spec Kit 83 秒产出那一整套文档加 11 条新测试；对一个函数级的改动，多出来的六个文件才是你要复审的成本。任务大到值得评审那套产物时用 Spec Kit；没那么大就用手写路。
+代价是产物数量：Spec Kit 会写一个 `specs/001-csv-report-export/` 目录，里面有 `spec.md`、`plan.md`、`research.md`、`data-model.md`、`contracts/report-api.md` 和 `tasks.md`，外加若干 checklists 和 quickstart 文档。重点不是速度：三步提示词路 22 秒产出 1 份 spec 加 1 份 tasks，Spec Kit 83 秒产出那一整套文档加 11 条新测试；对一个函数级的改动，多出来的四个文件（plan、research、data model、contracts）加 checklists 才是你要复审的成本。任务大到值得评审那套产物时用 Spec Kit；没那么大就用提示词路。
 
 ## 把规格交给 Orbi
 
@@ -195,9 +195,9 @@ Orbi 的交付引擎是开源编程 agent Pi，来自 Earendil（见 [Orbi 与 P
 
 不是规则。需求清楚那组对照不写规格也过了。需求里还留着还没定的问题时才写规格：模糊需求那组显示 agent 会自己发明格式和分发器、改现有测试去迁就，没有任何人签字。
 
-### Spec Kit 还是手写规格？
+### Spec Kit 还是用提示词一步步驱动 Claude Code？
 
-任务大到值得评审那套 `specs/001-*/` 产物时用 Spec Kit；想在一个文件里拿到可观察行为、示例表和「不做」清单时用手写三步路。两者在同一个 fixture 上都产出了通过的实现。
+任务大到值得评审那套 `specs/001-*/` 产物时用 Spec Kit；想在一个文件里拿到可观察行为、示例表和「不做」清单时用三步提示词路。两者在同一个 fixture 上都产出了通过的实现。
 
 ### 跑 Claude Code headless 要注意什么？
 
