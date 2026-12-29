@@ -30,7 +30,7 @@ In practice, with Claude Code, that means the spec is a file in the repository �
 
 All numbers in this article come from runs on 30 December 2026 (+08), on Linux with Node v22.23.1. The fixture is a small ESM package, `report-export`, whose `src/report.js` exports `summary(rows)` and `toText(rows)`, with three passing tests in `src/report.test.js`. The agent is Claude Code 2.1.353 in headless mode (`claude -p`), pointed at `deepseek-flash` through `ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic`. That is not an Anthropic official model; the same wiring was used in the [Codex vs Claude Code](/blog/codex-vs-claude-code/) comparison, and results on an official model may differ. Every run used an isolated `HOME` and `CLAUDE_CONFIG_DIR` so no user-level configuration leaked in, and each run was wrapped in `timeout 900` with its exit code and duration recorded.
 
-The requirement used in the main runs is one paragraph: add a `toCSV(rows)` function to `src/report.js`, with a `name,amount` header line, RFC-style quoting for fields containing a comma, double quote, or newline, header-only output for empty input, no changes to `summary`, `toText`, or the existing tests, and new tests with `npm test` passing.
+The requirement used in the main runs, verbatim: "the weekly report must be exportable as CSV. Add a function toCSV(rows) in src/report.js. Each row is { name, amount }. The first output line is the header \"name,amount\". A field that contains a comma, a double quote, or a newline is wrapped in double quotes, and double quotes inside it are doubled. Empty input returns only the header line. summary and toText must not change, and existing tests must not be modified. New tests for toCSV must be added and npm test must pass."
 
 ## The headless permissions trap
 
@@ -67,7 +67,7 @@ The agent wrote `spec.md` in 7 seconds. Its structure is the template worth copy
 
 - **Purpose** — one sentence naming the function and file.
 - **Inputs** — the shape of `rows`.
-- **Observable behaviour** — every rule a test can check, with a five-row examples table (the archive's `spec.md` has all five):
+- **Observable behaviour** — every rule a test can check, with a five-row examples table:
 
   | Input rows | Output |
   | --- | --- |
@@ -78,7 +78,7 @@ The agent wrote `spec.md` in 7 seconds. Its structure is the template worth copy
   | `[{ name: "line1\nline2", amount: 1 }]` | `name,amount\n"line1\nline2",1` |
 
 - **Acceptance criteria** — five checkable items: the function is exported and behaves as described, new tests cover the examples, existing tests are unchanged, `summary` and `toText` keep their behaviour, `npm test` passes.
-- **Out of scope** — seven explicit exclusions in the archive's spec: no configurable delimiters or line-ending options (CRLF, BOM), no quoting of fields with leading or trailing whitespace, no validation of missing or null fields, no currency or locale formatting of amounts, no CSV parsing or round-tripping or file-system access, no spreadsheet formula-injection protection, and no changes to `summary` or `toText`.
+- **Out of scope** — seven explicit exclusions: no configurable delimiters or line-ending options (CRLF, BOM), no quoting of fields with leading or trailing whitespace, no validation of missing or null fields, no currency or locale formatting of amounts, no CSV parsing or round-tripping or file-system access, no spreadsheet formula-injection protection, and no changes to `summary` or `toText`.
 
 That example table is the part most specs leave out, and it is the part the implementer follows most literally.
 
@@ -133,7 +133,7 @@ Two control runs answer the obvious question: if the requirement was already wri
 
 **Clear requirement, no spec.** The same one-paragraph requirement, dropped straight into a clean copy with no `spec.md`: the agent implemented `toCSV` correctly and `npm test` passed 7/7. The difference is discipline, not function. It wrote only 4 new tests (16 with the spec), put them in a new `test/report.test.js` — one test re-checks `summary` and `toText`, three cover `toCSV` — instead of editing the existing file, and added `\r` to the quoting rule on its own initiative, a boundary decision the requirement never made.
 
-**Vague requirement.** One line, no spec: "The weekly report should be exportable. Make it so." The agent also finished with a passing suite (8/8), but it made every undecided choice for you: it invented a `toJSON(rows)` function, built an `exportReport(rows, format)` dispatcher for three formats, added an error path for unknown formats, and modified the existing test file (+35/−1 lines) to wire it all in. None of that was asked for, and nobody reviewed those decisions.
+**Vague requirement.** One line, no spec: "The weekly report should be exportable. Make it so." The agent also finished with a passing suite (8/8), but it made every undecided choice for you: it invented a `toJSON(rows)` function, built an `exportReport(rows, format)` dispatcher for three formats, added an error path for unknown formats, and modified the existing test file (+34/−1 lines) to wire it all in. None of that was asked for, and nobody reviewed those decisions.
 
 The judgment method that falls out of these two runs: **check whether every decision in your requirement is already made.** If the requirement settles the format, the edge cases, and what must not change, you can skip the spec and prompt directly. If the requirement leaves any decision open — which formats, which boundaries, what happens on empty input — the agent will decide for you, quietly, and the spec is where those decisions get made by a human instead.
 
@@ -228,7 +228,7 @@ The spec you wrote here is exactly the input it wants. [Start with Orbi Cloud �
 - [github/spec-kit README](https://github.com/github/spec-kit) — toolkit description, install and workflow commands
 - [Claude Code docs: headless runs](https://code.claude.com/docs/en/headless) and [skills](https://code.claude.com/docs/en/skills) — `claude -p`, `--allowedTools`, project-level skill locations
 - [orbi-build/orbi Claude Code plugin README](https://github.com/orbi-build/orbi/blob/main/integrations/claude-plugin/README.md) — `write-ai-ready-issue`, `/orbi:ship`, `/orbi:status`; read 30 December 2026
-- All measured numbers: the experiment runs archived with this article's evidence (fixture `report-export`, Claude Code 2.1.353, `deepseek-flash`, 30 December 2026)
+- All measured numbers: runs on the `report-export` fixture (Claude Code 2.1.353, `deepseek-flash`, 30 December 2026); raw output archived with this article's evidence file
 
 ## Related
 

@@ -30,7 +30,7 @@ Martin Fowler 对规格驱动开发工具的综述给的定义很直白：先写
 
 本文所有数字来自 2026 年 12 月 30 日（+08）的运行，Linux，Node v22.23.1。fixture 是一个小的 ESM 包 `report-export`，`src/report.js` 导出 `summary(rows)` 和 `toText(rows)`，`src/report.test.js` 里三条通过的测试。agent 是 headless 模式（`claude -p`）的 Claude Code 2.1.353，经 `ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic` 指向 `deepseek-flash`。这不是 Anthropic 官方模型；[Codex vs Claude Code](/zh/blog/codex-vs-claude-code/) 对比用的是同一套接法，官方模型上结果可能不同。每次运行都用隔离的 `HOME` 和 `CLAUDE_CONFIG_DIR`，用户级配置不会漏进来；每次都用 `timeout 900` 包着，退出码和耗时都记了下来。
 
-主运行用的需求是一段话：给 `src/report.js` 加 `toCSV(rows)`，首行 `name,amount` 表头，含逗号、双引号或换行的字段按 RFC 风格加引号，空输入只输出表头，不改 `summary`、`toText` 和现有测试，新增测试且 `npm test` 通过。
+主运行用的需求原文："the weekly report must be exportable as CSV. Add a function toCSV(rows) in src/report.js. Each row is { name, amount }. The first output line is the header \"name,amount\". A field that contains a comma, a double quote, or a newline is wrapped in double quotes, and double quotes inside it are doubled. Empty input returns only the header line. summary and toText must not change, and existing tests must not be modified. New tests for toCSV must be added and npm test must pass."
 
 ## headless 权限坑
 
@@ -67,7 +67,7 @@ agent 7 秒写出 `spec.md`。它的结构就是值得照抄的模板：
 
 - **Purpose**——一句话说清函数和文件。
 - **Inputs**——`rows` 的形状。
-- **Observable behaviour**——每条测试可验证的规则，配一张五行示例表（归档 `spec.md` 里五行齐全）：
+- **Observable behaviour**——每条测试可验证的规则，配一张五行示例表：
 
   | 输入行 | 输出 |
   | --- | --- |
@@ -78,7 +78,7 @@ agent 7 秒写出 `spec.md`。它的结构就是值得照抄的模板：
   | `[{ name: "line1\nline2", amount: 1 }]` | `name,amount\n"line1\nline2",1` |
 
 - **Acceptance criteria**——五条可检查项：函数导出且行为如述、新测试覆盖示例、现有测试不变、`summary` 和 `toText` 行为不变、`npm test` 通过。
-- **Out of scope**——归档规格里七条明确排除：可配置分隔符或行尾选项（CRLF、BOM）不做、首尾带空格的字段不引号、缺失或 null 字段不校验、金额不做货币或 locale 格式化、不做 CSV 解析或往返或文件系统访问、不做电子表格公式注入防护、不改 `summary` 和 `toText`。
+- **Out of scope**——七条明确排除：可配置分隔符或行尾选项（CRLF、BOM）不做、首尾带空格的字段不引号、缺失或 null 字段不校验、金额不做货币或 locale 格式化、不做 CSV 解析或往返或文件系统访问、不做电子表格公式注入防护、不改 `summary` 和 `toText`。
 
 示例表是多数规格会漏掉、而实现者会最照字面执行的部分。
 
@@ -133,7 +133,7 @@ export function toCSV(rows) {
 
 **需求清楚、不写规格。** 同一段需求直接丢进没有 `spec.md` 的干净副本：agent 正确实现了 `toCSV`，`npm test` 7/7 通过。差别在纪律，不在功能。它只写了 4 条新测试（有规格时是 16 条），把它们放进新的 `test/report.test.js`——一条重测 `summary` 和 `toText`，三条测 `toCSV`——而不是改现有文件，还自作主张给引号规则加了 `\r`，这是需求从没做过的边界决定。
 
-**需求模糊。** 一行、没规格：「周报应该能导出。弄一下。」agent 也收在通过的测试上（8/8），但每个没定的决定都替你做完了：它发明了 `toJSON(rows)` 函数、建了 `exportReport(rows, format)` 三格式分发器、给未知格式加了错误路径，还改了现有测试文件（+35/−1 行）把它们接进去。这些没一样是被要求过的，也没人评审过这些决定。
+**需求模糊。** 一行、没规格：「周报应该能导出。弄一下。」agent 也收在通过的测试上（8/8），但每个没定的决定都替你做完了：它发明了 `toJSON(rows)` 函数、建了 `exportReport(rows, format)` 三格式分发器、给未知格式加了错误路径，还改了现有测试文件（+34/−1 行）把它们接进去。这些没一样是被要求过的，也没人评审过这些决定。
 
 两次运行给出的判断方法：**检查你需求里的每个决定是否已经做了。** 需求把格式、边界、什么不能改动都定死了，可以不写规格直接提示。需求只要还留着一个开放决定——哪些格式、哪些边界、空输入怎么办——agent 就会悄悄替你决定，而规格就是把这些决定交回人做的地方。
 
@@ -227,7 +227,7 @@ claude plugin install orbi@orbi
 - [github/spec-kit README](https://github.com/github/spec-kit)——工具包说明、安装与流程命令
 - [Claude Code 文档：headless 运行](https://code.claude.com/docs/en/headless) 与 [skills](https://code.claude.com/docs/en/skills)——`claude -p`、`--allowedTools`、项目级 skill 位置
 - [orbi-build/orbi Claude Code 插件 README](https://github.com/orbi-build/orbi/blob/main/integrations/claude-plugin/README.md)——`write-ai-ready-issue`、`/orbi:ship`、`/orbi:status`；2026-12-30 阅读。`/orbi:ship` 建 Issue 那一步未实测
-- 所有实测数字：随本文证据归档的实验运行（fixture `report-export`，Claude Code 2.1.353，`deepseek-flash`，2026-12-30）
+- 所有实测数字：`report-export` fixture 上的运行（Claude Code 2.1.353，`deepseek-flash`，2026-12-30）；原始输出随本文证据文件归档
 
 ## 相关
 
