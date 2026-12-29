@@ -8,9 +8,9 @@ image: /img/blog-spec-driven-development-claude-code-card.png
 review: pending
 ---
 
-Claude Code 规格驱动开发（spec-driven development）指先把规格写成文件、再让 AI 照着写代码：人和 agent 共同的事实来源是规格，不是聊天记录里的某段提示。这篇写给想在 Claude Code 里做规格驱动开发的开发者，给的是规格生成提示词和结构清单、两组不写规格的对照运行实测数字（来自一个只有三条测试的合成小仓库，即 fixture），以及把结果交给交付 agent 的一条路径。
+Claude Code 规格驱动开发（spec-driven development）指先把规格写成文件、再让 AI 照着写代码：人和 agent 共同的事实来源是规格，不是聊天记录里的某段提示。这篇写给想在 Claude Code 里做规格驱动开发的开发者，给的是规格生成提示词和结构清单、两组不写规格的对照运行实测数字（来自一个只有三条测试的合成小仓库，即 fixture），以及把结果交给 Orbi 的一条路径。
 
-我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 把一个改动一路带到合并完成的 PR：你用一句话说要改什么（或交一份写好的规格），Orbi 读你的代码起草 Issue，在自己的工作副本里实现并跑测试，另一个会话评审交付、不合格打回重修，CI 通过才合并；发版是另一步、由人触发。文中提示词路线能替你做到的，到把验收项跑通为止；评审、合并、开 Issue 仍要自己做，或交给 Orbi。[在自己的仓库上开始使用 Orbi Cloud：先订阅，14 天内全额退款](/zh/cloud/?ref=blog-specsdd)。
+我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 把一个改动一路带到合并完成的 PR：你用一句话说要改什么（或交一份写好的规格），Orbi 读你的代码起草 Issue，在自己的工作副本里实现并跑测试，另一个会话评审交付、不合格打回重修，CI 通过才合并；发版是另一步、由人触发。文中提示词路线能替你做到的，到把验收项跑通为止；测试确认、看 diff、写 Issue 仍要自己做，实现之后的评审和合并交给 Orbi。[在自己的仓库上开始使用 Orbi Cloud：先订阅，14 天内全额退款](/zh/cloud/?ref=blog-specsdd)。
 
 ## 一览
 
@@ -24,7 +24,7 @@ Claude Code 规格驱动开发（spec-driven development）指先把规格写成
 
 Martin Fowler 对规格驱动开发工具的综述给的定义很直白：先写规格再和 AI 写代码，规格成为人和 AI 共同的事实来源（[sdd-3-tools](https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html)）。GitHub 的 Spec Kit 走同一条思路，把它做成了模板和命令流程：为编程 agent 提供结构化流程、可复用模板和文档化产物的开源工具包（[github/spec-kit](https://github.com/github/spec-kit)）。
 
-落到 Claude Code 上，提示词路线（本文后面那套三步流程）里规格就是仓库里的一个文件——行为、示例、验收项、明确的「不做」清单——后面每个提示都指向它，而不是指向一段聊天历史。
+落到 Claude Code 上，提示词路线（下文三步流程）里规格就是仓库里的一个文件——行为、示例、验收项、明确的「不做」清单——后面每个提示都指向它，而不是指向一段聊天历史。
 
 ## 测试怎么跑的
 
@@ -34,7 +34,7 @@ Martin Fowler 对规格驱动开发工具的综述给的定义很直白：先写
 
 ## headless 权限坑
 
-把 `claude -p` 塞进脚本的人几乎都会踩到一个坑。默认权限下，Claude Code 被要求写 `PONG.md` 时拒绝写——但退出码还是 0。JSON 输出里标了拒绝写入（字段 `refused.may_change` 为 1），提示「the write request was declined」，进程状态却写着成功。所以要检查 JSON 结果或产出文件，不能只看退出码。
+把 `claude -p` 塞进脚本的人几乎都会踩到一个坑。默认权限下，Claude Code 被要求写 `PONG.md` 时拒绝写——但退出码还是 0。headless 默认输出就是 JSON 结果对象，里面标了拒绝写入（`tool_calls.refused` 下的 `may_change` 计数为 1），提示「the write request was declined」，进程状态却写着成功。所以要检查 JSON 结果或产出文件，不能只看退出码。
 
 解法是显式放行：
 
@@ -44,7 +44,7 @@ claude -p "Write pong-sdd-7f into PONG.md" \
   --allowedTools "Write,Bash(cat)"
 ```
 
-带上这两个参数，同一个请求 4 秒写完了文件。下面实现运行用的工具清单是 `Write,Edit,Read,Bash(npm test),Bash(git diff),Bash(git status),Bash(cat),Bash(ls)`——只给任务需要的权限。无人值守流水线里没人点 approve：能改什么完全由 allowed-tools 决定，结果质量由单独的评审会话兜底。Orbi 采用同样的原则：固定工具集、没有交互式 approve；它跑在 Pi 上（[先订阅，14 天内全额退款](/zh/cloud/?ref=blog-specsdd)）。
+带上这两个参数，同一个请求 4 秒写完了文件。下面实现运行用的工具清单是 `Write,Edit,Read,Bash(npm test),Bash(git diff),Bash(git status),Bash(cat),Bash(ls)`——只给任务需要的权限。无人值守流水线里没人点 approve：能改什么完全由 `--allowedTools` 决定。上面三步流程没有评审这一步；交给 Orbi 时，结果由另一个独立评审会话检查。据 Orbi Cloud 页面与开源交付代码，Orbi 采用同样的原则（固定工具集、没有交互式 approve），引擎是 Earendil 的开源编程 agent Pi，不是 Claude Code（[先订阅，14 天内全额退款](/zh/cloud/?ref=blog-specsdd)）。
 
 ## 三步：规格、任务、实现
 
@@ -78,7 +78,7 @@ agent 7 秒写出 `spec.md`。它的结构就是值得照抄的模板：
   | `[{ name: "line1\nline2", amount: 1 }]` | `name,amount\n"line1\nline2",1` |
 
 - **Acceptance criteria**——五条可检查项：函数导出且行为如述、新测试覆盖示例、现有测试不变、`summary` 和 `toText` 行为不变、`npm test` 通过。
-- **Out of scope**——七条明确排除：可配置分隔符或行尾选项（CRLF、BOM）不做、首尾带空格的字段不加引号、缺失或 null 字段不校验、金额不做货币或 locale 格式化、不做 CSV 解析或往返或文件系统访问、不做电子表格公式注入防护、不改 `summary` 和 `toText`。
+- **Out of scope**——七条明确排除：可配置分隔符、行尾 CRLF、文件头 BOM 处理都不做、首尾带空格的字段不加引号、缺失或 null 字段不校验、金额不做货币或 locale 格式化、不做 CSV 解析或往返或文件系统访问、不做电子表格公式注入防护、不改 `summary` 和 `toText`。
 
 ### 第二步：把规格拆成任务
 
@@ -131,13 +131,13 @@ export function toCSV(rows) {
 
 ### 需求清楚、不写规格
 
-同一段需求直接丢进没有 `spec.md` 的干净副本：agent 正确实现了 `toCSV`，`npm test` 7/7 通过。差别在测试纪律和边界处理。它只写了 4 条新测试（有规格时是 16 条），把它们放进新的 `test/report.test.js`——一条重测 `summary` 和 `toText`，三条测 `toCSV`——而不是改现有文件，还自作主张给引号规则加了 `\r`。处理 `\r` 本身合理，问题在于没人拍板，边界就不可复现、不可评审。
+同一段需求直接丢进没有 `spec.md` 的干净副本：agent 正确实现了 `toCSV`，`npm test` 7/7 通过。差别在测试纪律和边界处理。它只写了 4 条新测试（有规格时是 16 条），放在单独的 `test/` 目录里——一条重测 `summary` 和 `toText`，三条测 `toCSV`——`src/report.test.js` 按要求没动。它还自作主张给引号规则加了 `\r`。处理 `\r` 本身合理；问题在于没人拍板，diff 里看得见这处新增，但看不见这是不是你事先要的。
 
 ### 需求模糊
 
-一行、没规格：「周报应该能导出。弄一下。」agent 最终也跑通了测试（8/8），但每个没定的决定都替你做完了：它发明了 `toJSON(rows)` 函数、建了 `exportReport(rows, format)` 分发器（CSV、JSON、text 三种格式）、给未知格式加了错误路径，还改了现有测试文件（+34/−1 行）把新函数接进去。这些没一样是被要求过的，也没人评审过这些决定。
+一行、没规格：「周报应该能导出。弄一下。」agent 最终也跑通了测试（8/8），但每个没定的决定都替你做完了：它发明了 `toJSON(rows)` 函数、建了 `exportReport(rows, format)` 分发器（CSV、JSON、text 三种格式）、给未知格式加了错误路径，还改了现有测试文件（+34/−1 行）：删掉的那一行是旧 import，加宽成带上新函数；旧断言没变。这些没一样是被要求过的，也没人评审过这些决定。
 
-两次运行给出的判断方法：检查你需求里的每个决定是否都定了。样本是每组一次，只能当经验规则，不是统计结论。 需求把格式、边界、什么不能改动都定死了，可以不写规格直接提示。需求只要还留着一个还没定的问题（哪些格式、哪些边界、空输入怎么办），agent 就会替你决定；规格就是你在实现之前写下这些决定的地方。
+判断标准很简单：检查需求里的每个决定是不是都定了，包括你没想到的边界。需求清楚那组把格式和它想到的边界都定了，但漏了 `\r`，agent 就自己补了。样本是每组一次，只能当经验规则，不是统计结论。都定死了可以不写规格直接提示；只要还留着一个没定的问题（哪些格式、哪些边界、空输入怎么办），agent 就会替你决定——把这些决定写进 `spec.md`，实现时 agent 就有依据可查。
 
 ## Spec Kit 路线
 
@@ -148,13 +148,13 @@ uv tool install specify-cli
 specify init --here --force --non-interactive --integration claude
 ```
 
-然后在 Claude Code 里走四个斜杠命令（headless 用 `claude -p` 驱动，一条命令一步）：`/speckit-specify <需求>` → `/speckit-plan` → `/speckit-tasks` → `/speckit-implement`。同一个 fixture 上四步分别用了 18、16、17、32 秒，合计 83 秒 agent 时间，最终 `npm test` 14/14（3 条旧测试加 11 条新测试），旧测试文件没动。
+然后在 Claude Code 里走四个斜杠命令（headless 用 `claude -p` 驱动，一条命令一步）：`/speckit-specify <需求>` → `/speckit-plan` → `/speckit-tasks` → `/speckit-implement`。在同一个 fixture 的干净副本上跑（同隔离环境，权限列表为实现步那套加 `mkdir` 和 `node --test`），四步分别用了 18、16、17、32 秒，合计 83 秒（四步运行耗时之和），最终 `npm test` 14/14（3 条旧测试加 11 条新测试），旧测试文件没动。
 
-代价是产物数量：Spec Kit 会写一个 `specs/001-csv-report-export/` 目录，里面有 `spec.md`、`plan.md`、`research.md`、`data-model.md`、`contracts/report-api.md` 和 `tasks.md`，外加若干 checklists 和 quickstart 文档。重点不是速度：两条路都跑完全流程，提示词路 22 秒、Spec Kit 83 秒；Spec Kit 多出来的产物（plan、research、data model、contracts 加 checklists 和 quickstart）才是你要复审的成本。任务大到值得评审那套产物时用 Spec Kit；没那么大就用提示词路。
+代价是产物数量：Spec Kit 会写一个 `specs/001-csv-report-export/` 目录，里面有 `spec.md`、`plan.md`、`research.md`、`data-model.md`、`contracts/report-api.md` 和 `tasks.md`，外加若干 checklists 和 quickstart 文档。两条路都跑通：提示词路 22 秒（7+8+7）、Spec Kit 83 秒（18+16+17+32）。Spec Kit 多花 61 秒，还多出 plan、research、data model、contracts、checklists 和 quickstart；真正多出来的是复审这些产物的时间。任务大到值得评审那套产物时用 Spec Kit；没那么大就用提示词路。
 
 ## 把规格交给 Orbi
 
-三个手动点里的最后一个，是把任务写成无人值守 agent 能交付的 Issue。Orbi 的 Claude Code 插件仓库里的 `write-ai-ready-issue` skill 干的就是这个：读仓库和当前 Claude Code 会话，起草一个带 Background、Acceptance criteria、Out of scope 的 Issue，每条验收项是 WHEN/THEN 一行、能在仓库里验证。在 fixture 仓库上跑，实际耗时 91 秒；这次只生成、没有创建 Issue：
+三个手动点里的最后一个，是把任务写成无人值守 agent 能交付的 Issue。Orbi 的 Claude Code 插件仓库里的 `write-ai-ready-issue` skill 干的就是这个：读仓库和当前 Claude Code 会话，起草一个带 Background、Acceptance、Out of scope 的 Issue，每条验收项是 WHEN/THEN 一行、能在仓库里验证。Orbi 是替代实现、评审、合并这三步的另一个入口，不是接在第三步后面；下面这次是在第三步那个工作区上接着跑的，只生成、没有创建 Issue，实际耗时 91 秒：
 
 ```text
 ## Acceptance
@@ -169,7 +169,7 @@ specify init --here --force --non-interactive --integration claude
   doubled ...
 ```
 
-它还自己注意到 git 里已经有一批没提交的 `toCSV` 代码、还有没加入 git 的新测试文件，写进了 Issue 的 Current state 一节（可选节）。Orbi 认领 Issue 后在自己的干净副本里重新实现，不会直接用你本地的未提交改动。
+它还自己注意到 git 里已经有一批没提交的 `toCSV` 代码、还有没加入 git 的新测试文件，写进了 Issue 的 Current state 一节（模板里可选的小节，给人看的背景）。Orbi 认领 Issue 后在自己的干净副本里重新实现，不会直接用你本地的未提交改动。
 
 两条命令装插件：
 
@@ -184,9 +184,9 @@ Orbi 的交付引擎是开源编程 agent Pi，来自 Earendil（见 [Orbi 与 P
 
 ## 选哪个
 
-- **想让改动直接交出去、不自己守全程：** 一句话说要什么；**Orbi** 读你的代码、起草带可检查验收项的 Issue，在自己的工作副本里实现，另一个会话评审，CI 门槛合并。写好的规格也能当输入：无论哪种，最后都落成带验收条件的 Issue。
+- **想让改动直接交出去、不自己守全程：** 一句话说要什么；**Orbi** 读你的代码、起草带可检查验收项的 Issue，在自己的工作副本里实现，另一个会话评审，CI 门槛合并。Orbi 这边，无论用一句话还是交一份写好的规格，最后都落成带验收条件的 Issue。
 - **需求已经从头定死、任务小：** 不写规格，直接提示 Claude Code，但要预留好看 diff、自己跑测试的时间。
-- **需求还留着还没定的问题，或改动会影响下游或他人依赖的现有行为（这类本文没测）：** 先写规格。带规格那次主运行产出 16 条新测试，旧测试文件没动。
+- **需求还留着还没定的问题，或改动会影响下游或他人依赖的现有行为（这类本文没测）：** 先写规格。带规格那次主运行产出 16 条新测试，需求清楚对照组只产出 4 条。
 - **任务大、要团队约定、要文档产物：** Spec Kit 的四命令流水线，接受多出来的文件要评审。
 
 ## FAQ
@@ -213,14 +213,14 @@ Orbi 的交付引擎是开源编程 agent Pi，来自 Earendil（见 [Orbi 与 P
 
 ## 从一句话开始
 
-如果连这些都不想自己跑，上面整条流水线有一个无人值守版本：
+如果连这些都不想自己跑，上面整条流水线有一个无人值守版本：它替代实现、评审、合并这三步，把验收项直接写进 Issue。两个入口：给 Orbi Cloud 一句话说要改什么；或装 Claude Code 插件跑 `/orbi:ship`，由 skill 起草带 `ai-ready` 标签的 Issue、你确认后建。Orbi 只认领带 `ai-ready` 标签的 Issue。
 
-1. 一句话说要什么；Orbi 读你的代码，起草带可检查验收项的 Issue。
-2. Orbi 在自己的工作副本里实现，跑测试。
-3. 一个没写这份代码的会话评审交付，不合格打回重修。
-4. CI 必须在包含最新 base 的提交上通过；然后 Orbi 合并 PR。发版不在这条流水线里：要的话另开 release Issue、打 `ai-release` 标签，由人操作。
+1. 订阅；首次订阅 14 天内全额退款。
+2. 选授权 Orbi 可见的仓库；它读不到别的。
+3. 一句话说要改什么，或把写好的 `spec.md` 放进仓库跑 `/orbi:ship`。
+4. Orbi 在自己的副本里实现，另一个会话评审，CI 在最新 base 上通过才合并。发版另算：要的话开 release Issue、打 `ai-release` 标签，由人操作。
 
-起步只要三样：一个订阅、你授权 Orbi 可见的仓库、一句话描述要改什么。不亲手跑完上面的流程，也可以直接用 Orbi。[在自己的仓库上开始使用 Orbi Cloud：先订阅，14 天内全额退款](/zh/cloud/?ref=blog-specsdd)
+不亲手跑完上面的流程，也可以直接用 Orbi。[在自己的仓库上开始使用 Orbi Cloud：先订阅，14 天内全额退款](/zh/cloud/?ref=blog-specsdd)
 
 ## 来源
 
