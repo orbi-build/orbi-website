@@ -3352,6 +3352,39 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1836: the official AI Tool Center (aitoolcenter.com) backlink from
+  // https://aitoolcenter.com/submit (2026-12-30), verbatim and dofollow (no rel
+  // attribute, no nofollow/ugc/sponsored). The free listing requires the link on
+  // the site before submission. The row renders on the two language homes only
+  // (Issue #1466).
+  it("carries the AI Tool Center backlink in the footer badge row, on en and zh (Issue #1836)", () => {
+    const href = "https://aitoolcenter.com/";
+    const snippet = '<a href="https://aitoolcenter.com/" title="AI Tool Center">AI Tool Center</a>';
+    const previousBadge = "https://www.divvlaunches.com";
+    for (const output of ["index.html", "zh/index.html"]) {
+      const html = shipped.get(output);
+      expect(html).toContain('href="https://aitoolcenter.com/"');
+      expect(html).toContain('title="AI Tool Center"');
+      const footer = footerRegion(html);
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(footer.split(snippet).length - 1, `${output}: the AI Tool Center backlink must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, href);
+      expect(tag, `${output}: the AI Tool Center backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the AI Tool Center link must keep the official anchor attributes`)
+        .toBe('<a href="https://aitoolcenter.com/" title="AI Tool Center">');
+      expect(track, `${output}: the AI Tool Center link belongs in the badge track`).toContain(snippet);
+      expect(footer.indexOf(snippet), `${output}: the AI Tool Center link must follow the previous badge`)
+        .toBeGreaterThan(footer.indexOf(previousBadge));
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no AI Tool Center badge-row backlink`)
+        .not.toContain("aitoolcenter.com");
+    }
+  });
+
   // Issue #1693: AI Tool Hunt (aitoolhunt.best) offers the official dark badge
   // on https://aitoolhunt.best/badge as an optional way to speed up review of
   // Orbi's pending free submission. The snippet carries no rel at all: that is
