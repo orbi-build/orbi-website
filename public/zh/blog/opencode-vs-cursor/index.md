@@ -222,4 +222,5 @@ Orbi 没有编辑器，也没有终端聊天，任务都落到 GitHub Issue 上�
 - [Devin vs Cursor：它们开出的 PR 后来怎么样了](/zh/blog/devin-vs-cursor/)
 - [Cursor 替代品怎么选：编辑器、后台 agent 与合并发版](/zh/blog/cursor-alternatives/)
 - [Orbi 对比 Cursor](/zh/compare/cursor/)
+- [Codex vs Cursor：同一个模型、同一个任务](/zh/blog/codex-vs-cursor/)
 - [Orbi Cloud](/zh/cloud/?ref=blog-oc-vs-cursor)

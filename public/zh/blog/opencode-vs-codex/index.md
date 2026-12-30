@@ -189,4 +189,5 @@ OpenCode 只打印了主请求这一行，把 `input` 和 `cache.read` 相加是
 - [Pi coding agent vs OpenCode](/zh/blog/pi-coding-agent-vs-opencode/)
 - [Codex YOLO 模式与沙箱设置](/zh/blog/codex-yolo-mode/)
 - [Orbi 与 Codex 对比](/zh/compare/codex/)
+- [Codex vs Cursor：同一个模型、同一个任务](/zh/blog/codex-vs-cursor/)
 - [Orbi Cloud](/zh/cloud/?ref=blog-oc-vs-codex)

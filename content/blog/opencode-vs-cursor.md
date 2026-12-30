@@ -227,4 +227,5 @@ Two ways to start, the same steps after: describe the change in a sentence and O
 - [Devin vs Cursor: what happens to the PRs they open](/blog/devin-vs-cursor/)
 - [Cursor alternatives: editors, agents and who merges](/blog/cursor-alternatives/)
 - [Orbi compared with Cursor](/compare/cursor/)
+- [Codex vs Cursor: same model, same task](/blog/codex-vs-cursor/)
 - [Orbi Cloud](/cloud/?ref=blog-oc-vs-cursor)
