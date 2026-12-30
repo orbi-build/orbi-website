@@ -3152,6 +3152,39 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1826: the official Approved Tools (approved.tools) badge from the
+  // submission record (2026-12-30), verbatim and dofollow (no rel attribute,
+  // no nofollow/ugc/sponsored). The badge in the footer gives a dofollow
+  // listing. The row renders on the two language homes only (Issue #1466).
+  it("carries the Approved Tools badge in the footer badge row, on en and zh (Issue #1826)", () => {
+    const href = "https://approved.tools/orbi.build/";
+    const snippet = '<a href="https://approved.tools/orbi.build/" target="_blank"><img src="https://approved.tools/badge/orbi.build.svg" alt="Approved on approved.tools" width="200" height="54"></a>';
+    const lastExisting = "https://www.aitoolzdir.com";
+    for (const output of ["index.html", "zh/index.html"]) {
+      const html = shipped.get(output);
+      expect(html).toContain('href="https://approved.tools/orbi.build/"');
+      expect(html).toContain('src="https://approved.tools/badge/orbi.build.svg"');
+      expect(html).toContain('alt="Approved on approved.tools"');
+      const footer = footerRegion(html);
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(footer.split(snippet).length - 1, `${output}: the Approved Tools badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, href);
+      expect(tag, `${output}: the Approved Tools backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the Approved Tools badge must keep the official anchor attributes`)
+        .toBe(snippet.slice(0, snippet.indexOf(">") + 1));
+      expect(track, `${output}: the Approved Tools badge belongs in the badge track`).toContain(snippet);
+      expect(footer.indexOf(snippet), `${output}: the Approved Tools badge must follow the previous badge`)
+        .toBeGreaterThan(footer.indexOf(`href="${lastExisting}"`));
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no Approved Tools badge-row backlink`)
+        .not.toContain("approved.tools");
+    }
+  });
+
   // Issue #1693: AI Tool Hunt (aitoolhunt.best) offers the official dark badge
   // on https://aitoolhunt.best/badge as an optional way to speed up review of
   // Orbi's pending free submission. The snippet carries no rel at all: that is
