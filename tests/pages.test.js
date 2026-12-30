@@ -3286,6 +3286,38 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1834: the official BasedTools (basedtools.ai) badge from
+  // https://basedtools.ai/submit (2026-12-30), verbatim and dofollow (no rel
+  // attribute, no nofollow/ugc/sponsored). The free listing requires the badge
+  // on the site before submission. The row renders on the two language homes
+  // only (Issue #1466).
+  it("carries the BasedTools badge in the footer badge row, on en and zh (Issue #1834)", () => {
+    const href = "https://www.basedtools.ai/";
+    const snippet = "<a href='https://www.basedtools.ai/'> Based Tools AI </a>";
+    const lastExisting = "https://www.aitoolist.com/";
+    for (const output of ["index.html", "zh/index.html"]) {
+      const html = shipped.get(output);
+      expect(html).toContain("href='https://www.basedtools.ai/'");
+      const footer = footerRegion(html);
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(footer.split(snippet).length - 1, `${output}: the BasedTools badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footer.match(/<a\b[^>]*href='https:\/\/www\.basedtools\.ai\/'[^>]*>/)?.[0] ?? "";
+      expect(tag, `${output}: the BasedTools backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the BasedTools badge must keep the official anchor attributes`)
+        .toBe("<a href='https://www.basedtools.ai/'>");
+      expect(track, `${output}: the BasedTools badge belongs in the badge track`).toContain(snippet);
+      expect(footer.indexOf(snippet), `${output}: the BasedTools badge must follow the previous badge`)
+        .toBeGreaterThan(footer.indexOf(`href="${lastExisting}"`));
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no BasedTools badge-row backlink`)
+        .not.toContain("basedtools.ai");
+    }
+  });
+
   // Issue #1693: AI Tool Hunt (aitoolhunt.best) offers the official dark badge
   // on https://aitoolhunt.best/badge as an optional way to speed up review of
   // Orbi's pending free submission. The snippet carries no rel at all: that is
