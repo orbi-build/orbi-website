@@ -3318,6 +3318,40 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1835: the official DivvLaunches (divvlaunches.com) badge from
+  // https://divvlaunches.com/badge (2026-12-30), verbatim and dofollow (no rel
+  // attribute, no nofollow/ugc/sponsored). The free listing requires the badge
+  // on the site before submission. The row renders on the two language homes
+  // only (Issue #1466).
+  it("carries the DivvLaunches badge in the footer badge row, on en and zh (Issue #1835)", () => {
+    const href = "https://www.divvlaunches.com";
+    const snippet = '<a href="https://www.divvlaunches.com" aria-label="Featured on DivvLaunches">\n          <img src="https://www.divvlaunches.com/badges/divvlaunches-featured-light.svg" alt="Featured on DivvLaunches" width="248" height="54">\n        </a>';
+    const previousBadge = "https://www.basedtools.ai/";
+    for (const output of ["index.html", "zh/index.html"]) {
+      const html = shipped.get(output);
+      expect(html).toContain('href="https://www.divvlaunches.com"');
+      expect(html).toContain('src="https://www.divvlaunches.com/badges/divvlaunches-featured-light.svg"');
+      expect(html).toContain('alt="Featured on DivvLaunches"');
+      const footer = footerRegion(html);
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(footer.split(snippet).length - 1, `${output}: the DivvLaunches badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, href);
+      expect(tag, `${output}: the DivvLaunches backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the DivvLaunches badge must keep the official anchor attributes`)
+        .toBe('<a href="https://www.divvlaunches.com" aria-label="Featured on DivvLaunches">');
+      expect(track, `${output}: the DivvLaunches badge belongs in the badge track`).toContain(snippet);
+      expect(footer.indexOf(snippet), `${output}: the DivvLaunches badge must follow the previous badge`)
+        .toBeGreaterThan(footer.indexOf(previousBadge));
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no DivvLaunches badge-row backlink`)
+        .not.toContain("divvlaunches.com");
+    }
+  });
+
   // Issue #1693: AI Tool Hunt (aitoolhunt.best) offers the official dark badge
   // on https://aitoolhunt.best/badge as an optional way to speed up review of
   // Orbi's pending free submission. The snippet carries no rel at all: that is
