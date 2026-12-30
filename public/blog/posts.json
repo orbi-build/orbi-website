@@ -1,5 +1,29 @@
 [
   {
+    "slug": "spec-driven-development-claude-code",
+    "title": "What Is Spec-Driven Development with Claude Code?",
+    "summary": "Spec-driven development with Claude Code, measured on a fixture repo: copy the spec prompts, run headless commands, and compare control runs with Spec Kit.",
+    "zhSlug": "spec-driven-development-claude-code",
+    "zhTitle": "Claude Code 规格驱动开发：什么时候值得先写规格",
+    "related": []
+  },
+  {
+    "slug": "codex-vs-copilot",
+    "title": "Codex vs Copilot: same model, same task",
+    "summary": "Codex vs Copilot on the same model: both fixed the same bug with identical diffs; out of the box, Copilot's headless mode denied every write yet exited 0.",
+    "zhSlug": "codex-vs-copilot",
+    "zhTitle": "Codex 和 Copilot 对比：同一个模型、同一个任务",
+    "related": []
+  },
+  {
+    "slug": "codex-vs-claude-code",
+    "title": "Codex vs Claude Code: same model, same task",
+    "summary": "Codex vs Claude Code same model: granted writes, both fixed it with byte-identical diffs; on a no-sudo box, default headless blocked both, exit 0.",
+    "zhSlug": "codex-vs-claude-code",
+    "zhTitle": "Codex vs Claude Code：同一模型、同一改 bug 任务实测",
+    "related": []
+  },
+  {
     "slug": "orbi-weekly-12",
     "title": "Orbi weekly #12: see where your request stands",
     "summary": "One click shows where your request stands, and one link shows what Orbi has merged in your public repositories.",

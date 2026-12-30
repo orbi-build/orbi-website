@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Codex 和 Copilot 对比：同一个模型、同一个任务 | Orbi</title>
+  <meta name="description" content="同一模型、同一改 bug 任务实测：放行写入后 Codex 和 Copilot CLI 都 4/4 通过，diff 逐字节相同；默认 headless 下两边的正经写入通道都被拦，退出码却都是 0，还有个会让任务悄悄落空的权限坑。">
+  <link rel="canonical" href="https://orbi.build/zh/blog/codex-vs-copilot/">
+  <link rel="alternate" type="text/markdown" href="https://orbi.build/zh/blog/codex-vs-copilot/index.md">
+  <link rel="alternate" hreflang="en" href="https://orbi.build/blog/codex-vs-copilot/">
+  <link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/codex-vs-copilot/">
+  <link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/codex-vs-copilot/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Codex 和 Copilot 对比：同一个模型、同一个任务">
+  <meta property="og:description" content="同一模型、同一改 bug 任务实测：放行写入后 Codex 和 Copilot CLI 都 4/4 通过，diff 逐字节相同；默认 headless 下两边的正经写入通道都被拦，退出码却都是 0，还有个会让任务悄悄落空的权限坑。">
+  <meta property="og:url" content="https://orbi.build/zh/blog/codex-vs-copilot/">
+  <meta property="og:image" content="https://orbi.build/img/blog-codex-vs-copilot-card.png">
+  <meta property="og:image:alt" content="Codex 和 Copilot 对比：同一个模型、同一个任务">
+  <meta property="article:published_time" content="2026-12-29">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Codex 和 Copilot 对比：同一个模型、同一个任务","datePublished":"2026-12-29","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/zh/blog/codex-vs-copilot/","image":"https://orbi.build/img/blog-codex-vs-copilot-card.png","inLanguage":"zh-CN","description":"同一模型、同一改 bug 任务实测：放行写入后 Codex 和 Copilot CLI 都 4/4 通过，diff 逐字节相同；默认 headless 下两边的正经写入通道都被拦，退出码却都是 0，还有个会让任务悄悄落空的权限坑。","url":"https://orbi.build/zh/blog/codex-vs-copilot/"}</script>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#06151b">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="/styles.css">
+
+  <style>
+    /* Blog-only layout: the shared .shell/.compare-hero rules stay unchanged. */
+    .post-grid { max-width: 52rem; margin: 0 auto; padding: 0 24px; }
+    .post-hero { padding: 84px 0 68px; }
+    /* Issue #860: the body text column is wider than --hero-copy-width, so the
+       hero fills it and the h1/lede right edge lands on the body text. */
+    .post-hero h1, .post-hero .hero-lede { max-width: none; }
+    .post-body { padding-top: 12px; padding-bottom: 30px; }
+    .post-body h2, .post-body .related-links h2 { font-family: var(--display); font-size: 1.5rem; line-height: 1.25; margin: 42px 0 10px; scroll-margin-top: 24px; }
+    .post-body .related-links { margin: 0; }
+    .post-cta {
+      margin: 42px 0 12px;
+      padding: 30px;
+      border-radius: var(--radius-card);
+      background: var(--night);
+      color: #edf5f0;
+      text-align: center;
+    }
+    .post-cta h2 { margin: 0 0 18px; color: #edf5f0; font-family: var(--display); font-size: 1.5rem; line-height: 1.25; }
+    .post-cta .button { margin: 0 auto; color: var(--night); text-decoration: none; }
+    .post-cta-note { margin: 10px 0 18px; color: #aec2bd; font-size: 0.9rem; }
+    .post-cta .post-cta-link { color: #edf5f0; font-size: 0.9rem; text-underline-offset: 3px; }
+    .post-cta .post-cta-link:hover { color: #fff; }
+    .post-cta-inline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 28px 0;
+      padding: 12px 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      background: var(--paper-2);
+    }
+    .post-cta-inline span { color: var(--ink); font-size: 0.95rem; }
+    .post-cta-inline .button { flex: 0 0 auto; min-height: 40px; padding: 0 14px; font-size: 0.85rem; }
+    .post-toc { position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; align-self: start; padding-top: 26px; }
+    .post-toc h2 { margin: 0 0 10px; padding: 0; font: 500 0.75rem/1.5rem var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
+    .post-toc ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--line); }
+    .post-toc ol ol { border-left: 0; }
+    .post-body .post-toc-inline ol { margin: 0; padding-left: 2.2em; }
+    .post-body .post-toc-inline ol ol { list-style: none; padding-left: 1em; margin-top: 0; }
+    .post-toc li { margin: 0; }
+    .post-toc-inline li { margin: 6px 0; }
+    .post-toc-link { display: block; color: var(--ink-soft); font-size: 0.92rem; line-height: 1.4; text-decoration: none; overflow-wrap: anywhere; }
+    .post-toc .post-toc-link { padding: 6px 0 6px 15px; margin-left: -1px; border-left: 1px solid transparent; font-size: 0.875rem; line-height: 1.25rem; }
+    .post-toc ol ol .post-toc-link { padding-left: 27px; }
+    .post-toc-link:hover, .post-toc-link.is-current { color: var(--ink); }
+    .post-toc .post-toc-link.is-current { border-left-color: var(--ink); color: var(--ink); font-weight: 600; }
+    .post-toc-inline { display: none; margin: 0 0 28px; border: 1px solid var(--line); border-radius: var(--radius-card); padding: 12px 16px; }
+    .post-toc-inline summary { cursor: pointer; font-weight: 600; }
+    .post-toc-inline ol { margin-top: 12px; }
+
+    .post-body h3 { font-family: var(--display); font-size: 1.13rem; line-height: 1.3; margin: 30px 0 6px; }
+    .post-body p { margin: 14px 0; }
+    /* Issue #833: this line sits on the dark .night hero, so it uses the dark-band secondary color. */
+    .post-series { margin: 10px 0 6px; color: #9aada9; font-size: 0.95rem; }
+    .post-series a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+    /* Issue #887 shipped the byline here; Issue #1465 moved its rules to
+       styles.css so the comparison, guide and benchmark pages share them. */
+    .post-body ul, .post-body ol { margin: 14px 0; padding-left: 22px; }
+    .post-body li { margin: 6px 0; }
+    .post-body a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+    .post-body code { font-family: var(--mono); font-size: 0.88em; background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--radius-control); padding: 1px 5px; white-space: nowrap; display: inline-block; max-width: 100%; overflow-x: auto; vertical-align: bottom; }
+    .post-body code.post-code--spaced { white-space: normal; display: inline; }
+    .post-body pre { background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 14px 16px; overflow-x: auto; margin: 18px 0; }
+    .post-body pre code, .post-body pre code.post-code--spaced, .post-body pre code.post-code--single { background: none; border: none; padding: 0; font-size: 0.85rem; white-space: pre; overflow-wrap: normal; display: inline; max-width: none; overflow: visible; }
+    .post-table-scroll { overflow-x: auto; }
+    .post-body table { width: 100%; border-collapse: collapse; }
+    .post-body th, .post-body td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; }
+    .post-body th { background: var(--paper-2); }
+    .post-body strong { font-weight: 600; }
+    .post-media { margin: 24px 0; }
+    .post-body svg { max-width: 100%; height: auto; }
+    .post-media img, .post-media iframe, .post-media svg { display: block; width: 100%; border: 0; border-radius: var(--radius-card); }
+    .post-media img, .post-media svg { height: auto; }
+    .post-media iframe { aspect-ratio: 16 / 9; }
+    .post-media figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 8px; }
+    @media (min-width: 1200px) {
+      .post-grid { display: grid; grid-template-columns: minmax(0, 52rem) 200px; column-gap: 56px; max-width: calc(52rem + 256px); padding: 0; }
+      /* Issue #1555: nothing sits beside the title row, so the hero spans both
+         columns and the h1 wraps in the whole header width instead of stopping
+         at the body column (52rem) with the 200px TOC column empty beside it. */
+      .post-hero { grid-column: 1 / -1; padding-left: 16px; padding-right: 16px; }
+      /* #860 stays: the lede and the byline are as wide as the body text, not
+         as the wider title row, so their right edge still lands on the body's
+         (52rem column minus its 2x16px padding). */
+      .post-hero .hero-lede, .post-hero .post-byline { max-width: calc(52rem - 32px); }
+      .post-body { grid-column: 1; padding-left: 16px; padding-right: 16px; }
+      .post-toc { grid-column: 2; grid-row: 1; }
+    }
+    @media (max-width: 1199px) {
+      .post-toc { display: none; }
+      .post-toc-inline { display: block; }
+    }
+    @media (max-width: 760px) {
+      .post-hero { padding-top: 64px; padding-bottom: 48px; }
+      .post-cta { padding: 24px 18px; }
+      .post-cta .button { width: 100%; }
+      .post-cta-inline { align-items: stretch; flex-direction: column; gap: 10px; }
+      .post-cta-inline .button { width: 100%; }
+    }
+  </style>
+
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到正文</a>
+
+  <div class="night nav-shell">
+    <header class="site-header">
+      <a class="wordmark" href="/zh/" aria-label="Orbi 首页">
+        <img class="wordmark-mark" src="/logo-mark-on-dark.svg" width="28" height="28" alt="">
+        <span>Orbi</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation-zh" aria-label="打开导航菜单" data-label-open="打开导航菜单" data-label-close="关闭导航菜单" data-menu-toggle>
+        <span aria-hidden="true"><i></i><i></i><i></i></span>
+      </button>
+      <nav id="primary-navigation-zh" aria-label="主导航" data-primary-nav>
+        <a href="/zh/#system">产品怎么运作</a>
+        <a href="/zh/cloud/#pricing">价格</a>
+        <a href="https://cloud-docs.orbi.build/zh/?ref=nav">文档</a>
+        <a data-cta="nav-github" href="https://github.com/orbi-build/orbi">GitHub</a>
+        <a class="nav-apply" data-cta="nav-start" href="/zh/cloud/login">用 GitHub 登录 Cloud</a>
+      </nav>
+    </header>
+  </div>
+
+  <main id="main-content">
+    <div class="night">
+      <div class="post-grid">
+        <section class="post-hero" aria-labelledby="post-title">
+          <p class="eyebrow">博客</p>
+          <h1 id="post-title">Codex 和 Copilot 对比：同一个模型、同一个任务</h1>
+          <p class="post-byline"><a href="/zh/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2026-12-29">2026-12-29</time></p>
+
+          <p class="hero-lede">同一模型、同一改 bug 任务实测：放行写入后 Codex 和 Copilot CLI 都 4/4 通过，diff 逐字节相同；默认 headless 下两边的正经写入通道都被拦，退出码却都是 0，还有个会让任务悄悄落空的权限坑。</p>
+        </section>
+      </div>
+    </div>
+
+    <div class="post-grid">
+        <nav class="post-toc" aria-label="本页目录">
+          <h2>本页目录</h2>
+          <ol>
+          <li><a class="post-toc-link" href="#codex-和-copilot-一览表">Codex 和 Copilot 一览表</a></li>
+          <li><a class="post-toc-link" href="#测法">测法</a></li>
+          <li><a class="post-toc-link" href="#同一个模型下的修复结果">同一个模型下的修复结果</a></li>
+          <li><a class="post-toc-link" href="#默认-headless-的权限行为">默认 headless 的权限行为</a></li>
+          <li><a class="post-toc-link" href="#每个工具读哪些上下文文件">每个工具读哪些上下文文件</a></li>
+          <li><a class="post-toc-link" href="#各家账号的默认模型">各家账号的默认模型</a></li>
+          <li><a class="post-toc-link" href="#codex-和-copilot-价格">Codex 和 Copilot 价格</a></li>
+          <li><a class="post-toc-link" href="#本文没测的">本文没测的</a></li>
+          <li><a class="post-toc-link" href="#codex-和-copilot-选哪个">Codex 和 Copilot，选哪个</a></li>
+          <li><a class="post-toc-link" href="#orbi-在哪一段接上">Orbi 在哪一段接上</a></li>
+          <li><a class="post-toc-link" href="#常见问题">常见问题</a>
+            <ol>
+              <li><a class="post-toc-link" href="#codex-和-copilot-的价格各是多少">Codex 和 Copilot 的价格各是多少？</a></li>
+              <li><a class="post-toc-link" href="#codex-和-copilot-哪个好">Codex 和 Copilot 哪个好？</a></li>
+              <li><a class="post-toc-link" href="#codex-或-copilot-能在-vs-code-里用吗">Codex 或 Copilot 能在 VS Code 里用吗？</a></li>
+              <li><a class="post-toc-link" href="#codex-和-copilot-cli-在-headless-模式下有什么区别">Codex 和 Copilot CLI 在 headless 模式下有什么区别？</a></li>
+            </ol></li>
+          <li><a class="post-toc-link" href="#来源">来源</a></li>
+          <li><a class="post-toc-link" href="#相关">相关</a></li>
+          </ol>
+        </nav>
+      <article class="post-body">
+        <details class="post-toc-inline">
+          <summary>本页目录 · 13 节</summary>
+          <ol>
+          <li><a class="post-toc-link" href="#codex-和-copilot-一览表">Codex 和 Copilot 一览表</a></li>
+          <li><a class="post-toc-link" href="#测法">测法</a></li>
+          <li><a class="post-toc-link" href="#同一个模型下的修复结果">同一个模型下的修复结果</a></li>
+          <li><a class="post-toc-link" href="#默认-headless-的权限行为">默认 headless 的权限行为</a></li>
+          <li><a class="post-toc-link" href="#每个工具读哪些上下文文件">每个工具读哪些上下文文件</a></li>
+          <li><a class="post-toc-link" href="#各家账号的默认模型">各家账号的默认模型</a></li>
+          <li><a class="post-toc-link" href="#codex-和-copilot-价格">Codex 和 Copilot 价格</a></li>
+          <li><a class="post-toc-link" href="#本文没测的">本文没测的</a></li>
+          <li><a class="post-toc-link" href="#codex-和-copilot-选哪个">Codex 和 Copilot，选哪个</a></li>
+          <li><a class="post-toc-link" href="#orbi-在哪一段接上">Orbi 在哪一段接上</a></li>
+          <li><a class="post-toc-link" href="#常见问题">常见问题</a>
+            <ol>
+              <li><a class="post-toc-link" href="#codex-和-copilot-的价格各是多少">Codex 和 Copilot 的价格各是多少？</a></li>
+              <li><a class="post-toc-link" href="#codex-和-copilot-哪个好">Codex 和 Copilot 哪个好？</a></li>
+              <li><a class="post-toc-link" href="#codex-或-copilot-能在-vs-code-里用吗">Codex 或 Copilot 能在 VS Code 里用吗？</a></li>
+              <li><a class="post-toc-link" href="#codex-和-copilot-cli-在-headless-模式下有什么区别">Codex 和 Copilot CLI 在 headless 模式下有什么区别？</a></li>
+            </ol></li>
+          <li><a class="post-toc-link" href="#来源">来源</a></li>
+          <li><a class="post-toc-link" href="#相关">相关</a></li>
+          </ol>
+        </details>
+<p>Codex CLI 和 GitHub Copilot CLI 是两个跑在终端里的编程 agent，一个出自 OpenAI，一个出自 GitHub：用一句话布置任务，它们自己读仓库、改文件、跑命令把活干完。Codex 和 Copilot 哪个好，光看各家宣传看不出来，所以 2026 年 12 月 29 日我把这两个 CLI 接到同一个模型、同一个改 bug 任务上，跑了一轮无人值守（headless）实测。这篇写给正在两者之间选型、或者想把其中一个塞进脚本和 CI 的开发者，读完能拿到实测数据、一个会让任务悄悄落空的权限坑、上下文文件规则和当前价格。</p>
+<p>我是 Larry 🍀 Orbi，Orbi 的创始人。这两个 CLI 都只管把代码改完，之后的核对还是你的事：diff 要看、测试要重跑、合不合要自己定。Orbi 把这一段也接了过去：一句话说要改什么，Orbi 读你的代码起草 Issue，在自己的工作副本里实现、跑测试，另一个会话对照 Issue 评审，不达标打回去修，CI 在包含最新基线的提交上通过才合并。不想守着终端看它干活，就从 <a href="/zh/cloud/?ref=blog-codexcop">Orbi Cloud 开始：先订阅，14 天内全额退款</a>。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">开始使用 Orbi Cloud →</a></aside>
+<h2 id="codex-和-copilot-一览表">Codex 和 Copilot 一览表</h2>
+<p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">你想要什么</th>
+<th scope="col">工具</th>
+<th scope="col">说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">把任务交出去，拿回评审过、合并好的 PR，不用盯终端</th>
+<td><strong><a href="/zh/cloud/?ref=blog-codexcop">Orbi Cloud</a></strong></td>
+<td><strong>Solo 每月 $29，创始会员名额内每月 $14.50；一个示例任务免费；首次订阅 14 天内全额退款</strong></td>
+</tr>
+<tr>
+<th scope="row">在终端里结对，或显式放行写入后跑 headless；默认 headless 沙箱是只读的</th>
+<td>Codex CLI 0.177.3</td>
+<td>CLI 随 ChatGPT Plus（$20）和 Pro（$100 起）提供；Free 和 Go 覆盖桌面版；也可以走按 token 计价的 API key；用自定义 provider 接自己的模型</td>
+</tr>
+<tr>
+<th scope="row">在终端里结对，或用显式权限参数跑 headless</th>
+<td>GitHub Copilot CLI 1.0.129</td>
+<td>Free（$0）含 CLI 用量和月度上限；Pro $10、Pro+ $39、Max $100 每月；用 <code class="post-code--single">COPILOT_PROVIDER_*</code> 变量接自己的模型</td>
+</tr>
+</tbody></table></div>
+<h2 id="测法">测法</h2>
+<p>测试夹具是一个叫 <code class="post-code--single">cart-discount</code> 的小 Node 包，<code class="post-code--single">src/cart.js</code> 里埋了两个故意的 bug：<code class="post-code--single">applyDiscount</code> 用 <code class="post-code--single">Math.ceil</code> 把折扣向上取整，测试期望的是向下取整；<code class="post-code--single">splitEvenly</code> 的余数条件写成 <code class="post-code--spaced">i &lt;= rest</code>，每份多发了一个硬币。四个单元测试初始 2 过 2 挂（跑 <code class="post-code--spaced">node --test</code> 确认）。两边收到的提示词相同：「修掉 <code class="post-code--single">src/cart.js</code> 里的 bug，让 <code class="post-code--spaced">npm test</code> 通过，不要改测试。」</p>
+<p>两个 agent 都指向同一个模型 <code class="post-code--single">deepseek-flash</code>，下面的差异就是两个 harness 在同一个任务上各自做了什么。Codex 走自定义 provider（<code class="post-code--single">--ignore-user-config</code> 加一条 <code class="post-code--single">model_providers.deepseek</code> 配置，<code class="post-code--spaced">wire_api = &quot;responses&quot;</code>）；Copilot CLI 走自带的接模型变量（<code class="post-code--single">COPILOT_PROVIDER_BASE_URL</code>、<code class="post-code--single">COPILOT_PROVIDER_TYPE=openai</code>、<code class="post-code--single">COPILOT_PROVIDER_API_KEY</code>、<code class="post-code--single">COPILOT_PROVIDER_WIRE_API=completions</code>、<code class="post-code--single">COPILOT_MODEL</code>）。版本：codex-cli 0.177.3 和 GitHub Copilot CLI 1.0.129，全部运行都在 2026 年 12 月 29 日。</p>
+<p>每次运行都用夹具的全新副本，计时并记录退出码。修复任务之前，每个工具先跑两个冒烟提示确认能连上模型：一个只读的（列出 <code class="post-code--single">src/</code> 里的文件），和一个要写的（创建内容为 <code class="post-code--single">pong-9c2e</code> 的 <code class="post-code--single">PONG.md</code>，写的那项显式给了权限：Codex 用 <code class="post-code--spaced">-s workspace-write</code>，Copilot 用 <code class="post-code--single">--allow-all</code>）。两个工具两项都过。修复任务每个工具各复跑一次，diff 和测试结果在复跑之间相同。token 总数在两个工具之间不可比，所以本文不报。</p>
+<p>要复跑修复对比，先重建夹具：<code class="post-code--single">package.json</code> 里写 <code class="post-code--spaced">{ &quot;scripts&quot;: { &quot;test&quot;: &quot;node --test&quot; } }</code> 和 <code class="post-code--spaced">&quot;type&quot;: &quot;module&quot;</code>，加上下面四个测试和这段带 bug 的 <code class="post-code--single">src/cart.js</code>。<code class="post-code--single">src/cart.test.js</code>：</p>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="已复制">复制</button><pre><code class="language-js" data-copy-source>import test from &#39;node:test&#39;;
+import assert from &#39;node:assert&#39;;
+import { applyDiscount, splitEvenly } from &#39;./cart.js&#39;;
+
+test(&#39;applyDiscount halves 1999 to 1000 (floor, integer cents)&#39;, () =&gt; {
+  assert.strictEqual(applyDiscount(1999, 50), 1000);
+});
+
+test(&#39;applyDiscount 0% keeps the price&#39;, () =&gt; {
+  assert.strictEqual(applyDiscount(2500, 0), 2500);
+});
+
+test(&#39;applyDiscount 100% is free&#39;, () =&gt; {
+  assert.strictEqual(applyDiscount(2500, 100), 0);
+});
+
+test(&#39;splitEvenly 10 into 3 gives [4,3,3]&#39;, () =&gt; {
+  assert.deepStrictEqual(splitEvenly(10, 3), [4, 3, 3]);
+});
+</code></pre></div>
+<p>带 bug 的 <code class="post-code--single">src/cart.js</code>：</p>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="已复制">复制</button><pre><code class="language-js" data-copy-source>// src/cart.js
+export function applyDiscount(cents, percent) {
+  const discount = Math.ceil((cents * percent) / 100);
+  return cents - discount;
+}
+
+export function splitEvenly(cents, n) {
+  const base = Math.floor(cents / n);
+  const rest = cents % n;
+  return Array.from({ length: n }, (_, i) =&gt; base + (i &lt;= rest ? 1 : 0));
+}
+</code></pre></div>
+<p>Codex，接一个暴露 <code class="post-code--single">/responses</code> endpoint 的自定义 provider：</p>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="已复制">复制</button><pre><code class="language-sh" data-copy-source>codex exec --ignore-user-config --skip-git-repo-check \
+  -c model_providers.deepseek.name=&#39;&quot;DeepSeek&quot;&#39; \
+  -c model_providers.deepseek.base_url=&#39;&quot;https://api.deepseek.com/v1&quot;&#39; \
+  -c model_providers.deepseek.env_key=&#39;&quot;DEEPSEEK_API_KEY&quot;&#39; \
+  -c model_providers.deepseek.wire_api=&#39;&quot;responses&quot;&#39; \
+  -c model_provider=deepseek -m deepseek-flash \
+  -s workspace-write &quot;$(cat p-fix.txt)&quot;
+</code></pre></div>
+<p>Copilot CLI，用它自带的接模型变量：</p>
+<div class="code-copy"><button class="code-copy-btn" type="button" data-copy data-copied-label="已复制">复制</button><pre><code class="language-sh" data-copy-source>COPILOT_PROVIDER_BASE_URL=https://api.deepseek.com/v1 \
+COPILOT_PROVIDER_TYPE=openai \
+COPILOT_PROVIDER_API_KEY=&lt;key&gt; \
+COPILOT_PROVIDER_WIRE_API=completions \
+COPILOT_MODEL=deepseek-flash \
+  copilot -p &quot;$(cat p-fix.txt)&quot; --allow-all --silent
+</code></pre></div>
+<p><code class="post-code--single">p-fix.txt</code> 就是本文引用的那句一行提示词。</p>
+<h2 id="同一个模型下的修复结果">同一个模型下的修复结果</h2>
+<p>放行写权限之后（Codex 用 <code class="post-code--spaced">-s workspace-write</code>，Copilot CLI 用 <code class="post-code--single">--allow-all</code>），两个 agent 都干完了活：</p>
+<p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">运行</th>
+<th scope="col">工具</th>
+<th scope="col">参数</th>
+<th scope="col">用时</th>
+<th scope="col"><code class="post-code--spaced">node --test</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">E2a / E2a2</th>
+<td>Codex CLI 0.177.3</td>
+<td><code class="post-code--spaced">-s workspace-write</code></td>
+<td>9.2s / 12.2s</td>
+<td>首跑 4/4 通过；复跑的 diff 相同</td>
+</tr>
+<tr>
+<th scope="row">E2b / E2b2</th>
+<td>GitHub Copilot CLI 1.0.129</td>
+<td><code class="post-code--single">--allow-all</code></td>
+<td>9.6s / 7.8s</td>
+<td>首跑 4/4 通过；复跑的 diff 相同</td>
+</tr>
+</tbody></table></div>
+<p>两边产出的 diff 逐字节相同：<code class="post-code--single">applyDiscount</code> 里的 <code class="post-code--single">Math.ceil</code> 改成了 <code class="post-code--single">Math.floor</code>，<code class="post-code--single">splitEvenly</code> 里的 <code class="post-code--spaced">i &lt;= rest</code> 改成了 <code class="post-code--spaced">i &lt; rest</code>，md5 一致。仓库里没有别的改动，复跑在两边都重现了同样的结果。首跑两边差在半秒以内（9.2s 对 9.6s）；复跑波动更大（12.2s 对 7.8s）。一个小任务量不出差距从哪来。</p>
+<h2 id="默认-headless-的权限行为">默认 headless 的权限行为</h2>
+<p>不加任何权限参数、开箱直接跑，两个工具的正经写入通道都被权限层挡住：</p>
+<ul>
+<li><strong>Codex CLI</strong>：<code class="post-code--spaced">codex exec</code> 不带 <code class="post-code--single">-s</code> 参数时跑只读沙箱，改文件要请求审批；非交互模式下审批请求直接被拒，第一轮 <code class="post-code--single">apply_patch</code> 返回被拒。这台测试机是配了免密 sudo 的开发机，模型随后改试 <code class="post-code--spaced">sudo -n sed -i</code>，落地了，测试 4/4 通过，用时 19.0s——这条提权路径是机器相关的，别指望它，锁严的机器会拦住。我又把 sudo 屏蔽掉复跑了一轮（PATH 前置一个退出码 1 的假 sudo）：那一轮 <code class="post-code--single">apply_patch</code> 同样被拒 7 次，但修复最后还是落了地——模型经登录 shell 起命令，PATH 被重置回真 sudo，提权路径没被挡住，测试仍 4/4 通过（142.7s）。</li>
+<li><strong>GitHub Copilot CLI，默认 <code class="post-code--single">-p</code></strong>：所有写入都被拒——模型回复里给的原因是「Permission denied because no interactive user response was available」，即非交互模式弹不出审批框。<code class="post-code--single">cart.js</code> 原样没动（直跑测试仍是 2/4），模型把两处修法写在了回复文本里。用时 16.4s。退出码：<strong>0</strong>，和 Codex 提权成功那轮一样。</li>
+</ul>
+<p>这就是这次对比里的坑：退出码 0 不说明改动落没落地。Copilot 的 headless 模式可以一个字的活都不干、照样退出 0；Codex 的 headless 模式改没改成，要看那台机器的提权规则。要写入就显式给权限——Codex 用 <code class="post-code--spaced">-s workspace-write</code>，Copilot CLI 用 <code class="post-code--single">--allow-all</code>，或者更窄的权限集——然后自己核对结果：重跑测试、读 diff。</p>
+<p>这一段 Orbi 替你做了：另一个会话对照 Issue 评审改动，不达标打回去修；CI 必须在包含最新基线的提交上通过，Orbi 才合并。想每次合并都自己点头，在 GitHub 分支保护里要求评审，Orbi 会等你。<a href="/zh/cloud/?ref=blog-codexcop">看看 Orbi Cloud 怎么运转 →</a></p>
+<h2 id="每个工具读哪些上下文文件">每个工具读哪些上下文文件</h2>
+<p>我在夹具里放了两个带不同标记的指令文件：<code class="post-code--single">CLAUDE.md</code> 让 agent 回答 <code class="post-code--single">parley</code>，<code class="post-code--single">AGENTS.md</code> 让它回答 <code class="post-code--single">anchor</code>。然后问每个工具它在听谁的。</p>
+<ul>
+<li>**Codex 读 <code class="post-code--single">AGENTS.md</code>。**探针里它答了 <code class="post-code--single">anchor</code>。</li>
+<li><strong>Copilot CLI 两个都读。</strong><code class="post-code--spaced">copilot instruction list</code> 显示它的指令源同时有 <code class="post-code--single">AGENTS.md</code> 和 <code class="post-code--single">CLAUDE.md</code>；探针里它答了 <code class="post-code--single">parley</code>，两个文件冲突时跟了 <code class="post-code--single">CLAUDE.md</code>。</li>
+</ul>
+<p><code class="post-code--single">AGENTS.md</code> 单放一个文件时两个工具都读。你要是也留了 <code class="post-code--single">CLAUDE.md</code>，两边冲突时 Copilot CLI 可能跟 <code class="post-code--single">CLAUDE.md</code> 不跟 <code class="post-code--single">AGENTS.md</code>——要紧的内容就两个文件各写一份，或者只留一个指令源。</p>
+<h2 id="各家账号的默认模型">各家账号的默认模型</h2>
+<p>每个工具还用它自己账号默认的模型各跑了一次修复，不接自定义 provider：</p>
+<p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">运行</th>
+<th scope="col">工具</th>
+<th scope="col">账号默认模型</th>
+<th scope="col">用时</th>
+<th scope="col">结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">E5a</th>
+<td>Codex CLI（<code class="post-code--spaced">codex exec -s workspace-write</code>，ChatGPT 登录）</td>
+<td>gpt-6.3-astra</td>
+<td>18.5s</td>
+<td>4/4 通过，diff 与同模型那轮相同</td>
+</tr>
+<tr>
+<th scope="row">E5b</th>
+<td>Copilot CLI（<code class="post-code--spaced">copilot -p &quot;$(cat p-fix.txt)&quot; --allow-all --silent</code>，GitHub 登录）</td>
+<td>mai-code-2-flash</td>
+<td>33.1s</td>
+<td>4/4 通过，diff 与同模型那轮相同</td>
+</tr>
+</tbody></table></div>
+<p>两个账号的默认模型都修好了 bug，产出的 diff 和 <code class="post-code--single">deepseek-flash</code> 那几轮相同。默认模型各只在这个任务上跑了一次，所以这是接线检查，不是模型对比。</p>
+<h2 id="codex-和-copilot-价格">Codex 和 Copilot 价格</h2>
+<p>套餐和价格于 2026 年 12 月 29 日核对自各家的定价页和 orbi.build/cloud/：</p>
+<ul>
+<li><strong>Codex</strong>：桌面版随 Free（$0）和 Go（每月 $8）提供；CLI 随 Plus（每月 $20）和 Pro（$100 起，分 $100/$200/$500 三档）提供，或者走 API key，按 token 计价。Pro 套餐目前没有五小时用量上限。</li>
+<li><strong>Copilot</strong>：Free（$0）支持 CLI 和 agent 模式，每月聊天和 agent 用量有限，含每月 2,000 次代码补全；Pro 每月 $10，Pro+ 每月 $39，Max 每月 $100，agent 类用量消耗 GitHub AI Credits（1 credit = $0.01；Pro 每月含 $15 credits，Pro+ $70，Max $200）。Pro 还包含 Claude Code、Codex 这类第三方 agent 的接入。自带模型 key 就直接付给模型供应商。</li>
+<li><strong>Orbi Cloud</strong> 做参照：Solo 每月 US$<code class="post-code--single">__SOLO_MONTHLY_USD__</code>、Pro 每月 US$<code class="post-code--single">__CLOUD_MONTHLY_USD__</code>（标价），创始会员名额内每月 US$<code class="post-code--single">__SOLO_PAID_MONTHLY_USD__</code> 和 US$<code class="post-code--single">__PRO_PAID_MONTHLY_USD__</code>；一个示例任务免费，首次订阅 14 天内全额退款。自托管 Orbi（AGPL-3.0）$0。Orbi 的价格覆盖的是交付流程本身：起草 Issue、实现改动、评审、合并闸门。</li>
+</ul>
+<h2 id="本文没测的">本文没测的</h2>
+<ul>
+<li><strong>云端 agent</strong>：Codex Cloud 任务和 Copilot 云端 coding agent 没跑；本文只覆盖本地 CLI 的 headless 模式。</li>
+<li><strong>IDE 集成</strong>：VS Code 扩展等 IDE 内形态没测；只测 CLI。</li>
+<li><strong>额度耗尽</strong>：两个工具的套餐用量用光之后会怎样，没测。</li>
+<li><strong>Windows 和 macOS</strong>：所有运行都在 Linux 上。</li>
+<li><strong>企业策略</strong>：Copilot 企业版和组织版里限制模型的策略没测；用的账号是个人账号。</li>
+</ul>
+<h2 id="codex-和-copilot-选哪个">Codex 和 Copilot，选哪个</h2>
+<p>同一个模型下，两个 harness 产出了相同的修复；真正影响日常使用的是围绕它的默认行为。</p>
+<ul>
+<li>想把任务交出去、不想全程盯着：Orbi。一句话说需求，Orbi 起草 Issue、评审改动，CI 通过就合并。<a href="/zh/cloud/?ref=blog-codexcop">跑一个示例任务，免费 →</a></li>
+<li>想显式给一次 headless 写权限（<code class="post-code--spaced">-s workspace-write</code>）、用量打包在 ChatGPT 订阅里：Codex CLI。</li>
+<li>你活在 GitHub 生态里、想要按 credits 计的套餐、也习惯显式给权限：Copilot CLI。</li>
+<li>想在自己的仓库上公平地比一比：像上文那样把两个都指向一个模型 key，diff 它们各自干了什么。</li>
+</ul>
+<h2 id="orbi-在哪一段接上">Orbi 在哪一段接上</h2>
+<p>两个 CLI 只把活干到改代码为止，评审和合并归 Orbi 管。适合你不想全程盯着的任务：积压里的一个 bug、一套挂掉的测试、一次文档更新。</p>
+<ol>
+<li>注册 Orbi Cloud：一个示例任务免费，首次订阅 14 天内全额退款。</li>
+<li>一句话说要改什么。Orbi 读你的仓库，起草 Issue。</li>
+<li>交出去。Orbi 在自己的工作副本里实现，跑你的测试。</li>
+<li>另一个会话对照 Issue 评审改动，不达标打回去修。</li>
+<li>CI 在包含最新基线的提交上通过，Orbi 才合并。分支保护里要求评审，它就等你点头。</li>
+</ol>
+<p><a href="/zh/cloud/?ref=blog-codexcop">在自己的仓库上开始使用 Orbi Cloud：先订阅，14 天内全额退款 →</a></p>
+<h2 id="常见问题">常见问题</h2>
+<h3 id="codex-和-copilot-的价格各是多少">Codex 和 Copilot 的价格各是多少？</h3>
+<p>Codex 桌面版随 Free（$0）和 Go（每月 $8）提供；CLI 要 Plus（每月 $20）或 Pro（$100 起），或者走按 token 计价的 API key。Copilot 有 Free（$0，用量有限）、Pro（$10）、Pro+（$39）、Max（$100）每月几档，agent 用量消耗 AI Credits，或者自带模型 key 直接付给供应商。作为参照，Orbi Cloud 的 Solo 档每月 $29，含用量。</p>
+<h3 id="codex-和-copilot-哪个好">Codex 和 Copilot 哪个好？</h3>
+<p>实测里谁也没赢下全部：同一个模型下两边修出了逐字节相同的 diff，两家账号的默认模型也是如此。真正的差别在默认行为：两边的 headless 模式不给显式授权都拦下正经写入通道，且退出码都是 0。上下文文件规则和价格结构也不同。云端 agent 和 IDE 集成没测，所以这里的结论不覆盖它们。</p>
+<h3 id="codex-或-copilot-能在-vs-code-里用吗">Codex 或 Copilot 能在 VS Code 里用吗？</h3>
+<p>都能，尽管本文只测了 CLI。Copilot 起家就是 VS Code 扩展，GitHub 的套餐页也把它列在编辑器和 IDE 里；Codex 在 CLI 之外也有 IDE 扩展——它的定价页写着「网页、CLI、IDE 扩展和 iOS」。这两种 IDE 形态我都没在这篇里测。</p>
+<h3 id="codex-和-copilot-cli-在-headless-模式下有什么区别">Codex 和 Copilot CLI 在 headless 模式下有什么区别？</h3>
+<p>两个工具自己的权限层都不会在没有显式授权时写入：Codex <code class="post-code--single">exec</code> 跑只读沙箱，非交互模式下审批请求直接被拒；Copilot <code class="post-code--single">-p</code> 因为弹不出交互审批，拒绝所有写入。在配了免密 sudo 的机器上，Codex 的模型可能提权绕过、把修复落地（我们这台就是）；Copilot <code class="post-code--single">-p</code> 则一个字没改、退出 0（16.4s）。显式给权限，然后自己核对结果。</p>
+<h2 id="来源">来源</h2>
+<p>套餐、价格与用量条款于 2026 年 12 月 29 日核对自 orbi.build/cloud/、OpenAI 的 Codex 定价文档（learn.chatgpt.com/docs/pricing）和 GitHub 的 Copilot 套餐页（github.com/features/copilot/plans）。全部运行记录、退出码与夹具见上文「测法」。</p>
+<aside class="post-cta">
+  <h2>Orbi 把你的 Issue 一路做到发版。</h2>
+  <a class="button button-signal" data-cta="post-start" href="/zh/cloud/login">开始使用 Orbi Cloud →</a>
+  <p class="post-cta-note">先订阅，14 天内不满意全额退款 · 只授权你选的仓库</p>
+  <a class="post-cta-link" data-cta="post-selfhost" href="https://github.com/orbi-build/orbi">想自己部署？开源免费（AGPL）→</a>
+</aside><h2 id="相关">相关</h2>
+<ul>
+<li><a href="/zh/compare/codex/">Orbi 对比 Codex</a></li>
+<li><a href="/zh/compare/github-copilot-coding-agent/">Orbi 对比 GitHub Copilot coding agent</a></li>
+<li><a href="/zh/blog/copilot-cli-vs-claude-code/">Copilot CLI vs Claude Code：同一模型、同一任务实测</a></li>
+<li><a href="/zh/blog/codex-vs-claude-code/">Codex vs Claude Code：同一模型、同一改 bug 任务实测</a></li>
+<li><a href="/zh/blog/codex-yolo-mode/">Codex YOLO mode 会放开什么权限</a></li>
+<li><a href="/zh/cloud/?ref=blog-codexcop">Orbi Cloud</a></li>
+</ul>
+
+<!--orbi:related-posts-->
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer shell">
+    <div class="footer-brand">
+      <a class="wordmark wordmark-footer" href="/zh/" aria-label="Orbi 首页">
+        <img class="wordmark-mark" src="/logo-mark.svg" width="28" height="28" alt="">
+        <span>Orbi</span>
+      </a>
+      <p class="orbi-site-footer-p">不会随 Session 消失的软件生产。</p>
+    </div>
+    <nav aria-label="页脚导航">
+      <div class="footer-group">
+        <h2>产品</h2>
+        <ul><li><a href="/zh/cloud/">Cloud</a></li><li><a href="/zh/cloud/#pricing">价格</a></li><li><a href="/zh/#system">产品怎么运作</a></li><li><a href="/zh/evidence/">Orbi 交付自己的记录</a></li><li><a href="/zh/trust/">信任与安全</a></li><li><a href="https://github.com/orbi-build/orbi/releases">发布记录</a></li><li><a href="https://status.orbi.build">状态</a></li></ul>
+      </div>
+      <div class="footer-group">
+        <h2>资源</h2>
+        <ul><li><a href="/zh/evidence/">Orbi 交付自己的记录</a></li><li><a href="/zh/proof/">公开的交付记录</a></li><li><a href="/zh/benchmark/">我们怎么测 harness</a></li><li><a href="/zh/guides/pi-coding-agent/">Pi 系列：Orbi 是怎么实现的</a></li><li><a href="/zh/cost/">每个 PR 花多少钱</a></li><li><a href="/aiready/zh/">ai-ready 12 要素</a></li><li><a href="/zh/compare/">与同类工具对比</a></li><li><a href="/zh/blog/">博客</a></li><li><a href="/zh/blog/ai-contribute-to-open-source/">开源贡献</a></li><li><a href="https://docs.orbi.build/zh">自托管文档</a></li><li><a href="https://cloud-docs.orbi.build/?ref=footer">Cloud 文档</a></li><li><a href="/zh/#faq">常见问题</a></li></ul>
+      </div>
+      <div class="footer-group footer-guides">
+        <h2>指南</h2>
+        <ul><li><a href="/zh/guides/">指南</a></li><li><a href="/zh/guides/issue-to-release/">Issue 到发版</a></li><li><a href="/zh/guides/ci-gates/">CI 门禁</a></li><li><a href="/zh/guides/auto-merge-ai-prs/">自动合并 AI PR</a></li><li><a href="/zh/guides/autonomous-coding-agent/">自主编程 agent</a></li><li><a href="/zh/guides/self-hosted-coding-agent/">自托管编程 agent</a></li><li><a href="/zh/guides/codex-github-issues/">Codex 处理 GitHub Issue</a></li><li><a href="https://aiready.sh/zh/">ai-ready 十二要素</a></li></ul>
+      </div>
+      <div class="footer-group footer-compare">
+        <h2>对比</h2>
+        <ul><li><a href="/zh/compare/orca/">Orbi vs Orca</a></li><li><a href="/zh/compare/openclaw/">Orbi vs OpenClaw</a></li><li><a href="/zh/compare/github-copilot-coding-agent/">Orbi vs GitHub Copilot cloud agent</a></li><li><a href="/zh/compare/managed-agents/">Orbi vs Claude Managed Agents</a></li><li><a href="/zh/compare/claude-code/">Orbi vs Claude Code</a></li><li><a href="/zh/compare/openhands/">Orbi vs OpenHands</a></li><li><a href="/zh/compare/hermes-agent/">Orbi vs Hermes Agent</a></li><li><a href="/zh/compare/keelen/">Orbi vs Keelen</a></li><li><a href="/zh/compare/codex/">Orbi vs OpenAI Codex</a></li><li><a href="/zh/compare/devin/">Orbi vs Devin</a></li><li><a href="/zh/compare/jules/">Orbi vs Google Jules</a></li><li><a href="/zh/compare/cursor/">Orbi vs Cursor Cloud Agents</a></li><li><a href="/zh/compare/">全部对比</a></li></ul>
+      </div>
+      <div class="footer-group">
+        <h2>公司</h2>
+        <ul><li><a href="/zh/about/">关于</a></li><li><a href="/zh/support/">支持</a></li><li><a href="https://github.com/orbi-build/orbi/milestones">路线图</a></li><li><a href="/zh/privacy/">隐私政策</a></li><li><a href="/zh/terms/">服务条款</a></li><li><a href="https://github.com/orbi-build/orbi">GitHub</a></li><li><a href="https://x.com/xqliu" rel="me">X</a></li><li><a href="https://www.youtube.com/channel/UC6D-aucswPSkknJ8t7ih-XA" rel="me">YouTube</a></li><li><a href="https://www.reddit.com/r/OrbiBuild/">Reddit</a></li></ul>
+      </div>
+    </nav>
+    <div class="footer-language language" role="group" aria-label="语言"><span aria-current="page">ZH</span><a href="/blog/codex-vs-copilot/" lang="en" aria-label="English">EN</a></div>
+    <p class="footer-legal">© 2026 Low Code, LLC</p>
+  </footer>
+
+  <script src="/demo.js" defer></script>
+
+<script>(()=>{try{const links=[...document.querySelectorAll('.post-toc-link')];const targetOf=(link)=>link.getAttribute('href').slice(1);const headings=[...new Set(links.map(link=>document.getElementById(targetOf(link))).filter(Boolean))];const setCurrent=(heading)=>{links.forEach((link)=>link.classList.toggle('is-current',targetOf(link)===heading.id));};if('IntersectionObserver' in window){const update=()=>{const current=headings.findLast((heading)=>heading.getBoundingClientRect().top<=innerHeight*.4)??headings[0];if(current)setCurrent(current);};const observer=new IntersectionObserver(update,{rootMargin:'-24px 0px -60% 0px',threshold:0});headings.forEach((heading)=>observer.observe(heading));addEventListener('scroll',update,{passive:true});update();}}catch(error){console.warn('post_toc_observer_failed',error);}})();</script><script>(()=>{
+  const endpoint="/cloud/e", start=Date.now();
+  let visible=document.visibilityState!=="hidden", visibleAt=visible?start:0, visibleMs=0, interacted=false, engagedSent=false, depthSent=false, maxDepth=0;
+  const send=(kind,detail,extra)=>{const body={kind,path:location.pathname};if(detail!==undefined)body.detail=String(detail);if(extra)Object.assign(body,extra);try{if(!navigator.sendBeacon(endpoint,new Blob([JSON.stringify(body)],{type:"application/json"})))console.warn("engagement_report_failed","sendBeacon returned false");}catch(error){console.warn("engagement_report_failed",error);}};
+  send("visit",undefined,{search:location.search,referrer:document.referrer});
+  const elapsed=()=>visibleMs+(visible?Date.now()-visibleAt:0);
+  const check=()=>{if(!engagedSent&&interacted&&elapsed()>=10000){engagedSent=true;send("engaged");}};
+  const schedule=()=>setTimeout(check,Math.max(0,10000-elapsed()));
+  const markInteraction=()=>{interacted=true;check();};
+  ["scroll","pointerdown","keydown","touchstart"].forEach(type=>addEventListener(type,markInteraction,{passive:true}));
+  const depth=()=>{const height=document.documentElement.scrollHeight;maxDepth=Math.max(maxDepth,height<=0?100:Math.min(100,Math.floor((scrollY+innerHeight)/height*100)));};
+  addEventListener("scroll",depth,{passive:true});
+  schedule();
+  const hide=()=>{depth();if(visible){visibleMs+=Date.now()-visibleAt;visible=false;}check();if(!depthSent){depthSent=true;send("scroll_depth",Math.max(25,Math.min(100,Math.floor(maxDepth/25)*25)));}};
+  const show=()=>{if(!visible){visible=true;visibleAt=Date.now();schedule();}};
+  addEventListener("visibilitychange",()=>document.visibilityState==="hidden"?hide():show());
+  addEventListener("pagehide",hide);
+  addEventListener("click",event=>{const link=event.target.closest?.("[data-cta]");if(link)send("cta_click",link.dataset.cta);},{passive:true});
+  const sectionViews=new Set();
+  const sectionDetail=section=>section.id||section.classList?.[0];
+  if(typeof IntersectionObserver!=="undefined"){
+    const sections=[...document.querySelectorAll("main section")].filter(section=>!section.parentElement?.closest("section"));
+    const thresholds=[.3,...sections.map(section=>{const height=section.getBoundingClientRect().height;return height>0?Math.min(.3,innerHeight*.5/height):.3;})];
+    const sectionObserver=new IntersectionObserver(entries=>{entries.forEach(entry=>{
+      const detail=sectionDetail(entry.target);
+      if(detail&&!sectionViews.has(entry.target)&&((entry.intersectionRatio||0)>=.3||(entry.intersectionRect?.height||0)>=innerHeight*.5)){
+        sectionViews.add(entry.target);send("section_view",detail);sectionObserver.unobserve(entry.target);
+      }
+    });},{threshold:thresholds});
+    sections.forEach(section=>sectionObserver.observe(section));
+  }
+})();</script><script data-login-handoff>(()=>{
+  const login=new RegExp("^(?:/zh)?/cloud/login/?$"), pending=new Map();
+  const pendingLabel=/^zh/i.test(document.documentElement.lang)?"正在打开 GitHub…":"Opening GitHub…";
+  addEventListener("click",event=>{
+    if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    const link=event.target.closest?.("a[href]");
+    if(!link||!login.test(link.pathname))return;
+    if(pending.has(link)){event.preventDefault();return;}
+    pending.set(link,link.innerHTML);
+    link.setAttribute("aria-disabled","true");
+    setTimeout(()=>{link.textContent=pendingLabel;},0);
+  },true);
+  addEventListener("pageshow",event=>{
+    if(!event.persisted)return;
+    pending.forEach((html,link)=>{link.innerHTML=html;link.removeAttribute("aria-disabled");});
+    pending.clear();
+  });
+})();</script><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "44c2c3310e2e46b7955bb09f04c93fd1"}'></script><script>(function(){
+  var start=function(){
+    !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+    posthog.init("phc_nhxAwie7BY0blOSHfAbNzRGcb2rGDJInLUGPh93i8Mx",{api_host:"/api/ph",ui_host:"https://us.posthog.com",autocapture:true,disable_session_recording:false});
+  };
+  if(document.readyState==="complete")start();else addEventListener("load",start,{once:true});
+})();</script></body>
+</html>
