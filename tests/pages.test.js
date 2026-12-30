@@ -3219,6 +3219,39 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1828: the official Vantaige.io badge from the submission record
+  // (2026-12-30), verbatim and dofollow (rel="noopener" only, no
+  // nofollow/ugc/sponsored). The free listing requires the badge on the site.
+  // The row renders on the two language homes only (Issue #1466).
+  it("carries the Vantaige.io badge in the footer badge row, on en and zh (Issue #1828)", () => {
+    const href = "https://vantaige.io/?utm_source=badge&utm_medium=embed";
+    const snippet = '<a href="https://vantaige.io/?utm_source=badge&utm_medium=embed" target="_blank" rel="noopener"><img src="https://vantaige.io/badges/vantaige-featured-badge-dark-1200x400.webp" alt="Featured on Vantaige.io" width="360" height="120"></a>';
+    const lastExisting = "https://submitby.ai/projects/44643a2c-dcc9-4c2b-8030-0bf177210052";
+    for (const output of ["index.html", "zh/index.html"]) {
+      const html = shipped.get(output);
+      expect(html).toContain('href="https://vantaige.io/?utm_source=badge&utm_medium=embed"');
+      expect(html).toContain('src="https://vantaige.io/badges/vantaige-featured-badge-dark-1200x400.webp"');
+      expect(html).toContain('alt="Featured on Vantaige.io"');
+      const footer = footerRegion(html);
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(footer.split(snippet).length - 1, `${output}: the Vantaige.io badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, href);
+      expect(tag, `${output}: the Vantaige.io backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the Vantaige.io badge must keep the official anchor attributes`)
+        .toBe(snippet.slice(0, snippet.indexOf(">") + 1));
+      expect(track, `${output}: the Vantaige.io badge belongs in the badge track`).toContain(snippet);
+      expect(footer.indexOf(snippet), `${output}: the Vantaige.io badge must follow the previous badge`)
+        .toBeGreaterThan(footer.indexOf(`href="${lastExisting}"`));
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no Vantaige.io badge-row backlink`)
+        .not.toContain("vantaige.io");
+    }
+  });
+
   // Issue #1693: AI Tool Hunt (aitoolhunt.best) offers the official dark badge
   // on https://aitoolhunt.best/badge as an optional way to speed up review of
   // Orbi's pending free submission. The snippet carries no rel at all: that is
