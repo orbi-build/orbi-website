@@ -3286,6 +3286,38 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1834: the official BasedTools (basedtools.ai) badge from
+  // https://basedtools.ai/submit (2026-12-30), verbatim and dofollow (no rel
+  // attribute, no nofollow/ugc/sponsored). The free listing requires the badge
+  // on the site before submission. The row renders on the two language homes
+  // only (Issue #1466).
+  it("carries the BasedTools badge in the footer badge row, on en and zh (Issue #1834)", () => {
+    const href = "https://www.basedtools.ai/";
+    const snippet = "<a href='https://www.basedtools.ai/'> Based Tools AI </a>";
+    const lastExisting = "https://www.aitoolist.com/";
+    for (const output of ["index.html", "zh/index.html"]) {
+      const html = shipped.get(output);
+      expect(html).toContain("href='https://www.basedtools.ai/'");
+      const footer = footerRegion(html);
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(footer.split(snippet).length - 1, `${output}: the BasedTools badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footer.match(/<a\b[^>]*href='https:\/\/www\.basedtools\.ai\/'[^>]*>/)?.[0] ?? "";
+      expect(tag, `${output}: the BasedTools backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the BasedTools badge must keep the official anchor attributes`)
+        .toBe("<a href='https://www.basedtools.ai/'>");
+      expect(track, `${output}: the BasedTools badge belongs in the badge track`).toContain(snippet);
+      expect(footer.indexOf(snippet), `${output}: the BasedTools badge must follow the previous badge`)
+        .toBeGreaterThan(footer.indexOf(`href="${lastExisting}"`));
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no BasedTools badge-row backlink`)
+        .not.toContain("basedtools.ai");
+    }
+  });
+
   // Issue #1835: the official DivvLaunches (divvlaunches.com) badge from
   // https://divvlaunches.com/badge (2026-12-30), verbatim and dofollow (no rel
   // attribute, no nofollow/ugc/sponsored). The free listing requires the badge
@@ -3294,7 +3326,7 @@ describe("one unified footer on every content page", () => {
   it("carries the DivvLaunches badge in the footer badge row, on en and zh (Issue #1835)", () => {
     const href = "https://www.divvlaunches.com";
     const snippet = '<a href="https://www.divvlaunches.com" aria-label="Featured on DivvLaunches">\n          <img src="https://www.divvlaunches.com/badges/divvlaunches-featured-light.svg" alt="Featured on DivvLaunches" width="248" height="54">\n        </a>';
-    const lastExisting = "https://www.aitoolist.com/";
+    const previousBadge = "https://www.basedtools.ai/";
     for (const output of ["index.html", "zh/index.html"]) {
       const html = shipped.get(output);
       expect(html).toContain('href="https://www.divvlaunches.com"');
@@ -3311,7 +3343,7 @@ describe("one unified footer on every content page", () => {
         .toBe('<a href="https://www.divvlaunches.com" aria-label="Featured on DivvLaunches">');
       expect(track, `${output}: the DivvLaunches badge belongs in the badge track`).toContain(snippet);
       expect(footer.indexOf(snippet), `${output}: the DivvLaunches badge must follow the previous badge`)
-        .toBeGreaterThan(footer.indexOf(`href="${lastExisting}"`));
+        .toBeGreaterThan(footer.indexOf(previousBadge));
     }
     for (const [output, html] of shipped) {
       if (output === "index.html" || output === "zh/index.html") continue;
