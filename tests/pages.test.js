@@ -3185,6 +3185,40 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1827: the official Submitby (submitby.ai) badge from the
+  // submission record (2026-12-30), verbatim and dofollow (no rel attribute,
+  // no nofollow/ugc/sponsored). The snippet keeps its data-submitby attribute.
+  // The row renders on the two language homes only (Issue #1466).
+  it("carries the Submitby badge in the footer badge row, on en and zh (Issue #1827)", () => {
+    const href = "https://submitby.ai/projects/44643a2c-dcc9-4c2b-8030-0bf177210052";
+    const snippet = '<a href="https://submitby.ai/projects/44643a2c-dcc9-4c2b-8030-0bf177210052" data-submitby="02878c56855ca74018bc876ae2e79c53639d5eee818b5cce38e428045dd6d0d9"><img src="https://submitby.ai/badges/chip-light.svg" alt="Listed on submitby.ai" width="128" height="28" /></a>';
+    const lastExisting = "https://approved.tools/orbi.build/";
+    for (const output of ["index.html", "zh/index.html"]) {
+      const html = shipped.get(output);
+      expect(html).toContain('href="https://submitby.ai/projects/44643a2c-dcc9-4c2b-8030-0bf177210052"');
+      expect(html).toContain('src="https://submitby.ai/badges/chip-light.svg"');
+      expect(html).toContain('alt="Listed on submitby.ai"');
+      expect(html).toContain('data-submitby="02878c56855ca74018bc876ae2e79c53639d5eee818b5cce38e428045dd6d0d9"');
+      const footer = footerRegion(html);
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(footer.split(snippet).length - 1, `${output}: the Submitby badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, href);
+      expect(tag, `${output}: the Submitby backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the Submitby badge must keep the official anchor attributes`)
+        .toBe(snippet.slice(0, snippet.indexOf(">") + 1));
+      expect(track, `${output}: the Submitby badge belongs in the badge track`).toContain(snippet);
+      expect(footer.indexOf(snippet), `${output}: the Submitby badge must follow the previous badge`)
+        .toBeGreaterThan(footer.indexOf(`href="${lastExisting}"`));
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no Submitby badge-row backlink`)
+        .not.toContain("submitby.ai");
+    }
+  });
+
   // Issue #1693: AI Tool Hunt (aitoolhunt.best) offers the official dark badge
   // on https://aitoolhunt.best/badge as an optional way to speed up review of
   // Orbi's pending free submission. The snippet carries no rel at all: that is
