@@ -5,7 +5,6 @@ summary: Spec-driven development with Claude Code, measured on a fixture repo: c
 lang: en
 author: Larry 🍀 Orbi
 image: /img/blog-spec-driven-development-claude-code-card.png
-review: pending
 ---
 
 Spec-driven development with Claude Code means writing a specification first and letting the AI write the code against it, so the shared source of truth for you and the agent is the spec, not the prompt. This guide is for developers who want to run spec-driven development in Claude Code but do not know what belongs in the spec, or how to hand the finished work to an unattended agent. This guide runs the whole workflow on a small fixture repo (two functions, three tests) and gives you the copyable prompts, the spec structure, and the numbers from one main run, two control runs, a Spec Kit run, and an Issue-drafting run.

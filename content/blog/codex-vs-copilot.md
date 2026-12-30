@@ -5,7 +5,6 @@ summary: Codex vs Copilot on the same model: both fixed the same bug with identi
 lang: en
 author: Larry 🍀 Orbi
 image: /img/blog-codex-vs-copilot-card.png
-review: pending
 ---
 
 Codex CLI and GitHub Copilot CLI are two terminal coding agents, from OpenAI and GitHub: you give them a task in plain language, and they read your repository, edit files, and run commands to finish it. This Codex vs Copilot comparison runs both on the same model and the same bug-fix task, headless, on 29 December 2026, for anyone choosing between the two or wiring one into a script or a CI job. You get a decision table, the measured headless results (including a permission trap where one tool silently does nothing), the context-file rules, current pricing, and the flags that change each behavior.

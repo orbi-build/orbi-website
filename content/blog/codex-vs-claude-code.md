@@ -5,7 +5,6 @@ summary: Codex vs Claude Code same model: granted writes, both fixed it with byt
 lang: en
 author: Larry 🍀 Orbi
 image: /img/blog-codex-vs-claude-code-card.png
-review: pending
 ---
 
 Codex and Claude Code are two terminal coding agents, from OpenAI and Anthropic: you give them a task in plain language, and they read your repository, edit files, and run commands to finish it. This Codex vs Claude Code comparison runs both on the same model and the same bug-fix task, headless, on 28 December 2026, for anyone choosing between the two or wiring one into a script or a CI job. 
