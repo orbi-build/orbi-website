@@ -118,7 +118,7 @@ cursor-agent-local -p --trust --force --model deepseek-flash "$(cat p-fix.txt)"
 |---|---|---|---|---|---|
 | E2 | Codex CLI 0.177.3 | `-s workspace-write` | 10s | 跑了（日志里先失败后通过） | 4/4 过 |
 | E5 | Cursor agent CLI | `--trust` | 15s | 没跑——shell 工具拒绝了 `npm test` | 4/4 过 |
-| E6 / E6b | Cursor agent CLI | `--trust --force` | 13s / 约 12s | 跑了（stream 里有一次 `npm test` shell 调用，started/completed 成对） | 4/4 过 |
+| E6 / E6b | Cursor agent CLI | `--trust --force` | 13s / 未记时 | 跑了（stream 里有一次 `npm test` shell 调用，started/completed 成对） | 4/4 过 |
 
 产出的 diff 一模一样：`applyDiscount` 里 `Math.ceil` 改成 `Math.floor`，`splitEvenly` 里 `i <= rest` 改成 `i < rest`，仓库里其他位置都没动。其他运行里，E1a 是 Codex 冒烟、E1b 是账号版 CLI 的拒跑探测、E7 是 Cursor 本地 runtime 冒烟，E3 和 E3b 是两次默认配置，E4 是不带信任开关的拒跑；E6 和 E6b 是同一组 `--trust --force` 跑了两次、各用一种输出格式；其余每种配置只跑一次。所以这是链路验证，不是速度比赛，实际耗时说明不了差异来自哪里。
 
