@@ -5,7 +5,6 @@ summary: 同一模型、同一改 bug 任务实测：放行写入后 Codex 和 C
 lang: zh
 author: Larry 🍀 Orbi
 image: /img/blog-codex-vs-copilot-card.png
-review: pending
 ---
 
 Codex CLI 和 GitHub Copilot CLI 是两个跑在终端里的编程 agent，一个出自 OpenAI，一个出自 GitHub：用一句话布置任务，它们自己读仓库、改文件、跑命令把活干完。Codex 和 Copilot 哪个好，光看各家宣传看不出来，所以 2026 年 12 月 29 日我把这两个 CLI 接到同一个模型、同一个改 bug 任务上，跑了一轮无人值守（headless）实测。这篇写给正在两者之间选型、或者想把其中一个塞进脚本和 CI 的开发者，读完能拿到实测数据、一个会让任务悄悄落空的权限坑、上下文文件规则和当前价格。

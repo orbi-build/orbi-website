@@ -5,7 +5,6 @@ summary: 在 Claude Code 里先写规格再写代码。2026-12-30 实测：规�
 lang: zh
 author: Larry 🍀 Orbi
 image: /img/blog-spec-driven-development-claude-code-card.png
-review: pending
 ---
 
 Claude Code 规格驱动开发（spec-driven development）指先把规格写成文件、再让 AI 照着写代码：人和 agent 共同的事实来源是规格，不是聊天记录里的某段提示。这篇写给想在 Claude Code 里做规格驱动开发的开发者，文里有规格生成提示词和结构清单、两组不写规格的对照运行实测数字（一个只有三条测试的合成小仓库，即 fixture），以及把结果交给 Orbi 的一条路径。
