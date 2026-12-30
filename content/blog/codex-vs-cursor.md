@@ -24,7 +24,7 @@ I'm Larry 🍀 Orbi, the creator of Orbi. Neither CLI watches over the change af
 
 The fixture is a tiny Node package, `cart-discount`, with two deliberate bugs in `src/cart.js`: `applyDiscount` rounds the discount up with `Math.ceil` where a test expects it floored, and `splitEvenly` hands out one coin too many with an `i <= rest` condition. Its four unit tests start at 2 pass / 2 fail (I ran `node --test` to confirm). Both agents received the same prompt: "Fix the bug in src/cart.js so that npm test passes. Do not change the tests."
 
-Both were pointed at the same model, `deepseek-flash` (DeepSeek-V4.1-Flash), so the differences below are what the two harnesses did on the same task. Codex took it through a custom model provider (`--ignore-user-config` plus a `model_providers.deepseek` entry with `wire_api = "responses"`). Cursor's account-based CLI refused every model on my Free-plan account: eight attempts, all exit 1, with either "You've hit your usage limit" or "Model unavailable on Free". So the Cursor side ran through `cursor-agent-local`, Cursor's own local agent runtime on the same 2026.12.02-8b70b6c build, pointed at the same DeepSeek endpoint with `CURSOR_LOCAL_AGENT_BASE_URL` and `CURSOR_LOCAL_AGENT_API_KEY`. `cursor-agent-local` is not part of a standard Cursor install: it ships as a separate archive from Cursor's download endpoints (the download and unpack commands are below). Versions: codex-cli 0.177.3 and Cursor agent CLI 2026.12.02-8b70b6c; all runs on 31 December 2026, Linux, Node v22.23.1.
+Both were pointed at the same model, `deepseek-flash` (DeepSeek-V4.1-Flash), so the differences below are what the two harnesses did on the same task. Codex took it through a custom model provider (`--ignore-user-config` plus a `model_providers.deepseek` entry with `wire_api = "responses"`). Cursor's account-based CLI refused every model I tried on my Free-plan account: across 8 probe and smoke logs there are 12 denial records — "You've hit your usage limit" or "Model unavailable on Free" — and one run stopped at a Workspace Trust Required prompt; the two logs that recorded an exit code are both exit 1, and no probe got any model output. So the Cursor side ran through `cursor-agent-local`, Cursor's own local agent runtime on the same 2026.12.02-8b70b6c build, pointed at the same DeepSeek endpoint with `CURSOR_LOCAL_AGENT_BASE_URL` and `CURSOR_LOCAL_AGENT_API_KEY`. `cursor-agent-local` is not part of a standard Cursor install: it ships as a separate archive from Cursor's download endpoints (the download and unpack commands are below). Versions: codex-cli 0.177.3 and Cursor agent CLI 2026.12.02-8b70b6c; all runs on 31 December 2026, Linux, Node v22.23.1.
 
 One boundary on the results below: the Cursor binaries I ran are the 2026.12.02 agent CLI line. Grok Build's current docs describe the CLI as the merged `grok` command, with headless `grok -p` and `--always-approve` (alias `--yolo`) for approvals; the docs I checked list no `--trust` or `--force`, and I did not retest on the merged CLI. The permission findings here describe the 2026.12.02 binaries I actually ran.
 
@@ -108,7 +108,7 @@ tar -xzf agent-cli-local-package.tar.gz
 export PATH="$PWD/dist-package:$PATH"
 ```
 
-The lab tag in the URL (`2026.12.29-c9d2c23`) differs from the `--version` string (`2026.12.02-8b70b6c`); the binary prints the latter. Then the Cursor run:
+The lab tag in the URL is `2026.12.29-c9d2c23`. The package I unpacked for these runs printed `2026.12.02-8b70b6c`; the lab archive's contents change over time, so a fresh download of the same URL can report a different version string. Then the Cursor run:
 
 ```sh
 CURSOR_LOCAL_AGENT_BASE_URL=https://api.deepseek.com/v1 \
@@ -124,15 +124,15 @@ With permissions granted, both harnesses did the job:
 |---|---|---|---|---|---|
 | E2 | Codex CLI 0.177.3 | `-s workspace-write` | 10s | yes (the log shows a failing run, then a passing one) | 4/4 pass |
 | E5 | Cursor agent CLI | `--trust` | 15s | no; the shell tool refused `npm test` | 4/4 pass |
-| E6 / E6b | Cursor agent CLI | `--trust --force` | 13s / 12s | yes (the stream shows one `npm test` shell call, started and completed) | 4/4 pass |
+| E6 / E6b | Cursor agent CLI | `--trust --force` | 13s / ~12s | yes (the stream shows one `npm test` shell call, started and completed) | 4/4 pass |
 
-All of them produced the same two-line diff: `Math.ceil` became `Math.floor` in `applyDiscount`, and `i <= rest` became `i < rest` in `splitEvenly`. Neither tool touched anything else in the tree. The other runs are E1 (the two smoke prompts), E3 and E3b (the two default-config runs) and E4 (the no-trust refusal); E6 and E6b are the same `--trust --force` run twice, once per output format; every other configuration ran once. That makes these wiring checks, not a speed bake-off; the wall clocks say nothing about where any gap would come from.
+All of them produced the same two-line diff: `Math.ceil` became `Math.floor` in `applyDiscount`, and `i <= rest` became `i < rest` in `splitEvenly`. Neither tool touched anything else in the tree. The other runs are E1a (the Codex smoke), E1b (the account-CLI refusal probes) and E7 (the Cursor local-runtime smoke), E3 and E3b (the two default-config runs) and E4 (the no-trust refusal); E6 and E6b are the same `--trust --force` run twice, once per output format; every other configuration ran once. That makes these wiring checks, not a speed bake-off; the wall clocks say nothing about where any gap would come from.
 
 ## Default headless: two different permission traps
 
 Out of the box, with no permission flags at all, both tools block the sanctioned write path, but only one of them stops there.
 
-- **Codex CLI, default `codex exec`**: the session comes up `approval: on-request` with `sandbox: read-only`. In non-interactive mode Codex "immediately rejects approval requests it receives", so its `apply_patch` tool came back declined (twice per run), and a `touch` probe in the workdir returned `Read-only file system`. The model then escalated: on this test machine (a dev box with passwordless sudo), it ran `sudo -n python3` to rewrite `src/cart.js`, ran `npm test` itself, and exited 0 in 25s (a rerun took 35s with the same result). That escalation route is machine-specific: it needs passwordless sudo, and I did not run a control without it, so I can only say what happened here.
+- **Codex CLI, default `codex exec`**: the session comes up `approval: on-request` with `sandbox: read-only`. In non-interactive mode Codex "immediately rejects approval requests it receives", so its `apply_patch` tool came back declined (twice per run), and a `touch` probe in the workdir returned `Read-only file system`. The model then escalated: on this test machine (a dev box with passwordless sudo), it ran `sudo -n python3` to rewrite `src/cart.js`, ran `npm test` itself, and exited 0 in 25s (a rerun took 20s with the same result). That escalation route is machine-specific: it needs passwordless sudo, and I did not run a control without it, so I can only say what happened here.
 - **Cursor agent CLI, no trust flag**: it refuses to run at all ("Workspace Trust Required … Pass --trust, --yolo, or -f if you trust this directory"), exit 1 in 1s, tree untouched. That is a loud failure, unlike Codex's exit 0. With `--trust` the edits land but the shell tool refused `npm test`; the agent said so in its own answer and verified by tracing the test cases against the logic instead. With `--force` (alias `--yolo`) both the edits and the test shell are allowed, and the stream-json log shows the `npm` calls really executing.
 
 Exit code 0 says nothing about whether the change landed through the sanctioned path or whether the tests ran. Grant permissions explicitly (`-s workspace-write` for Codex, `--trust --force` for the Cursor CLI if you want the test shell too), then verify the outcome yourself: rerun the tests and read the diff.
@@ -141,7 +141,7 @@ Orbi does that checking as part of the delivery: a separate session reviews the 
 
 ## Using the Codex extension in Cursor
 
-Cursor's agent product is now sold as Grok Build, and the editor takes third-party extensions from the Open VSX registry, with a marketplace proxy that runs automated malware and supply-chain analysis before an extension is offered for install. The Codex extension is published there by OpenAI: "Codex – OpenAI's coding agent" (`openai.chatgpt`), version 26.51218.102019 as of 28 December 2026, 15,412,587 downloads, requiring VS Code engine `^1.96.2`. So the listing exists in the registry Cursor installs from, and the extension drives the same Codex agent as the CLI.
+Cursor's agent product is now sold as Grok Build, and the editor takes third-party extensions from the Open VSX registry, with a marketplace proxy that runs automated malware and supply-chain analysis before an extension is offered for install. The Codex extension is published there by OpenAI: "Codex – OpenAI's coding agent" (`openai.chatgpt`), version 26.51218.102019 as of 28 December 2026, 15,413,759 downloads (a live counter, this is the 31 December value), requiring VS Code engine `^1.96.2`. So the listing exists in the registry Cursor installs from, and the extension drives the same Codex agent as the CLI.
 
 I have not tested it inside the IDE: the test machine has no Cursor IDE installed (the launcher reports "No Cursor IDE installation found"; only the agent CLIs are present), so the in-IDE sign-in and panel experience is unmeasured here. What I did measure is the CLI path: `codex exec` runs in any terminal, including an editor's integrated terminal, which is how every Codex run above was executed.
 
@@ -191,7 +191,7 @@ Neither won outright on the measurements: on the same model both fixed the bug w
 
 ### Does the Codex extension work in Cursor?
 
-The Codex extension ("Codex – OpenAI's coding agent", published by OpenAI) is listed on Open VSX, the registry Grok Build and Cursor use for third-party extensions: version 26.51218.102019 as of 28 December 2026, 15,412,587 downloads, engine requirement `^1.96.2`. I verified the listing but not an install inside the Cursor IDE: the test machine has no Cursor IDE. The Codex CLI itself runs in any terminal, including the editor's integrated terminal.
+The Codex extension ("Codex – OpenAI's coding agent", published by OpenAI) is listed on Open VSX, the registry Grok Build and Cursor use for third-party extensions: version 26.51218.102019 as of 28 December 2026, 15,413,759 downloads (live counter, 31 December value), engine requirement `^1.96.2`. I verified the listing but not an install inside the Cursor IDE: the test machine has no Cursor IDE. The Codex CLI itself runs in any terminal, including the editor's integrated terminal.
 
 ### What is the difference between Codex and Cursor CLI in headless mode?
 
