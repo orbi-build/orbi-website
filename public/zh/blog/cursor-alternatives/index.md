@@ -261,4 +261,5 @@ Orbi 的 runner 在你的 CI 通过后合并评审过的提交；分支保护要
 
 - [Orbi 对比 Cursor](/zh/compare/cursor/)
 - [Cursor 对比 Claude Code](/zh/blog/cursor-vs-claude-code/)
+- [Codex vs Cursor：同一个模型、同一个任务](/zh/blog/codex-vs-cursor/)
 - [Orbi Cloud](/zh/cloud/?ref=blog-cursor-alt)

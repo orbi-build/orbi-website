@@ -492,6 +492,20 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/trust/"/>
   </url>
   <url>
+    <loc>https://orbi.build/blog/codex-vs-cursor/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/codex-vs-cursor/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/codex-vs-cursor/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/codex-vs-cursor/"/>
+  </url>
+  <url>
+    <loc>https://orbi.build/zh/blog/codex-vs-cursor/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/codex-vs-cursor/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/codex-vs-cursor/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/codex-vs-cursor/"/>
+  </url>
+  <url>
     <loc>https://orbi.build/blog/spec-driven-development-claude-code/</loc>
     <lastmod>2026-12-30</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/spec-driven-development-claude-code/"/>

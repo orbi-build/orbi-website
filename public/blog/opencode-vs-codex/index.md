@@ -185,4 +185,5 @@ I tested on one machine, on one day, with one DeepSeek model. I ran four small t
 - [Pi coding agent vs OpenCode](/blog/pi-coding-agent-vs-opencode/)
 - [Codex YOLO mode and sandbox settings](/blog/codex-yolo-mode/)
 - [Orbi compared with Codex](/compare/codex/)
+- [Codex vs Cursor: same model, same task](/blog/codex-vs-cursor/)
 - [Orbi Cloud](/cloud/?ref=blog-oc-vs-codex)

@@ -266,4 +266,5 @@ Orbi's runner merges the reviewed commit once your CI passes, or stops at `ai-aw
 
 - [Orbi vs Cursor](/compare/cursor/)
 - [Cursor vs Claude Code](/blog/cursor-vs-claude-code/)
+- [Codex vs Cursor: same model, same task](/blog/codex-vs-cursor/)
 - [Orbi Cloud](/cloud/?ref=blog-cursor-alt)

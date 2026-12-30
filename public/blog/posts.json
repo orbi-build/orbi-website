@@ -1,5 +1,13 @@
 [
   {
+    "slug": "codex-vs-cursor",
+    "title": "Codex vs Cursor: same model, same task",
+    "summary": "Codex and Cursor CLIs on the same model and the same bug: both runs fixed it headless, but their default permission gates and free tiers differ.",
+    "zhSlug": "codex-vs-cursor",
+    "zhTitle": "Codex vs Cursor：同一个模型、同一个任务",
+    "related": []
+  },
+  {
     "slug": "spec-driven-development-claude-code",
     "title": "What Is Spec-Driven Development with Claude Code?",
     "summary": "Spec-driven development with Claude Code, measured on a fixture repo: copy the spec prompts, run headless commands, and compare control runs with Spec Kit.",
