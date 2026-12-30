@@ -118,7 +118,7 @@ With permissions granted, both harnesses did the job:
 |---|---|---|---|---|---|
 | E2 | Codex CLI 0.177.3 | `-s workspace-write` | 10s | yes (the log shows a failing run, then a passing one) | 4/4 pass |
 | E5 | Cursor agent CLI | `--trust` | 15s | no; the shell tool refused `npm test` | 4/4 pass |
-| E6 / E6b | Cursor agent CLI | `--trust --force` | 13s / ~12s | yes (the stream shows one `npm test` shell call, started and completed) | 4/4 pass |
+| E6 / E6b | Cursor agent CLI | `--trust --force` | 13s / not timed | yes (the stream shows one `npm test` shell call, started and completed) | 4/4 pass |
 
 All of them produced the same two-line diff: `Math.ceil` became `Math.floor` in `applyDiscount`, and `i <= rest` became `i < rest` in `splitEvenly`. Neither tool touched anything else in the tree. The other runs are E1a (the Codex smoke), E1b (the account-CLI refusal probes) and E7 (the Cursor local-runtime smoke), E3 and E3b (the two default-config runs) and E4 (the no-trust refusal); E6 and E6b are the same `--trust --force` run twice, once per output format; every other configuration ran once. That makes these wiring checks, not a speed bake-off; the wall clocks say nothing about where any gap would come from.
 
