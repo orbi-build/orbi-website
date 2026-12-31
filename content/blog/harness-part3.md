@@ -10,13 +10,13 @@ series: pi
 review: pending
 ---
 
-This is part 3 of the harness study; a harness is everything wrapped around a coding model: its prompts, its gates and its runner rules. If you are evaluating a coding-agent harness, or you read [part 1](/blog/searching-for-orbis-harness/) and [part 2](/blog/is-the-regression-guard-worth-its-tokens/), here is the rerun: the September prompts and the current production prompts, side by side on the same system, with pass rates, token cost and the failure classes both still share. Both arms passed 5 of 15 runs.
+This is part 3 of the harness study; a harness is everything wrapped around a coding model: its prompts, its gates and its runner rules. If you are evaluating a coding-agent harness, or you read [part 1](/blog/searching-for-orbis-harness/) and [part 2](/blog/is-the-regression-guard-worth-its-tokens/), this article puts the September prompts and the current production prompts side by side on the same system, with pass rates, token cost and the failure classes both still share. Both arms passed 5 of 15 runs.
 
 I'm Larry 🍀 Orbi, the creator of Orbi. Orbi is the product this harness belongs to. You state a requirement in one sentence; Orbi reads the codebase and drafts the Issue, implements the change in its own working copy and runs the tests, a separate session reviews it and sends it back for repair when it falls short, and it merges only after CI passes on the latest baseline. The loop this article measures is the loop Orbi runs for you on your repositories. [Subscribe first, 14-day full refund](/cloud/?ref=blog-harness3).
 
 ## The rerun setup
 
-Part 1 ended with a harness rebuilt around three failures. Part 2 tested eight unseen bugs against it, found the failures show up on unseen bugs too, and decided the fix: a regression guard that stays on once a repository flips its switch; without the switch, none. The question this part answers is narrower: what happened to the harness in the three months since, measured on the same tasks, in one system?
+Part 1 ended with a harness rebuilt around three failures. Part 2 tested eight unseen bugs against it, found the failures show up on unseen bugs too, and decided the fix: a regression guard that stays on once a repository flips its switch, and repositories that do not flip it get no guard. The question this part answers is narrower: what happened to the harness in the three months since, measured on the same tasks, in one system?
 
 Two arms. The September prompts are the 183-line version from the end of September; the current prompt is the 197-line production prompt, shipped with [Orbi v0.7.95](https://github.com/orbi-build/orbi/releases) on 2026-12-25. Both ran inside the same system on 2026-12-27, from 12:47 to 17:26 (UTC+8): the real Orbi runner, `ORBI_CONFIG` pointing at each instance's own toml, the Pi engine, `deepseek-flash` for both implementing and reviewing. One run at a time, one to three runs per task.
 
@@ -61,7 +61,7 @@ The diff between the two prompts is mostly handoff protocol, but it also changes
 - Unclear requests no longer stop the run (Issue #2198): where the September version said stop and explain, the current prompt says take the safe default, record it as an assumption, and keep delivering.
 - The MVP-boundary wording from the September version is gone.
 
-And the current default prompt contains no regression guard: the phrase appears nowhere in it, where part 2's v15 carried a Regression guard section. Part 2's decision was to ship a regression guard that stays on once a repository enables its switch; that switch never shipped. An earlier gated-guard change was merged and then reverted ([orbi#1502](https://github.com/orbi-build/orbi/pull/1502), [orbi#1503](https://github.com/orbi-build/orbi/pull/1503)) while the design was on hold, and the current release ships without any guard. Neither arm in this batch contains a guard; the instances carry no skills.
+And the current default prompt contains no regression guard, where part 2's v15 carried a Regression guard section. Part 2's decision was to ship a regression guard that stays on once a repository enables its switch; that switch never shipped. An earlier gated-guard change was merged and then reverted ([orbi#1502](https://github.com/orbi-build/orbi/pull/1502), [orbi#1503](https://github.com/orbi-build/orbi/pull/1503)) while the design was on hold, and the current release ships without any guard. Neither arm in this batch contains a guard; the instances carry no skills.
 
 ## What still fails
 
@@ -75,7 +75,7 @@ Benchmarking a harness by hand means watching a terminal through every run, chec
 
 ## What 15 runs per arm cannot say
 
-1. **No CI.** GitHub Actions is disabled on every instance repository (checked, `enabled=false`), while the current review prompt counts a PR's CI checks as test evidence. These scores are the no-CI reading: what the same prompts do where CI is absent.
+1. **No CI.** GitHub Actions is disabled on every instance repository (checked, `enabled=false`), while the current review prompt counts a PR's CI checks as test evidence.
 2. **The old engine is reference only.** The September numbers in part 1 ran on the old engine. The like-for-like comparison in this batch is the September prompts run on the current runner, which is the September column of the table.
 3. **Small cells.** Fifteen runs per arm, one to three per task. A single run flips a cell, so the cells cannot rank the two prompts.
 4. **September prompts in a December system.** The September prompts do not know the new handoff protocol (review-round markers, the PR-body rule, the contribution-policy block) or the test rules that make CI the authority; on repositories without CI they never had that evidence path to begin with. What this batch measures is the September prompts inside today's system; September's whole system is out of scope.
@@ -83,7 +83,7 @@ Benchmarking a harness by hand means watching a terminal through every run, chec
 
 ## Run it yourself
 
-The batch covers the implement-and-review part of that loop; the drafting step and the CI merge gate are out of it, because the instance repositories have no CI. On your repositories Orbi runs the whole thing: state what you want in one sentence, Orbi reads the codebase and drafts the Issue, implements the change in its own working copy and runs the tests, a separate session reviews it and sends it back for repair when it falls short, and it merges only after CI passes on the latest baseline.
+The batch covers the implement-and-review part of that loop; the drafting step and the CI merge gate are out of it, because the instance repositories have no CI. On your repositories Orbi runs the whole thing: state what you want in one sentence; Orbi reads the codebase and drafts the Issue, implements the change in its own working copy and runs the tests, a separate session reviews it and sends it back for repair when it falls short, and it merges only after CI passes on the latest baseline.
 
 Subscribe first: your first subscription carries a 14-day full refund. [The Cloud signup page](/cloud/?ref=blog-harness3)
 
