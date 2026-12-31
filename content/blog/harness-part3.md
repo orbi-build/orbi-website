@@ -12,7 +12,7 @@ review: pending
 
 This is part 3 of the harness study; a harness is everything wrapped around a coding model: its prompts, its gates and its runner rules. If you are evaluating a coding-agent harness, or you read [part 1](/blog/searching-for-orbis-harness/) and [part 2](/blog/is-the-regression-guard-worth-its-tokens/), here is the rerun: the September prompts and the current production prompts, side by side on the same system, with pass rates, token cost and the failure classes both still share. Both arms passed 5 of 15 runs.
 
-I'm Larry 🍀 Orbi, the creator of Orbi. Orbi is the product this harness belongs to. You state a requirement in one sentence; Orbi reads the codebase and drafts the Issue, implements the change in its own working copy and runs the tests, a separate session reviews it, and it merges only after CI passes on the latest baseline. The loop this article measures is the loop Orbi runs for you on your repositories. [Subscribe first, 14-day full refund](/cloud/?ref=blog-harness3).
+I'm Larry 🍀 Orbi, the creator of Orbi. Orbi is the product this harness belongs to. You state a requirement in one sentence; Orbi reads the codebase and drafts the Issue, implements the change in its own working copy and runs the tests, a separate session reviews it and sends it back for repair when it falls short, and it merges only after CI passes on the latest baseline. The loop this article measures is the loop Orbi runs for you on your repositories. [Subscribe first, 14-day full refund](/cloud/?ref=blog-harness3).
 
 ## The rerun setup
 
@@ -61,7 +61,7 @@ The diff between the two prompts is mostly handoff protocol, but it also changes
 - Stopping became a last resort (Issue #2198): where the September version said stop and explain when the request is unclear, the current prompt says take the safe default, record it as an assumption, and keep delivering.
 - The MVP-boundary wording from the September version is gone.
 
-And the current default prompt contains no regression guard at all: zero mentions of the guard, against nine in part 2's v15. Part 2's decision was to ship the guard behind a per-repository switch, off unless flipped on; that change was merged and then reverted ([orbi#1502](https://github.com/orbi-build/orbi/pull/1502), [orbi#1503](https://github.com/orbi-build/orbi/pull/1503)) while the design was still on hold, and the current release ships without any guard. Both arms in this batch therefore run without a guard; the instances carry no skills.
+And the current default prompt contains no regression guard: the phrase appears nowhere in it, where part 2's v15 carried a Regression guard section. Part 2's decision was to ship the always-on guard behind a per-repository switch, off unless flipped on; that switch never shipped. An earlier gated-guard change was merged and then reverted ([orbi#1502](https://github.com/orbi-build/orbi/pull/1502), [orbi#1503](https://github.com/orbi-build/orbi/pull/1503)) while the design was on hold, and the current release ships without any guard. Neither arm in this batch contains a guard; the instances carry no skills.
 
 ## What still fails
 
@@ -71,7 +71,7 @@ pyinfra is the one task where the failure is fully characterized. All six runs, 
 
 Neither arm carries the guard in this batch, so nothing here tests it. On the September engine the guard did fix pyinfra: part 1's records show the original harness at 0/5 there and the guarded versions at 4/4, 4/4 and 3/3. Those numbers are from the old engine and are reference only: this batch did not run the guard on the current engine, so I am not claiming it still fixes pyinfra there. The width failures are what the two prompts produce without it.
 
-Benchmarking a harness by hand means watching a terminal through every run, checking afterwards which gate failed and why, and setting up each comparison yourself. Orbi runs that loop for you instead: state the requirement, and it drafts the Issue, implements, reviews in a separate session, and merges after CI passes. [Subscribe first, 14-day full refund](/cloud/?ref=blog-harness3).
+Benchmarking a harness by hand means watching a terminal through every run, checking afterwards which gate failed and why, and setting up each comparison yourself. Orbi runs the delivery loop for you instead: state the requirement, and it drafts the Issue, implements, reviews in a separate session and sends it back for repair when it falls short, and merges after CI passes. [Subscribe first, 14-day full refund](/cloud/?ref=blog-harness3).
 
 ## What 15 runs per arm cannot say
 
@@ -83,10 +83,10 @@ Benchmarking a harness by hand means watching a terminal through every run, chec
 
 ## Run it yourself
 
-The batch covers the implement-and-review part of that loop; the drafting step and the CI merge gate are out of it, because the instance repositories have no CI. On your repositories Orbi runs the whole thing: state what you want in one sentence, Orbi reads the codebase and drafts the Issue, implements the change in its own working copy and runs the tests, a separate session reviews it, and it merges only after CI passes on the latest baseline.
+The batch covers the implement-and-review part of that loop; the drafting step and the CI merge gate are out of it, because the instance repositories have no CI. On your repositories Orbi runs the whole thing: state what you want in one sentence, Orbi reads the codebase and drafts the Issue, implements the change in its own working copy and runs the tests, a separate session reviews it and sends it back for repair when it falls short, and it merges only after CI passes on the latest baseline.
 
 Subscribe first: your first subscription carries a 14-day full refund. [The Cloud signup page](/cloud/?ref=blog-harness3)
 
 ## Related
 
-Continue with the [Claude Code comparison](/compare/claude-code/) and [Orbi Cloud](/cloud/?ref=blog-harness3). Part 1 is [Searching for Orbi's harness](/blog/searching-for-orbis-harness/); part 2 is [Searching for Orbi's harness, part 2: guard cost](/blog/is-the-regression-guard-worth-its-tokens/). The architecture behind it is in [Orbi on the Pi coding agent](/blog/orbi-on-pi-coding-agent/), and every round of this research lands on the [benchmark page](/benchmark/).
+Continue with the [Claude Code comparison](/compare/claude-code/) and [Orbi Cloud](/cloud/?ref=blog-harness3). Part 1 is [Searching for Orbi's harness](/blog/searching-for-orbis-harness/); part 2 is [Searching for Orbi's harness, part 2: guard cost](/blog/is-the-regression-guard-worth-its-tokens/). The architecture behind it is in [Orbi on the Pi coding agent](/blog/orbi-on-pi-coding-agent/).

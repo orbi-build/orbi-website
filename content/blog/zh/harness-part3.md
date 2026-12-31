@@ -12,7 +12,7 @@ review: pending
 
 这是给 Orbi 找 harness 系列的第三篇。harness 是包在编码模型外面的那一层：每个角色拿到的 prompt、闸门，还有 runner 的规则。写给在评估 coding agent harness 的开发者，也写给读过[上篇](/zh/blog/searching-for-orbis-harness/)和[下篇](/zh/blog/is-the-regression-guard-worth-its-tokens/)的人：这篇把九月的提示词和当前生产提示词放在同一套系统上重跑，给你逐题通过率、token 成本，和两组都还在挂的同一类 bug。先说结论：15 次过 5 次对 15 次过 5 次，成本差不多，挂的是同一类。
 
-我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 用的就是这套 harness：你说一句需求，Orbi 读代码起草 Issue，在自己的工作副本里实现、跑测试，另一个会话评审，CI 在包含最新基线的提交上通过才合并。这篇测的循环，就是 Orbi 在你的仓库上替你跑的那个循环——[先订阅，14 天内全额退款](/zh/cloud/?ref=blog-harness3)。
+我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 用的就是这套 harness：你说一句需求，Orbi 读代码起草 Issue，在自己的工作副本里实现、跑测试，另一个会话评审，不达标打回去修，CI 在包含最新基线的提交上通过才合并。这篇测的循环，就是 Orbi 在你的仓库上替你跑的那个循环——[先订阅，14 天内全额退款](/zh/cloud/?ref=blog-harness3)。
 
 ## 重跑设置
 
@@ -61,7 +61,7 @@ review: pending
 - 停止成了最后手段。九月版说需求不清楚就停下来解释；当前版说取安全的默认值、记成假设、继续交付。
 - 九月版的 MVP 边界措辞删掉了。
 
-而且当前的默认 prompt 里一处回归防护都没有：守卫零次提及，对比下篇 v15 里的九次。下篇的决定是把常开防护做成按仓库的开关、默认关。那个开关没有随任何版本发布：承载它的那次改动后来被回滚，当前发布里没有回归防护。所以这批两组都无守卫，实例不带任何 skill。
+而且当前的默认 prompt 里一处回归防护都没有：这个词组在提示词里一次都没出现，下篇的 v15 里则有一节 Regression guard。下篇的决定是把常开防护做成按仓库的开关、默认关；那个开关从未发布。更早一次门控回归防护的改动被合并后又回滚，当前发布里没有回归防护。这批两组都不含守卫，实例不带任何 skill。
 
 ## 还在挂什么
 
@@ -71,7 +71,7 @@ review: pending
 
 这批两组都不带守卫，所以这里没有测守卫。在九月那套旧引擎上，守卫确实修好了 `pyinfra`——上篇的记录是原版 0/5，带守卫的版本 4/4、4/4 和 3/3。那些数字出自旧引擎，只作参考：这批没在当前引擎上跑守卫，所以我不声称它在新引擎上还修得好 `pyinfra`。宽度失败就是两版 prompt 没有守卫时的样子。
 
-手工给 harness 做 benchmark，意味着每个 run 守着终端，跑完核对是哪道闸门挂的、为什么挂，每组对比都得自己搭。Orbi 把这个循环替你跑掉：说需求，它起草 Issue、实现、独立会话评审、CI 通过才合并——[先订阅，14 天内全额退款](/zh/cloud/?ref=blog-harness3)。
+手工给 harness 做 benchmark，意味着每个 run 守着终端，跑完核对是哪道闸门挂的、为什么挂，每组对比都得自己搭。交付那套循环 Orbi 替你跑掉：说需求，它起草 Issue、实现、独立会话评审并把不达标的打回去修、CI 通过才合并——[先订阅，14 天内全额退款](/zh/cloud/?ref=blog-harness3)。
 
 ## 每组 15 次说明不了什么
 
@@ -83,10 +83,10 @@ review: pending
 
 ## 自己动手
 
-这篇量的是那条循环里实现和评审的部分；起草那一步和 CI 合并闸门不在批次里，因为实例仓库没有 CI。在你自己的仓库上，Orbi 跑整条：说一句话需求，Orbi 读代码起草 Issue，在自己的工作副本里实现、跑测试，另一个会话评审，CI 在包含最新基线的提交上通过才合并。
+这篇量的是那条循环里实现和评审的部分；起草那一步和 CI 合并闸门不在批次里，因为实例仓库没有 CI。在你自己的仓库上，Orbi 跑整条：说一句话需求，Orbi 读代码起草 Issue，在自己的工作副本里实现、跑测试，另一个会话评审，不达标打回去修，CI 在包含最新基线的提交上通过才合并。
 
 先订阅——首次订阅 14 天内全额退款：[Orbi Cloud](/zh/cloud/?ref=blog-harness3)
 
 ## 相关
 
-继续阅读：[Claude Code 对比](/zh/compare/claude-code/) 与 [Orbi Cloud](/zh/cloud/?ref=blog-harness3)。第一篇是[给 Orbi 找 harness：我们的评审漏掉了什么](/zh/blog/searching-for-orbis-harness/)，第二篇是[给 Orbi 找 harness（下）：回归防护值不值它的 token](/zh/blog/is-the-regression-guard-worth-its-tokens/)。背后的架构见 [Orbi 跑 Pi](/zh/blog/orbi-on-pi-coding-agent/)，每轮研究都落在 [benchmark 页](/zh/benchmark/)。
+继续阅读：[Claude Code 对比](/zh/compare/claude-code/) 与 [Orbi Cloud](/zh/cloud/?ref=blog-harness3)。第一篇是[给 Orbi 找 harness：我们的评审漏掉了什么](/zh/blog/searching-for-orbis-harness/)，第二篇是[给 Orbi 找 harness（下）：回归防护值不值它的 token](/zh/blog/is-the-regression-guard-worth-its-tokens/)。背后的架构见 [Orbi 跑 Pi](/zh/blog/orbi-on-pi-coding-agent/)。
