@@ -3337,6 +3337,39 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1848: the official AILaunchRadar (ailaunchradar.com) badge from
+  // https://ailaunchradar.com/submit (checked 2026-12-31), verbatim and dofollow
+  // (rel="noopener" only, no nofollow/ugc/sponsored). The free listing requires
+  // this badge on the site before submission. The row renders on the two
+  // language homes only (Issue #1466).
+  it("carries the AILaunchRadar badge in the footer badge row, on en and zh (Issue #1848)", () => {
+    const badgeHref = "https://ailaunchradar.com/";
+    const snippet = '<a href="https://ailaunchradar.com/" target="_blank" rel="noopener"><img src="https://ailaunchradar.com/badge/featured-light.svg" alt="Featured on AILaunchRadar" width="208" height="54"></a>';
+    const previousBadge = "https://aitoolcenter.com/";
+    for (const output of ["index.html", "zh/index.html"]) {
+      const html = shipped.get(output);
+      expect(html).toContain('href="https://ailaunchradar.com/"');
+      expect(html).toContain('alt="Featured on AILaunchRadar"');
+      const footer = footerRegion(html);
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(footer.split(snippet).length - 1, `${output}: the AILaunchRadar badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, badgeHref);
+      expect(tag, `${output}: the AILaunchRadar backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the AILaunchRadar link must keep the official anchor attributes`)
+        .toBe('<a href="https://ailaunchradar.com/" target="_blank" rel="noopener">');
+      expect(track, `${output}: the AILaunchRadar badge belongs in the badge track`).toContain(snippet);
+      expect(footer.indexOf(snippet), `${output}: the AILaunchRadar badge must follow the previous badge`)
+        .toBeGreaterThan(footer.indexOf(previousBadge));
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no AILaunchRadar badge-row backlink`)
+        .not.toContain("ailaunchradar.com");
+    }
+  });
+
   // Issue #1693: AI Tool Hunt (aitoolhunt.best) offers the official dark badge
   // on https://aitoolhunt.best/badge as an optional way to speed up review of
   // Orbi's pending free submission. The snippet carries no rel at all: that is
