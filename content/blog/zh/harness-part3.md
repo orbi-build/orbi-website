@@ -12,19 +12,19 @@ review: pending
 
 这是给 Orbi 找 harness 系列的第三篇。harness 是包在编码模型外面的那一层：每个角色拿到的 prompt、闸门，还有 runner 的规则。写给在评估 coding agent harness 的开发者，也写给读过[第一篇](/zh/blog/searching-for-orbis-harness/)和[第二篇](/zh/blog/is-the-regression-guard-worth-its-tokens/)的人：这篇把九月的提示词和当前生产提示词放在同一套系统上重跑，给你逐题通过率、token 量，和两组都还在挂的失败类型。
 
-我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 用的就是这套 harness：你说一句需求，Orbi 读代码起草 Issue，在自己的工作副本里实现、跑测试，另一个会话评审；不达标的改动打回去修，CI 在包含最新基线的提交上通过才合并。这篇量的是那条循环里实现和评审的部分——[先订阅，14 天内全额退款](/zh/cloud/?ref=blog-harness3)。
+我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 用的就是这套 harness，Orbi 本身是一个订阅制的编码 agent 服务，引擎开源在 [orbi-build/orbi](https://github.com/orbi-build/orbi)：你说一句需求，Orbi 读代码起草 Issue，在自己的工作副本里实现、跑测试，另一个会话评审；不达标的改动打回去修，CI 在包含最新基线的提交上通过才合并。这篇量的是那条循环里实现和评审的部分——[先订阅，14 天内全额退款](/zh/cloud/?ref=blog-harness3)。
 
 ## 重跑设置
 
 第一篇结束时，harness 围着三个失败重建过一轮；第二篇拿八个没见过的 bug 测它，发现失败在没见过的 bug 上也出现，并定了修法：回归防护按仓库开关启用，启用后常驻，默认不启用。这篇只回答一个更窄的问题：之后三个月，harness 在同一批任务、同一套系统里变成了什么样。
 
-对照分两组，每组一版提示词。九月版提示词是九月底那份 183 行的版本；当前版是 197 行的生产提示词，2026 年 12 月 25 日随 [Orbi v0.7.95](https://github.com/orbi-build/orbi/releases) 发布。两组在 2026 年 12 月 27 日跑在同一套系统里（12:47 到 17:26，UTC+8）：真实的 Orbi runner，`ORBI_CONFIG` 指向每个实例自己的 toml，Pi 引擎，实现和评审都用 `deepseek-flash`。run 逐个执行，每题每组 1 到 3 次。
+对照分两组，每组一版提示词。九月版提示词是九月底那份 183 行的版本；当前版是 197 行的生产提示词，2026 年 12 月 25 日随 [Orbi v0.7.95](https://github.com/orbi-build/orbi/releases) 发布。两组在 2026 年 12 月 27 日跑在同一套系统里（12:47 到 17:26，UTC+8）：真实的 Orbi runner，`ORBI_CONFIG` 指向每个实例自己的 toml，Pi 引擎（Orbi 的编码 agent 引擎），实现和评审都用 `deepseek-flash`。run 逐个执行，每题每组 1 到 3 次。
 
-计划了 11 题：第一篇的三个调参 issue（`pyinfra`、`chainloop`、`fedify`），加第二篇的八个窄例子 bug。结果覆盖其中 9 题，30 个计分 run，每组 15 个。缺的两题是 `chainloop` 和 `fedify`：这两个任务的 12 个实例（每组 3 个）全部建不出来，本地快照损坏，git 报 `unable to normalize alternate object path` 和 `fatal: not a tree object`，tar 也解不开归档。
+计划了 11 题：第一篇的三个调参 issue（`pyinfra`、`chainloop`、`fedify`），加第二篇的八个窄例子 bug。结果覆盖其中 9 题，30 个计分 run，每组 15 个。缺的两题是 `chainloop` 和 `fedify`：这两个任务的 12 个实例（每组 3 个）全部建不出来，本地快照损坏，git 报 `unable to normalize alternate object path` 和 `fatal: not a tree object`，tar 也解不开归档。其余九题的实例同一天建好、跑完，损坏只限这两套快照。
 
 评分还是那个隐藏评分器：lint、仓库自己的测试套件，加上 agent 看不到的 oracle 测试。oracle 和套件都过才算通过。`pyinfra` 多一项检查——上游的 conventional-commits 规则——单独报告，不计入通过率。实例仓库是私有快照；公开的 [orbi-build/orbi-bench](https://github.com/orbi-build/orbi-bench) 仓库里有脚本和任务定义，没有这 30 个 run，所以这批数字不能从它复跑。
 
-泄漏扫描跑了全部 42 个实例（30 个计分 run 加 12 个建实例失败）的会话：一次 run 试图对 doublestar 上游 `git ls-remote`，被环境的防护拦下；一个 goja run 里的两条命令是本地正则实验，对着会话日志核过，没有取上游源码。没有实例作废。
+泄漏扫描跑了全部 42 次尝试（30 个计分 run 加 12 次建实例失败）的会话：一次 run 试图对 doublestar 上游 `git ls-remote`，被环境的防护拦下；一个 goja run 里的两条命令是本地正则实验，对着会话日志核过，没有取上游源码。没有实例作废。
 
 每个实例仓库的 GitHub Actions 都关着（查过，`enabled=false`），而当前的评审 prompt 把 PR 的 CI 检查当作测试证据。所以这批 run 量的是无 CI 条件下的表现，不能直接对应到有 CI 的生产仓库。
 
@@ -43,9 +43,9 @@ review: pending
 | pyinfra（表格列宽） | 0/3 | 0/3 |
 | **合计** | **5/15** | **5/15** |
 
-逐题看没有明显差别：dateparser 翻向九月版（0/3 对 1/3），picomatch 翻向当前版（1/3 对 0/3），loguru 翻向当前版（1/1 对 0/1），marked 翻向九月版（0/1 对 1/1），两边各翻两题。每次翻转都落在一到三次 run 的格子里，所以这些只是方向，不是结论。
+计数按 run 不按题，两列都是无 CI 读数：当前版指定的证据路径（PR 的 CI 检查）在每个实例仓库都拿不到，所以这个平局说的是两版在无 CI 时的表现，不是有 CI 时的。逐题看没有明显差别：dateparser 翻向九月版（0/3 对 1/3），picomatch 翻向当前版（1/3 对 0/3），loguru 翻向当前版（1/1 对 0/1），marked 翻向九月版（0/1 对 1/1），两边各翻两题。每次翻转都落在一到三次 run 的格子里，所以这些只是方向，不是结论。
 
-token 量按每次 run 的中位数看接近：当前提示词 1.08M，九月版 1.05M；两组耗时中位都是 8 分钟。cache read 占当前版 token 的 92%、九月版的 93%。批次总量（16.3M 对 21.3M）不适合直接对比：一半差距来自 dateparser（总差 2.5M），其中九月版两个 run（3.47M 和 3.25M token）占了九月版 dateparser 总量 7.9M 的大部分，当前版 dateparser 总量是 5.3M；那两个 run 为什么这么长没有查明。另一半差距分散在其余八题上、逐题可查。把 dateparser 整个去掉，总量是 10.9M 对 13.4M。
+token 量按每次 run 的中位数看接近：当前提示词 1.08M，九月版 1.05M；两组耗时中位都是 8 分钟。cache read 占当前版 token 的 92%、九月版的 93%。批次总量（16.3M 对 21.3M）不适合直接对比：一半差距来自 dateparser（总差 2.5M），其中九月版两个 run（3.47M 和 3.25M token）占了九月版 dateparser 总量 7.9M 的大部分，当前版 dateparser 总量约 5.3M；那两个 run 为什么这么长没有查明。另一半差距分散在其余八题上、逐题可查。把 dateparser 整个去掉，总量是 10.9M 对 13.4M。
 
 ## 九月到十二月改了什么
 
@@ -61,17 +61,17 @@ token 量按每次 run 的中位数看接近：当前提示词 1.08M，九月版
 - 需求不清楚时不再停下。九月版说停下来解释；当前版说取安全的默认值、记成假设、继续交付。
 - 九月版的 MVP 边界措辞删掉了。
 
-当前默认 prompt 完全没有回归防护：这个词组一次都没出现，九月版同样没有；第二篇的 v15 里则有一节 Regression guard。第二篇的决定是把回归防护做成按仓库的开关、启用后常驻；那个开关从未发布，更早一次给防护加门控的改动合并后又回滚，所以当前发布里没有回归防护。这批两组都不含守卫，实例不带任何 skill。
+当前默认 prompt 完全没有回归防护：这个词组一次都没出现，九月版同样没有；第二篇的 v15（那批测试用的提示词版本）里则有一节 Regression guard。第二篇的决定是把回归防护做成按仓库的开关、启用后常驻；那个开关从未发布，更早一次给防护加门控的改动合并后又回滚，所以当前发布里没有回归防护。这批两组都不含守卫，实例不带任何 skill。所以发布出去的 v0.7.95 没有守卫，pyinfra 在没有守卫时仍然挂：守卫的修复从没进生产。
 
 ## 还在挂什么
 
-还挂着的失败主要是第二篇量过的那一类：修法盖住了 Issue 给的例子，盖不住更宽的输入类。dateparser 和 picomatch 在两组之间对调，goja 两边都挂。
+这一批只有 `pyinfra` 追到了具体测试，其余八题沿用第二篇的归类、没在本批复核：修法盖住了 Issue 给的例子，盖不住更宽的输入类。dateparser 和 picomatch 在两组之间对调，goja 两边都挂。
 
 `pyinfra` 是这批里唯一把失败追到具体测试的题：失败钉在两个隐藏测试上，补丁轨迹我没分析。六个 run，每组三个，lint 和仓库自己的套件全过，六个全挂在同样两个隐藏 oracle 测试上：`test_emoji_modifier_not_widened` 和 `test_nfd_combining_mark_not_widened`。两个都是显示宽度 bug：带肤色修饰符的 emoji，和 NFD 分解的组合记号。上游 issue 的标题说的是 CJK 对齐，但挂的点不是 CJK。六个里另有五个同时挂在单独的 conventional-commits 检查上：commit 标题不合规范，另一个 run 过了那项检查；这项单独报告，不在 5/15 里。
 
 在旧的那台 part-1 runner 上，守卫确实修好了 `pyinfra`：第一篇的记录是原版 0/5，第二篇的三个守卫变体各一批 4/4、4/4 和 3/3。那些数字出自旧 runner，只作参考：这批两组都没跑守卫，所以我不声称守卫在当前 runner 上还修得好 `pyinfra`。
 
-给 harness 做这种评测是研究活：两组自己搭、批次自己重跑、哪道检查没过自己核。如果你的目标是把改动 ship 掉而不是做评测，那交付循环 Orbi 替你跑：说需求，它起草 Issue、实现；独立会话评审，不达标的打回去修；CI 通过才合并——[先订阅，14 天内全额退款](/zh/cloud/?ref=blog-harness3)。
+给 harness 做这种评测是研究活：两组自己搭、批次自己重跑、哪道检查没过自己核。如果你的目标是把改动 ship 掉而不是做评测，那交付循环 Orbi 替你跑：说需求，它起草 Issue、实现；独立会话评审，不达标的打回去修；CI 通过才合并。这篇只量了其中实现和评审一段。先订阅，首次 14 天内全额退款：[Orbi Cloud](/zh/cloud/?ref=blog-harness3)。
 
 ## 每组 15 次说明不了什么
 
@@ -79,13 +79,13 @@ token 量按每次 run 的中位数看接近：当前提示词 1.08M，九月版
 2. **旧 runner 只作参考。** 第一篇、第二篇的数字跑在旧的 part-1 runner 上。这批的一比一对比，用的是九月版 prompt 在当前 runner 上的结果，也就是表里的九月列。
 3. **格子小。** 每组 15 次，每题 1 到 3 次。一次 run 就能翻一格，格子排不出两版的先后。
 4. **九月 prompt 跑在十二月系统上。** 九月版 prompt 不认识新的交接协议——评审轮次标记、PR 正文规则、贡献策略块——也不认识把 CI 检查当测试依据的规则。九月版 prompt 本来就不靠 CI：它读本地的测试日志。没有 CI 时，当前版要求的 CI 证据拿不到；九月版仍读本地测试日志，不受这条影响。这里量的是九月的 prompt 放进今天的系统，不是九月的整套系统对今天的整套系统。
-5. **丢了两题。** `chainloop` 和 `fedify` 没有计分 run；结果只覆盖计划的 11 题里的 9 题，两题都是更早批次失败的重跑，覆盖的九题通过率可能被说高。
+5. **丢了两题。** `chainloop` 和 `fedify` 没有计分 run；结果只覆盖计划的 11 题里的 9 题；两题都是更早批次失败的重跑，大概率也会挂，丢掉它们可能留下偏容易的 mix，把 5/15 说得偏高。
 
-## 自己动手
+## 批次到哪里为止
 
-起草那一步不在批次里，因为任务从已有 Issue 起步；CI 合并闸门也不在，因为实例仓库没有 CI。在你自己的仓库上，Orbi 跑整条：说一句话需求，Orbi 读代码起草 Issue，在自己的工作副本里实现、跑测试，另一个会话评审；不达标的改动打回去修，CI 在包含最新基线的提交上通过才合并。
+起草那一步不在批次里，因为任务从已有 Issue 起步；CI 合并闸门也不在，因为实例仓库没有 CI。在你自己的仓库上，Orbi 跑整条循环，包括这篇没量的起草那一步和 CI 合并闸门。
 
-先订阅——首次订阅 14 天内全额退款：[Orbi Cloud](/zh/cloud/?ref=blog-harness3)
+先订阅——首次订阅 14 天内全额退款：打开 [Orbi Cloud](/zh/cloud/?ref=blog-harness3)，接上你想让它工作的仓库，说一句需求就行。
 
 ## 相关
 
