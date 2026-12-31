@@ -3337,6 +3337,41 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+
+  // Issue #1849: the official SubmitAI (submitai.tools) badge from the submit
+  // page's own generator (checked 2026-12-31), verbatim and dofollow (no rel
+  // attribute, no nofollow/ugc/sponsored). The free listing requires the badge
+  // in the server-rendered homepage HTML. The row renders on the two language
+  // homes only (Issue #1466).
+  it("carries the SubmitAI badge in the footer badge row, on en and zh (Issue #1849)", () => {
+    const href = "https://submitai.tools";
+    const snippet = '<a href="https://submitai.tools" target="_blank"><img src="https://submitai.tools/badge.svg" alt="Launched on SubmitAI" width="220" height="56" /></a>';
+    const previousBadge = "https://aitoolcenter.com/";
+    for (const output of ["index.html", "zh/index.html"]) {
+      const html = shipped.get(output);
+      expect(html).toContain('href="https://submitai.tools"');
+      expect(html).toContain('src="https://submitai.tools/badge.svg"');
+      expect(html).toContain('alt="Launched on SubmitAI"');
+      const footer = footerRegion(html);
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(footer.split(snippet).length - 1, `${output}: the SubmitAI badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, href);
+      expect(tag, `${output}: the SubmitAI backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the SubmitAI badge must keep the official anchor attributes`)
+        .toBe('<a href="https://submitai.tools" target="_blank">');
+      expect(track, `${output}: the SubmitAI badge belongs in the badge track`).toContain(snippet);
+      expect(footer.indexOf(snippet), `${output}: the SubmitAI badge must follow the previous badge`)
+        .toBeGreaterThan(footer.indexOf(previousBadge));
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no SubmitAI badge-row backlink`)
+        .not.toContain("submitai.tools");
+    }
+  });
+
   // Issue #1693: AI Tool Hunt (aitoolhunt.best) offers the official dark badge
   // on https://aitoolhunt.best/badge as an optional way to speed up review of
   // Orbi's pending free submission. The snippet carries no rel at all: that is
