@@ -10,7 +10,7 @@ series: pi
 review: pending
 ---
 
-这是给 Orbi 找 harness 系列的第三篇；Orbi 是一个订阅制的编码 agent 服务。harness 是包在编码模型外面的那一层：每个角色拿到的 prompt、闸门（评审和合并前的检查规则），还有 runner（执行这些任务的那套程序配置）的规则。写给在评估 coding agent harness 的开发者，也写给读过[第一篇](/zh/blog/searching-for-orbis-harness/)和[第二篇](/zh/blog/is-the-regression-guard-worth-its-tokens/)的人：这篇把九月的提示词和当前生产提示词放在同一套系统上重跑，给你逐题通过率、token 量；失败部分本批只追因 pyinfra，其余沿用第二篇的归类。
+这是给 Orbi 找 harness 系列的第三篇；Orbi 是一个订阅制的编码 agent 服务。harness 是包在编码模型外面的那一层：每个角色拿到的 prompt、闸门（评审和合并前的检查规则），还有 runner（执行这些任务的那套程序配置）的规则。写给在评估 coding agent harness 的开发者，也写给读过[第一篇](/zh/blog/searching-for-orbis-harness/)和[第二篇](/zh/blog/is-the-regression-guard-worth-its-tokens/)的人：这篇把九月的提示词和当前生产提示词放在同一套系统上重跑，给你逐题通过率、token 量；本批只追查 pyinfra 的失败原因，其余沿用第二篇的归类。
 
 我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 用的就是这套 harness：订阅入口是它的托管服务 Orbi Cloud，Orbi 的 runner 和 prompt 源码在 [orbi-build/orbi](https://github.com/orbi-build/orbi)：你说一句需求，Orbi 读代码起草 Issue，在自己的工作副本里实现、跑测试，另一个会话评审；不达标的改动打回去修，CI 在包含最新基线的提交上通过才合并。这篇量的是那条循环里实现和评审的部分，在测评环境里：私有快照仓库、隐藏 oracle、无 CI——[先订阅，14 天内全额退款](/zh/cloud/?ref=blog-harness3)。
 
@@ -26,7 +26,7 @@ review: pending
 
 泄漏扫描覆盖了全部 42 次尝试（30 个计分 run 加 12 次建实例失败）的会话：一次 run 试图对 doublestar 上游 `git ls-remote`，被环境的防护拦下；一个 goja run 里的两条命令是本地正则实验，会话日志显示它们没有取上游源码。没有实例作废。
 
-每个实例仓库的 GitHub Actions 都关着（查过，`enabled=false`），而当前的评审 prompt 把 PR 的 CI 检查当作测试证据。所以这批 run 量的是无 CI 条件下的表现，不能直接对应到有 CI 的生产仓库。30 个 run 全部跑完、全部被一个不看 CI 的评分器评分；当前版评审拿缺掉的 CI 证据做了什么，从我留的记录里查不出来。这是只换 prompt 的对照，但不干净：九月版 prompt 放进不认识新协议的十二月系统，不代表九月整套系统对今天整套系统（见限制第 4 条）。
+每个实例仓库的 GitHub Actions 都关着（查过，`enabled=false`），而当前的评审 prompt 把 PR 的 CI 检查当作测试证据。所以这批 run 量的是无 CI 条件下的表现，不能直接对应到有 CI 的生产仓库。30 个 run 全部跑完、全部被一个不看 CI 的评分器评分；当前版评审如何处理缺失的 CI 证据，从我留的记录里查不出来。这是只换 prompt 的对照，但不干净：九月版 prompt 放进不认识新协议的十二月系统，不代表这是九月整套系统与今天整套系统的对比（见限制第 4 条）。
 
 ## 结果
 
@@ -61,17 +61,17 @@ token 量按每次 run 的中位数看接近：当前提示词 1.08M，九月版
 - 需求不清楚时不再停下。九月版说停下来解释；当前版说取安全的默认值、记成假设、继续交付。
 - 九月版的 MVP 边界措辞删掉了。
 
-当前默认 prompt 完全没有回归防护：英文的 Regression guard 段落和开关一次都没出现，九月版同样没有；第二篇的 v15（那批实验用的提示词版本，没发布）里则有一节 Regression guard。第二篇的决定是把回归防护做成按仓库的开关、启用后常驻；那个开关从未发布，更早一次给防护加门控的改动合并后又回滚，所以当前发布里没有回归防护。这批两组都不含守卫。
+当前默认 prompt 完全没有回归防护，九月版同样没有；第二篇的 v15（那批实验用的提示词版本，没发布）里则有一节 Regression guard。第二篇的决定是把回归防护做成按仓库的开关、启用后常驻；那个开关从未发布，更早一次给防护加门控的改动合并后又回滚。这批两组都不含守卫。
 
 ## 还在挂什么
 
 这一批只有 `pyinfra` 追到了具体测试；其余还在挂的题沿用第二篇的归类、没在本批复核：第二篇里 agent 的修法盖住了 Issue 给的例子，盖不住更宽的输入类。三题两组全过（doublestar、gocsv、markdown-it）；四题在两组之间对调、方向两边都有（见上表）；goja 和 pyinfra 两边都挂。
 
-`pyinfra` 的失败钉在两个隐藏测试上，补丁轨迹我没分析。六个 run，每组三个，lint 和仓库自己的套件全过，六个全挂在同样两个隐藏 oracle 测试上：`test_emoji_modifier_not_widened` 和 `test_nfd_combining_mark_not_widened`。两个都是显示宽度 bug：带肤色修饰符的 emoji，和 NFD 分解的组合记号。上游 issue 的标题说的是 CJK 对齐，但挂的点不是 CJK。六个里另有五个挂在单独的 conventional-commits 检查上（commit 标题不合规范），第六个过了；这项单独报告，不在 5/15 里。
+`pyinfra` 的失败钉在两个隐藏测试上，补丁轨迹我没分析。六个 run，每组三个，lint 和仓库自己的套件全过，六个全挂在同样两个隐藏 oracle 测试上：`test_emoji_modifier_not_widened` 和 `test_nfd_combining_mark_not_widened`。两个都是显示宽度 bug：带肤色修饰符的 emoji，和 NFD 分解的组合记号。上游 issue 的标题说的是 CJK 对齐，但挂的点不是 CJK。六个里另有五个挂在单独的 conventional-commits 检查上（commit 标题不合规范），剩下一个通过了这项检查（两个隐藏测试仍挂）；这项单独报告，不在 5/15 里。
 
 在旧的那台 part-1 runner 上，守卫确实修好了 `pyinfra`：第一篇的记录是原版 0/5，第二篇另在 `pyinfra` 上跑过三个守卫变体，各一批 4/4、4/4 和 3/3。那些数字出自旧 runner，只作参考：这批两组都没跑守卫，所以我不声称守卫在当前 runner 上还修得好 `pyinfra`。
 
-给 harness 做这种评测是研究活：两组提示词要自己搭，自己的批次要自己在自己的仓库和 oracle 上跑，哪道检查没过要自己核。如果你的目标是把改动 ship 掉而不是做评测，那交付循环 Orbi 替你跑：说需求，它起草 Issue、实现；独立会话评审，不达标的打回去修；CI 通过才合并。这篇只量了其中实现和评审一段。那个 5/15 是无 CI 基准里的读数，不是 Orbi Cloud 在真实仓库上的交付成功率。先订阅，首次 14 天内全额退款：[Orbi Cloud](/zh/cloud/?ref=blog-harness3)。
+给 harness 做这种评测是研究活：两组提示词要自己搭，批次要在自己的仓库和 oracle 上跑，哪道检查没过要自己核。如果你的目标是把改动 ship 掉而不是做评测，那交付循环 Orbi 替你跑：说需求，它起草 Issue、实现；独立会话评审，不达标的打回去修；CI 通过才合并。这篇只量了其中实现和评审一段。那个 5/15 是无 CI 基准里的读数，不是 Orbi Cloud 在真实仓库上的交付成功率。先订阅，首次 14 天内全额退款：[Orbi Cloud](/zh/cloud/?ref=blog-harness3)。
 
 ## 每组 15 次说明不了什么
 
