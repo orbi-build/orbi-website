@@ -24,7 +24,7 @@ review: pending
 
 评分还是那个隐藏评分器：lint、仓库自己的测试套件，加上 agent 看不到的 oracle 测试。通过要过评分器的门禁：隐藏 oracle 和仓库自己的套件；pyinfra 的评分器还卡 lint。`pyinfra` 多一项检查——上游的 conventional-commits 规则——单独报告，不计入通过率。实例仓库是私有快照；公开的 [orbi-build/orbi-bench](https://github.com/orbi-build/orbi-bench) 仓库里有脚本和任务定义，没有这 30 个 run，所以这批数字不能从它复跑。
 
-泄漏扫描跑了全部 42 次尝试（30 个计分 run 加 12 次建实例失败）的会话：一次 run 试图对 doublestar 上游 `git ls-remote`，被环境的防护拦下；一个 goja run 里的两条命令是本地正则实验，对着会话日志核过，没有取上游源码。没有实例作废。
+泄漏扫描覆盖了全部 42 次尝试（30 个计分 run 加 12 次建实例失败）的会话：一次 run 试图对 doublestar 上游 `git ls-remote`，被环境的防护拦下；一个 goja run 里的两条命令是本地正则实验，会话日志显示它们没有取上游源码。没有实例作废。
 
 每个实例仓库的 GitHub Actions 都关着（查过，`enabled=false`），而当前的评审 prompt 把 PR 的 CI 检查当作测试证据。所以这批 run 量的是无 CI 条件下的表现，不能直接对应到有 CI 的生产仓库。30 个 run 没有一个停下来等 CI 证据，全部跑完、全部被评分。
 
@@ -45,7 +45,7 @@ review: pending
 
 计数按 run 不按题，两列都是无 CI 读数：当前版指定的证据路径（PR 的 CI 检查）在每个实例仓库都拿不到，所以这个平局说的是两版在无 CI 时的表现，不是有 CI 时的；评分器本身不看 CI：它直接跑 lint、仓库套件和隐藏测试。逐题看没有明显差别：dateparser 翻向九月版（0/3 对 1/3），picomatch 翻向当前版（1/3 对 0/3），loguru 翻向当前版（1/1 对 0/1），marked 翻向九月版（0/1 对 1/1），两边各翻两题。每次翻转都落在一到三次 run 的格子里，所以这些只是方向，不是结论。
 
-token 量按每次 run 的中位数看接近：当前提示词 1.08M，九月版 1.05M；两组耗时中位都是 8 分钟；30 个 run 一共用了 251 分钟（均值 8.4），九月版 dateparser 最长的两个 run 分别用了 10 和 15 分钟。cache read 占当前版 token 的 92%、九月版的 93%。批次总量（16.3M 对 21.3M）不适合直接对比：一半差距来自 dateparser（总差 2.5M），其中九月版两个 run（3.47M 和 3.25M token）占了九月版 dateparser 总量 7.9M 的大部分，当前版 dateparser 总量约 5.3M；那两个 run 为什么这么长没有查明。另一半差距分散在其余八题上、逐题可查。把 dateparser 整个去掉，总量是 10.9M 对 13.4M。
+token 量按每次 run 的中位数看接近：当前提示词 1.08M，九月版 1.05M；两组耗时中位都是 8 分钟；30 个 run 一共用了 251 分钟（均值 8.4），九月版 dateparser 最长的两个 run 分别用了 10 和 15 分钟。cache read 占当前版 token 的 92%、九月版的 93%。批次总量（16.3M 对 21.3M）不适合直接对比。一半差距来自 dateparser，约 2.5M 对总差 5.0M。dateparser 内部，九月版总量约 7.9M、当前版约 5.3M，九月版两个 run（3.47M 和 3.25M token）占了九月版总量大部分；那两个 run 为什么这么长没有查明。另一半差距分散在其余八题上、逐题可查。把 dateparser 整个去掉，总量是 10.9M 对 13.4M。
 
 ## 九月到十二月改了什么
 
@@ -61,13 +61,13 @@ token 量按每次 run 的中位数看接近：当前提示词 1.08M，九月版
 - 需求不清楚时不再停下。九月版说停下来解释；当前版说取安全的默认值、记成假设、继续交付。
 - 九月版的 MVP 边界措辞删掉了。
 
-当前默认 prompt 完全没有回归防护：这个词组一次都没出现，九月版同样没有；第二篇的 v15（那批测试用的提示词版本）里则有一节 Regression guard。第二篇的决定是把回归防护做成按仓库的开关、启用后常驻；那个开关从未发布，更早一次给防护加门控的改动合并后又回滚，所以当前发布里没有回归防护。这批两组都不含守卫，实例不带任何 skill。所以发布出去的 v0.7.95 没有守卫，这批两组也都没测守卫；pyinfra 在这批里仍然挂。
+当前默认 prompt 完全没有回归防护：这个词组一次都没出现，九月版同样没有；第二篇的 v15（那批测试用的提示词版本）里则有一节 Regression guard。第二篇的决定是把回归防护做成按仓库的开关、启用后常驻；那个开关从未发布，更早一次给防护加门控的改动合并后又回滚，所以当前发布里没有回归防护。这批两组都不含守卫。
 
 ## 还在挂什么
 
 这一批只有 `pyinfra` 追到了具体测试；其余还在挂的题沿用第二篇的归类、没在本批复核：第二篇里 agent 的修法盖住了 Issue 给的例子，盖不住更宽的输入类。三题两组全过（doublestar、gocsv、markdown-it）；四题在两组之间对调、方向两边都有（见上表）；goja 和 pyinfra 两边都挂。
 
-`pyinfra` 是这批里唯一把失败追到具体测试的题：失败钉在两个隐藏测试上，补丁轨迹我没分析。六个 run，每组三个，lint 和仓库自己的套件全过，六个全挂在同样两个隐藏 oracle 测试上：`test_emoji_modifier_not_widened` 和 `test_nfd_combining_mark_not_widened`。两个都是显示宽度 bug：带肤色修饰符的 emoji，和 NFD 分解的组合记号。上游 issue 的标题说的是 CJK 对齐，但挂的点不是 CJK。六个里另有五个同时挂在单独的 conventional-commits 检查上：commit 标题不合规范，另一个 run 过了那项检查；这项单独报告，不在 5/15 里。
+`pyinfra` 的失败钉在两个隐藏测试上，补丁轨迹我没分析。六个 run，每组三个，lint 和仓库自己的套件全过，六个全挂在同样两个隐藏 oracle 测试上：`test_emoji_modifier_not_widened` 和 `test_nfd_combining_mark_not_widened`。两个都是显示宽度 bug：带肤色修饰符的 emoji，和 NFD 分解的组合记号。上游 issue 的标题说的是 CJK 对齐，但挂的点不是 CJK。六个里另有五个挂在单独的 conventional-commits 检查上（commit 标题不合规范），第六个过了；这项单独报告，不在 5/15 里。
 
 在旧的那台 part-1 runner 上，守卫确实修好了 `pyinfra`：第一篇的记录是原版 0/5，第二篇另在 `pyinfra` 上跑过三个守卫变体，各一批 4/4、4/4 和 3/3。那些数字出自旧 runner，只作参考：这批两组都没跑守卫，所以我不声称守卫在当前 runner 上还修得好 `pyinfra`。
 
