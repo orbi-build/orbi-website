@@ -12,13 +12,13 @@ review: pending
 
 这是给 Orbi 找 harness 系列的第三篇；Orbi 是一个订阅制的编码 agent 服务。harness 是包在编码模型外面的那一层：每个角色拿到的 prompt、闸门（评审和合并前的检查规则），还有 runner（执行这些任务的那套程序配置）的规则。写给在评估 coding agent harness 的开发者，也写给读过[第一篇](/zh/blog/searching-for-orbis-harness/)和[第二篇](/zh/blog/is-the-regression-guard-worth-its-tokens/)的人：这篇把九月的提示词和当前生产提示词放在同一套系统上重跑，给你逐题通过率、token 量；失败部分本批只追因 pyinfra，其余沿用第二篇的归类。
 
-我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 用的就是这套 harness：订阅入口是它的托管服务 Orbi Cloud，引擎开源在 [orbi-build/orbi](https://github.com/orbi-build/orbi)：你说一句需求，Orbi 读代码起草 Issue，在自己的工作副本里实现、跑测试，另一个会话评审；不达标的改动打回去修，CI 在包含最新基线的提交上通过才合并。这篇量的是那条循环里实现和评审的部分——[先订阅，14 天内全额退款](/zh/cloud/?ref=blog-harness3)。
+我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 用的就是这套 harness：订阅入口是它的托管服务 Orbi Cloud，Orbi 的 runner 和 prompt 源码在 [orbi-build/orbi](https://github.com/orbi-build/orbi)：你说一句需求，Orbi 读代码起草 Issue，在自己的工作副本里实现、跑测试，另一个会话评审；不达标的改动打回去修，CI 在包含最新基线的提交上通过才合并。这篇量的是那条循环里实现和评审的部分，在测评环境里：私有快照仓库、隐藏 oracle、无 CI——[先订阅，14 天内全额退款](/zh/cloud/?ref=blog-harness3)。
 
 ## 重跑设置
 
 第一篇结束时，harness 围着三个失败重建过一轮；第二篇拿八个没见过的 bug 测它，发现没见过的 bug 上同样会挂，并定了修法：回归防护按仓库开关启用，启用后常驻，默认不启用。这篇只回答一个更窄的问题：之后三个月，harness 在同一批任务、同一套系统里变成了什么样。
 
-对照分两组，每组一版提示词。九月版提示词是九月底那份 183 行的版本；当前版是 197 行的生产提示词，2026 年 12 月 25 日随 [Orbi v0.7.95](https://github.com/orbi-build/orbi/releases) 发布。两组在 2026 年 12 月 27 日跑在同一套系统里（12:47 到 17:26，UTC+8）：真实的 Orbi runner，`ORBI_CONFIG` 指向每个实例自己的 toml，Pi 引擎（Orbi 的编码 agent 引擎），实现和评审都用 `deepseek-flash`。run 逐个执行，每题每组 1 到 3 次。
+对照分两组，每组一版提示词。九月版提示词是九月底那份 183 行的版本；当前版是 197 行的生产提示词，2026 年 12 月 25 日随 [Orbi v0.7.95](https://github.com/orbi-build/orbi/releases) 发布。两组在 2026 年 12 月 27 日跑在同一套系统里（12:47 到 17:26，UTC+8）：真实的 Orbi runner，`ORBI_CONFIG` 指向每个实例自己的 toml，Pi 引擎（runner 驱动的编码 agent 引擎），实现和评审都用 `deepseek-flash`。run 逐个执行，每题每组 1 到 3 次。
 
 计划了 11 题：第一篇的三个调参 issue（`pyinfra`、`chainloop`、`fedify`），加第二篇的八个窄例子 bug。结果覆盖其中 9 题，30 个计分 run，每组 15 个。缺的两题是 `chainloop` 和 `fedify`：这两个任务每题每组 3 次、共 12 个实例，全部建不出来，本地快照损坏，git 报 `unable to normalize alternate object path` 和 `fatal: not a tree object`，tar 也解不开归档。其余九题的实例同一天建好、跑完，损坏只限这两套快照。
 
@@ -26,7 +26,7 @@ review: pending
 
 泄漏扫描覆盖了全部 42 次尝试（30 个计分 run 加 12 次建实例失败）的会话：一次 run 试图对 doublestar 上游 `git ls-remote`，被环境的防护拦下；一个 goja run 里的两条命令是本地正则实验，会话日志显示它们没有取上游源码。没有实例作废。
 
-每个实例仓库的 GitHub Actions 都关着（查过，`enabled=false`），而当前的评审 prompt 把 PR 的 CI 检查当作测试证据。所以这批 run 量的是无 CI 条件下的表现，不能直接对应到有 CI 的生产仓库。30 个 run 没有一个停下来等 CI 证据，全部跑完、全部被评分。
+每个实例仓库的 GitHub Actions 都关着（查过，`enabled=false`），而当前的评审 prompt 把 PR 的 CI 检查当作测试证据。所以这批 run 量的是无 CI 条件下的表现，不能直接对应到有 CI 的生产仓库。30 个 run 全部跑完、全部被一个不看 CI 的评分器评分；当前版评审拿缺掉的 CI 证据做了什么，从我留的记录里查不出来。九月版 prompt 放进的是十二月的系统，这不是纯 prompt 对照（见限制第 4 条）。
 
 ## 结果
 
@@ -41,11 +41,11 @@ review: pending
 | goja（类转义后跟连字符） | 0/1 | 0/1 |
 | markdown-it（链接里的 IPv6 主机） | 1/1 | 1/1 |
 | pyinfra（表格列宽） | 0/3 | 0/3 |
-| **合计** | **5/15** | **5/15** |
+| **合计（按 run 计）** | **5/15** | **5/15** |
 
-计数按 run 不按题，两列都是无 CI 读数：当前版指定的证据路径（PR 的 CI 检查）在每个实例仓库都拿不到，所以这个平局说的是两版在无 CI 时的表现，不是有 CI 时的；评分器本身不看 CI：它直接跑 lint、仓库套件和隐藏测试。逐题看没有明显差别：dateparser 翻向九月版（0/3 对 1/3），picomatch 翻向当前版（1/3 对 0/3），loguru 翻向当前版（1/1 对 0/1），marked 翻向九月版（0/1 对 1/1），两边各翻两题。每次翻转都落在一到三次 run 的格子里，所以这些只是方向，不是结论。
+计数按 run 不按题，两列都是无 CI 读数：当前版指定的证据路径（PR 的 CI 检查）在每个实例仓库都拿不到，所以这个平局说的是两版在无 CI 时的表现，不是有 CI 时的；评分器本身不看 CI：它直接跑仓库套件和隐藏测试。逐题看没有明显差别：dateparser 翻向九月版（0/3 对 1/3），picomatch 翻向当前版（1/3 对 0/3），loguru 翻向当前版（1/1 对 0/1），marked 翻向九月版（0/1 对 1/1），两边各翻两题。每次翻转都落在一到三次 run 的格子里，所以这些只是方向，不是结论。
 
-token 量按每次 run 的中位数看接近：当前提示词 1.08M，九月版 1.05M；两组耗时中位都是 8 分钟；30 个 run 一共用了 251 分钟（均值 8.4），九月版 dateparser 最长的两个 run 分别用了 10 和 15 分钟。cache read 占当前版 token 的 92%、九月版的 93%。批次总量（16.3M 对 21.3M）不适合直接对比。一半差距来自 dateparser，约 2.5M 对总差 5.0M。dateparser 内部，九月版总量约 7.9M、当前版约 5.3M，九月版两个 run（3.47M 和 3.25M token）占了九月版总量大部分；那两个 run 为什么这么长没有查明。另一半差距分散在其余八题上、逐题可查。把 dateparser 整个去掉，总量是 10.9M 对 13.4M。
+token 量按每次 run 的中位数看接近：当前提示词 1.08M，九月版 1.05M；两组耗时中位都是 8 分钟；30 个 run 一共用了 251 分钟（均值 8.4），九月版 dateparser 按 token 最长的两个 run 分别用了 10 和 15 分钟。cache read 占当前版 token 的 92%、九月版的 93%。批次总量（16.3M 对 21.3M）不适合直接对比。一半差距来自 dateparser，约 2.5M 对总差 5.0M。dateparser 内部，九月版总量约 7.9M、当前版约 5.3M，九月版两个 run（3.47M 和 3.25M token）占了九月版总量大部分；那两个 run 为什么这么长没有查明。另一半差距分散在其余八题上、逐题可查。把 dateparser 整个去掉，总量是 10.9M 对 13.4M。
 
 ## 九月到十二月改了什么
 
@@ -61,7 +61,7 @@ token 量按每次 run 的中位数看接近：当前提示词 1.08M，九月版
 - 需求不清楚时不再停下。九月版说停下来解释；当前版说取安全的默认值、记成假设、继续交付。
 - 九月版的 MVP 边界措辞删掉了。
 
-当前默认 prompt 完全没有回归防护：这个词组一次都没出现，九月版同样没有；第二篇的 v15（那批测试用的提示词版本）里则有一节 Regression guard。第二篇的决定是把回归防护做成按仓库的开关、启用后常驻；那个开关从未发布，更早一次给防护加门控的改动合并后又回滚，所以当前发布里没有回归防护。这批两组都不含守卫。
+当前默认 prompt 完全没有回归防护：英文的 Regression guard 段落和开关一次都没出现，九月版同样没有；第二篇的 v15（那批实验用的提示词版本，没发布）里则有一节 Regression guard。第二篇的决定是把回归防护做成按仓库的开关、启用后常驻；那个开关从未发布，更早一次给防护加门控的改动合并后又回滚，所以当前发布里没有回归防护。这批两组都不含守卫。
 
 ## 还在挂什么
 
