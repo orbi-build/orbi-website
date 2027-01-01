@@ -75,7 +75,7 @@ Evaluating a harness like this is a research job: you set up each arm, run your 
 
 ## What 15 runs per arm cannot say
 
-1. **No CI.** GitHub Actions is disabled on every instance repository (checked, `enabled=false`), while the current review prompt counts a PR's CI checks as test evidence.
+1. **No CI.** GitHub Actions is disabled on every instance repository (checked, `enabled=false`), and both review prompts make the PR's CI checks the merge gate, so neither arm had its CI evidence path in this batch.
 2. **The old runner is reference only.** Part 1's and part 2's numbers ran on the old part-1 runner. The like-for-like comparison in this batch is the September prompts run on the current runner, which is the September column of the table.
 3. **Small cells.** Fifteen runs per arm, one to three per task. A single run flips a cell, so the cells cannot reliably rank the two prompts.
 4. **September prompts in a December system.** The September prompts do not know the new handoff protocol (review-round markers, the PR-body rule, the contribution-policy block) or the current test rules: both review prompts made the PR's CI checks the merge gate, but the September implementation prompt additionally required a full local suite with a coverage gate recorded in `.orbi/test.log`, which the current prompt demotes to self-verification. In these CI-less repositories neither arm had its CI evidence path. What this batch measures is the September prompts inside today's system; September's whole system is out of scope.
