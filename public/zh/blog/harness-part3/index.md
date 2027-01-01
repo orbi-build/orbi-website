@@ -58,7 +58,7 @@ token 量按每次 run 的中位数看接近：当前提示词 1.08M，九月版
 
 ## 还在挂什么
 
-这一批只有 `pyinfra` 追到了具体测试；其余还在挂的——goja，以及四个结果翻转的题里输掉的那一组——沿用第二篇的归类、没在本批复核：第二篇里 agent 的修法盖住了 Issue 给的例子，盖不住更宽的输入类。三题两组全过（doublestar、gocsv、markdown-it），四题两边各赢两题，goja 和 pyinfra 两边都挂。
+这一批只有 `pyinfra` 追到了具体测试；其余还在挂的——goja，以及四个结果翻转的题里落败的那些 run——沿用第二篇的归类、没在本批复核：第二篇里 agent 的修法盖住了 Issue 给的例子，盖不住更宽的输入类。三题两组全过（doublestar、gocsv、markdown-it）；四题两组各赢两题；goja 和 pyinfra 两组都挂。
 
 `pyinfra` 的失败钉在两个隐藏测试上，补丁轨迹我没分析。六个 run，每组三个，lint 和仓库自己的套件全过，六个全挂在同样两个隐藏 oracle 测试上：`test_emoji_modifier_not_widened` 和 `test_nfd_combining_mark_not_widened`。两个检查的都是显示宽度：带肤色修饰符的 emoji，和 NFD 分解的组合记号。上游 issue 的标题说的是 CJK 对齐，但挂的点不是 CJK。六个里另有五个挂在单独的 conventional-commits 检查上（commit 标题不合规范），剩下一个通过了这项检查（两个隐藏测试仍挂）；这项单独报告，不在 5/15 里。
 
