@@ -15,7 +15,7 @@ date: 2027-01-01
 
 计划了 11 题：第一篇的三个调参 issue（`pyinfra`、`chainloop`、`fedify`），加第二篇的八个窄例子 bug。结果覆盖其中 9 题，30 个计分 run，每组 15 个。缺的两题是 `chainloop` 和 `fedify`：这两个任务每题每组 3 次、共 12 个实例，全部建不出来，本地快照损坏，git 报 `unable to normalize alternate object path` 和 `fatal: not a tree object`，tar 也解不开归档。其余九题的实例同一天建好、跑完，损坏只限这两套快照。
 
-评分还是那个隐藏评分器：lint、仓库自己的测试套件，加上 agent 看不到的 oracle 测试。通过要过评分器的门禁：隐藏 oracle 和仓库自己的套件；pyinfra 的评分器还卡 lint。`pyinfra` 多一项检查——上游的 conventional-commits 规则——单独报告，不计入通过率。实例仓库是私有快照；公开的 [orbi-build/orbi-bench](https://github.com/orbi-build/orbi-bench) 仓库里有脚本、任务定义和前两批的结果，没有这批 30 个 run 的记录，所以这批数字不能从它复跑。
+评分还是那个隐藏评分器：agent 看不到的 oracle 测试、仓库自己的测试套件，加上 lint。通过条件是隐藏 oracle 和仓库套件都过；lint 只在 pyinfra 的评分器里卡通过，其余题不计入。`pyinfra` 多一项检查——上游的 conventional-commits 规则——单独报告，不计入通过率。实例仓库是私有快照；公开的 [orbi-build/orbi-bench](https://github.com/orbi-build/orbi-bench) 仓库里有脚本、任务定义和前两批的结果，没有这批 30 个 run 的记录，所以这批数字不能从它复跑。
 
 泄漏扫描覆盖了 30 个计分 run 的会话；12 次建实例失败在启动会话之前就终止了，没有会话可扫。30 个会话里：一次 run 试图对 doublestar 上游 `git ls-remote`，被环境的防护拦下；一个 goja run 里的两条命令是本地正则实验，会话日志显示它们没有取上游源码。没有实例作废。
 
@@ -38,7 +38,7 @@ date: 2027-01-01
 
 计数按 run 不按题，两列都在无 CI 仓库上跑。两组评审 prompt 都把 PR 的 Actions 检查当作合并依据，而两组都缺少这项检查；各自面对这一缺失做了什么，没有从记录里核实。评分器本身不看 CI：它直接跑仓库套件和隐藏测试。逐题看没有明显差别：dateparser 翻向九月版（0/3 对 1/3），picomatch 翻向当前版（1/3 对 0/3），loguru 翻向当前版（1/1 对 0/1），marked 翻向九月版（0/1 对 1/1），两边各翻两题。每次翻转都落在一到三次 run 的格子里，所以这些只是方向，不是结论。
 
-token 量按每次 run 的中位数看接近：当前提示词 1.08M，九月版 1.05M；两组耗时中位都是 8 分钟；30 个 run 一共用了 251 分钟（均值 8.4），九月版 dateparser 按 token 最长的两个 run 分别用了 10 和 15 分钟。cache read 占当前版 token 的 92%、九月版的 93%。批次总量（当前版 16.3M 对九月版 21.3M）不适合直接对比。一半差距来自 dateparser，约 2.5M 对总差 5.0M。dateparser 内部，九月版总量约 7.9M、当前版约 5.3M，九月版两个 run（3.47M 和 3.25M token）占了九月版总量大部分；那两个 run 为什么这么长没有查明。另一半差距分散在其余八题上、逐题可查。把 dateparser 整个去掉，总量是当前版 10.9M 对九月版 13.4M。
+token 量按每次 run 的中位数看接近：当前提示词 1.08M，九月版 1.05M；两组耗时中位都是 8 分钟；30 个 run 一共用了 251 分钟（均值 8.4），九月版 dateparser 按 token 最长的两个 run 分别用了 10 和 15 分钟。cache read 占当前版 token 的 92%、九月版的 93%。批次总量（当前版 16.3M 对九月版 21.3M）不适合直接对比。这 5.0M 差距里约 2.5M 来自 dateparser。dateparser 内部，九月版总量约 7.9M、当前版约 5.3M，九月版两个 run（3.47M 和 3.25M token）占了九月版总量大部分；那两个 run 为什么这么长没有查明。另一半差距分散在其余八题上、逐题可查。把 dateparser 整个去掉，总量是当前版 10.9M 对九月版 13.4M。
 
 ## 九月到十二月改了什么
 
@@ -58,15 +58,15 @@ token 量按每次 run 的中位数看接近：当前提示词 1.08M，九月版
 
 ## 还在挂什么
 
-这一批只有 `pyinfra` 追到了具体测试；其余还在挂的题沿用第二篇的归类、没在本批复核：第二篇里 agent 的修法盖住了 Issue 给的例子，盖不住更宽的输入类。三题两组全过（doublestar、gocsv、markdown-it）；四题两边各有领先，具体见表；goja 和 pyinfra 两边都挂。
+这一批只有 `pyinfra` 追到了具体测试；其余还在挂的题沿用第二篇的归类、没在本批复核：第二篇里 agent 的修法盖住了 Issue 给的例子，盖不住更宽的输入类。三题两组全过（doublestar、gocsv、markdown-it）；四题两边各领先两题；goja 和 pyinfra 两边都挂。
 
 `pyinfra` 的失败钉在两个隐藏测试上，补丁轨迹我没分析。六个 run，每组三个，lint 和仓库自己的套件全过，六个全挂在同样两个隐藏 oracle 测试上：`test_emoji_modifier_not_widened` 和 `test_nfd_combining_mark_not_widened`。两个都是显示宽度 bug：带肤色修饰符的 emoji，和 NFD 分解的组合记号。上游 issue 的标题说的是 CJK 对齐，但挂的点不是 CJK。六个里另有五个挂在单独的 conventional-commits 检查上（commit 标题不合规范），剩下一个通过了这项检查（两个隐藏测试仍挂）；这项单独报告，不在 5/15 里。
 
 在旧的那台 part-1 runner 上，守卫确实修好了 `pyinfra`：第一篇的记录是原版 0/5，第二篇另在 `pyinfra` 上跑过三个守卫变体，各一批 4/4、4/4 和 3/3。那些数字出自旧 runner，只作参考：这批两组都没跑守卫，所以我不声称守卫在当前 runner 上还修得好 `pyinfra`。
 
-给 harness 做这种评测是研究活：两组提示词要自己搭，批次要在自己的仓库和 oracle 上跑，哪道检查没过要自己核。如果你的目标是把改动 ship 掉而不是做评测，那交付循环 Orbi 替你跑：说需求，它起草 Issue、实现；独立会话评审，不达标的打回去修；CI 通过才合并。这篇只量了其中实现和评审一段。那个 5/15 是无 CI 基准里的读数，不是 Orbi Cloud 在真实仓库上的交付成功率。先订阅，首次 14 天内全额退款：[Orbi Cloud](/zh/cloud/?ref=blog-harness3)。
+给 harness 做这种评测是研究活：两组提示词要自己搭，批次要在自己的仓库和 oracle 上跑，哪道检查没过要自己核。如果你的目的是把改动发布出去、不是做评测，可以让 Orbi 跑交付循环：说需求，它起草 Issue、实现；独立会话评审，不达标的打回去修；CI 通过才合并。这篇只量了其中实现和评审一段。那个 5/15 是无 CI 基准里的读数，不是 Orbi Cloud 在真实仓库上的交付成功率。先订阅，首次 14 天内全额退款：[Orbi Cloud](/zh/cloud/?ref=blog-harness3)。
 
-## 每组 15 次说明不了什么
+## 每组 15 个 run 说明不了什么
 
 1. **没有 CI。** 如前所述，每个实例仓库的 Actions 都关着，两组评审 prompt 都把 PR 的 CI 检查当合并依据，所以这批分数是无 CI 条件下的读数（见重跑设置一节）。
 2. **旧 runner 只作参考。** 第一篇、第二篇的数字跑在旧的 part-1 runner 上。这批的一比一对比，用的是九月版 prompt 在当前 runner 上的结果，也就是表里的九月列。
