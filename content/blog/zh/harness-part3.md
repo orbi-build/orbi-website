@@ -26,7 +26,7 @@ review: pending
 
 防泄漏检查看 agent 有没有去拉上游修复或新版源码，覆盖了 30 个计分 run 的会话；12 次建实例失败在启动会话之前就终止了，没有会话可扫。这些 run 的会话里：一次 run 试图对 doublestar 上游 `git ls-remote`，被环境的防护拦下；一个 goja run 里的两条命令是本地正则实验，会话日志显示它们没有取上游源码。没有实例作废。
 
-每个实例仓库的 GitHub Actions 都关着（查过，`enabled=false`）。两组评审 prompt 都要求 PR 当前头的 GitHub Actions 检查通过才算干净评审，而这些仓库没有 Actions，拿不出这项证据。这批 run 量的是无 CI 条件下的表现，不能直接对应到有 CI 的生产仓库。30 个 run 全部跑完、全部被一个不看 CI 的评分器评分；runner 把 30 个 run 交付的 PR 都记成了 `checks=none`，评审会话拿这个做了什么没有记录——这批留下的记录是评分器的分数和 runner 日志。这是只换 prompt 的对照：它只反映九月 prompt 放到今天系统上的表现，不代表九月整套系统与今天整套系统的对比，而且九月版 prompt 不认识十二月系统的新协议（见「每组 15 个 run 说明不了什么」第 4 条）。
+每个实例仓库的 GitHub Actions 都关着（查过，`enabled=false`）。两组评审 prompt 都要求 PR 当前头的 GitHub Actions 检查通过才算干净评审，而这些仓库没有 Actions，拿不出这项证据。这批 run 量的是无 CI 条件下的表现，不能直接对应到有 CI 的生产仓库。30 个 run 全部跑完、全部被一个不看 CI 的评分器评分；runner 给每个 run 都开了 PR，并都记成了 `checks=none`。评审会话拿这个做了什么，这批没有分析：会话日志只用于上面的防泄漏扫描，没有做评审行为分析。这是只换 prompt 的对照：它只反映九月 prompt 放到今天系统上的表现，不代表九月整套系统与今天整套系统的对比，而且九月版 prompt 不认识十二月系统的新协议（见「每组 15 个 run 说明不了什么」第 4 条）。
 
 ## 结果
 
@@ -61,11 +61,11 @@ token 量按每次 run 的中位数看接近：当前提示词 1.08M，九月版
 - 需求不清楚时不再停下。九月版说停下来解释；当前版说取安全的默认值、记成假设、继续交付。
 - 九月版有一段 MVP 边界措辞（项目刻意是 MVP，不发明数据库、队列、DAG、守护进程这类东西），当前版删掉了。
 
-当前默认 prompt 完全没有回归防护，九月版同样没有；第二篇的 v15（那批实验用的提示词版本，没发布）里则有一节 Regression guard。第二篇的决定是把回归防护做成按仓库的开关、启用后常驻；那个开关从未发布。在这之前，还有一次给防护加开关的改动合并后又回滚。这批两组都不含守卫。
+当前默认 prompt 完全没有回归防护，九月版同样没有；第二篇的 v15（那批实验用的提示词版本，没发布）里则有一节 Regression guard。把 benchmark 和防护设计收进仓库的那个 PR（[orbi#1502](https://github.com/orbi-build/orbi/pull/1502)，9 月 29 日合并）第二天就被回滚（[orbi#1503](https://github.com/orbi-build/orbi/pull/1503)），因为 Orbi 在挂了 `ai-blocked` 标签的情况下还是合并了它；防护工作留在分支和 benchmark 仓库里。第二篇的计划是把常驻防护做成按仓库的开关、默认关；那个开关没有随任何版本发布，当前发布版本不带任何防护。这批两组都不含守卫。
 
 ## 还在挂什么
 
-这一批只有 `pyinfra` 追到了具体测试；还在挂的其余题沿用第二篇的归类：agent 的修法盖住了 Issue 给的例子，盖不住更宽的输入类。三题两组全过（doublestar、gocsv、markdown-it），四题两边各赢两题，goja 和 pyinfra 两边都挂。
+这一批只有 `pyinfra` 追到了具体测试；其余还在挂的——goja，以及四个翻转载务里输掉的那一组——沿用第二篇的归类、没在本批复核：第二篇里 agent 的修法盖住了 Issue 给的例子，盖不住更宽的输入类。三题两组全过（doublestar、gocsv、markdown-it），四题两边各赢两题，goja 和 pyinfra 两边都挂。
 
 `pyinfra` 的失败钉在两个隐藏测试上，补丁轨迹我没分析。六个 run，每组三个，lint 和仓库自己的套件全过，六个全挂在同样两个隐藏 oracle 测试上：`test_emoji_modifier_not_widened` 和 `test_nfd_combining_mark_not_widened`。两个检查的都是显示宽度：带肤色修饰符的 emoji，和 NFD 分解的组合记号。上游 issue 的标题说的是 CJK 对齐，但挂的点不是 CJK。六个里另有五个挂在单独的 conventional-commits 检查上（commit 标题不合规范），剩下一个通过了这项检查（两个隐藏测试仍挂）；这项单独报告，不在 5/15 里。
 
