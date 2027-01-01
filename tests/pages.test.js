@@ -3405,6 +3405,105 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1852: the official Zeniteq (zeniteq.com) listing badge from
+  // https://www.zeniteq.com/tools/submit (checked 2027-01-01), verbatim and
+  // dofollow (rel="noopener" only, no nofollow/ugc/sponsored). The free listing
+  // requires this badge on the site before submission. The row renders on the
+  // two language homes only (Issue #1466).
+  it("carries the Zeniteq badge in the footer badge row, on en and zh (Issue #1852)", () => {
+    const badgeHref = "https://www.zeniteq.com/tools";
+    const snippet = '<a href="https://www.zeniteq.com/tools" target="_blank" rel="noopener"><img src="https://www.zeniteq.com/api/tools/badge.svg?variant=listed&theme=light" alt="Listed on Zeniteq AI Tools" width="200" height="50" /></a>';
+    for (const output of ["index.html", "zh/index.html"]) {
+      const html = shipped.get(output);
+      expect(html).toContain('href="https://www.zeniteq.com/tools"');
+      expect(html).toContain('src="https://www.zeniteq.com/api/tools/badge.svg?variant=listed&theme=light"');
+      expect(html).toContain('alt="Listed on Zeniteq AI Tools"');
+      const footer = footerRegion(html);
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(footer.split(snippet).length - 1, `${output}: the Zeniteq badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, badgeHref);
+      expect(tag, `${output}: the Zeniteq backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the Zeniteq badge must keep the official anchor attributes`)
+        .toBe('<a href="https://www.zeniteq.com/tools" target="_blank" rel="noopener">');
+      expect(track, `${output}: the Zeniteq badge belongs in the badge track`).toContain(snippet);
+      expect(footer.indexOf(snippet), `${output}: the Zeniteq badge must follow the previous badge`)
+        .toBeGreaterThan(footer.indexOf("https://submitai.tools"));
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no Zeniteq badge-row backlink`)
+        .not.toContain("zeniteq.com");
+    }
+  });
+
+  // Issue #1854: the official LaunchPigeon (launchpigeon.com) listing badge
+  // from the LaunchPigeon submission record (2027-01-01), verbatim and
+  // dofollow (no rel attribute, no nofollow/ugc/sponsored). Orbi's listing
+  // link is dofollow only while this badge is on orbi.build. The row renders
+  // on the two language homes only (Issue #1466).
+  it("carries the LaunchPigeon badge in the footer badge row, on en and zh (Issue #1854)", () => {
+    const badgeHref = "https://launchpigeon.com/p/orbi?ref=badge";
+    const snippet = '<a href="https://launchpigeon.com/p/orbi?ref=badge" target="_blank" title="Orbi on LaunchPigeon"><img src="https://launchpigeon.com/badge/orbi.svg" alt="Orbi on LaunchPigeon" width="250" height="54" /></a>';
+    for (const output of ["index.html", "zh/index.html"]) {
+      const html = shipped.get(output);
+      expect(html).toContain('href="https://launchpigeon.com/p/orbi?ref=badge"');
+      expect(html).toContain('src="https://launchpigeon.com/badge/orbi.svg"');
+      expect(html).toContain('alt="Orbi on LaunchPigeon"');
+      const footer = footerRegion(html);
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(footer.split(snippet).length - 1, `${output}: the LaunchPigeon badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, badgeHref);
+      expect(tag, `${output}: the LaunchPigeon backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the LaunchPigeon badge must keep the official anchor attributes`)
+        .toBe('<a href="https://launchpigeon.com/p/orbi?ref=badge" target="_blank" title="Orbi on LaunchPigeon">');
+      expect(track, `${output}: the LaunchPigeon badge belongs in the badge track`).toContain(snippet);
+      expect(footer.indexOf(snippet), `${output}: the LaunchPigeon badge must follow the previous badge`)
+        .toBeGreaterThan(footer.indexOf("https://www.zeniteq.com/tools"));
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no LaunchPigeon badge-row backlink`)
+        .not.toContain("launchpigeon.com");
+    }
+  });
+
+  // Issue #1856: the official Not Backed by YC (notbackedbyyc.com) listing
+  // badge from https://notbackedbyyc.com/submit (checked 2027-01-01), verbatim
+  // and dofollow (rel="noopener" only, no nofollow/ugc/sponsored). The free
+  // listing requires the badge in the server-rendered homepage HTML. The row
+  // renders on the two language homes only (Issue #1466).
+  it("carries the Not Backed by YC badge in the footer badge row, on en and zh (Issue #1856)", () => {
+    const badgeHref = "https://notbackedbyyc.com/companies/orbi-build";
+    const snippet = '<a href="https://notbackedbyyc.com/companies/orbi-build" target="_blank" rel="noopener">\n          <img\n            src="https://notbackedbyyc.com/badge/not-backed-by-yc.svg"\n            alt="Not Backed by YC"\n            width="132"\n            height="54"\n          />\n        </a>';
+    for (const output of ["index.html", "zh/index.html"]) {
+      const html = shipped.get(output);
+      expect(html).toContain('href="https://notbackedbyyc.com/companies/orbi-build"');
+      expect(html).toContain('src="https://notbackedbyyc.com/badge/not-backed-by-yc.svg"');
+      expect(html).toContain('alt="Not Backed by YC"');
+      const footer = footerRegion(html);
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(footer.split(snippet).length - 1, `${output}: the Not Backed by YC badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, badgeHref);
+      expect(tag, `${output}: the Not Backed by YC backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the Not Backed by YC badge must keep the official anchor attributes`)
+        .toBe('<a href="https://notbackedbyyc.com/companies/orbi-build" target="_blank" rel="noopener">');
+      expect(track, `${output}: the Not Backed by YC badge belongs in the badge track`).toContain(snippet);
+      expect(footer.indexOf(snippet), `${output}: the Not Backed by YC badge must follow the previous badge`)
+        .toBeGreaterThan(footer.indexOf("https://launchpigeon.com/p/orbi?ref=badge"));
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no Not Backed by YC badge-row backlink`)
+        .not.toContain("notbackedbyyc.com");
+    }
+  });
+
   // Issue #1693: AI Tool Hunt (aitoolhunt.best) offers the official dark badge
   // on https://aitoolhunt.best/badge as an optional way to speed up review of
   // Orbi's pending free submission. The snippet carries no rel at all: that is
