@@ -492,6 +492,20 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/trust/"/>
   </url>
   <url>
+    <loc>https://orbi.build/blog/harness-part3/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/harness-part3/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/harness-part3/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/harness-part3/"/>
+  </url>
+  <url>
+    <loc>https://orbi.build/zh/blog/harness-part3/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/harness-part3/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/harness-part3/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/harness-part3/"/>
+  </url>
+  <url>
     <loc>https://orbi.build/blog/codex-vs-cursor/</loc>
     <lastmod>2026-12-31</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://orbi.build/blog/codex-vs-cursor/"/>

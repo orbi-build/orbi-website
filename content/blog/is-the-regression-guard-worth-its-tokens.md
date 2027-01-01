@@ -106,4 +106,4 @@ Eight narrow-example bugs is a small set. Most cells have one to three runs, so 
 
 ## Related
 
-Read the [Claude Code comparison](/compare/claude-code/) and [Orbi Cloud](/cloud/?ref=blog-guard).
+Read the [Claude Code comparison](/compare/claude-code/) and [Orbi Cloud](/cloud/?ref=blog-guard). Part 3 is [Searching for Orbi's harness, part 3: the September rerun](/blog/harness-part3/).

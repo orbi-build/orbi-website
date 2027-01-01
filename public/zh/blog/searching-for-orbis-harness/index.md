@@ -232,4 +232,4 @@ Orbi 只看得到原始的 bug 报告，工单里一个字都没提回归。别�
 
 ## 相关
 
-继续阅读：[Claude Code 对比](/zh/compare/claude-code/) 与 [Cloud](/zh/cloud/)。
+继续阅读：[Claude Code 对比](/zh/compare/claude-code/) 与 [Cloud](/zh/cloud/)。第三篇是[给 Orbi 找 harness（三）：九月版提示词重跑](/zh/blog/harness-part3/)。
