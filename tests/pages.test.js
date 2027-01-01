@@ -3471,6 +3471,39 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1856: the official Not Backed by YC (notbackedbyyc.com) listing
+  // badge from https://notbackedbyyc.com/submit (checked 2027-01-01), verbatim
+  // and dofollow (rel="noopener" only, no nofollow/ugc/sponsored). The free
+  // listing requires the badge in the server-rendered homepage HTML. The row
+  // renders on the two language homes only (Issue #1466).
+  it("carries the Not Backed by YC badge in the footer badge row, on en and zh (Issue #1856)", () => {
+    const badgeHref = "https://notbackedbyyc.com/companies/orbi-build";
+    const snippet = '<a href="https://notbackedbyyc.com/companies/orbi-build" target="_blank" rel="noopener">\n          <img\n            src="https://notbackedbyyc.com/badge/not-backed-by-yc.svg"\n            alt="Not Backed by YC"\n            width="132"\n            height="54"\n          />\n        </a>';
+    for (const output of ["index.html", "zh/index.html"]) {
+      const html = shipped.get(output);
+      expect(html).toContain('href="https://notbackedbyyc.com/companies/orbi-build"');
+      expect(html).toContain('src="https://notbackedbyyc.com/badge/not-backed-by-yc.svg"');
+      expect(html).toContain('alt="Not Backed by YC"');
+      const footer = footerRegion(html);
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(footer.split(snippet).length - 1, `${output}: the Not Backed by YC badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, badgeHref);
+      expect(tag, `${output}: the Not Backed by YC backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the Not Backed by YC badge must keep the official anchor attributes`)
+        .toBe('<a href="https://notbackedbyyc.com/companies/orbi-build" target="_blank" rel="noopener">');
+      expect(track, `${output}: the Not Backed by YC badge belongs in the badge track`).toContain(snippet);
+      expect(footer.indexOf(snippet), `${output}: the Not Backed by YC badge must follow the previous badge`)
+        .toBeGreaterThan(footer.indexOf("https://launchpigeon.com/p/orbi?ref=badge"));
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no Not Backed by YC badge-row backlink`)
+        .not.toContain("notbackedbyyc.com");
+    }
+  });
+
   // Issue #1693: AI Tool Hunt (aitoolhunt.best) offers the official dark badge
   // on https://aitoolhunt.best/badge as an optional way to speed up review of
   // Orbi's pending free submission. The snippet carries no rel at all: that is
