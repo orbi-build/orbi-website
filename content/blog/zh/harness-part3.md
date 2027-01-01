@@ -10,7 +10,7 @@ series: pi
 review: pending
 ---
 
-这是给 Orbi 找 harness 系列的第三篇；Orbi 是一个订阅制的编码 agent 服务。harness 是包在编码模型外面的那一层：每个角色拿到的 prompt、闸门（评审和合并前的检查规则），还有 runner（执行这些任务的那套程序配置）的规则。写给在评估 coding agent harness 的开发者，也写给读过[第一篇](/zh/blog/searching-for-orbis-harness/)和[第二篇](/zh/blog/is-the-regression-guard-worth-its-tokens/)的人：这篇把九月的提示词和当前生产提示词放在同一套系统上重跑，给你逐题通过率、token 量；本批只追查 pyinfra 的失败原因，其余沿用第二篇的归类。
+这是给 Orbi 找 harness 系列的第三篇；Orbi 是一个订阅制的编码 agent 服务。harness 是包在编码模型外面的那一层，包括每个角色拿到的 prompt、评审和合并前的检查规则，以及 runner（执行这些任务的那套程序配置）的配置规则。写给在评估 coding agent harness 的开发者，也写给读过[第一篇](/zh/blog/searching-for-orbis-harness/)和[第二篇](/zh/blog/is-the-regression-guard-worth-its-tokens/)的人：这篇把九月的提示词和当前生产提示词放在同一套系统上重跑，给你逐题通过率、token 量；本批只追查 pyinfra 的失败原因，其余沿用第二篇的归类。
 
 我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 用的就是这套 harness：订阅入口是它的托管服务 Orbi Cloud，Orbi 的 runner 和 prompt 源码在 [orbi-build/orbi](https://github.com/orbi-build/orbi)：你说一句需求，Orbi 读代码起草 Issue，在自己的工作副本里实现、跑测试，另一个会话评审；不达标的改动打回去修，CI 在包含最新基线的提交上通过才合并。这篇量的是那条循环里实现和评审的部分，在测评环境里：私有快照仓库、隐藏 oracle、无 CI——[先订阅，14 天内全额退款](/zh/cloud/?ref=blog-harness3)。
 
@@ -18,7 +18,7 @@ review: pending
 
 第一篇结束时，harness 围着三个失败重建过一轮；第二篇拿八个没见过的 bug 测它，发现没见过的 bug 上同样会挂，并定了修法：回归防护按仓库开关启用，启用后常驻，默认不启用。这篇只回答一个更窄的问题：把九月的提示词放进今天的系统、在同一批任务上重跑，读数是什么样。
 
-对照分两组，每组一版提示词。九月版提示词是九月底那份 183 行的版本；当前版是 197 行的生产提示词，2026 年 12 月 25 日随 [Orbi v0.7.95](https://github.com/orbi-build/orbi/releases) 发布。两组在 2026 年 12 月 27 日跑在同一套系统里（12:47 到 17:26，UTC+8）：真实的 Orbi runner，`ORBI_CONFIG` 指向每个实例自己的 toml，Pi 引擎（runner 驱动的编码 agent 引擎），实现和评审都用 `deepseek-flash`。run 逐个执行，每题每组 1 到 3 次。
+对照分两组，每组一版提示词。九月版提示词是九月底那份 183 行的版本；当前版是 197 行的生产提示词，2026 年 12 月 25 日随 [Orbi v0.7.95](https://github.com/orbi-build/orbi/releases) 发布。两组在 2026 年 12 月 27 日跑在同一套系统里（12:47 到 17:26，UTC+8）：这一批用真实的 Orbi runner，每个实例的 toml 由 `ORBI_CONFIG` 指定；引擎是 Pi（runner 驱动的编码 agent 引擎），实现和评审都用 `deepseek-flash`。run 逐个执行，每题每组 1 到 3 次。
 
 计划了 11 题：第一篇的三个调参 issue（`pyinfra`、`chainloop`、`fedify`），加第二篇的八个窄例子 bug。结果覆盖其中 9 题，30 个计分 run，每组 15 个。缺的两题是 `chainloop` 和 `fedify`：这两个任务每题每组 3 次、共 12 个实例，全部建不出来，本地快照损坏，git 报 `unable to normalize alternate object path` 和 `fatal: not a tree object`，tar 也解不开归档。其余九题的实例同一天建好、跑完，损坏只限这两套快照。
 
@@ -43,7 +43,7 @@ review: pending
 | pyinfra（表格列宽） | 0/3 | 0/3 |
 | **合计（按 run 计）** | **5/15** | **5/15** |
 
-计数按 run 不按题，两列都在无 CI 仓库上跑。两组评审 prompt 都把 PR 的 Actions 检查当作合并依据，而两组都缺少这项检查；各自面对这一缺失做了什么，没有从记录里核实。评分器本身不看 CI：它直接跑仓库套件和隐藏测试。逐题看没有明显差别：dateparser 翻向九月版（0/3 对 1/3），picomatch 翻向当前版（1/3 对 0/3），loguru 翻向当前版（1/1 对 0/1），marked 翻向九月版（0/1 对 1/1），两边各翻两题。每次翻转都落在一到三次 run 的格子里，所以这些只是方向，不是结论。
+计数按 run 不按题，两列都在无 CI 仓库上跑，两组都缺少这项 CI 证据（见重跑设置）；各自面对缺失做了什么，没有从记录里核实。评分器本身不看 CI：它直接跑仓库套件和隐藏测试。逐题看没有明显差别，四个翻转两边各占两个，每次都落在一到三次 run 的格子里，只是方向，不是结论。
 
 token 量按每次 run 的中位数看接近：当前提示词 1.08M，九月版 1.05M；两组耗时中位都是 8 分钟；30 个 run 一共用了 251 分钟（均值 8.4），九月版 dateparser 按 token 最长的两个 run 分别用了 10 和 15 分钟。cache read 占当前版 token 的 92%、九月版的 93%。批次总量（当前版 16.3M 对九月版 21.3M）不适合直接对比。这 5.0M 差距里约 2.5M 来自 dateparser。dateparser 内部，九月版总量约 7.9M、当前版约 5.3M，九月版两个 run（3.47M 和 3.25M token）占了九月版总量大部分；那两个 run 为什么这么长没有查明。另一半差距分散在其余八题上、逐题可查。把 dateparser 整个去掉，总量是当前版 10.9M 对九月版 13.4M。
 
@@ -69,7 +69,7 @@ token 量按每次 run 的中位数看接近：当前提示词 1.08M，九月版
 
 `pyinfra` 的失败钉在两个隐藏测试上，补丁轨迹我没分析。六个 run，每组三个，lint 和仓库自己的套件全过，六个全挂在同样两个隐藏 oracle 测试上：`test_emoji_modifier_not_widened` 和 `test_nfd_combining_mark_not_widened`。两个都是显示宽度 bug：带肤色修饰符的 emoji，和 NFD 分解的组合记号。上游 issue 的标题说的是 CJK 对齐，但挂的点不是 CJK。六个里另有五个挂在单独的 conventional-commits 检查上（commit 标题不合规范），剩下一个通过了这项检查（两个隐藏测试仍挂）；这项单独报告，不在 5/15 里。
 
-在旧的那台 part-1 runner 上，守卫确实修好了 `pyinfra`：第一篇的记录是原版 0/5，第二篇另在 `pyinfra` 上跑过三个守卫变体，各一批 4/4、4/4 和 3/3。那些数字出自旧 runner，只作参考：这批两组都没跑守卫，所以我不声称守卫在当前 runner 上还修得好 `pyinfra`。
+在旧的那台 part-1 runner 上，守卫确实修好了 `pyinfra`：第一篇的记录是原版 0/5，第二篇另在 `pyinfra` 上跑过三个守卫变体，各一批 4/4、4/4 和 3/3。那些数字出自旧 runner，只作参考：这批两组都没跑守卫，守卫在当前 runner 上还行不行，这批数据说明不了。
 
 给 harness 做这种评测是研究活：两组提示词要自己搭，批次要在自己的仓库和 oracle 上跑，哪道检查没过要自己核。如果你的目的是把改动发布出去、不是做评测，可以让 Orbi 跑交付循环：说需求，它起草 Issue、实现；独立会话评审，不达标的打回去修；CI 通过才合并。这篇只量了其中实现和评审一段。那个 5/15 是无 CI 基准里的读数，不是 Orbi Cloud 在真实仓库上的交付成功率。先订阅，首次 14 天内全额退款：[Orbi Cloud](/zh/cloud/?ref=blog-harness3)。
 
@@ -78,7 +78,7 @@ token 量按每次 run 的中位数看接近：当前提示词 1.08M，九月版
 1. **没有 CI。** 如前所述，每个实例仓库的 Actions 都关着，两组评审 prompt 都把 PR 的 CI 检查当合并依据，所以这批分数是无 CI 条件下的读数（见重跑设置一节）。
 2. **旧 runner 只作参考。** 第一篇、第二篇的数字跑在旧的 part-1 runner 上。这批的一比一对比，用的是九月版 prompt 在当前 runner 上的结果，也就是表里的九月列。
 3. **格子小。** 每组 15 次，每题 1 到 3 次。一次 run 就能翻一格，格子排不出两版的先后。
-4. **九月 prompt 跑在十二月系统上。** 九月版 prompt 不认识新的交接协议——评审轮次标记、PR 正文规则、贡献策略块——也不认识当前的测试规则：两组评审 prompt 都把 PR 的 CI 检查当合并依据，但九月版的实现 prompt 另外要求跑本地全量套件、过覆盖率门禁并把结果记进 `.orbi/test.log`，当前版把这一串降为自验。没有 CI 时，两组的 CI 证据路径都缺失。这里量的是九月的 prompt 放进今天的系统，不是九月的整套系统对今天的整套系统。
+4. **九月 prompt 跑在十二月系统上。** 九月版 prompt 不认识新的交接协议，评审轮次标记、PR 正文规则、贡献策略块它都不认识，也不认识当前的测试规则。九月版的实现 prompt 另外要求跑本地全量套件、过覆盖率门禁并把结果记进 `.orbi/test.log`，当前版把这一串降为自验。没有 CI 时，两组的 CI 证据路径都缺失（见重跑设置）。这里量的是九月的 prompt 放进今天的系统，不是九月的整套系统对今天的整套系统。
 5. **丢了两题。** `chainloop` 和 `fedify` 没有计分 run；结果只覆盖计划的 11 题里的 9 题。两题都是更早批次跑过的重跑：第一篇的记录里，原版 harness 在 `chainloop` 上 6 次过 5 次、在 `fedify` 上 4 次只过 1 次。现有数据判断不出把这两题补回来会让 5/15 往哪个方向动。
 
 ## 批次到哪里为止
