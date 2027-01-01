@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>给 Orbi 找 harness（三）：九月版提示词重跑 | Orbi</title>
+  <meta name="description" content="九月的提示词和当前生产提示词放在同一套 runner、同一个模型上重跑：无 CI 的 9 题基准里，每组 15 个 run，均通过 5 个（5/15），token 中位数：当前版 1.08M、九月版 1.05M，pyinfra 两边都挂；格子小，分不出先后。">
+  <link rel="canonical" href="https://orbi.build/zh/blog/harness-part3/">
+  <link rel="alternate" type="text/markdown" href="https://orbi.build/zh/blog/harness-part3/index.md">
+  <link rel="alternate" hreflang="en" href="https://orbi.build/blog/harness-part3/">
+  <link rel="alternate" hreflang="zh-CN" href="https://orbi.build/zh/blog/harness-part3/">
+  <link rel="alternate" hreflang="x-default" href="https://orbi.build/blog/harness-part3/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="给 Orbi 找 harness（三）：九月版提示词重跑">
+  <meta property="og:description" content="九月的提示词和当前生产提示词放在同一套 runner、同一个模型上重跑：无 CI 的 9 题基准里，每组 15 个 run，均通过 5 个（5/15），token 中位数：当前版 1.08M、九月版 1.05M，pyinfra 两边都挂；格子小，分不出先后。">
+  <meta property="og:url" content="https://orbi.build/zh/blog/harness-part3/">
+  <meta property="og:image" content="https://orbi.build/img/blog-harness-part3.png">
+  <meta property="og:image:alt" content="给 Orbi 找 harness（三）：九月版提示词重跑">
+  <meta property="article:published_time" content="2027-01-01">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"给 Orbi 找 harness（三）：九月版提示词重跑","datePublished":"2027-01-01","author":{"@type":"Person","name":"Larry 🍀 Orbi","url":"https://orbi.build/zh/about/larry-orbi/","sameAs":["https://github.com/xqliu","https://x.com/xqliu"]},"publisher":{"@type":"Organization","name":"Orbi","url":"https://orbi.build/","logo":{"@type":"ImageObject","url":"https://orbi.build/logo-mark.svg"}},"mainEntityOfPage":"https://orbi.build/zh/blog/harness-part3/","image":"https://orbi.build/img/blog-harness-part3.png","inLanguage":"zh-CN","description":"九月的提示词和当前生产提示词放在同一套 runner、同一个模型上重跑：无 CI 的 9 题基准里，每组 15 个 run，均通过 5 个（5/15），token 中位数：当前版 1.08M、九月版 1.05M，pyinfra 两边都挂；格子小，分不出先后。","url":"https://orbi.build/zh/blog/harness-part3/"}</script>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#06151b">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="/styles.css">
+
+  <style>
+    /* Blog-only layout: the shared .shell/.compare-hero rules stay unchanged. */
+    .post-grid { max-width: 52rem; margin: 0 auto; padding: 0 24px; }
+    .post-hero { padding: 84px 0 68px; }
+    /* Issue #860: the body text column is wider than --hero-copy-width, so the
+       hero fills it and the h1/lede right edge lands on the body text. */
+    .post-hero h1, .post-hero .hero-lede { max-width: none; }
+    .post-body { padding-top: 12px; padding-bottom: 30px; }
+    .post-body h2, .post-body .related-links h2 { font-family: var(--display); font-size: 1.5rem; line-height: 1.25; margin: 42px 0 10px; scroll-margin-top: 24px; }
+    .post-body .related-links { margin: 0; }
+    .post-cta {
+      margin: 42px 0 12px;
+      padding: 30px;
+      border-radius: var(--radius-card);
+      background: var(--night);
+      color: #edf5f0;
+      text-align: center;
+    }
+    .post-cta h2 { margin: 0 0 18px; color: #edf5f0; font-family: var(--display); font-size: 1.5rem; line-height: 1.25; }
+    .post-cta .button { margin: 0 auto; color: var(--night); text-decoration: none; }
+    .post-cta-note { margin: 10px 0 18px; color: #aec2bd; font-size: 0.9rem; }
+    .post-cta .post-cta-link { color: #edf5f0; font-size: 0.9rem; text-underline-offset: 3px; }
+    .post-cta .post-cta-link:hover { color: #fff; }
+    .post-cta-inline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 28px 0;
+      padding: 12px 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      background: var(--paper-2);
+    }
+    .post-cta-inline span { color: var(--ink); font-size: 0.95rem; }
+    .post-cta-inline .button { flex: 0 0 auto; min-height: 40px; padding: 0 14px; font-size: 0.85rem; }
+    .post-toc { position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; align-self: start; padding-top: 26px; }
+    .post-toc h2 { margin: 0 0 10px; padding: 0; font: 500 0.75rem/1.5rem var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
+    .post-toc ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--line); }
+    .post-toc ol ol { border-left: 0; }
+    .post-body .post-toc-inline ol { margin: 0; padding-left: 2.2em; }
+    .post-body .post-toc-inline ol ol { list-style: none; padding-left: 1em; margin-top: 0; }
+    .post-toc li { margin: 0; }
+    .post-toc-inline li { margin: 6px 0; }
+    .post-toc-link { display: block; color: var(--ink-soft); font-size: 0.92rem; line-height: 1.4; text-decoration: none; overflow-wrap: anywhere; }
+    .post-toc .post-toc-link { padding: 6px 0 6px 15px; margin-left: -1px; border-left: 1px solid transparent; font-size: 0.875rem; line-height: 1.25rem; }
+    .post-toc ol ol .post-toc-link { padding-left: 27px; }
+    .post-toc-link:hover, .post-toc-link.is-current { color: var(--ink); }
+    .post-toc .post-toc-link.is-current { border-left-color: var(--ink); color: var(--ink); font-weight: 600; }
+    .post-toc-inline { display: none; margin: 0 0 28px; border: 1px solid var(--line); border-radius: var(--radius-card); padding: 12px 16px; }
+    .post-toc-inline summary { cursor: pointer; font-weight: 600; }
+    .post-toc-inline ol { margin-top: 12px; }
+
+    .post-body h3 { font-family: var(--display); font-size: 1.13rem; line-height: 1.3; margin: 30px 0 6px; }
+    .post-body p { margin: 14px 0; }
+    /* Issue #833: this line sits on the dark .night hero, so it uses the dark-band secondary color. */
+    .post-series { margin: 10px 0 6px; color: #9aada9; font-size: 0.95rem; }
+    .post-series a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+    /* Issue #887 shipped the byline here; Issue #1465 moved its rules to
+       styles.css so the comparison, guide and benchmark pages share them. */
+    .post-body ul, .post-body ol { margin: 14px 0; padding-left: 22px; }
+    .post-body li { margin: 6px 0; }
+    .post-body a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+    .post-body code { font-family: var(--mono); font-size: 0.88em; background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--radius-control); padding: 1px 5px; white-space: nowrap; display: inline-block; max-width: 100%; overflow-x: auto; vertical-align: bottom; }
+    .post-body code.post-code--spaced { white-space: normal; display: inline; }
+    .post-body pre { background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 14px 16px; overflow-x: auto; margin: 18px 0; }
+    .post-body pre code, .post-body pre code.post-code--spaced, .post-body pre code.post-code--single { background: none; border: none; padding: 0; font-size: 0.85rem; white-space: pre; overflow-wrap: normal; display: inline; max-width: none; overflow: visible; }
+    .post-table-scroll { overflow-x: auto; }
+    .post-body table { width: 100%; border-collapse: collapse; }
+    .post-body th, .post-body td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; }
+    .post-body th { background: var(--paper-2); }
+    .post-body strong { font-weight: 600; }
+    .post-media { margin: 24px 0; }
+    .post-body svg { max-width: 100%; height: auto; }
+    .post-media img, .post-media iframe, .post-media svg { display: block; width: 100%; border: 0; border-radius: var(--radius-card); }
+    .post-media img, .post-media svg { height: auto; }
+    .post-media iframe { aspect-ratio: 16 / 9; }
+    .post-media figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 8px; }
+    @media (min-width: 1200px) {
+      .post-grid { display: grid; grid-template-columns: minmax(0, 52rem) 200px; column-gap: 56px; max-width: calc(52rem + 256px); padding: 0; }
+      /* Issue #1555: nothing sits beside the title row, so the hero spans both
+         columns and the h1 wraps in the whole header width instead of stopping
+         at the body column (52rem) with the 200px TOC column empty beside it. */
+      .post-hero { grid-column: 1 / -1; padding-left: 16px; padding-right: 16px; }
+      /* #860 stays: the lede and the byline are as wide as the body text, not
+         as the wider title row, so their right edge still lands on the body's
+         (52rem column minus its 2x16px padding). */
+      .post-hero .hero-lede, .post-hero .post-byline { max-width: calc(52rem - 32px); }
+      .post-body { grid-column: 1; padding-left: 16px; padding-right: 16px; }
+      .post-toc { grid-column: 2; grid-row: 1; }
+    }
+    @media (max-width: 1199px) {
+      .post-toc { display: none; }
+      .post-toc-inline { display: block; }
+    }
+    @media (max-width: 760px) {
+      .post-hero { padding-top: 64px; padding-bottom: 48px; }
+      .post-cta { padding: 24px 18px; }
+      .post-cta .button { width: 100%; }
+      .post-cta-inline { align-items: stretch; flex-direction: column; gap: 10px; }
+      .post-cta-inline .button { width: 100%; }
+    }
+  </style>
+
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到正文</a>
+
+  <div class="night nav-shell">
+    <header class="site-header">
+      <a class="wordmark" href="/zh/" aria-label="Orbi 首页">
+        <img class="wordmark-mark" src="/logo-mark-on-dark.svg" width="28" height="28" alt="">
+        <span>Orbi</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation-zh" aria-label="打开导航菜单" data-label-open="打开导航菜单" data-label-close="关闭导航菜单" data-menu-toggle>
+        <span aria-hidden="true"><i></i><i></i><i></i></span>
+      </button>
+      <nav id="primary-navigation-zh" aria-label="主导航" data-primary-nav>
+        <a href="/zh/#system">产品怎么运作</a>
+        <a href="/zh/cloud/#pricing">价格</a>
+        <a href="https://cloud-docs.orbi.build/zh/?ref=nav">文档</a>
+        <a data-cta="nav-github" href="https://github.com/orbi-build/orbi">GitHub</a>
+        <a class="nav-apply" data-cta="nav-start" href="/zh/cloud/login">用 GitHub 登录 Cloud</a>
+      </nav>
+    </header>
+  </div>
+
+  <main id="main-content">
+    <div class="night">
+      <div class="post-grid">
+        <section class="post-hero" aria-labelledby="post-title">
+          <p class="eyebrow">博客</p>
+          <h1 id="post-title">给 Orbi 找 harness（三）：九月版提示词重跑</h1>
+          <p class="post-byline"><a href="/zh/about/larry-orbi/">Larry 🍀 Orbi</a> · <time datetime="2027-01-01">2027-01-01</time></p>
+          <p class="post-series">系列：<a href="/zh/guides/pi-coding-agent/">Orbi 怎么搭在 Pi coding agent 上</a></p>
+          <p class="hero-lede">九月的提示词和当前生产提示词放在同一套 runner、同一个模型上重跑：无 CI 的 9 题基准里，每组 15 个 run，均通过 5 个（5/15），token 中位数：当前版 1.08M、九月版 1.05M，pyinfra 两边都挂；格子小，分不出先后。</p>
+        </section>
+      </div>
+    </div>
+
+    <div class="post-grid">
+        <nav class="post-toc" aria-label="本页目录">
+          <h2>本页目录</h2>
+          <ol>
+          <li><a class="post-toc-link" href="#重跑设置">重跑设置</a></li>
+          <li><a class="post-toc-link" href="#结果">结果</a></li>
+          <li><a class="post-toc-link" href="#九月到十二月改了什么">九月到十二月改了什么</a></li>
+          <li><a class="post-toc-link" href="#还在挂什么">还在挂什么</a></li>
+          <li><a class="post-toc-link" href="#每组-15-个-run-说明不了什么">每组 15 个 run 说明不了什么</a></li>
+          <li><a class="post-toc-link" href="#批次到哪里为止">批次到哪里为止</a></li>
+          <li><a class="post-toc-link" href="#相关">相关</a></li>
+          </ol>
+        </nav>
+      <article class="post-body">
+        <details class="post-toc-inline">
+          <summary>本页目录 · 7 节</summary>
+          <ol>
+          <li><a class="post-toc-link" href="#重跑设置">重跑设置</a></li>
+          <li><a class="post-toc-link" href="#结果">结果</a></li>
+          <li><a class="post-toc-link" href="#九月到十二月改了什么">九月到十二月改了什么</a></li>
+          <li><a class="post-toc-link" href="#还在挂什么">还在挂什么</a></li>
+          <li><a class="post-toc-link" href="#每组-15-个-run-说明不了什么">每组 15 个 run 说明不了什么</a></li>
+          <li><a class="post-toc-link" href="#批次到哪里为止">批次到哪里为止</a></li>
+          <li><a class="post-toc-link" href="#相关">相关</a></li>
+          </ol>
+        </details>
+<p>这是给 Orbi 找 harness 系列的第三篇；Orbi 是一个订阅制的编码 agent 服务。harness 是包在编码模型外面的那一层，包括每个角色拿到的 prompt、评审和合并前的检查规则，以及 runner（跑每个任务的那个程序）的配置规则。这篇写给在评估 coding agent harness 的开发者；读过<a href="/zh/blog/searching-for-orbis-harness/">第一篇</a>和<a href="/zh/blog/is-the-regression-guard-worth-its-tokens/">第二篇</a>的可以直接看设置和结果。它把九月的提示词和当前生产提示词放在同一套系统上重跑，给你逐题通过率、token 量；本批只追查 pyinfra 的失败原因，其余沿用第二篇的归类。</p>
+<p>我是 Larry 🍀 Orbi，Orbi 的创始人。Orbi 用的就是这套 harness：订阅入口是它的托管服务 Orbi Cloud，Orbi 的 runner 和 prompt 源码在 <a href="https://github.com/orbi-build/orbi">orbi-build/orbi</a>：你说一句需求，Orbi 读代码起草 Issue，在自己的工作副本里实现、跑测试，另一个会话评审；不达标的改动打回去修，CI 在包含最新基线的提交上通过才合并。这篇量的是那条循环里实现和评审的部分，在测评环境里：私有快照仓库、隐藏 oracle、无 CI——<a href="/zh/cloud/?ref=blog-harness3">先订阅，14 天内全额退款</a>。</p><aside class="post-cta-inline"><span>Orbi 把你的 Issue 一路做到发版。</span><a class="button button-signal" data-cta="post-inline-start" href="/zh/cloud/login">开始使用 Orbi Cloud →</a></aside>
+<h2 id="重跑设置">重跑设置</h2>
+<p>第一篇结束时，harness 围着三个失败重建过一轮；第二篇拿八个没见过的 bug 测它，发现没见过的 bug 上同样会挂，并定了修法：回归防护按仓库开关启用，启用后常驻，默认不启用。这篇只回答一个更窄的问题：把九月的提示词放进今天的系统、在同一批任务上重跑，读数是什么样。</p>
+<p>对照分两组，每组一版提示词。九月版的实现 prompt 是九月底那份 183 行的版本；当前版的实现 prompt 是 197 行的生产提示词，2026 年 12 月 25 日随 <a href="https://github.com/orbi-build/orbi/releases">Orbi v0.7.95</a> 发布。两组在 2026 年 12 月 27 日跑在同一套系统里（12:47 到 17:26，UTC+8）：这一批用真实的 Orbi runner，每个实例的 toml 由 <code class="post-code--single">ORBI_CONFIG</code> 指定；引擎是 Pi，一个由 runner 驱动的编码 agent 引擎；实现和评审都用 <code class="post-code--single">deepseek-flash</code>。run 逐个执行，每题每组 1 到 3 次。排 3 次的是更早批次挂过的题（<code class="post-code--single">pyinfra</code>、<code class="post-code--single">chainloop</code>、<code class="post-code--single">fedify</code>、<code class="post-code--single">dateparser</code>、<code class="post-code--single">picomatch</code>），其余六题各跑 1 次。</p>
+<p>计划了 11 题：第一篇的三个调参 issue（<code class="post-code--single">pyinfra</code>、<code class="post-code--single">chainloop</code>、<code class="post-code--single">fedify</code>），加第二篇的八个窄例子 bug。结果覆盖其中 9 题，30 个计分 run，每组 15 个。缺的两题是 <code class="post-code--single">chainloop</code> 和 <code class="post-code--single">fedify</code>：这两个任务每题每组 3 次、共 12 个实例，全部建不出来，本地快照损坏，git 报 <code class="post-code--spaced">unable to normalize alternate object path</code> 和 <code class="post-code--spaced">fatal: not a tree object</code>，tar 也解不开归档。其余九题的实例同一天建好、跑完，损坏只限这两套快照。</p>
+<p>评分还是那个隐藏评分器：agent 看不到的 oracle 测试、仓库自己的测试套件，加上 lint。通过条件是隐藏 oracle 和仓库套件都过；lint 只在 pyinfra 的评分器里卡通过，其余题不计入。<code class="post-code--single">pyinfra</code> 多一项检查——上游的 conventional-commits 规则——单独报告，不计入通过率。实例仓库是私有快照；公开的 <a href="https://github.com/orbi-build/orbi-bench">orbi-build/orbi-bench</a> 仓库里有脚本、任务定义和前两批的结果，没有这批 30 个 run 的记录，所以这批数字不能从它复跑。</p>
+<p>防泄漏检查看 agent 有没有去拉上游修复或新版源码，覆盖了 30 个计分 run 的会话；12 次建实例失败在启动会话之前就终止了，没有会话可扫。这些 run 的会话里：一次 run 试图对 doublestar 上游 <code class="post-code--spaced">git ls-remote</code>，被环境的防护拦下；一个 goja run 里的两条命令是本地正则实验，会话日志显示它们没有取上游源码。没有实例作废。</p>
+<p>每个实例仓库的 GitHub Actions 都关着（查过，<code class="post-code--single">enabled=false</code>）。两组评审 prompt 都要求 PR 最新提交的 GitHub Actions 检查通过才算评审通过，而这些仓库没有 Actions，拿不出这项证据。这批 run 量的是无 CI 条件下的表现，不能直接对应到有 CI 的生产仓库。30 个 run 全部跑完、全部被一个不看 CI 的评分器评分；runner 给每个 run 都开了 PR，并都记成了 <code class="post-code--single">checks=none</code>。评审会话拿这个做了什么，这批没有分析。这是只换 prompt 的对照：它只反映九月 prompt 放到今天系统上的表现，不代表九月整套系统与今天整套系统的对比，而且九月版 prompt 不认识十二月系统的新协议（见「每组 15 个 run 说明不了什么」第 4 条）。</p>
+<h2 id="结果">结果</h2>
+<p class="post-table-hint" hidden>左右滑动查看所有列。</p><div class="post-table-scroll" tabindex="0" role="region" aria-label="左右滑动查看所有列。"><table class="table-comparison">
+<thead>
+<tr>
+<th scope="col">任务</th>
+<th scope="col">当前提示词</th>
+<th scope="col">九月版提示词</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row">dateparser（周数格式）</th>
+<td>0/3</td>
+<td>1/3</td>
+</tr>
+<tr>
+<th scope="row">picomatch（取反的方括号）</th>
+<td>1/3</td>
+<td>0/3</td>
+</tr>
+<tr>
+<th scope="row">loguru（负时间戳）</th>
+<td>1/1</td>
+<td>0/1</td>
+</tr>
+<tr>
+<th scope="row">marked（链接地址里的实体）</th>
+<td>0/1</td>
+<td>1/1</td>
+</tr>
+<tr>
+<th scope="row">doublestar（alternation 里的字符类）</th>
+<td>1/1</td>
+<td>1/1</td>
+</tr>
+<tr>
+<th scope="row">gocsv（补零的整数）</th>
+<td>1/1</td>
+<td>1/1</td>
+</tr>
+<tr>
+<th scope="row">goja（类转义后跟连字符）</th>
+<td>0/1</td>
+<td>0/1</td>
+</tr>
+<tr>
+<th scope="row">markdown-it（链接里的 IPv6 主机）</th>
+<td>1/1</td>
+<td>1/1</td>
+</tr>
+<tr>
+<th scope="row">pyinfra（表格列宽）</th>
+<td>0/3</td>
+<td>0/3</td>
+</tr>
+<tr>
+<th scope="row"><strong>合计（按 run 计）</strong></th>
+<td><strong>5/15</strong></td>
+<td><strong>5/15</strong></td>
+</tr>
+</tbody></table></div>
+<p>计数按 run 不按题，两列都在无 CI 仓库上跑（见重跑设置）。评分器本身不看 CI：它直接跑仓库套件和隐藏测试。逐题看没有明显差别：四个结果翻转的题里，dateparser 和 marked 偏九月版，picomatch 和 loguru 偏当前版；每格只有一到三次 run，分不出先后。</p>
+<p>token 量按每次 run 的中位数看接近：当前提示词 1.08M，九月版 1.05M；两组耗时中位都是 8 分钟；30 个 run 一共用了 251 分钟（均值 8.4）。cache read 占当前版 token 的 92%、九月版的 93%。批次总量（当前版 16.3M 对九月版 21.3M）不适合直接对比。这 5.0M 差距里约 2.5M 来自 dateparser。dateparser 内部，九月版总量约 7.9M、当前版约 5.3M；九月版最耗 token 的两个 run（3.47M 和 3.25M token，分别花了 10 和 15 分钟）占了该总量的大部分，为什么耗这么多 token，没有查明。另一半差距分散在其余八题上。把 dateparser 整个去掉，总量约是当前版 10.9M 对九月版 13.4M。</p>
+<h2 id="九月到十二月改了什么">九月到十二月改了什么</h2>
+<p>两版 prompt 的差异，一部分是交接协议，另一部分改了 agent 怎么测、怎么圈范围、怎么停：</p>
+<ul>
+<li>评审轮次有了标记、可以续：<code class="post-code--spaced">&lt;!-- orbi:comment=review-round --&gt;</code> 评论、可读的「Orbi review round N」行，和一个 <code class="post-code--single">orbi:scene:v1</code> 块，评审能从上一轮停下的地方接着来。</li>
+<li>实现方不许改 PR 正文——runner 只写一次。</li>
+<li>一个 <code class="post-code--single">CONTRIBUTION_POLICY</code> 块，把目标仓库自己写下的贡献规则带进 prompt。</li>
+<li><code class="post-code--single">blocked_on_human_decision</code> 判定现在带一个 question 字段，卡住时说清在问人什么。</li>
+<li>覆盖率不再是固定门禁。九月版要求全库行覆盖至少 95%、改动的 Python 代码 100%；当前版要求满足仓库自己声明的覆盖率，不发明阈值。</li>
+<li>本地跑的角色变了。两组评审 prompt 本来就把 PR 的 GitHub Actions 检查当作合并依据；九月版的实现 prompt 另外要求跑本地全量套件、过覆盖率门禁、把真实 pytest 输出存进 <code class="post-code--single">.orbi/test.log</code> 供 runner 读取，当前版的实现 prompt 把本地跑降为自验，测试依据仍是 PR 的检查。</li>
+<li>圈范围和绿灯检查成了硬规则：不改无关的测试或 CI，基线上本来就挂的测试保持挂着。</li>
+<li>需求不清楚时不再停下。九月版说停下来解释；当前版说取安全的默认值、记成假设、继续交付。</li>
+<li>九月版有一段 MVP 边界措辞（项目刻意是 MVP，不发明数据库、队列、DAG、守护进程这类东西），当前版删掉了。</li>
+</ul>
+<p>当前默认 prompt 完全没有回归防护，九月版同样没有；第二篇的 v15（那批实验用的提示词版本，没发布）里则有一节 Regression guard。把 benchmark 和防护设计收进仓库的那个 PR（<a href="https://github.com/orbi-build/orbi/pull/1502">orbi#1502</a>，9 月 29 日合并）第二天就被回滚（<a href="https://github.com/orbi-build/orbi/pull/1503">orbi#1503</a>），因为 Orbi 在挂了 <code class="post-code--single">ai-blocked</code> 标签的情况下还是合并了它；防护工作留在分支和 benchmark 仓库里。第二篇的计划是把常驻防护做成按仓库的开关、默认关；那个开关没有随任何版本发布，当前发布版本不带任何防护。这批两组都不含守卫。</p>
+<h2 id="还在挂什么">还在挂什么</h2>
+<p>这一批只有 <code class="post-code--single">pyinfra</code> 追到了具体测试；其余还在挂的——goja，以及四个结果翻转的题里落败的那些 run——沿用第二篇的归类、没在本批复核：第二篇里 agent 的修法盖住了 Issue 给的例子，盖不住更宽的输入类。三题两组全过（doublestar、gocsv、markdown-it）；四题两组各赢两题；goja 和 pyinfra 两组都挂。</p>
+<p><code class="post-code--single">pyinfra</code> 的失败钉在两个隐藏测试上，补丁轨迹我没分析。六个 run，每组三个，lint 和仓库自己的套件全过，六个全挂在同样两个隐藏 oracle 测试上：<code class="post-code--single">test_emoji_modifier_not_widened</code> 和 <code class="post-code--single">test_nfd_combining_mark_not_widened</code>。两个检查的都是显示宽度：带肤色修饰符的 emoji，和 NFD 分解的组合记号。上游 issue 的标题说的是 CJK 对齐，但挂的点不是 CJK。六个里另有五个挂在单独的 conventional-commits 检查上（commit 标题不合规范），剩下一个通过了这项检查（两个隐藏测试仍挂）；这项单独报告，不在 5/15 里。</p>
+<p>在旧的那台 part-1 runner 上，守卫确实修好了 <code class="post-code--single">pyinfra</code>：第一篇的记录是原版 0/5，第二篇另在 <code class="post-code--single">pyinfra</code> 上跑过三个守卫变体，各一批 4/4、4/4 和 3/3。那些数字出自旧 runner，只作参考：这批两组都没跑守卫，守卫在当前 runner 上还行不行，这批数据说明不了。</p>
+<p>给 harness 做这种评测是研究活：两组提示词要自己搭，批次要在自己的仓库和 oracle 上跑，哪道检查没过要自己核。如果你的目的是把改动发布出去、不是做评测，可以让 Orbi 跑交付循环：说需求，它起草 Issue、实现；独立会话评审，不达标的打回去修；CI 通过才合并。这篇只量了其中实现和评审一段。那个 5/15 是无 CI 基准里的读数，不是 Orbi Cloud 在真实仓库上的交付成功率。先订阅，首次 14 天内全额退款：<a href="/zh/cloud/?ref=blog-harness3">Orbi Cloud</a>。</p>
+<h2 id="每组-15-个-run-说明不了什么">每组 15 个 run 说明不了什么</h2>
+<ol>
+<li><strong>没有 CI。</strong> 每个实例仓库的 Actions 都关着，两组评审 prompt 要的 CI 证据因此缺失（见重跑设置一节）。</li>
+<li><strong>旧 runner 只作参考。</strong> 第一篇、第二篇的数字跑在旧的 part-1 runner 上。这批的一比一对比，用的是九月版 prompt 在当前 runner 上的结果，也就是表里的九月列。</li>
+<li><strong>格子小。</strong> 每组 15 次，每题 1 到 3 次。一次 run 就能翻一格，格子排不出两版的先后。</li>
+<li><strong>九月 prompt 跑在十二月系统上。</strong> 九月版 prompt 不认识新的交接协议，评审轮次标记、PR 正文规则、贡献策略块它都不认识。测试规则也不同（见「九月到十二月改了什么」里的「本地跑的角色变了」）。没有 CI 时，两组的 CI 证据路径都缺失（见重跑设置）。这里量的是九月的 prompt 放进今天的系统，不是九月的整套系统对今天的整套系统。</li>
+<li><strong>丢了两题。</strong> <code class="post-code--single">chainloop</code> 和 <code class="post-code--single">fedify</code> 没有计分 run；结果只覆盖计划的 11 题里的 9 题。两题都是更早批次跑过的重跑：第一篇的记录里，原版 harness 在 <code class="post-code--single">chainloop</code> 上 6 次过 5 次、在 <code class="post-code--single">fedify</code> 上 4 次只过 1 次。现有数据判断不出把这两题补回来会让 5/15 往哪个方向动。</li>
+</ol>
+<h2 id="批次到哪里为止">批次到哪里为止</h2>
+<p>起草那一步不在批次里，因为任务从已有 Issue 起步；CI 合并闸门也不在，因为实例仓库没有 CI。在你自己的仓库上，Orbi 的生产循环还包括起草那一步和 CI 合并闸门；这篇没量这两段。</p>
+<p>先订阅——首次订阅 14 天内全额退款：打开 <a href="/zh/cloud/?ref=blog-harness3">Orbi Cloud</a>，接上你想让它工作的仓库，说一句需求就行。</p>
+<aside class="post-cta">
+  <h2>Orbi 把你的 Issue 一路做到发版。</h2>
+  <a class="button button-signal" data-cta="post-start" href="/zh/cloud/login">开始使用 Orbi Cloud →</a>
+  <p class="post-cta-note">先订阅，14 天内不满意全额退款 · 只授权你选的仓库</p>
+  <a class="post-cta-link" data-cta="post-selfhost" href="https://github.com/orbi-build/orbi">想自己部署？开源免费（AGPL）→</a>
+</aside><h2 id="相关">相关</h2>
+<p>继续阅读：<a href="/zh/compare/claude-code/">Claude Code 对比</a>；产品页是 <a href="/zh/cloud/?ref=blog-harness3">Orbi Cloud</a>。第一篇是<a href="/zh/blog/searching-for-orbis-harness/">给 Orbi 找 harness：我们的评审漏掉了什么</a>，第二篇是<a href="/zh/blog/is-the-regression-guard-worth-its-tokens/">给 Orbi 找 harness（下）：回归防护值不值它的 token</a>。Orbi 的架构见 <a href="/zh/blog/orbi-on-pi-coding-agent/">Orbi 跑 Pi</a>。</p>
+
+<!--orbi:related-posts-->
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer shell">
+    <div class="footer-brand">
+      <a class="wordmark wordmark-footer" href="/zh/" aria-label="Orbi 首页">
+        <img class="wordmark-mark" src="/logo-mark.svg" width="28" height="28" alt="">
+        <span>Orbi</span>
+      </a>
+      <p class="orbi-site-footer-p">不会随 Session 消失的软件生产。</p>
+    </div>
+    <nav aria-label="页脚导航">
+      <div class="footer-group">
+        <h2>产品</h2>
+        <ul><li><a href="/zh/cloud/">Cloud</a></li><li><a href="/zh/cloud/#pricing">价格</a></li><li><a href="/zh/#system">产品怎么运作</a></li><li><a href="/zh/evidence/">Orbi 交付自己的记录</a></li><li><a href="/zh/trust/">信任与安全</a></li><li><a href="https://github.com/orbi-build/orbi/releases">发布记录</a></li><li><a href="https://status.orbi.build">状态</a></li></ul>
+      </div>
+      <div class="footer-group">
+        <h2>资源</h2>
+        <ul><li><a href="/zh/evidence/">Orbi 交付自己的记录</a></li><li><a href="/zh/proof/">公开的交付记录</a></li><li><a href="/zh/benchmark/">我们怎么测 harness</a></li><li><a href="/zh/guides/pi-coding-agent/">Pi 系列：Orbi 是怎么实现的</a></li><li><a href="/zh/cost/">每个 PR 花多少钱</a></li><li><a href="/aiready/zh/">ai-ready 12 要素</a></li><li><a href="/zh/compare/">与同类工具对比</a></li><li><a href="/zh/blog/">博客</a></li><li><a href="/zh/blog/ai-contribute-to-open-source/">开源贡献</a></li><li><a href="https://docs.orbi.build/zh">自托管文档</a></li><li><a href="https://cloud-docs.orbi.build/?ref=footer">Cloud 文档</a></li><li><a href="/zh/#faq">常见问题</a></li></ul>
+      </div>
+      <div class="footer-group footer-guides">
+        <h2>指南</h2>
+        <ul><li><a href="/zh/guides/">指南</a></li><li><a href="/zh/guides/issue-to-release/">Issue 到发版</a></li><li><a href="/zh/guides/ci-gates/">CI 门禁</a></li><li><a href="/zh/guides/auto-merge-ai-prs/">自动合并 AI PR</a></li><li><a href="/zh/guides/autonomous-coding-agent/">自主编程 agent</a></li><li><a href="/zh/guides/self-hosted-coding-agent/">自托管编程 agent</a></li><li><a href="/zh/guides/codex-github-issues/">Codex 处理 GitHub Issue</a></li><li><a href="https://aiready.sh/zh/">ai-ready 十二要素</a></li></ul>
+      </div>
+      <div class="footer-group footer-compare">
+        <h2>对比</h2>
+        <ul><li><a href="/zh/compare/orca/">Orbi vs Orca</a></li><li><a href="/zh/compare/openclaw/">Orbi vs OpenClaw</a></li><li><a href="/zh/compare/github-copilot-coding-agent/">Orbi vs GitHub Copilot cloud agent</a></li><li><a href="/zh/compare/managed-agents/">Orbi vs Claude Managed Agents</a></li><li><a href="/zh/compare/claude-code/">Orbi vs Claude Code</a></li><li><a href="/zh/compare/openhands/">Orbi vs OpenHands</a></li><li><a href="/zh/compare/hermes-agent/">Orbi vs Hermes Agent</a></li><li><a href="/zh/compare/keelen/">Orbi vs Keelen</a></li><li><a href="/zh/compare/codex/">Orbi vs OpenAI Codex</a></li><li><a href="/zh/compare/devin/">Orbi vs Devin</a></li><li><a href="/zh/compare/jules/">Orbi vs Google Jules</a></li><li><a href="/zh/compare/cursor/">Orbi vs Cursor Cloud Agents</a></li><li><a href="/zh/compare/">全部对比</a></li></ul>
+      </div>
+      <div class="footer-group">
+        <h2>公司</h2>
+        <ul><li><a href="/zh/about/">关于</a></li><li><a href="/zh/support/">支持</a></li><li><a href="https://github.com/orbi-build/orbi/milestones">路线图</a></li><li><a href="/zh/privacy/">隐私政策</a></li><li><a href="/zh/terms/">服务条款</a></li><li><a href="https://github.com/orbi-build/orbi">GitHub</a></li><li><a href="https://x.com/xqliu" rel="me">X</a></li><li><a href="https://www.youtube.com/channel/UC6D-aucswPSkknJ8t7ih-XA" rel="me">YouTube</a></li><li><a href="https://www.reddit.com/r/OrbiBuild/">Reddit</a></li></ul>
+      </div>
+    </nav>
+    <div class="footer-language language" role="group" aria-label="语言"><span aria-current="page">ZH</span><a href="/blog/harness-part3/" lang="en" aria-label="English">EN</a></div>
+    <p class="footer-legal">© 2026 Low Code, LLC</p>
+  </footer>
+
+  <script src="/demo.js" defer></script>
+
+<script>(()=>{try{const links=[...document.querySelectorAll('.post-toc-link')];const targetOf=(link)=>link.getAttribute('href').slice(1);const headings=[...new Set(links.map(link=>document.getElementById(targetOf(link))).filter(Boolean))];const setCurrent=(heading)=>{links.forEach((link)=>link.classList.toggle('is-current',targetOf(link)===heading.id));};if('IntersectionObserver' in window){const update=()=>{const current=headings.findLast((heading)=>heading.getBoundingClientRect().top<=innerHeight*.4)??headings[0];if(current)setCurrent(current);};const observer=new IntersectionObserver(update,{rootMargin:'-24px 0px -60% 0px',threshold:0});headings.forEach((heading)=>observer.observe(heading));addEventListener('scroll',update,{passive:true});update();}}catch(error){console.warn('post_toc_observer_failed',error);}})();</script><script>(()=>{
+  const endpoint="/cloud/e", start=Date.now();
+  let visible=document.visibilityState!=="hidden", visibleAt=visible?start:0, visibleMs=0, interacted=false, engagedSent=false, depthSent=false, maxDepth=0;
+  const send=(kind,detail,extra)=>{const body={kind,path:location.pathname};if(detail!==undefined)body.detail=String(detail);if(extra)Object.assign(body,extra);try{if(!navigator.sendBeacon(endpoint,new Blob([JSON.stringify(body)],{type:"application/json"})))console.warn("engagement_report_failed","sendBeacon returned false");}catch(error){console.warn("engagement_report_failed",error);}};
+  send("visit",undefined,{search:location.search,referrer:document.referrer});
+  const elapsed=()=>visibleMs+(visible?Date.now()-visibleAt:0);
+  const check=()=>{if(!engagedSent&&interacted&&elapsed()>=10000){engagedSent=true;send("engaged");}};
+  const schedule=()=>setTimeout(check,Math.max(0,10000-elapsed()));
+  const markInteraction=()=>{interacted=true;check();};
+  ["scroll","pointerdown","keydown","touchstart"].forEach(type=>addEventListener(type,markInteraction,{passive:true}));
+  const depth=()=>{const height=document.documentElement.scrollHeight;maxDepth=Math.max(maxDepth,height<=0?100:Math.min(100,Math.floor((scrollY+innerHeight)/height*100)));};
+  addEventListener("scroll",depth,{passive:true});
+  schedule();
+  const hide=()=>{depth();if(visible){visibleMs+=Date.now()-visibleAt;visible=false;}check();if(!depthSent){depthSent=true;send("scroll_depth",Math.max(25,Math.min(100,Math.floor(maxDepth/25)*25)));}};
+  const show=()=>{if(!visible){visible=true;visibleAt=Date.now();schedule();}};
+  addEventListener("visibilitychange",()=>document.visibilityState==="hidden"?hide():show());
+  addEventListener("pagehide",hide);
+  addEventListener("click",event=>{const link=event.target.closest?.("[data-cta]");if(link)send("cta_click",link.dataset.cta);},{passive:true});
+  const sectionViews=new Set();
+  const sectionDetail=section=>section.id||section.classList?.[0];
+  if(typeof IntersectionObserver!=="undefined"){
+    const sections=[...document.querySelectorAll("main section")].filter(section=>!section.parentElement?.closest("section"));
+    const thresholds=[.3,...sections.map(section=>{const height=section.getBoundingClientRect().height;return height>0?Math.min(.3,innerHeight*.5/height):.3;})];
+    const sectionObserver=new IntersectionObserver(entries=>{entries.forEach(entry=>{
+      const detail=sectionDetail(entry.target);
+      if(detail&&!sectionViews.has(entry.target)&&((entry.intersectionRatio||0)>=.3||(entry.intersectionRect?.height||0)>=innerHeight*.5)){
+        sectionViews.add(entry.target);send("section_view",detail);sectionObserver.unobserve(entry.target);
+      }
+    });},{threshold:thresholds});
+    sections.forEach(section=>sectionObserver.observe(section));
+  }
+})();</script><script data-login-handoff>(()=>{
+  const login=new RegExp("^(?:/zh)?/cloud/login/?$"), pending=new Map();
+  const pendingLabel=/^zh/i.test(document.documentElement.lang)?"正在打开 GitHub…":"Opening GitHub…";
+  addEventListener("click",event=>{
+    if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    const link=event.target.closest?.("a[href]");
+    if(!link||!login.test(link.pathname))return;
+    if(pending.has(link)){event.preventDefault();return;}
+    pending.set(link,link.innerHTML);
+    link.setAttribute("aria-disabled","true");
+    setTimeout(()=>{link.textContent=pendingLabel;},0);
+  },true);
+  addEventListener("pageshow",event=>{
+    if(!event.persisted)return;
+    pending.forEach((html,link)=>{link.innerHTML=html;link.removeAttribute("aria-disabled");});
+    pending.clear();
+  });
+})();</script><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "44c2c3310e2e46b7955bb09f04c93fd1"}'></script><script>(function(){
+  var start=function(){
+    !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+    posthog.init("phc_nhxAwie7BY0blOSHfAbNzRGcb2rGDJInLUGPh93i8Mx",{api_host:"/api/ph",ui_host:"https://us.posthog.com",autocapture:true,disable_session_recording:false});
+  };
+  if(document.readyState==="complete")start();else addEventListener("load",start,{once:true});
+})();</script></body>
+</html>

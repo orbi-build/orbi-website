@@ -78,6 +78,11 @@
     <section class="compare-section shell" aria-label="文章列表">
       <div class="post-list">
     <article class="post-entry">
+      <h2 class="post-entry-title"><a href="/zh/blog/harness-part3/">给 Orbi 找 harness（三）：九月版提示词重跑</a></h2>
+      <p class="post-entry-meta"><time datetime="2027-01-01">2027-01-01</time></p>
+      <p class="post-entry-summary">九月的提示词和当前生产提示词放在同一套 runner、同一个模型上重跑：无 CI 的 9 题基准里，每组 15 个 run，均通过 5 个（5/15），token 中位数：当前版 1.08M、九月版 1.05M，pyinfra 两边都挂；格子小，分不出先后。</p>
+    </article>
+    <article class="post-entry">
       <h2 class="post-entry-title"><a href="/zh/blog/codex-vs-cursor/">Codex vs Cursor：同一个模型、同一个任务</a></h2>
       <p class="post-entry-meta"><time datetime="2026-12-31">2026-12-31</time></p>
       <p class="post-entry-summary">同一个模型、同一个改 bug 任务实测：放行写入后两边 diff 逐字节相同。在这台有免密 sudo 的机器上，默认 headless 下 Codex 靠 sudo 提权写出文件；Cursor 不加信任开关直接拒跑，加了 --trust 又不跑测试。</p>

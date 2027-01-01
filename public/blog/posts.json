@@ -1,5 +1,13 @@
 [
   {
+    "slug": "harness-part3",
+    "title": "Searching for Orbi's harness, part 3: September rerun",
+    "summary": "I reran September's prompts and the current prompts on one runner and model: each passed 5 of its 15 runs, median tokens similar, and pyinfra failed both.",
+    "zhSlug": "harness-part3",
+    "zhTitle": "给 Orbi 找 harness（三）：九月版提示词重跑",
+    "related": []
+  },
+  {
     "slug": "codex-vs-cursor",
     "title": "Codex vs Cursor: same model, same task",
     "summary": "Codex and Cursor CLIs on the same model and the same bug: both runs fixed it headless, but their default permission gates and free tiers differ.",

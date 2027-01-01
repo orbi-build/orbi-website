@@ -6,6 +6,13 @@
     <description>Notes from shipping Orbi in the open: delivery runs, failures, fixes, and measurements.</description>
     <language>en</language>
     <item>
+      <title>Searching for Orbi's harness, part 3: September rerun</title>
+      <link>https://orbi.build/blog/harness-part3/</link>
+      <guid isPermaLink="true">https://orbi.build/blog/harness-part3/</guid>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 GMT</pubDate>
+      <description>I reran September's prompts and the current prompts on one runner and model: each passed 5 of its 15 runs, median tokens similar, and pyinfra failed both.</description>
+    </item>
+    <item>
       <title>Codex vs Cursor: same model, same task</title>
       <link>https://orbi.build/blog/codex-vs-cursor/</link>
       <guid isPermaLink="true">https://orbi.build/blog/codex-vs-cursor/</guid>

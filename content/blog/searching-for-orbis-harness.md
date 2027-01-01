@@ -238,4 +238,4 @@ Five things you can do this week, whatever agent you use:
 
 ## Related
 
-Read the [Claude Code comparison](/compare/claude-code/) and [Cloud](/cloud/).
+Read the [Claude Code comparison](/compare/claude-code/) and [Cloud](/cloud/). Part 3 is [Searching for Orbi's harness, part 3: the September rerun](/blog/harness-part3/).

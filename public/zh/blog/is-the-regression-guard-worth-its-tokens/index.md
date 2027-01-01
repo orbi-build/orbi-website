@@ -100,4 +100,4 @@ date: 2026-09-30
 
 ## 相关
 
-继续阅读：[Claude Code 对比](/zh/compare/claude-code/) 与 [Orbi Cloud](/zh/cloud/?ref=blog-guard)。
+继续阅读：[Claude Code 对比](/zh/compare/claude-code/) 与 [Orbi Cloud](/zh/cloud/?ref=blog-guard)。第三篇是[给 Orbi 找 harness（三）：九月版提示词重跑](/zh/blog/harness-part3/)。
