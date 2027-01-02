@@ -3605,6 +3605,40 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1860: the official AIBeat (aibeat.dev) listing badge from
+  // https://www.aibeat.dev/submit (checked 2027-01-02), verbatim with the
+  // official rel="nofollow noopener noreferrer" preserved. AIBeat accepts
+  // nofollow badges; the nofollow applies only to our outgoing badge link.
+  // The free listing requires the badge in the server-rendered homepage HTML.
+  // The row renders on the two language homes only (Issue #1466).
+  it("carries the AIBeat badge in the footer badge row, on en and zh (Issue #1860)", () => {
+    const badgeHref = "https://aibeat.dev";
+    const snippet = '<a href="https://aibeat.dev" target="_blank" rel="nofollow noopener noreferrer" aria-label="Discover AIBeat"><img src="https://aibeat.dev/badges/discover-aibeat.svg" alt="Discover AIBeat" width="180" height="48" loading="lazy" /></a>';
+    for (const output of ["index.html", "zh/index.html"]) {
+      const html = shipped.get(output);
+      expect(html).toContain('href="https://aibeat.dev"');
+      expect(html).toContain('src="https://aibeat.dev/badges/discover-aibeat.svg"');
+      expect(html).toContain('alt="Discover AIBeat"');
+      const footer = footerRegion(html);
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(footer.split(snippet).length - 1, `${output}: the AIBeat badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, badgeHref);
+      expect(tag, `${output}: the AIBeat badge must keep the official rel attributes`)
+        .toContain('rel="nofollow noopener noreferrer"');
+      expect(tag, `${output}: the AIBeat badge must keep the official anchor attributes`)
+        .toBe('<a href="https://aibeat.dev" target="_blank" rel="nofollow noopener noreferrer" aria-label="Discover AIBeat">');
+      expect(track, `${output}: the AIBeat badge belongs in the badge track`).toContain(snippet);
+      expect(footer.indexOf(snippet), `${output}: the AIBeat badge must follow the previous badge`)
+        .toBeGreaterThan(footer.indexOf("https://allaitoolhub.com"));
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no AIBeat badge-row backlink`)
+        .not.toContain("aibeat.dev");
+    }
+  });
+
   // Issue #1693: AI Tool Hunt (aitoolhunt.best) offers the official dark badge
   // on https://aitoolhunt.best/badge as an optional way to speed up review of
   // Orbi's pending free submission. The snippet carries no rel at all: that is
