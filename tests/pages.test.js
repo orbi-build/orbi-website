@@ -3537,6 +3537,40 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1859: the official AI Website Directory (aiwebsitedirectory.com)
+  // listing badge from https://aiwebsitedirectory.com/submit (checked
+  // 2027-01-02), verbatim and dofollow (rel="noopener" only, no
+  // nofollow/ugc/sponsored). The free listing requires this badge in the
+  // server-rendered homepage HTML. The row renders on the two language homes
+  // only (Issue #1466).
+  it("carries the AI Website Directory badge in the footer badge row, on en and zh (Issue #1859)", () => {
+    const badgeHref = "https://aiwebsitedirectory.com";
+    const snippet = '<a href="https://aiwebsitedirectory.com" target="_blank" rel="noopener"><img src="https://aiwebsitedirectory.com/badges/launched-on-aiwd-dark.svg" alt="Launched on AI Website Directory" height="44" style="height:44px;width:auto;" /></a>';
+    for (const output of ["index.html", "zh/index.html"]) {
+      const html = shipped.get(output);
+      expect(html).toContain('href="https://aiwebsitedirectory.com"');
+      expect(html).toContain('src="https://aiwebsitedirectory.com/badges/launched-on-aiwd-dark.svg"');
+      expect(html).toContain('alt="Launched on AI Website Directory"');
+      const footer = footerRegion(html);
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(footer.split(snippet).length - 1, `${output}: the AI Website Directory badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, badgeHref);
+      expect(tag, `${output}: the AI Website Directory backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the AI Website Directory badge must keep the official anchor attributes`)
+        .toBe('<a href="https://aiwebsitedirectory.com" target="_blank" rel="noopener">');
+      expect(track, `${output}: the AI Website Directory badge belongs in the badge track`).toContain(snippet);
+      expect(footer.indexOf(snippet), `${output}: the AI Website Directory badge must follow the previous badge`)
+        .toBeGreaterThan(footer.indexOf("https://every-ai.com/tool/orbi-u9qyikz0/?upvote=1"));
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no AI Website Directory badge-row backlink`)
+        .not.toContain("aiwebsitedirectory.com");
+    }
+  });
+
   // Issue #1860: the official AIBeat (aibeat.dev) listing badge from
   // https://www.aibeat.dev/submit (checked 2027-01-02), verbatim with the
   // official rel="nofollow noopener noreferrer" preserved. AIBeat accepts
@@ -3562,7 +3596,7 @@ describe("one unified footer on every content page", () => {
         .toBe('<a href="https://aibeat.dev" target="_blank" rel="nofollow noopener noreferrer" aria-label="Discover AIBeat">');
       expect(track, `${output}: the AIBeat badge belongs in the badge track`).toContain(snippet);
       expect(footer.indexOf(snippet), `${output}: the AIBeat badge must follow the previous badge`)
-        .toBeGreaterThan(footer.indexOf("https://every-ai.com/tool/orbi-u9qyikz0/?upvote=1"));
+        .toBeGreaterThan(footer.indexOf("https://aiwebsitedirectory.com"));
     }
     for (const [output, html] of shipped) {
       if (output === "index.html" || output === "zh/index.html") continue;
