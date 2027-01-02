@@ -3571,6 +3571,40 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1861: the official ALL AI Tool Hub (allaitoolhub.com) listing badge
+  // copied verbatim from the readonly badge textarea on
+  // https://allaitoolhub.com/submit (checked 2027-01-02). It has no rel
+  // attribute, so the backlink is dofollow. The free listing is reviewed only
+  // while this badge is on the site; the badge sits in the server-rendered
+  // footer on the two language homes (Issue #1466).
+  it("carries the ALL AI Tool Hub badge in the footer badge row, on en and zh (Issue #1861)", () => {
+    const badgeHref = "https://allaitoolhub.com";
+    const snippet = '<a href="https://allaitoolhub.com" target="_blank"><img src="https://allaitoolhub.com/img/badge-featured.svg" alt="Featured on ALL AI Tool Hub" width="220" height="56"></a>';
+    for (const output of ["index.html", "zh/index.html"]) {
+      const html = shipped.get(output);
+      expect(html).toContain('href="https://allaitoolhub.com"');
+      expect(html).toContain('src="https://allaitoolhub.com/img/badge-featured.svg"');
+      expect(html).toContain('alt="Featured on ALL AI Tool Hub"');
+      const footer = footerRegion(html);
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(footer.split(snippet).length - 1, `${output}: the ALL AI Tool Hub badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, badgeHref);
+      expect(tag, `${output}: the ALL AI Tool Hub backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the ALL AI Tool Hub badge must keep the official anchor attributes`)
+        .toBe('<a href="https://allaitoolhub.com" target="_blank">');
+      expect(track, `${output}: the ALL AI Tool Hub badge belongs in the badge track`).toContain(snippet);
+      expect(footer.indexOf(snippet), `${output}: the ALL AI Tool Hub badge must follow the previous badge`)
+        .toBeGreaterThan(footer.indexOf("https://aiwebsitedirectory.com"));
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no ALL AI Tool Hub badge-row backlink`)
+        .not.toContain("allaitoolhub.com");
+    }
+  });
+
   // Issue #1693: AI Tool Hunt (aitoolhunt.best) offers the official dark badge
   // on https://aitoolhunt.best/badge as an optional way to speed up review of
   // Orbi's pending free submission. The snippet carries no rel at all: that is
