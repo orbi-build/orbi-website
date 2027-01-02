@@ -3504,6 +3504,39 @@ describe("one unified footer on every content page", () => {
     }
   });
 
+  // Issue #1862: the official EveryAI (every-ai.com) launch-day badge from the
+  // "Orbi is live on EveryAI" email (2027-01-02), verbatim and dofollow (no rel
+  // attribute, no nofollow/ugc/sponsored). EveryAI's free listing link is nofollow
+  // until this badge links back, then dofollow. The row renders on the two
+  // language homes only (Issue #1466).
+  it("carries the EveryAI badge in the footer badge row, on en and zh (Issue #1862)", () => {
+    const badgeHref = "https://every-ai.com/tool/orbi-u9qyikz0/?upvote=1";
+    const snippet = '<a href="https://every-ai.com/tool/orbi-u9qyikz0/?upvote=1" target="_blank"><img src="https://api.every-ai.com/badge/u9qyikz0lkimsq5kea1tk3co3q1b97yb.svg?style=live" alt="Orbi is live on EveryAI" width="250" height="54"></a>';
+    for (const output of ["index.html", "zh/index.html"]) {
+      const html = shipped.get(output);
+      expect(html).toContain('href="https://every-ai.com/tool/orbi-u9qyikz0/?upvote=1"');
+      expect(html).toContain('src="https://api.every-ai.com/badge/u9qyikz0lkimsq5kea1tk3co3q1b97yb.svg?style=live"');
+      expect(html).toContain('alt="Orbi is live on EveryAI"');
+      const footer = footerRegion(html);
+      const track = footer.match(/<div class="footer-badges-track"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+      expect(footer.split(snippet).length - 1, `${output}: the EveryAI badge must ship its official snippet exactly once in the footer`)
+        .toBe(1);
+      const tag = footerAnchorTag(footer, badgeHref);
+      expect(tag, `${output}: the EveryAI backlink must be dofollow`)
+        .not.toMatch(/nofollow|ugc|sponsored/);
+      expect(tag, `${output}: the EveryAI badge must keep the official anchor attributes`)
+        .toBe('<a href="https://every-ai.com/tool/orbi-u9qyikz0/?upvote=1" target="_blank">');
+      expect(track, `${output}: the EveryAI badge belongs in the badge track`).toContain(snippet);
+      expect(footer.indexOf(snippet), `${output}: the EveryAI badge must follow the previous badge`)
+        .toBeGreaterThan(footer.indexOf("https://notbackedbyyc.com/companies/orbi-build"));
+    }
+    for (const [output, html] of shipped) {
+      if (output === "index.html" || output === "zh/index.html") continue;
+      expect(html, `${output}: an inner page carries no EveryAI badge-row backlink`)
+        .not.toContain("every-ai.com");
+    }
+  });
+
   // Issue #1693: AI Tool Hunt (aitoolhunt.best) offers the official dark badge
   // on https://aitoolhunt.best/badge as an optional way to speed up review of
   // Orbi's pending free submission. The snippet carries no rel at all: that is
